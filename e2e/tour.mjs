@@ -23,35 +23,16 @@ const VIEWPORTS = {
 rmSync(OUT, { recursive: true, force: true });
 const browser = await chromium.launch();
 
-for (const [name, device] of Object.entries(VIEWPORTS)) {
-  const dir = `${OUT}/${name}`;
-  mkdirSync(dir, { recursive: true });
-  await fetch(`http://127.0.0.1:${FAKE}/__reset`, { method: 'POST' }).catch(() => {});
-  const ctx = await browser.newContext({ ...device, recordVideo: { dir, size: device.viewport } });
-  const page = await ctx.newPage();
+/**
+ * One pass through every screen. `shot(label)` is a no-op in the recording
+ * pass: Playwright screenshots taken while a context records video can show a
+ * stale strip of the previous frame, so stills and video come from separate
+ * contexts.
+ */
+async function flow(page, shot) {
   // Ionic keeps the previous page mounted (hidden): always act on the visible one,
   // and never shoot mid-transition — wait until no page is still animating in.
   const vis = () => page.locator('.ion-page:not(.ion-page-hidden):not(.ion-page-invisible)').last();
-  const settled = async () => {
-    // Ionic starts its page transition a frame or two after the element lands:
-    // give it time to begin, then wait for every animation to finish.
-    await page.waitForTimeout(150);
-    await page.waitForFunction(
-      () =>
-        [...document.querySelectorAll('div.ion-page')].every(
-          (el) => el.getAnimations().length === 0,
-        ),
-      null,
-      { timeout: 10_000 },
-    );
-    await page.waitForTimeout(200);
-  };
-  let n = 0;
-  const shot = async (label) => {
-    await settled();
-    await page.screenshot({ path: `${dir}/${String(++n).padStart(2, '0')}-${label}.png` });
-  };
-
   await page.goto(`${BASE}/`);
   await page.getByTestId('welcome').waitFor();
   await shot('welcome');
@@ -70,7 +51,7 @@ for (const [name, device] of Object.entries(VIEWPORTS)) {
   await page.waitForTimeout(400);
   await shot('inbox-read-dimmed');
 
-  // Mid-swipe: hold the handle halfway so the green progress + label fade are visible.
+  // Mid-swipe: hold the handle halfway so the progress fill + label are visible.
   const h = await vis().getByTestId('sweep-handle').boundingBox();
   const t = await vis().getByTestId('sweep-fab').boundingBox();
   const [x, y] = [h.x + h.width / 2, h.y + h.height / 2];
@@ -107,8 +88,47 @@ for (const [name, device] of Object.entries(VIEWPORTS)) {
   await page.waitForURL(/\/inbox$/);
   await page.waitForTimeout(400);
   await shot('inbox-dark');
-  // Each viewport gets a fresh browser context, so the theme choice does not leak.
-  await ctx.close();
+}
+
+/** Wait until no Ionic page is still animating in, then a beat. */
+async function settled(page) {
+  await page.waitForTimeout(150);
+  await page.waitForFunction(
+    () =>
+      document.querySelectorAll('div.ion-page:not(.ion-page-hidden):not(.ion-page-invisible)')
+        .length === 1 &&
+      [...document.querySelectorAll('div.ion-page')].every(
+        (el) => el.getAnimations({ subtree: true }).length === 0,
+      ),
+    null,
+    { timeout: 10_000 },
+  );
+  await page.waitForTimeout(200);
+}
+
+for (const [name, device] of Object.entries(VIEWPORTS)) {
+  const dir = `${OUT}/${name}`;
+  mkdirSync(dir, { recursive: true });
+
+  // Pass 1: stills, from a context that is NOT recording.
+  await fetch(`http://127.0.0.1:${FAKE}/__reset`, { method: 'POST' }).catch(() => {});
+  const stills = await browser.newContext({ ...device });
+  const page = await stills.newPage();
+  let n = 0;
+  await flow(page, async (label) => {
+    await settled(page);
+    await page.screenshot({ path: `${dir}/${String(++n).padStart(2, '0')}-${label}.png` });
+  });
+  await stills.close();
+
+  // Pass 2: the same flow recorded as video, no stills.
+  await fetch(`http://127.0.0.1:${FAKE}/__reset`, { method: 'POST' }).catch(() => {});
+  const video = await browser.newContext({
+    ...device,
+    recordVideo: { dir, size: device.viewport },
+  });
+  await flow(await video.newPage(), async () => {});
+  await video.close();
   console.log(`${name}: ${n} screenshots + video in ${dir}`);
 }
 await browser.close();

@@ -85,9 +85,9 @@ html.md.ion-palette-dark {
     --tv-keep-soft: #2f2740;
     --tv-keep-text: #c9aae8;
     --tv-bg: #15121c;
-    --tv-surface: #1e1a28;
-    --tv-surface-read: #181521;
-    --tv-border: #2e2839;
+    --tv-surface: #231e30;
+    --tv-surface-read: #1a1624;
+    --tv-border: #352e44;
     --tv-text: #f1eef6;
     --tv-text-muted: #a9a5b8;
     --tv-text-read: #8f8ba0;
@@ -106,9 +106,9 @@ html.md.ion-palette-dark {
   --tv-keep-soft: #2f2740;
   --tv-keep-text: #c9aae8;
   --tv-bg: #15121c;
-  --tv-surface: #1e1a28;
-  --tv-surface-read: #181521;
-  --tv-border: #2e2839;
+  --tv-surface: #231e30;
+  --tv-surface-read: #1a1624;
+  --tv-border: #352e44;
   --tv-text: #f1eef6;
   --tv-text-muted: #a9a5b8;
   --tv-text-read: #8f8ba0;
@@ -170,6 +170,23 @@ ion-header ion-toolbar:first-of-type {
   .tv-toast {
     left: calc(50% + var(--tv-rail) / 2);
   }
+}
+
+/* Dark cards and the pill need an edge to read as surfaces on a dark page. */
+html.ion-palette-dark ion-list[inset],
+html.ion-palette-dark .sweep__track {
+  border: 1px solid var(--tv-border);
+}
+html.ion-palette-dark ion-list[inset] {
+  border-radius: var(--tv-radius);
+}
+
+/* Secondary notes ("Demo", "Coming soon") must still be readable. */
+ion-note {
+  --color: var(--tv-text-muted);
+}
+ion-item[disabled] {
+  opacity: 0.72;
 }
 
 /* Section headers (You screen) — calmer than Ionic's iOS large headers. */

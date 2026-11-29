@@ -104,6 +104,10 @@ When('I open the Trove tab', async ({ page }) => {
 
 Then('only kept messages are listed, including one from {string}', async ({ page }, from) => {
   await expect(row(page, from).first()).toBeVisible();
-  await expect(rows(page).filter({ hasNot: page.getByTestId('row-kept-badge') })).toHaveCount(0);
+  // Everything here is kept by definition, so the rows carry no "Kept" caption and
+  // there is no sweep handle; every row's bookmark is filled.
+  await expect(
+    visible(page).locator('[data-testid="message-row"]:not([data-status="kept"])'),
+  ).toHaveCount(0);
   await expect(visible(page).getByTestId('sweep-fab')).toHaveCount(0);
 });

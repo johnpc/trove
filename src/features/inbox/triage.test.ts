@@ -38,6 +38,7 @@ describe('triage', () => {
     expect(sweepLabel(0)).toBe('Nothing read yet');
     expect(sweepLabel(1)).toBe('Swipe to archive 1 read email');
     expect(sweepLabel(7)).toBe('Swipe to archive 7 read emails');
+    expect(sweepLabel(7, 'Drag')).toBe('Drag to archive 7 read emails');
     expect(releaseLabel(3)).toBe('Release to archive 3');
   });
 

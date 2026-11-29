@@ -26,10 +26,12 @@ export const archivedLabel = (count: number): string =>
 /** Label while the handle is being dragged: what letting go will do. */
 export const releaseLabel = (count: number): string => `Release to archive ${count}`;
 
-/** Label on the sweep handle's track. */
-export const sweepLabel = (count: number): string => {
+/** Label on the sweep handle's track. Touch users swipe; mouse users drag. */
+export const sweepLabel = (count: number, verb: 'Swipe' | 'Drag' = 'Swipe'): string => {
   if (count === 0) return 'Nothing read yet';
-  return count === 1 ? 'Swipe to archive 1 read email' : `Swipe to archive ${count} read emails`;
+  return count === 1
+    ? `${verb} to archive 1 read email`
+    : `${verb} to archive ${count} read emails`;
 };
 
 const sameDay = (a: Date, b: Date) =>

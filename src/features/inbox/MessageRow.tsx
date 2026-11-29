@@ -8,6 +8,8 @@ interface Props {
   message: InboxMessage;
   /** Sender is someone the user has written to (explains the default keep). */
   known: boolean;
+  /** Show the "Kept" caption (true in the inbox; redundant on the Trove tab). */
+  showKept?: boolean;
   observe: (el: HTMLElement | null) => void;
   onToggleKept: (id: string) => void;
   onArchive: (id: string) => void;
@@ -16,7 +18,14 @@ interface Props {
 /** One inbox row. Swipe right → Keep, swipe left → Archive, tap → open. The row
  * wears its message status as a class: fresh (cyan bar), read (dimmed — the
  * sweep will take it), kept (purple badge). */
-export function MessageRow({ message: m, known, observe, onToggleKept, onArchive }: Props) {
+export function MessageRow({
+  message: m,
+  known,
+  showKept = true,
+  observe,
+  onToggleKept,
+  onArchive,
+}: Props) {
   const status = messageStatus(m);
   const kept = status === 'kept';
 
@@ -54,7 +63,7 @@ export function MessageRow({ message: m, known, observe, onToggleKept, onArchive
             {m.subject}
           </h3>
           <p className="row__snippet tv-muted">{m.snippet}</p>
-          {kept && (
+          {kept && showKept && (
             <span className="row__badge" data-testid="row-kept-badge">
               {known ? 'Kept · you’ve emailed them' : 'Kept'}
             </span>

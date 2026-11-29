@@ -51,6 +51,7 @@ export function Inbox({ mode = 'inbox' }: { mode?: InboxMode }) {
                   key={m.id}
                   message={m}
                   known={known.has(m.fromAddress.toLowerCase())}
+                  showKept={mode === 'inbox'}
                   observe={observe}
                   onToggleKept={inbox.toggleKept}
                   onArchive={inbox.archive}

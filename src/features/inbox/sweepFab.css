@@ -9,6 +9,7 @@
 }
 .sweep__track {
   position: relative;
+  z-index: 1;
   height: 64px;
   border-radius: 999px;
   background: var(--tv-surface);
@@ -31,18 +32,30 @@
   user-select: none;
 }
 .sweep--dragging .sweep__label {
-  /* While dragging, the label keeps clear of the travelling handle: it sits at
-     the right until the handle is most of the way there, then slides left. */
+  /* While dragging the label rides beside the handle (inline left/right from
+     the component), never under it; it ellipsizes if the room runs out. */
   color: var(--tv-accent-strong);
   position: absolute;
-  inset: 0 20px 0 20px;
+  top: 0;
+  bottom: 0;
   padding: 0;
   display: flex;
   align-items: center;
-  justify-content: flex-end;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
-.sweep--far .sweep__label {
-  justify-content: flex-start;
+/* A soft scrim behind the pill so rows fade under it instead of being chopped. */
+.sweep::before {
+  content: '';
+  position: absolute;
+  left: -8vw;
+  right: -8vw;
+  top: -24px;
+  bottom: -16px;
+  background: linear-gradient(to top, var(--tv-bg) 30%, transparent);
+  pointer-events: none;
+  z-index: -1;
 }
 .sweep__handle {
   position: absolute;

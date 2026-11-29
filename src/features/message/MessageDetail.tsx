@@ -59,18 +59,22 @@ export function MessageDetail() {
       {m && (
         <IonFooter className="mail__footer">
           <IonToolbar>
-            <IonButtons slot="start">
-              <IonButton onClick={keep} aria-pressed={!!m.kept} data-testid="detail-keep">
+            <div className="mail__actions">
+              <IonButton
+                fill={m.kept ? 'solid' : 'outline'}
+                color="primary"
+                onClick={keep}
+                aria-pressed={!!m.kept}
+                data-testid="detail-keep"
+              >
                 <IonIcon slot="start" icon={m.kept ? bookmark : bookmarkOutline} />
                 {m.kept ? 'Kept' : 'Keep'}
               </IonButton>
-            </IonButtons>
-            <IonButtons slot="end">
-              <IonButton onClick={archive} data-testid="detail-archive">
+              <IonButton fill="clear" color="medium" onClick={archive} data-testid="detail-archive">
                 <IonIcon slot="start" icon={archiveOutline} />
                 Archive
               </IonButton>
-            </IonButtons>
+            </div>
           </IonToolbar>
         </IonFooter>
       )}

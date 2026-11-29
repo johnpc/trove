@@ -1,6 +1,10 @@
 .inbox__list {
   max-width: var(--tv-column);
   margin: 0 auto;
+  /* Always taller than the viewport, so the last row can be scrolled clear of
+     the pill even when the list is short. */
+  min-height: calc(100% + 1px);
+  box-sizing: border-box;
   padding-bottom: calc(168px + env(safe-area-inset-bottom, 0px));
 }
 .inbox__list ion-list {

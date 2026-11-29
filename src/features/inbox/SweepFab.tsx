@@ -2,32 +2,39 @@ import { IonIcon } from '@ionic/react';
 import { archiveOutline } from 'ionicons/icons';
 import type { CSSProperties } from 'react';
 import { releaseLabel, sweepLabel } from './triage';
+import { useFinePointer } from './useFinePointer';
 import { useOwnGesture } from './useOwnGesture';
 import { useSweepDrag } from './useSweepDrag';
 import './sweepFab.css';
 
 /** The multiswipe control: a pill pinned above the home bar whose round handle
  * you drag across the track to archive every read-and-not-kept email at once. */
+/** Handle width + breathing room, px (matches .sweep__handle). */
+const HANDLE_GAP = 68;
+
 export function SweepFab({ count, onSweep }: { count: number; onSweep: () => void }) {
   const disabled = count === 0;
   const { trackRef, dx, progress, handlers } = useSweepDrag(onSweep, disabled);
   const ownGesture = useOwnGesture();
+  const fine = useFinePointer();
   const style = { '--sweep-progress': progress } as CSSProperties;
   const dragging = progress > 0.05;
-  const className = [
-    'sweep',
-    disabled && 'sweep--idle',
-    dragging && 'sweep--dragging',
-    progress > 0.6 && 'sweep--far',
-  ]
+  const className = ['sweep', disabled && 'sweep--idle', dragging && 'sweep--dragging']
     .filter(Boolean)
     .join(' ');
+  // While dragging the label rides beside the handle: to its right until the
+  // handle is halfway, then to its left in the filled track — never under it.
+  const labelStyle: CSSProperties = !dragging
+    ? {}
+    : progress < 0.5
+      ? { left: dx + HANDLE_GAP, right: 16, textAlign: 'left' }
+      : { left: 16, right: `calc(100% - ${dx}px + 8px)`, textAlign: 'right' };
 
   return (
     <div className={className} style={style} data-testid="sweep-fab">
       <div className="sweep__track" ref={trackRef}>
-        <span className="sweep__label" data-testid="sweep-label">
-          {dragging ? releaseLabel(count) : sweepLabel(count)}
+        <span className="sweep__label" data-testid="sweep-label" style={labelStyle}>
+          {dragging ? releaseLabel(count) : sweepLabel(count, fine ? 'Drag' : 'Swipe')}
         </span>
         <button
           ref={ownGesture}

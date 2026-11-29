@@ -45,6 +45,8 @@
    bottom edge for the sweep pill and keeping the list in a readable column. */
 @media (min-width: 1024px) {
   .tab-bar {
+    /* Above page headers, which otherwise paint over the top of the rail. */
+    z-index: 100;
     top: 0;
     right: auto;
     width: var(--tv-rail);
@@ -59,5 +61,6 @@
     min-width: 0;
     width: 100%;
     padding: 8px 0;
+    font-size: 0.75rem;
   }
 }
