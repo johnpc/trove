@@ -1,0 +1,66 @@
+/** Seed logic for the demo inbox: mailboxes → known senders → messages. */
+import { client, clearOneModel, USER } from './seedClient';
+import { MAILBOXES } from './fixtures/mailboxes';
+import { KNOWN_SENDERS } from './fixtures/knownSenders';
+import { MESSAGES, type MessageFixture } from './fixtures/messages';
+
+/** Wipe every model the signed-in user owns (children first). */
+export async function clearAll(): Promise<void> {
+  await clearOneModel(client.models.Message);
+  await clearOneModel(client.models.KnownSender);
+  await clearOneModel(client.models.Mailbox);
+}
+
+/** Mail from a known sender defaults to KEPT: the multiswipe never sweeps it. */
+export function defaultKept(message: MessageFixture, knownAddresses: Set<string>): boolean {
+  return knownAddresses.has(message.fromAddress.toLowerCase());
+}
+
+/** Create the demo mailboxes; returns fixture key → created id. */
+export async function seedMailboxes(): Promise<Map<string, string>> {
+  const ids = new Map<string, string>();
+  for (const m of MAILBOXES) {
+    const { data, errors } = await client.models.Mailbox.create(
+      { provider: 'DEMO', address: m.address, displayName: m.displayName, color: m.color },
+      USER,
+    );
+    if (!data) throw new Error(`Mailbox ${m.key} failed: ${errors?.[0]?.message}`);
+    ids.set(m.key, data.id);
+  }
+  return ids;
+}
+
+async function seedKnownSenders(): Promise<Set<string>> {
+  for (const s of KNOWN_SENDERS) {
+    await client.models.KnownSender.create(
+      { address: s.address, name: s.name, lastSentAt: s.lastSentAt },
+      USER,
+    );
+  }
+  return new Set(KNOWN_SENDERS.map((s) => s.address.toLowerCase()));
+}
+
+export async function seedMessages(
+  mailboxIds: Map<string, string>,
+  knownAddresses: Set<string>,
+): Promise<number> {
+  let created = 0;
+  for (const msg of MESSAGES) {
+    const mailboxId = mailboxIds.get(msg.mailbox);
+    if (!mailboxId) throw new Error(`Unknown mailbox key ${msg.mailbox}`);
+    const { mailbox: _mailbox, ...fields } = msg;
+    const { data } = await client.models.Message.create(
+      { ...fields, mailboxId, seen: false, kept: defaultKept(msg, knownAddresses) },
+      USER,
+    );
+    if (data) created += 1;
+  }
+  return created;
+}
+
+export async function seedInbox(): Promise<void> {
+  const mailboxIds = await seedMailboxes();
+  const known = await seedKnownSenders();
+  const n = await seedMessages(mailboxIds, known);
+  console.log(`Seeded ${mailboxIds.size} mailboxes, ${known.size} known senders, ${n} messages.`);
+}

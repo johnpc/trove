@@ -1,0 +1,43 @@
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 64px 24px;
+  gap: 6px;
+}
+.empty-state__icon {
+  width: 72px;
+  height: 72px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--tv-accent-soft);
+  color: var(--tv-accent);
+  font-size: 2rem;
+  margin-bottom: 10px;
+}
+.empty-state__title {
+  font-size: 1.1rem;
+  margin: 0;
+}
+.empty-state__message {
+  margin: 0;
+  max-width: 22rem;
+  font-size: 0.92rem;
+}
+.empty-state__cta {
+  margin-top: 16px;
+  display: inline-block;
+  background: var(--tv-accent);
+  color: var(--tv-accent-contrast);
+  text-decoration: none;
+  border: none;
+  border-radius: 999px;
+  padding: 11px 22px;
+  font: inherit;
+  font-weight: 600;
+  font-size: 0.95rem;
+  cursor: pointer;
+}

@@ -1,0 +1,138 @@
+/**
+ * TROVE design tokens. Consume these `--tv-*` variables and role classes
+ * everywhere — never hardcoded hex/px in feature CSS. Light in :root; dark
+ * follows the OS unless the user picked an explicit theme (html[data-theme]).
+ */
+:root {
+  --tv-font-sans: 'Inter', system-ui, sans-serif;
+
+  --tv-accent: #9066b5; /* brand purple */
+  --tv-accent-strong: #664897; /* deep purple — 7.6:1 on white, for text */
+  --tv-accent-contrast: #ffffff;
+  --tv-accent-soft: #f5f0f7;
+  --tv-keep: #664897; /* the "kept" mark */
+  --tv-keep-soft: #eadaef;
+  --tv-keep-text: #664897;
+  --tv-archive: #40ca7c; /* the sweep's green */
+  --tv-unread: #49c4e7; /* left bar on fresh mail */
+  --tv-danger: #c84b45;
+
+  --tv-bg: #f5f0f7;
+  --tv-surface: #ffffff;
+  --tv-surface-read: #f3f1f5; /* read rows sink into the page */
+  --tv-border: #e9e3ee;
+  --tv-text: #424154;
+  --tv-text-muted: #6a6880; /* 5.3:1 on white */
+  --tv-seen-opacity: 0.6;
+  --tv-skeleton-base: #ece7f0;
+  --tv-skeleton-sheen: #f7f4f9;
+
+  --tv-radius: 16px;
+  --tv-radius-sm: 10px;
+  --tv-gap: 16px;
+  --tv-focus-ring: 3px solid var(--tv-accent);
+  --tv-shadow: 0 1px 2px rgba(66, 65, 84, 0.05), 0 4px 16px rgba(66, 65, 84, 0.08);
+  --tv-shadow-hover: 0 2px 6px rgba(66, 65, 84, 0.1), 0 10px 28px rgba(66, 65, 84, 0.14);
+
+  --ion-background-color: var(--tv-bg);
+  --ion-text-color: var(--tv-text);
+  --ion-font-family: var(--tv-font-sans);
+  --ion-toolbar-background: var(--tv-surface);
+  --ion-toolbar-color: var(--tv-text);
+  --ion-item-background: var(--tv-surface);
+}
+
+/* Dark tokens: applied when the OS is dark (and no explicit light override), or
+   when the user explicitly chose dark. Keep the two blocks identical. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --tv-accent: #b58fdc;
+    --tv-accent-strong: #c9aae8;
+    --tv-accent-contrast: #15121c;
+    --tv-accent-soft: #2a2238;
+    --tv-keep: #c9aae8;
+    --tv-keep-soft: #2f2740;
+    --tv-keep-text: #c9aae8;
+    --tv-bg: #15121c;
+    --tv-surface: #1e1a28;
+    --tv-surface-read: #181521;
+    --tv-border: #2e2839;
+    --tv-text: #f1eef6;
+    --tv-text-muted: #a09bb3;
+    --tv-skeleton-base: #28233a;
+    --tv-skeleton-sheen: #332d47;
+    --tv-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 4px 16px rgba(0, 0, 0, 0.35);
+    --tv-shadow-hover: 0 2px 6px rgba(0, 0, 0, 0.4), 0 10px 28px rgba(0, 0, 0, 0.45);
+  }
+}
+:root[data-theme='dark'] {
+  --tv-accent: #b58fdc;
+  --tv-accent-strong: #c9aae8;
+  --tv-accent-contrast: #15121c;
+  --tv-accent-soft: #2a2238;
+  --tv-keep: #c9aae8;
+  --tv-keep-soft: #2f2740;
+  --tv-keep-text: #c9aae8;
+  --tv-bg: #15121c;
+  --tv-surface: #1e1a28;
+  --tv-surface-read: #181521;
+  --tv-border: #2e2839;
+  --tv-text: #f1eef6;
+  --tv-text-muted: #a09bb3;
+  --tv-skeleton-base: #28233a;
+  --tv-skeleton-sheen: #332d47;
+  --tv-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 4px 16px rgba(0, 0, 0, 0.35);
+  --tv-shadow-hover: 0 2px 6px rgba(0, 0, 0, 0.4), 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+
+body {
+  font-family: var(--tv-font-sans);
+}
+
+/* Keyboard focus ring for anything interactive (keyboard/AT only). */
+a:focus-visible,
+button:focus-visible,
+[tabindex]:focus-visible,
+[role='button']:focus-visible,
+input:focus-visible {
+  outline: var(--tv-focus-ring);
+  outline-offset: 2px;
+  border-radius: var(--tv-radius-sm);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Safe-area: the first toolbar always clears the notch / Dynamic Island. */
+ion-header ion-toolbar:first-of-type {
+  padding-top: max(var(--ion-safe-area-top, 0px), env(safe-area-inset-top, 0px));
+}
+
+/* Role classes */
+.tv-heading {
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--tv-text);
+}
+.tv-muted {
+  color: var(--tv-text-muted);
+}
+.tv-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

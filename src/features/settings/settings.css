@@ -1,0 +1,13 @@
+.settings {
+  max-width: 44rem;
+  margin: 0 auto;
+  padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+}
+.settings__block {
+  padding: 8px 16px;
+}
+.settings__version {
+  text-align: center;
+  font-size: 0.8rem;
+  margin: 24px 0;
+}

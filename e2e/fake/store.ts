@@ -1,0 +1,64 @@
+/** In-memory rows shaped like the AppSync models, built from the seed fixtures
+ * so the fake inbox is the SAME demo inbox the real seed creates. */
+import { MAILBOXES } from '../../amplify/seed/fixtures/mailboxes';
+import { KNOWN_SENDERS } from '../../amplify/seed/fixtures/knownSenders';
+import { MESSAGES } from '../../amplify/seed/fixtures/messages';
+
+export interface Row {
+  __typename: string;
+  id: string;
+  owner: string;
+  createdAt: string;
+  updatedAt: string;
+  [field: string]: string | number | boolean | null;
+}
+
+export interface Store {
+  Mailbox: Row[];
+  KnownSender: Row[];
+  Message: Row[];
+}
+
+const STAMP = '2026-11-29T12:00:00.000Z';
+const pad = (n: number) => String(n + 1).padStart(2, '0');
+
+export function createStore(owner: string): Store {
+  const meta = (typename: string, id: string): Row => ({
+    __typename: typename,
+    id,
+    owner,
+    createdAt: STAMP,
+    updatedAt: STAMP,
+  });
+  const mailboxes = MAILBOXES.map((m, i) => ({
+    ...meta('Mailbox', `mailbox-${pad(i)}`),
+    key: m.key,
+    provider: 'DEMO',
+    address: m.address,
+    displayName: m.displayName,
+    color: m.color,
+  }));
+  const known = new Set(KNOWN_SENDERS.map((s) => s.address.toLowerCase()));
+  return {
+    Mailbox: mailboxes,
+    KnownSender: KNOWN_SENDERS.map((s, i) => ({
+      ...meta('KnownSender', `sender-${pad(i)}`),
+      address: s.address,
+      name: s.name,
+      lastSentAt: s.lastSentAt,
+    })),
+    Message: MESSAGES.map((m, i) => ({
+      ...meta('Message', `message-${pad(i)}`),
+      mailboxId: mailboxes.find((mb) => mb.key === m.mailbox)?.id ?? '',
+      fromName: m.fromName,
+      fromAddress: m.fromAddress,
+      subject: m.subject,
+      snippet: m.snippet,
+      body: m.body,
+      receivedAt: m.receivedAt,
+      seen: false,
+      kept: known.has(m.fromAddress.toLowerCase()),
+      archivedAt: null,
+    })),
+  };
+}

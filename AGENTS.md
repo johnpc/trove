@@ -1,0 +1,182 @@
+# Trove
+
+**Trove is email that clears itself.** It assumes every message you've read is done. One swipe on the
+handle at the bottom archives everything you've seen and didn't explicitly keep; mail from anyone
+you've ever written to is kept by default. Multiple mailboxes, one sign-in on every device, iOS first
+but great on every screen and the web.
+
+Architecture, quality bar, and toolchain descend from **spork** (`~/repo/spork`); when a pattern is
+unclear here, that is the reference implementation. The visual language takes heavy inspiration from
+the 2016 Notion.ai mail app: purple, a smiling-envelope mark that doubles as the Mail tab, and a round
+count badge on the sweep handle.
+
+## How we work together (read this first)
+
+The person directing you may be **non-technical** — they own the **product** (WHAT). You own the
+**HOW**: architecture, code quality, testing, every technical decision below.
+
+- **Never ask them to make a technical call.** Don't surface coverage, CRAP, lint, file-length, library
+  choices, or schema design as questions. Decide to the standards in this file, silently.
+- **Translate vague ideas into Gherkin.** Propose concrete `.feature` scenarios and confirm those.
+- **Only escalate genuine product questions** — ambiguous behavior, scope, copy, what a screen does.
+
+## Workflow: specs-first vertical slices
+
+Every feature ships as one **thin vertical slice** — UI + hook + API + backend model + tests.
+
+1. **Spec first.** Gherkin in `e2e/features/<slice>/*.feature`, steps in `e2e/steps/`.
+2. **Scaffold backend only as the slice needs it** (`amplify/data/resource.ts` + seed fixtures).
+3. **Implement** following the conventions below.
+4. **`npm run quality` green locally** (husky runs it on every commit).
+5. **Deploy + seed** if the backend changed (`npx ampx sandbox --once`, `npm run seed`).
+6. **Conventional commit, push, CI green, open a PR.** CI blocks the merge.
+
+### PR titles: `type(scope): what changed`, from the reader's point of view. No phase numbers, no
+
+issue-number soup (use `Closes #N` in the body).
+
+### PR demo artifacts
+
+Any PR that changes something a user can see MUST include a screenshot or short video of it, generated
+from the slice's own acceptance test (`VIDEO=1 npx playwright test <path>` records a `.webm` under
+`test-results/`). Upload to `files.jpc.io` and paste the permanent `/d/` URL:
+
+```bash
+FILE_PATH="test-results/<…>/video.webm"
+FILENAME=$(basename "$FILE_PATH")
+HASH=$(LC_ALL=C tr -dc 'A-Za-z0-9' < /dev/urandom | head -c 5)
+AWS_PROFILE=personal aws s3 cp "$FILE_PATH" \
+  "s3://amplify-d1wnjkkkrwiiql-mai-imagehostbucketaac3bfe7-aark0f5h8nw8/public/public/${HASH}-${FILENAME}" \
+  --region us-west-2
+echo "https://files.jpc.io/d/${HASH}-${FILENAME}"   # PERMANENT — the 307 on curl -I is expected
+```
+
+## Stack
+
+- **Client:** Ionic 9 + React 19 + TypeScript (strict), Vite 8 (rolldown), react-router 6, Capacitor 8.
+- **Backend:** AWS Amplify Gen2 — Cognito auth + AppSync (GraphQL) + DynamoDB. Lives in `amplify/`.
+- **Hosting:** Amplify Hosting at `trove.jpc.io` (DNS on Cloudflare, DNS-only CNAME).
+
+## The triage model (the product, in four rules)
+
+1. A message becomes **seen** once its row has sat ≥60% on screen for 1.2 s (`useSeenObserver`), or
+   when it is opened. Seen rows dim and sink into the page.
+2. **Kept** is the explicit "don't archive this" mark: swipe a row right, tap its bookmark, or Keep in
+   the detail view. Kept rows carry a purple badge and live on the **Trove** tab.
+3. Mail from a **KnownSender** (anyone the user has written to) is kept **at ingest**. The badge says
+   "Kept · you've emailed them" so the rule is legible; one tap un-keeps it.
+4. The **sweep handle** archives every `seen && !kept && !archivedAt` row at once. Every archive —
+   sweep, row swipe, or detail — shows a 10 s **Undo** toast that restores exactly those rows.
+
+The lifecycle is the `message` machine (`src/state/message.ts`); list helpers live in
+`src/features/inbox/triage.ts`. Nothing in a component decides.
+
+## Amplify auth contract
+
+- **Every model is owner-scoped** (`allow.owner()`, userPool). There is no guest read surface — an
+  inbox is private by definition. `src/lib/dataClient.ts` always sends `authMode: 'userPool'`.
+- The welcome screen is the only signed-out surface; everything else sits behind `RequireAuth`.
+- Cognito sessions are long-lived (10-year refresh token, 1-day access/ID) via the CFN escape hatch in
+  `amplify/backend.ts`.
+- The seed (`amplify/seed/seed.ts`) signs in as the test account and owns the demo rows; e2e signs in
+  as the same account, so acceptance tests read REAL seeded data.
+
+## Code organization (vertical slices)
+
+Features live under `src/features/<feature>/`; tests are colocated. Conventions:
+
+- **`useX.ts`** — hooks hold all logic/orchestration; client state via Context + Hook + Provider.
+- **`xApi.ts`** — all server state through react-query wrapping the Amplify client. No fetches in
+  components. **Writes are optimistic cache updates with rollback (`src/lib/listMutation.ts`), never
+  `invalidateQueries` refetches** — the read path reconciles on focus/reconnect.
+- **`X.tsx`** — components only render.
+- **`x.ts`** — pure helpers for non-trivial logic (unit-testable, keeps files short).
+- **`X.css`** — consume `--tv-*` design tokens from `src/theme/variables.css`; never hardcoded hex/px.
+
+Every data screen renders through `LoadState` (loading / retryable error / empty / ready). Every
+fetch hook returns `isError` + `refetch`.
+
+## Design
+
+Purple, friendly, calm. Tokens in `src/theme/variables.css`: `--tv-accent` #9066b5, `--tv-accent-strong`
+#664897 (text), `--tv-archive` #40ca7c (the sweep), `--tv-unread` #49c4e7 (fresh-mail bar), text
+#424154. Light + dark are both token sets; the user can force either in **You → Appearance**
+(`html[data-theme]` + Ionic's `ion-palette-dark` class) or follow the OS. The mark is
+`assets/logo.svg` (icons regenerate with `npm run gen:icons`).
+
+## State is explicit
+
+Every piece of UI state is a machine in `src/state/` — a discriminated-union state type and a pure
+`transition(state, event)` with an exhaustive test (see `src/state/README.md`). Hooks dispatch events;
+components render by `status`. When you find booleans and refs standing in for a lifecycle (busy +
+error, a timer map, a "pending" flag), that is an implicit machine: lift it into `src/state/` first,
+then build on it. Impossible combinations must be unrepresentable, not merely unlikely.
+
+## Tests run against a fake backend in CI — and there is no such thing as a flaky test
+
+- **CI never touches a real backend.** `npm run test:e2e:fake` starts `e2e/fake/server.ts`, a
+  loopback-only Cognito + AppSync stand-in seeded from the SAME fixtures as the real seed, and runs
+  every Gherkin scenario against it with zero AWS credentials. The main CI workflow uses only this.
+- The real-backend suite (`npm run test:e2e` against your sandbox) is for development and the
+  nightly `live-e2e` workflow, which deploys an ephemeral sandbox, seeds it, tests, and tears it down.
+- **A test that fails intermittently is a bug, not noise.** It is never retried into green, skipped,
+  or tagged flaky. Find the race (ordering, a wait on the wrong signal, shared state between
+  scenarios) and fix the code or the test so it passes every time. `retries` in Playwright exist
+  only to collect a trace on the first failure; a run that needed the retry is a failed run.
+- Scenarios leave the data as they found it (every archive is undone and proven by reload), so the
+  suite is order-independent and can run on one shared account.
+
+## Quality gates (enforce them yourself — fix the code, never the gate)
+
+- **No `any`, no written `unknown`** (eslint). Model the shape.
+- **≤ 100 lines** per logic file (`check:lines`). Extract a real unit, don't compress.
+- **≥ 80 % coverage** (statements/branches/functions/lines), **CRAP ≤ 15** per function.
+- **No dead code** (knip), **no duplicate blocks** ≥ 8 lines / 70 tokens (jscpd), **Halstead
+  difficulty ≤ 20** per function.
+- **Every `.feature` maps to a CI matrix area** (`check:features`).
+- **Honest e2e:** data flows assert on rendered real seeded data; the sweep scenario restores state
+  via Undo so the suite leaves the inbox as it found it.
+- Prettier clean, build green. `npm run quality` runs all of it; husky runs it on commit.
+
+## Commands
+
+```bash
+npm run dev            # Ionic dev server on :5173
+npm run quality        # the full gate
+npm run test:coverage  # unit tests + coverage
+npm run test:e2e:fake  # Gherkin acceptance against the fake backend (what CI runs; no AWS)
+npm run test:e2e       # the same scenarios against YOUR sandbox (needs amplify_outputs.json + .env.local)
+npm run fake:server    # just the fake backend, on http://127.0.0.1:8097
+npm run fake:config    # write a fake amplify_outputs.json when none exists (CI / cold clone)
+npm run e2e-config     # pull amplify_outputs.json from YOUR sandbox
+npm run prod-config    # pull amplify_outputs.json from deployed main
+npm run ensure-editor  # create the TEST_USERNAME Cognito account in the current pool
+npm run seed           # reset the test account's demo inbox
+npm run gen:icons      # regenerate every icon from assets/logo*.svg
+```
+
+`.env.local` (gitignored) holds `TEST_USERNAME` / `TEST_PASSWORD`; CI gets them from secrets.
+
+## Definition of done
+
+1. `npm run quality` green locally.
+2. Gherkin scenarios + colocated unit tests added and passing.
+3. Backend deployed + seeded if any Amplify model changed.
+4. Conventional commit, branch pushed, PR open, CI green.
+5. PR description includes a demo artifact for any user-visible change.
+6. README updated if the feature list, how-it-works, or screenshots changed.
+
+## Decisions
+
+- **No guest surface.** Owner-scoped models only; the welcome screen is the one signed-out view.
+- **Seen = dwell, not paint.** 1.2 s at ≥60 % visible. A fast scroll past does not count.
+- **Default-keep is applied at ingest**, not inferred at render — so it is explicit, visible, undoable.
+- **Demo mailbox first.** Real provider sync (Gmail via Pub/Sub watch, Microsoft Graph webhooks,
+  IMAP IDLE) is a later slice of Lambdas writing straight to DynamoDB; the client never changes.
+  Gmail's restricted scopes need Google's CASA assessment before >100 users.
+- **Social sign-in later.** Apple/Google land via `loginWith.externalProviders`; a provider login may
+  also auto-connect that mailbox (incremental OAuth), but identity and mailbox stay separate concepts.
+- **Sequential e2e.** One seeded account, mutable state → `workers: 1`.
+- **CI = fake backend.** Deterministic, credential-free, fast; the live suite runs nightly instead.
+- **Flaky = broken.** No retries-to-green, no skips; a race is fixed at its cause.
+- **react-router 6 + Ionic 9.** The starter's current pairing; `useNavigate`/`Navigate`, no `history`.

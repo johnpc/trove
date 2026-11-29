@@ -1,0 +1,97 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+# Every job runs against the FAKE backend (e2e/fake): no AWS credentials, no
+# shared server, nothing to tear down. The real-backend suite is live-e2e.yml.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: Lint, Test, Coverage, CRAP, Dead/Dup code, Halstead & Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Setup Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: 26
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Fake amplify_outputs.json (the build only needs the shape)
+        run: npm run fake:config
+      - name: Format check
+        run: npm run format:check
+      - name: Lint
+        run: npm run lint
+      - name: File-length discipline (max 100 lines)
+        run: npm run check:lines
+      - name: Dead code (knip)
+        run: npm run check:dead
+      - name: Duplicated code (jscpd)
+        run: npm run check:dup
+      - name: Halstead difficulty (max 20)
+        run: npm run check:halstead
+      - name: Every .feature maps to an acceptance area
+        run: npm run check:features
+      - name: Unit tests with coverage (80% floor)
+        run: npm run test:coverage
+      - name: CRAP score analysis (threshold 15)
+        run: npm run crap
+      - name: Build
+        run: npm run build
+      - name: Upload coverage report
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: coverage
+          path: coverage/
+          retention-days: 7
+
+  acceptance:
+    # One job per feature area, each against its own fake backend. No AWS.
+    name: Acceptance Tests (${{ matrix.area.name }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        area:
+          - name: welcome
+            paths: .features-gen/e2e/features/welcome
+          - name: inbox
+            paths: .features-gen/e2e/features/inbox
+          - name: message
+            paths: .features-gen/e2e/features/message
+          - name: settings
+            paths: .features-gen/e2e/features/settings
+    steps:
+      - uses: actions/checkout@v7
+      - name: Setup Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: 26
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Fake amplify_outputs.json
+        run: npm run fake:config
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium
+      - name: Run acceptance tests (${{ matrix.area.name }}) against the fake backend
+        env:
+          E2E_FAKE: '1'
+        run: npx bddgen && npx playwright test ${{ matrix.area.paths }}
+      - name: Upload Playwright report
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: playwright-report-${{ matrix.area.name }}
+          path: playwright-report/
+          retention-days: 7

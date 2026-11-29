@@ -1,0 +1,72 @@
+name: Live e2e (real backend, nightly)
+
+# The fake-backend suite in ci.yml is the gate. This run proves the SAME
+# scenarios against a real, ephemeral Amplify sandbox (Cognito + AppSync +
+# DynamoDB), seeded and then deleted — so a drift between the fake and the
+# real service shows up within a day instead of in production.
+on:
+  schedule:
+    - cron: '23 9 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: live-e2e
+  cancel-in-progress: false
+
+env:
+  SANDBOX_IDENTIFIER: ci-${{ github.run_id }}
+
+jobs:
+  live:
+    name: Deploy sandbox, seed, run every scenario, tear down
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - name: Setup Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: 26
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Configure AWS "personal" profile
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+        run: |
+          mkdir -p ~/.aws
+          printf '[personal]\naws_access_key_id=%s\naws_secret_access_key=%s\n' \
+            "$AWS_ACCESS_KEY_ID" "$AWS_SECRET_ACCESS_KEY" > ~/.aws/credentials
+          printf '[profile personal]\nregion=us-west-2\n' > ~/.aws/config
+      - name: Deploy the per-run sandbox
+        run: npm run sandbox:deploy
+      - name: Generate amplify_outputs.json (sandbox)
+        run: npm run e2e-config
+      - name: Ensure the seed/e2e Cognito account exists
+        env:
+          TEST_USERNAME: ${{ secrets.TEST_USERNAME }}
+          TEST_PASSWORD: ${{ secrets.TEST_PASSWORD }}
+        run: npm run ensure-editor
+      - name: Seed the sandbox
+        env:
+          TEST_USERNAME: ${{ secrets.TEST_USERNAME }}
+          TEST_PASSWORD: ${{ secrets.TEST_PASSWORD }}
+        run: npm run seed
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium
+      - name: Run every scenario against the live sandbox
+        env:
+          TEST_USERNAME: ${{ secrets.TEST_USERNAME }}
+          TEST_PASSWORD: ${{ secrets.TEST_PASSWORD }}
+        run: npm run test:e2e
+      - name: Upload Playwright report
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: playwright-report-live
+          path: playwright-report/
+          retention-days: 7
+      - name: Delete the per-run sandbox
+        if: always()
+        run: npm run sandbox:delete

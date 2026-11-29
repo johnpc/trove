@@ -1,0 +1,65 @@
+.auth__body {
+  max-width: 420px;
+  margin: 0 auto;
+  padding: 24px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.auth__title {
+  font-size: 1.6rem;
+  margin: 8px 0 0;
+}
+.auth__subtext {
+  margin: 0 0 8px;
+}
+.auth__field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.auth__label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--tv-text-muted);
+}
+.auth__input {
+  background: var(--tv-surface);
+  border: 1px solid var(--tv-border);
+  border-radius: var(--tv-radius-sm);
+  padding: 12px;
+  font: inherit;
+  font-size: 1rem;
+  color: var(--tv-text);
+}
+.auth__cta {
+  margin-top: 8px;
+  background: var(--tv-accent);
+  color: var(--tv-accent-contrast);
+  border: none;
+  border-radius: 999px;
+  padding: 14px;
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.auth__cta:disabled {
+  opacity: 0.6;
+}
+.auth__error {
+  color: var(--tv-danger);
+  font-size: 0.85rem;
+  margin: 0;
+}
+.auth__alt {
+  text-align: center;
+  font-size: 0.9rem;
+  color: var(--tv-text-muted);
+  margin: 0;
+}
+.auth__alt-link {
+  color: var(--tv-accent-strong);
+  font-weight: 600;
+  text-decoration: none;
+}

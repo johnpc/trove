@@ -1,0 +1,64 @@
+import { fireEvent, render, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { makeMessage } from '../../test/fixtures';
+import type { InboxMessage } from '../inbox/triage';
+
+const detail = vi.hoisted(() => ({
+  message: null as InboxMessage | null,
+  status: 'ready' as 'loading' | 'error' | 'empty' | 'ready',
+  refetch: vi.fn(),
+  keep: vi.fn(),
+  archive: vi.fn(),
+}));
+vi.mock('./useMessageDetail', () => ({ useMessageDetail: () => detail }));
+
+import { MessageDetail } from './MessageDetail';
+
+const renderDetail = () =>
+  render(
+    <MemoryRouter>
+      <MessageDetail />
+    </MemoryRouter>,
+  );
+
+describe('MessageDetail', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    detail.status = 'ready';
+  });
+
+  it('shows the message and wires Keep / Archive', () => {
+    detail.message = makeMessage({ subject: 'Hello', body: 'Body text', kept: false });
+    renderDetail();
+    expect(screen.getByTestId('message-subject')).toHaveTextContent('Hello');
+    expect(screen.getByTestId('message-body')).toHaveTextContent('Body text');
+    fireEvent.click(screen.getByTestId('detail-keep'));
+    expect(detail.keep).toHaveBeenCalled();
+    fireEvent.click(screen.getByTestId('detail-archive'));
+    expect(detail.archive).toHaveBeenCalled();
+    expect(screen.getByTestId('detail-keep')).toHaveTextContent('Keep');
+  });
+
+  it('labels a kept message as Kept', () => {
+    detail.message = makeMessage({ kept: true });
+    renderDetail();
+    expect(screen.getByTestId('detail-keep')).toHaveTextContent('Kept');
+  });
+
+  it('handles loading, error, and gone states', () => {
+    detail.message = null;
+    detail.status = 'loading';
+    const { unmount } = renderDetail();
+    expect(screen.getByTestId('load-loading')).toBeInTheDocument();
+    unmount();
+    detail.status = 'error';
+    const r2 = renderDetail();
+    fireEvent.click(screen.getByTestId('load-retry'));
+    expect(detail.refetch).toHaveBeenCalled();
+    r2.unmount();
+    detail.status = 'empty';
+    renderDetail();
+    expect(screen.getByTestId('load-empty')).toHaveTextContent('This email is gone');
+  });
+});

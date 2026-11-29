@@ -1,0 +1,9 @@
+.inbox__list {
+  max-width: 48rem;
+  margin: 0 auto;
+  padding-bottom: calc(168px + env(safe-area-inset-bottom, 0px));
+}
+.inbox__list ion-list {
+  padding: 0;
+  background: transparent;
+}

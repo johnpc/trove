@@ -1,0 +1,44 @@
+.welcome__body {
+  min-height: 100%;
+  max-width: 420px;
+  margin: 0 auto;
+  padding: 15vh 24px calc(24px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+}
+.welcome__mark {
+  border-radius: 22px;
+  box-shadow: var(--tv-shadow);
+}
+.welcome__title {
+  font-size: 2.4rem;
+  margin: 12px 0 0;
+}
+.welcome__tagline {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 500;
+  color: var(--tv-accent-strong);
+}
+.welcome__pitch {
+  margin: 4px 0 24px;
+  line-height: 1.5;
+}
+.welcome__cta {
+  width: 100%;
+  background: var(--tv-accent);
+  color: var(--tv-accent-contrast);
+  border-radius: 999px;
+  padding: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.welcome__alt {
+  padding: 10px;
+  color: var(--tv-accent-strong);
+  font-weight: 600;
+  text-decoration: none;
+}

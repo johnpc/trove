@@ -1,0 +1,126 @@
+name: Android Deploy
+
+on:
+  workflow_run:
+    workflows: ['CI']
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# Only one Android deploy at a time. A second trigger (e.g. manual dispatch
+# landing alongside the auto workflow_run) queues behind the first instead of
+# racing it and publishing a duplicate APK for the same commit.
+concurrency:
+  group: android-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Build & publish Android APK
+    runs-on: ubuntu-latest
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          token: ${{ secrets.GITHUB_TOKEN }}
+          fetch-depth: 2 # need the parent commit to diff what changed
+
+      # Only rebuild + publish the APK when the change affects the native app —
+      # pure backend/docs/CI/config commits don't change it. Fail-SAFE: manual
+      # dispatch or an uncomputable diff deploys. (Mirrors ios-deploy.)
+      - name: Detect native-relevant changes
+        id: changes
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "native=true" >> "$GITHUB_OUTPUT"; echo "manual dispatch → deploy"; exit 0
+          fi
+          BASE=$(git rev-parse HEAD^ 2>/dev/null || echo "")
+          if [ -z "$BASE" ]; then
+            echo "native=true" >> "$GITHUB_OUTPUT"; echo "no parent → deploy (fail-safe)"; exit 0
+          fi
+          CHANGED=$(git diff --name-only "$BASE" HEAD)
+          echo "changed files:"; echo "$CHANGED"
+          if echo "$CHANGED" | grep -qE '^(src/|public/|android/|index\.html|vite\.config\.ts|capacitor\.config\.ts|tsconfig|package(-lock)?\.json)'; then
+            echo "native=true" >> "$GITHUB_OUTPUT"; echo "→ affects the app, deploy"
+          else
+            echo "native=false" >> "$GITHUB_OUTPUT"; echo "→ no native-relevant changes, skip"
+          fi
+
+      - uses: actions/setup-node@v6
+        if: steps.changes.outputs.native == 'true'
+        with:
+          node-version: 26
+          cache: 'npm'
+
+      - run: npm ci
+        if: steps.changes.outputs.native == 'true'
+
+      - name: Configure AWS "personal" profile
+        if: steps.changes.outputs.native == 'true'
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+        run: |
+          mkdir -p ~/.aws
+          cat > ~/.aws/credentials << EOF
+          [personal]
+          aws_access_key_id=${AWS_ACCESS_KEY_ID}
+          aws_secret_access_key=${AWS_SECRET_ACCESS_KEY}
+          EOF
+          cat > ~/.aws/config << EOF
+          [profile personal]
+          region=us-west-2
+          EOF
+
+      - name: Generate amplify_outputs.json from prod backend
+        if: steps.changes.outputs.native == 'true'
+        run: npm run prod-config
+
+      - name: Build web and sync to Capacitor Android
+        if: steps.changes.outputs.native == 'true'
+        run: |
+          npm run build
+          npx cap sync android
+
+      # Capacitor 8 compiles with sourceCompatibility VERSION_21
+      # (android/app/capacitor.build.gradle), so the build needs JDK 21 — JDK 17
+      # fails with "invalid source release: 21".
+      - name: Set up JDK 21
+        if: steps.changes.outputs.native == 'true'
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      # No release signing key is configured yet, so we publish a DEBUG APK.
+      # It is signed with the Android debug keystore and installs on any device
+      # with "install unknown apps" enabled. Wiring a release keystore +
+      # assembleRelease is tracked as follow-up.
+      - name: Build debug APK
+        if: steps.changes.outputs.native == 'true'
+        working-directory: android
+        run: ./gradlew assembleDebug
+
+      - name: Stage APK as trove.apk
+        if: steps.changes.outputs.native == 'true'
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk trove.apk
+
+      - name: Compute release tag
+        if: steps.changes.outputs.native == 'true'
+        id: tag
+        run: echo "tag=android-$(date +%Y%m%d%H%M%S)" >> "$GITHUB_OUTPUT"
+
+      - name: Publish APK to GitHub Release
+        if: steps.changes.outputs.native == 'true'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.tag.outputs.tag }}
+          name: Trove Android ${{ steps.tag.outputs.tag }}
+          files: trove.apk
+          draft: false
+          prerelease: false
+          make_latest: true

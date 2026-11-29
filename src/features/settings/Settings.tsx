@@ -1,0 +1,69 @@
+import {
+  IonContent,
+  IonHeader,
+  IonItem,
+  IonLabel,
+  IonList,
+  IonListHeader,
+  IonPage,
+  IonTitle,
+  IonToolbar,
+} from '@ionic/react';
+import { TabBar } from '../shell/TabBar';
+import { ThemePicker } from '../theme/ThemePicker';
+import { useDocumentTitle } from '../shell/useDocumentTitle';
+import { MailboxList } from './MailboxList';
+import { useSettings } from './useSettings';
+import './settings.css';
+
+/** Appearance, connected mailboxes, and the account. */
+export function Settings() {
+  const { email, mailboxes, signOut } = useSettings();
+  useDocumentTitle('Settings');
+
+  return (
+    <IonPage>
+      <IonHeader>
+        <IonToolbar>
+          <IonTitle>You</IonTitle>
+        </IonToolbar>
+      </IonHeader>
+      <IonContent>
+        <div className="settings">
+          <IonListHeader>Appearance</IonListHeader>
+          <div className="settings__block">
+            <ThemePicker />
+          </div>
+
+          <IonListHeader>Mailboxes</IonListHeader>
+          <MailboxList
+            mailboxes={mailboxes.data}
+            isLoading={mailboxes.isLoading}
+            isError={mailboxes.isError}
+            onRetry={() => void mailboxes.refetch()}
+          />
+
+          <IonListHeader>Account</IonListHeader>
+          <IonList inset>
+            <IonItem>
+              <IonLabel>
+                <p>Signed in as</p>
+                <h3 data-testid="settings-email">{email}</h3>
+              </IonLabel>
+            </IonItem>
+            <IonItem
+              button
+              detail={false}
+              onClick={() => void signOut()}
+              data-testid="settings-signout"
+            >
+              <IonLabel color="danger">Sign out</IonLabel>
+            </IonItem>
+          </IonList>
+          <p className="tv-muted settings__version">Trove v0.0.1</p>
+        </div>
+        <TabBar active="You" />
+      </IonContent>
+    </IonPage>
+  );
+}

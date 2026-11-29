@@ -1,0 +1,45 @@
+/** Pure list helpers for the inbox. The per-message lifecycle itself lives in
+ * `src/state/message.ts`; these only sort, filter, and label lists of it. */
+import type { MessageRecord } from '../../lib/dataClient';
+import { isSwept, messageStatus } from '../../state/message';
+
+export type InboxMessage = MessageRecord;
+
+/** What one swipe archives: every read-and-unkept message. */
+export const sweepTargets = (list: InboxMessage[]): InboxMessage[] => list.filter(isSwept);
+
+/** The trove: everything explicitly kept. */
+export const keptOnly = (list: InboxMessage[]): InboxMessage[] =>
+  list.filter((m) => messageStatus(m) === 'kept');
+
+/** Newest first. */
+export const sortByReceived = (list: InboxMessage[]): InboxMessage[] =>
+  [...list].sort((a, b) => b.receivedAt.localeCompare(a.receivedAt));
+
+export const withoutIds = (list: InboxMessage[], ids: Set<string>): InboxMessage[] =>
+  list.filter((m) => !ids.has(m.id));
+
+/** Toast copy after a sweep or single archive. */
+export const archivedLabel = (count: number): string =>
+  count === 1 ? 'Archived 1 email' : `Archived ${count} emails`;
+
+/** Label on the sweep handle's track. */
+export const sweepLabel = (count: number): string => {
+  if (count === 0) return 'Nothing read yet';
+  return count === 1 ? 'Swipe to archive 1 read email' : `Swipe to archive ${count} read emails`;
+};
+
+const sameDay = (a: Date, b: Date) =>
+  a.getFullYear() === b.getFullYear() &&
+  a.getMonth() === b.getMonth() &&
+  a.getDate() === b.getDate();
+
+/** Short, inbox-row-friendly timestamp: time of day for today, else "Nov 28". */
+export function formatReceived(iso: string, now: Date = new Date()): string {
+  const d = new Date(iso);
+  if (sameDay(d, now))
+    return d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+  return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+}
+
+export const initialOf = (name: string): string => name.trim().charAt(0).toUpperCase() || '?';

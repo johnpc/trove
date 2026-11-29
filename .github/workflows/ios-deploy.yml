@@ -1,0 +1,302 @@
+name: iOS Deploy
+
+on:
+  workflow_run:
+    workflows: ['CI']
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# Only one deploy at a time. A second trigger (e.g. manual dispatch landing
+# alongside the auto workflow_run) queues behind the first instead of racing
+# it and uploading a duplicate build for the same commit.
+concurrency:
+  group: ios-deploy
+  cancel-in-progress: false
+
+env:
+  SCHEME: App
+  # Capacitor 8 uses Swift Package Manager — there is no .xcworkspace / Podfile.
+  XCODEPROJ: ios/App/App.xcodeproj
+  BUNDLE_ID: com.johncorser.trove
+
+jobs:
+  deploy:
+    name: Deploy to App Store Connect
+    # Must be the macOS 26 image: Apple now requires apps built with the iOS 26
+    # SDK (Xcode 26), which only ships on macos-26. (macos-latest is still on
+    # Xcode/iOS 18.5 → "SDK version issue" rejection.) We use the STANDARD
+    # macos-26, not the -xlarge paid large runner that stopped allocating.
+    runs-on: [self-hosted, mac-mini]
+    timeout-minutes: 60
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          token: ${{ secrets.GITHUB_TOKEN }}
+          fetch-depth: 2 # need the parent commit to diff what changed
+
+      # Only re-archive + upload to the App Store when the change actually affects
+      # the native app. Pure backend (amplify/**), docs, CI, or hosting-config
+      # commits don't change the iOS binary, so re-uploading them just burns build
+      # minutes and Apple's daily upload limit. Fail-SAFE: a manual dispatch, or
+      # any diff we can't compute, deploys. Paths that DO affect the app: the web
+      # source/build inputs (src, index.html, vite/capacitor/tsconfig, package
+      # manifest, public assets) and the native project (ios/**).
+      - name: Detect native-relevant changes
+        id: changes
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "native=true" >> "$GITHUB_OUTPUT"; echo "manual dispatch → deploy"; exit 0
+          fi
+          BASE=$(git rev-parse HEAD^ 2>/dev/null || echo "")
+          if [ -z "$BASE" ]; then
+            echo "native=true" >> "$GITHUB_OUTPUT"; echo "no parent → deploy (fail-safe)"; exit 0
+          fi
+          CHANGED=$(git diff --name-only "$BASE" HEAD)
+          echo "changed files:"; echo "$CHANGED"
+          if echo "$CHANGED" | grep -qE '^(src/|public/|ios/|index\.html|vite\.config\.ts|capacitor\.config\.ts|tsconfig|package(-lock)?\.json)'; then
+            echo "native=true" >> "$GITHUB_OUTPUT"; echo "→ affects the app, deploy"
+          else
+            echo "native=false" >> "$GITHUB_OUTPUT"; echo "→ no native-relevant changes, skip"
+          fi
+
+      - uses: actions/setup-node@v6
+        if: steps.changes.outputs.native == 'true'
+        with:
+          node-version: 26
+          # No setup-node cache on the self-hosted Mac mini: ~/.npm persists there, and saving it was a ~1.8 GB upload per run.
+          package-manager-cache: false
+
+      - run: npm ci
+        if: steps.changes.outputs.native == 'true'
+
+      - name: Configure AWS "personal" profile
+        if: steps.changes.outputs.native == 'true'
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+        run: |
+          mkdir -p ~/.aws
+          cat > ~/.aws/credentials << EOF
+          [personal]
+          aws_access_key_id=${AWS_ACCESS_KEY_ID}
+          aws_secret_access_key=${AWS_SECRET_ACCESS_KEY}
+          EOF
+          cat > ~/.aws/config << EOF
+          [profile personal]
+          region=us-west-2
+          EOF
+
+      - name: Generate amplify_outputs.json from prod backend
+        if: steps.changes.outputs.native == 'true'
+        run: npm run prod-config
+
+      - name: Build web and sync to Capacitor iOS
+        if: steps.changes.outputs.native == 'true'
+        run: |
+          npm run build
+          npx cap sync ios
+
+      - name: Launch smoke (the built app must start in a simulator)
+        # A build made with the iOS 27 SDK and no UIScene manifest archives, uploads
+        # and passes every browser test, then dies on its first frame. Start the real
+        # binary in a fresh simulator before spending a signed archive on it.
+        run: SMOKE_WEB_BUILD=0 bash scripts/ios-launch-smoke.sh
+
+      - name: Keep the launch-smoke evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-launch-smoke
+          path: |
+            ios-smoke-output/launch.png
+            ios-smoke-output/app.stdout
+            ios-smoke-output/xcodebuild.log
+          if-no-files-found: ignore
+
+      - name: Write App Store Connect API key
+        if: steps.changes.outputs.native == 'true'
+        run: |
+          mkdir -p ~/private_keys
+          echo "${{ secrets.ASC_KEY_CONTENT }}" > ~/private_keys/AuthKey_${{ secrets.ASC_KEY_ID }}.p8
+
+      - name: Increment build number
+        if: steps.changes.outputs.native == 'true'
+        working-directory: ios/App
+        run: |
+          BUILD_NUM=$(date +%Y%m%d%H%M%S)
+          agvtool new-version -all $BUILD_NUM
+          echo "Set build number to $BUILD_NUM"
+          # Export so the external-beta step can find this exact build by its
+          # CFBundleVersion (unchanged even if MARKETING_VERSION is bumped on conflict).
+          echo "BUILD_NUM=$BUILD_NUM" >> "$GITHUB_ENV"
+
+      - name: Prepare CI signing (manual, CI keychain)
+        if: steps.changes.outputs.native == 'true'
+        env:
+          CI_KEYCHAIN_PASSWORD: ${{ secrets.CI_KEYCHAIN_PASSWORD }}
+        run: |
+          # Runner jobs run in the system launchd context, where Xcode's automatic
+          # signing can't see or write a keychain. Sign manually with the CI
+          # keychain's Apple Distribution identity (see ~/ci-signing/ios_manual_signing.py).
+          security unlock-keychain -p "$CI_KEYCHAIN_PASSWORD" "$HOME/Library/Keychains/ci-signing.keychain-db"
+          python3 ~/ci-signing/ios_manual_signing.py apply "$XCODEPROJ" --export-options /tmp/ExportOptions.plist
+
+      - name: Archive and upload (auto-bump version on conflict)
+        if: steps.changes.outputs.native == 'true'
+        run: |
+
+          archive_and_upload() {
+            xcodebuild archive \
+              -project "$XCODEPROJ" \
+              -scheme "$SCHEME" \
+              -destination "generic/platform=iOS" \
+              -archivePath ~/Desktop/Trove.xcarchive \
+              -quiet
+
+            xcodebuild -exportArchive \
+              -archivePath ~/Desktop/Trove.xcarchive \
+              -exportOptionsPlist /tmp/ExportOptions.plist \
+              -exportPath ~/Desktop/export \
+              -allowProvisioningUpdates \
+              -authenticationKeyPath ~/private_keys/AuthKey_${{ secrets.ASC_KEY_ID }}.p8 \
+              -authenticationKeyID ${{ secrets.ASC_KEY_ID }} \
+              -authenticationKeyIssuerID ${{ secrets.ASC_ISSUER_ID }} 2>&1
+          }
+
+          OUTPUT=$(archive_and_upload) && echo "$OUTPUT" && exit 0
+
+          if echo "$OUTPUT" | grep -qi "version.*already exists\|already been uploaded\|redundant binary\|train.*closed\|higher version"; then
+            echo "⚠️ Version conflict, bumping patch version..."
+            python3 ~/ci-signing/ios_manual_signing.py revert "$XCODEPROJ"
+            CURRENT=$(grep -m 1 'MARKETING_VERSION' "$XCODEPROJ/project.pbxproj" | sed 's/.*= *\(.*\);/\1/')
+            MAJOR=$(echo "$CURRENT" | cut -d. -f1)
+            MINOR=$(echo "$CURRENT" | cut -d. -f2)
+            PATCH=$(echo "$CURRENT" | cut -d. -f3)
+            NEW_VERSION="${MAJOR}.${MINOR}.$((PATCH + 1))"
+            sed -i '' "s/MARKETING_VERSION = ${CURRENT}/MARKETING_VERSION = ${NEW_VERSION}/g" "$XCODEPROJ/project.pbxproj"
+            echo "Bumped $CURRENT → $NEW_VERSION"
+
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git add "$XCODEPROJ/project.pbxproj"
+            git commit -m "chore(ios): bump version to $NEW_VERSION [skip ci]"
+            git push origin main
+            python3 ~/ci-signing/ios_manual_signing.py apply "$XCODEPROJ" --export-options /tmp/ExportOptions.plist
+
+            rm -rf ~/Desktop/Trove.xcarchive ~/Desktop/export
+            archive_and_upload
+          else
+            echo "$OUTPUT"
+            exit 1
+          fi
+
+      - name: Distribute to external beta testers
+        if: steps.changes.outputs.native == 'true'
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          BUNDLE_ID: ${{ env.BUNDLE_ID }}
+        run: |
+          python3 - << 'EOF'
+          import json, time, os, subprocess, tempfile, base64, urllib.request, urllib.error, ssl
+          ctx = ssl.create_default_context()
+
+          key_id = os.environ["ASC_KEY_ID"]
+          issuer_id = os.environ["ASC_ISSUER_ID"]
+          bundle_id = os.environ["BUNDLE_ID"]
+          build_num = os.environ["BUILD_NUM"]
+          key_path = os.path.expanduser(f"~/private_keys/AuthKey_{key_id}.p8")
+          BASE = "https://api.appstoreconnect.apple.com/v1"
+
+          def b64url(data):
+              return base64.urlsafe_b64encode(data).rstrip(b"=").decode()
+
+          def token():
+              header = b64url(json.dumps({"alg":"ES256","kid":key_id,"typ":"JWT"}).encode())
+              now = int(time.time())
+              payload = b64url(json.dumps({"iss":issuer_id,"iat":now,"exp":now+1200,"aud":"appstoreconnect-v1"}).encode())
+              signing_input = f"{header}.{payload}".encode()
+              with tempfile.NamedTemporaryFile(suffix=".bin", delete=False) as tf:
+                  tf.write(signing_input); tf.flush()
+                  der = subprocess.run(["openssl","dgst","-sha256","-sign",key_path,tf.name],
+                                       capture_output=True).stdout
+              def parse_der_int(data, offset):
+                  assert data[offset] == 0x02
+                  length = data[offset+1]
+                  value = data[offset+2:offset+2+length]
+                  while len(value) > 32 and value[0] == 0:
+                      value = value[1:]
+                  value = b'\x00' * (32 - len(value)) + value
+                  return value, offset + 2 + length
+              assert der[0] == 0x30
+              r, off = parse_der_int(der, 2)
+              s, _ = parse_der_int(der, off)
+              return f"{header}.{payload}.{b64url(r + s)}"
+
+          def api(path, method="GET", body=None):
+              data = json.dumps(body).encode() if body is not None else None
+              req = urllib.request.Request(f"{BASE}{path}", data=data, method=method,
+                  headers={"Authorization": f"Bearer {token()}", "Content-Type": "application/json"})
+              try:
+                  resp = urllib.request.urlopen(req, context=ctx)
+                  raw = resp.read()
+                  return json.loads(raw) if raw else {}
+              except urllib.error.HTTPError as e:
+                  print(f"  HTTP {e.code} on {method} {path}: {e.read().decode()}")
+                  raise
+
+          # 1) Resolve the app by bundle id.
+          apps = api(f"/apps?filter[bundleId]={bundle_id}").get("data", [])
+          if not apps:
+              raise SystemExit(f"No app found for bundle id {bundle_id}")
+          app_id = apps[0]["id"]
+
+          # 2) Find OUR build (match this run's CFBundleVersion) and wait for processing.
+          build = None
+          for _ in range(40):  # ~20 min max
+              builds = api(f"/builds?filter[app]={app_id}&filter[version]={build_num}"
+                           "&limit=1&include=preReleaseVersion").get("data", [])
+              if builds:
+                  state = builds[0]["attributes"].get("processingState")
+                  print(f"  build {build_num}: {state}")
+                  if state == "VALID":
+                      build = builds[0]; break
+                  if state in ("INVALID", "FAILED"):
+                      raise SystemExit(f"Build processing {state}")
+              else:
+                  print(f"  build {build_num}: not visible yet")
+              time.sleep(30)
+          if not build:
+              raise SystemExit("Timed out waiting for build to finish processing")
+          build_id = build["id"]
+
+          # 3) Discover external beta groups (isInternalGroup == False).
+          groups = [g for g in api(f"/betaGroups?filter[app]={app_id}&limit=200").get("data", [])
+                    if not g["attributes"].get("isInternalGroup", False)]
+          if not groups:
+              # External beta is OPTIONAL — the build is already uploaded and
+              # available to internal testers. Skip cleanly (success) when no
+              # external group exists rather than failing the deploy.
+              print("No external beta group — skipping external distribution. "
+                    "Build is uploaded and available to internal testers.")
+              raise SystemExit(0)
+
+          # 4) Attach the build to each external group. ASC auto-submits for Beta App
+          #    Review on first external assignment.
+          for g in groups:
+              name = g["attributes"].get("name", g["id"])
+              api(f"/betaGroups/{g['id']}/relationships/builds", method="POST",
+                  body={"data": [{"type": "builds", "id": build_id}]})
+              print(f"  attached build {build_num} to external group '{name}'")
+          print(f"Done: distributed build {build_num} to {len(groups)} external group(s).")
+          EOF
+
+      - name: Revert CI signing
+        if: always()
+        run: python3 ~/ci-signing/ios_manual_signing.py revert "$XCODEPROJ"

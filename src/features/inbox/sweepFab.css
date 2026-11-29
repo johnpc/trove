@@ -1,0 +1,76 @@
+/* Multiswipe handle: a track with a draggable round handle. Tokens only. */
+.sweep {
+  position: fixed;
+  left: 50%;
+  bottom: calc(72px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  width: min(92vw, 420px);
+  z-index: 20;
+}
+.sweep__track {
+  position: relative;
+  height: 64px;
+  border-radius: 999px;
+  background: var(--tv-surface);
+  border: 1px solid var(--tv-border);
+  box-shadow: var(--tv-shadow-hover);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background-image: linear-gradient(90deg, var(--tv-archive), var(--tv-archive));
+  background-repeat: no-repeat;
+  background-size: calc(var(--sweep-progress, 0) * 100%) 100%;
+}
+.sweep__label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--tv-text-muted);
+  padding-left: 48px;
+  opacity: calc(1 - var(--sweep-progress, 0));
+  user-select: none;
+}
+.sweep__handle {
+  position: absolute;
+  left: 4px;
+  top: 3px;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: none;
+  background: var(--tv-accent);
+  color: var(--tv-accent-contrast);
+  font-size: 1.4rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: grab;
+  touch-action: none;
+  box-shadow: var(--tv-shadow);
+}
+.sweep__handle:active {
+  cursor: grabbing;
+}
+.sweep__count {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--tv-surface);
+  color: var(--tv-accent-strong);
+  border: 2px solid var(--tv-accent);
+  font-size: 0.75rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.sweep--idle .sweep__handle {
+  background: var(--tv-border);
+  color: var(--tv-text-muted);
+  cursor: default;
+  box-shadow: none;
+}

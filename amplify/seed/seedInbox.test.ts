@@ -1,0 +1,89 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+
+const mocks = vi.hoisted(() => ({
+  mailboxCreate: vi.fn(),
+  senderCreate: vi.fn(),
+  messageCreate: vi.fn(),
+  clearOneModel: vi.fn(),
+}));
+vi.mock('./seedClient', () => ({
+  USER: { authMode: 'userPool' },
+  clearOneModel: mocks.clearOneModel,
+  client: {
+    models: {
+      Mailbox: { create: mocks.mailboxCreate, tag: 'mailbox' },
+      KnownSender: { create: mocks.senderCreate, tag: 'sender' },
+      Message: { create: mocks.messageCreate, tag: 'message' },
+    },
+  },
+}));
+
+import { clearAll, defaultKept, seedInbox, seedMailboxes, seedMessages } from './seedInbox';
+import { MESSAGES } from './fixtures/messages';
+import { MAILBOXES } from './fixtures/mailboxes';
+import { KNOWN_SENDERS } from './fixtures/knownSenders';
+
+describe('seedInbox', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mocks.mailboxCreate.mockImplementation(async (input: { displayName: string }) => ({
+      data: { id: `mb-${input.displayName.toLowerCase()}` },
+    }));
+    mocks.senderCreate.mockResolvedValue({ data: { id: 's' } });
+    mocks.messageCreate.mockResolvedValue({ data: { id: 'm' } });
+    mocks.clearOneModel.mockResolvedValue(0);
+  });
+
+  it('clears children before parents', async () => {
+    await clearAll();
+    const order = mocks.clearOneModel.mock.calls.map((c) => c[0].tag);
+    expect(order).toEqual(['message', 'sender', 'mailbox']);
+  });
+
+  it('defaultKept is true only for known senders (case-insensitive)', () => {
+    const known = new Set(['priya@acme-widgets.demo']);
+    const [priya, mom] = [MESSAGES[0], MESSAGES[1]];
+    expect(defaultKept(priya, known)).toBe(true);
+    expect(defaultKept(mom, known)).toBe(false);
+    expect(defaultKept({ ...priya, fromAddress: 'PRIYA@acme-widgets.demo' }, known)).toBe(true);
+  });
+
+  it('seedMailboxes maps fixture keys to created ids', async () => {
+    const ids = await seedMailboxes();
+    expect(ids.get('personal')).toBe('mb-personal');
+    expect(ids.get('work')).toBe('mb-work');
+    expect(mocks.mailboxCreate).toHaveBeenCalledTimes(MAILBOXES.length);
+  });
+
+  it('seedMailboxes throws when a create fails', async () => {
+    mocks.mailboxCreate.mockResolvedValue({ data: null, errors: [{ message: 'denied' }] });
+    await expect(seedMailboxes()).rejects.toThrow(/denied/);
+  });
+
+  it('seedMessages writes every fixture with kept defaulted from known senders', async () => {
+    const ids = new Map([
+      ['personal', 'p'],
+      ['work', 'w'],
+    ]);
+    const known = new Set(KNOWN_SENDERS.map((s) => s.address));
+    const n = await seedMessages(ids, known);
+    expect(n).toBe(MESSAGES.length);
+    const kept = mocks.messageCreate.mock.calls.filter((c) => c[0].kept).length;
+    expect(kept).toBe(MESSAGES.filter((m) => known.has(m.fromAddress)).length);
+    expect(mocks.messageCreate.mock.calls[0][0]).not.toHaveProperty('mailbox');
+    expect(mocks.messageCreate.mock.calls[0][0].mailboxId).toBe('w');
+  });
+
+  it('seedMessages rejects an unknown mailbox key', async () => {
+    await expect(seedMessages(new Map(), new Set())).rejects.toThrow(/Unknown mailbox/);
+  });
+
+  it('seedInbox runs the three phases', async () => {
+    const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+    await seedInbox();
+    expect(mocks.senderCreate).toHaveBeenCalledTimes(KNOWN_SENDERS.length);
+    expect(mocks.messageCreate).toHaveBeenCalledTimes(MESSAGES.length);
+    expect(log).toHaveBeenCalledWith(expect.stringMatching(/Seeded 2 mailboxes/));
+    log.mockRestore();
+  });
+});

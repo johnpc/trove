@@ -1,0 +1,51 @@
+import { useEffect, useReducer } from 'react';
+import { initialToast, toastTransition } from '../../state/toast';
+import { onToast } from './toastBus';
+import './Toast.css';
+
+/** A single transient toast, bottom-center, above the sweep bar. Driven by the
+ * toast machine: SHOW from the bus (arming an EXPIRE timer), DISMISS from the
+ * close button, and the action runs then dismisses. role=alert for AT. */
+export function Toast() {
+  const [state, dispatch] = useReducer(toastTransition, initialToast);
+
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout>;
+    const off = onToast((toast) => {
+      dispatch({ type: 'SHOW', toast });
+      clearTimeout(timer);
+      timer = setTimeout(() => dispatch({ type: 'EXPIRE' }), toast.durationMs);
+    });
+    return () => {
+      off();
+      clearTimeout(timer);
+    };
+  }, []);
+
+  if (state.status === 'hidden') return null;
+  const { toast } = state;
+  return (
+    <div className="tv-toast" role="alert" data-testid="app-toast">
+      <span className="tv-toast__msg">{toast.message}</span>
+      {toast.action && (
+        <button
+          className="tv-toast__action"
+          data-testid="app-toast-action"
+          onClick={() => {
+            toast.action?.run();
+            dispatch({ type: 'DISMISS' });
+          }}
+        >
+          {toast.action.label}
+        </button>
+      )}
+      <button
+        className="tv-toast__close"
+        aria-label="Dismiss"
+        onClick={() => dispatch({ type: 'DISMISS' })}
+      >
+        ×
+      </button>
+    </div>
+  );
+}

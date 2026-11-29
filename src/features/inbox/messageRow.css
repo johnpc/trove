@@ -1,0 +1,88 @@
+.row__item {
+  --padding-start: 12px;
+  --inner-padding-end: 4px;
+  --background: var(--tv-surface);
+  --border-color: var(--tv-border);
+  transition: opacity 180ms ease;
+}
+.row--read .row__item {
+  --background: var(--tv-surface-read);
+  opacity: var(--tv-seen-opacity);
+}
+/* Fresh mail carries a slim cyan bar on the left, like a bookmark ribbon. */
+.row--fresh .row__item {
+  --border-width: 0 0 1px 4px;
+  --border-style: solid;
+  box-shadow: inset 4px 0 0 var(--tv-unread);
+}
+.row__avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  margin-right: 12px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  background: var(--tv-accent-soft);
+  color: var(--tv-accent-strong);
+}
+.row--kept .row__avatar {
+  background: var(--tv-keep-soft);
+  color: var(--tv-keep);
+}
+.row__label {
+  margin: 10px 0;
+}
+.row__top {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  align-items: baseline;
+}
+.row__from {
+  font-weight: 600;
+  color: var(--tv-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.row__time {
+  font-size: 0.78rem;
+  flex-shrink: 0;
+}
+.row__subject {
+  margin: 2px 0 0;
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--tv-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.row__snippet {
+  margin: 2px 0 0;
+  font-size: 0.85rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.row__badge {
+  display: inline-block;
+  margin-top: 6px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--tv-keep-text);
+}
+.row__keep {
+  background: none;
+  border: none;
+  padding: 10px;
+  font-size: 1.3rem;
+  color: var(--tv-text-muted);
+  cursor: pointer;
+}
+.row__keep--on {
+  color: var(--tv-keep-text);
+}

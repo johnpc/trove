@@ -1,0 +1,43 @@
+/* App-level transient toast, bottom-center above the sweep bar. Tokens only. */
+.tv-toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: min(92vw, 460px);
+  padding: 10px 12px 10px 16px;
+  background: var(--tv-surface);
+  color: var(--tv-text);
+  border: 1px solid var(--tv-border);
+  border-radius: var(--tv-radius-sm);
+  box-shadow: var(--tv-shadow-hover);
+  font-size: 14px;
+}
+.tv-toast__msg {
+  flex: 1;
+  min-width: 0;
+}
+.tv-toast__action {
+  flex-shrink: 0;
+  background: none;
+  border: none;
+  color: var(--tv-accent-strong);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 2px 4px;
+}
+.tv-toast__close {
+  flex-shrink: 0;
+  background: none;
+  border: none;
+  color: var(--tv-text-muted);
+  cursor: pointer;
+  font-size: 18px;
+  line-height: 1;
+  padding: 0 2px;
+}

@@ -1,0 +1,11 @@
+{
+  "entry": ["amplify/backend.ts", "e2e/**/*.steps.ts", "scripts/*.mjs"],
+  "project": [
+    "src/**/*.{ts,tsx}",
+    "amplify/**/*.ts",
+    "e2e/**/*.ts",
+    "scripts/*.mjs",
+    "e2e/**/*.mjs"
+  ],
+  "ignoreDependencies": ["@aws-amplify/backend-cli"]
+}

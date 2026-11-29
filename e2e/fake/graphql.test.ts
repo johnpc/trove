@@ -1,0 +1,90 @@
+import { describe, it, expect } from 'vitest';
+import { handleGraphql } from './graphql';
+import { obj, type JsonValue } from './json';
+import { createStore } from './store';
+
+const items = (data: JsonValue | null | undefined, field: string): JsonValue[] => {
+  const v = obj(obj(data ?? {})[field]).items;
+  return Array.isArray(v) ? v : [];
+};
+
+describe('fake graphql', () => {
+  it('lists the owner rows, honouring the archivedAt attributeExists filter', () => {
+    const store = createStore('me');
+    const all = handleGraphql(
+      'query listMessages($filter: X) { listMessages { items { id } } }',
+      {},
+      'me',
+      store,
+    );
+    expect(items(all.data, 'listMessages')).toHaveLength(14);
+    const other = handleGraphql(
+      'query listMessages { listMessages { items { id } } }',
+      {},
+      'someone-else',
+      store,
+    );
+    expect(items(other.data, 'listMessages')).toHaveLength(0);
+    const mailboxes = handleGraphql(
+      'query listMailboxes { listMailboxes { items { id } } }',
+      {},
+      'me',
+      store,
+    );
+    expect(items(mailboxes.data, 'listMailboxes')).toHaveLength(2);
+  });
+
+  it('updates a row (null removes), then the filter excludes it; get returns it', () => {
+    const store = createStore('me');
+    const id = store.Message[0].id;
+    const archived = handleGraphql(
+      'mutation updateMessage($input: X) { updateMessage(input: $input) { id } }',
+      { input: { id, archivedAt: '2026-11-29T00:00:00Z' } },
+      'me',
+      store,
+    );
+    expect(obj(obj(archived.data ?? {}).updateMessage).archivedAt).toBe('2026-11-29T00:00:00Z');
+    const live = handleGraphql(
+      'query listMessages { listMessages { items { id } } }',
+      { filter: { archivedAt: { attributeExists: false } } },
+      'me',
+      store,
+    );
+    expect(items(live.data, 'listMessages')).toHaveLength(13);
+    handleGraphql(
+      'mutation updateMessage { updateMessage }',
+      { input: { id, archivedAt: null } },
+      'me',
+      store,
+    );
+    const back = handleGraphql(
+      'query listMessages { listMessages { items { id } } }',
+      { filter: { archivedAt: { attributeExists: false } } },
+      'me',
+      store,
+    );
+    expect(items(back.data, 'listMessages')).toHaveLength(14);
+    const got = handleGraphql(
+      'query getMessage($id: ID!) { getMessage(id: $id) { id } }',
+      { id },
+      'me',
+      store,
+    );
+    expect(obj(obj(got.data ?? {}).getMessage).id).toBe(id);
+  });
+
+  it('reports unknown operations and missing rows', () => {
+    const store = createStore('me');
+    expect(handleGraphql('query nope { nope }', {}, 'me', store).errors?.[0]?.message).toMatch(
+      /Unsupported/,
+    );
+    expect(
+      handleGraphql('mutation updateMessage { x }', { input: { id: 'missing' } }, 'me', store)
+        .errors?.[0]?.message,
+    ).toBe('Not found');
+    expect(
+      obj(handleGraphql('query getMessage { x }', { id: 'missing' }, 'me', store).data ?? {})
+        .getMessage,
+    ).toBeNull();
+  });
+});

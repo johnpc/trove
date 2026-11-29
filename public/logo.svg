@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <!-- Trove mark: a smiling envelope on brand purple. -->
+  <rect width="1024" height="1024" rx="224" fill="#9066b5"/>
+  <rect x="212" y="312" width="600" height="400" rx="64" fill="#ffffff"/>
+  <g fill="none" stroke="#9066b5" stroke-width="46" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 238 342 L 436 512"/>
+    <path d="M 786 342 L 588 512"/>
+    <path d="M 410 556 Q 512 650 614 556"/>
+  </g>
+</svg>
