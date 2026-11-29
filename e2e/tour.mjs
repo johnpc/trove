@@ -44,19 +44,15 @@ for (const [name, device] of Object.entries(VIEWPORTS)) {
   await shot('signin-filled');
   await page.getByRole('button', { name: 'Sign in' }).click();
   await page.waitForURL(/\/inbox$/);
-  await page.getByTestId('message-row').first().waitFor();
+  await vis().getByTestId('message-row').first().waitFor();
   await shot('inbox-fresh');
-  await page.waitForFunction(
-    () => Number(document.querySelector('[data-testid=sweep-count]')?.textContent) >= 1,
-    null,
-    { timeout: 15000 },
-  );
+  await vis().getByTestId('sweep-count').waitFor({ timeout: 15000 });
   await page.waitForTimeout(400);
   await shot('inbox-read-dimmed');
 
   // Mid-swipe: hold the handle halfway so the green progress + label fade are visible.
-  const h = await page.getByTestId('sweep-handle').boundingBox();
-  const t = await page.getByTestId('sweep-fab').boundingBox();
+  const h = await vis().getByTestId('sweep-handle').boundingBox();
+  const t = await vis().getByTestId('sweep-fab').boundingBox();
   const [x, y] = [h.x + h.width / 2, h.y + h.height / 2];
   await page.mouse.move(x, y);
   await page.mouse.down();
@@ -73,7 +69,7 @@ for (const [name, device] of Object.entries(VIEWPORTS)) {
   // ion-item only follows routerLink once hydrated; never click a row before that.
   await vis().locator('ion-item.hydrated').first().waitFor();
   await vis().getByTestId('row-subject').getByText('Thanksgiving photos').first().click();
-  await page.getByTestId('message-detail').waitFor();
+  await vis().getByTestId('message-detail').waitFor();
   await shot('message-detail');
   await page.goBack();
   await vis().getByTestId('tab-kept').click();
@@ -91,8 +87,7 @@ for (const [name, device] of Object.entries(VIEWPORTS)) {
   await page.waitForURL(/\/inbox$/);
   await page.waitForTimeout(400);
   await shot('inbox-dark');
-  await vis().getByTestId('tab-you').click();
-  await vis().getByTestId('theme-system').click();
+  // Each viewport gets a fresh browser context, so the theme choice does not leak.
   await ctx.close();
   console.log(`${name}: ${n} screenshots + video in ${dir}`);
 }
