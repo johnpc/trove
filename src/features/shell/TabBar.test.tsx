@@ -10,9 +10,11 @@ describe('TabBar', () => {
         <TabBar active="Trove" />
       </MemoryRouter>,
     );
-    expect(screen.getByTestId('tab-mail')).toHaveAttribute('href', '/inbox');
-    expect(screen.getByTestId('tab-kept')).toHaveAttribute('href', '/kept');
-    expect(screen.getByTestId('tab-you')).toHaveAttribute('href', '/settings');
+    const target = (id: string) =>
+      (screen.getByTestId(id) as HTMLElement & { routerLink?: string }).routerLink;
+    expect(target('tab-mail')).toBe('/inbox');
+    expect(target('tab-kept')).toBe('/kept');
+    expect(target('tab-you')).toBe('/settings');
     expect(screen.getByTestId('tab-kept')).toHaveAttribute('aria-current', 'page');
     expect(screen.getByTestId('tab-mail')).not.toHaveAttribute('aria-current');
   });
