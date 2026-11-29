@@ -11,8 +11,6 @@
 }
 /* Fresh mail carries a slim cyan bar on the left, like a bookmark ribbon. */
 .row--fresh .row__item {
-  --border-width: 0 0 1px 4px;
-  --border-style: solid;
   box-shadow: inset 4px 0 0 var(--tv-unread);
 }
 .row__avatar {

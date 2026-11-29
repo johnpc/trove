@@ -2,6 +2,7 @@ import { IonIcon } from '@ionic/react';
 import { archiveOutline } from 'ionicons/icons';
 import type { CSSProperties } from 'react';
 import { sweepLabel } from './triage';
+import { useOwnGesture } from './useOwnGesture';
 import { useSweepDrag } from './useSweepDrag';
 import './sweepFab.css';
 
@@ -10,6 +11,7 @@ import './sweepFab.css';
 export function SweepFab({ count, onSweep }: { count: number; onSweep: () => void }) {
   const disabled = count === 0;
   const { trackRef, dx, progress, handlers } = useSweepDrag(onSweep, disabled);
+  const ownGesture = useOwnGesture();
   const style = { '--sweep-progress': progress } as CSSProperties;
 
   return (
@@ -19,6 +21,7 @@ export function SweepFab({ count, onSweep }: { count: number; onSweep: () => voi
           {sweepLabel(count)}
         </span>
         <button
+          ref={ownGesture}
           type="button"
           className="sweep__handle"
           style={{ transform: `translateX(${dx}px)` }}

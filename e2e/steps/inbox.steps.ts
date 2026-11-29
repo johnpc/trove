@@ -59,6 +59,9 @@ When('I swipe the sweep handle across its track', async ({ page }) => {
   await page.mouse.down();
   await page.mouse.move(x + t.width, y, { steps: 12 });
   await page.mouse.up();
+  // The drag starts near the left edge, where iOS swipe-back also listens: the
+  // page itself must not have slid. (Found by screenshot review on Nov 29.)
+  await expect(visible(page)).toHaveCSS('transform', 'none');
 });
 
 Then('an undo toast says {string}', async ({ page }, text) => {

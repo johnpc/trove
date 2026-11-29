@@ -12,7 +12,11 @@ const pointer = (clientX: number) => {
   const currentTarget = Object.assign(document.createElement('button'), {
     setPointerCapture: vi.fn(),
   });
-  const partial: Partial<PointerEvent<HTMLElement>> = { clientX, pointerId: 1, currentTarget };
+  const partial: Partial<PointerEvent<HTMLElement>> = {
+    clientX,
+    pointerId: 1,
+    currentTarget,
+  };
   return partial as PointerEvent<HTMLElement>;
 };
 const key = (k: string) =>

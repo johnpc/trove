@@ -68,27 +68,27 @@ for (const [name, device] of Object.entries(VIEWPORTS)) {
   await page.waitForTimeout(600);
   await shot('after-undo');
 
-  await page.getByTestId('row-subject').getByText('Thanksgiving photos').first().click();
+  await vis().getByTestId('row-subject').getByText('Thanksgiving photos').first().click();
   await page.getByTestId('message-detail').waitFor();
   await shot('message-detail');
   await page.goBack();
-  await page.getByTestId('tab-kept').click();
+  await vis().getByTestId('tab-kept').click();
   await page.waitForURL(/\/kept$/);
   await page.waitForTimeout(400);
   await shot('trove-tab');
-  await page.getByTestId('tab-you').click();
+  await vis().getByTestId('tab-you').click();
   await page.waitForURL(/\/settings$/);
-  await page.getByTestId('mailbox-row').first().waitFor();
+  await vis().getByTestId('mailbox-row').first().waitFor();
   await shot('settings-light');
-  await page.getByTestId('theme-dark').click();
+  await vis().getByTestId('theme-dark').click();
   await page.waitForTimeout(300);
   await shot('settings-dark');
-  await page.getByTestId('tab-mail').click();
+  await vis().getByTestId('tab-mail').click();
   await page.waitForURL(/\/inbox$/);
   await page.waitForTimeout(400);
   await shot('inbox-dark');
-  await page.getByTestId('tab-you').click();
-  await page.getByTestId('theme-system').click();
+  await vis().getByTestId('tab-you').click();
+  await vis().getByTestId('theme-system').click();
   await ctx.close();
   console.log(`${name}: ${n} screenshots + video in ${dir}`);
 }

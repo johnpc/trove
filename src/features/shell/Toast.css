@@ -2,7 +2,8 @@
 .tv-toast {
   position: fixed;
   left: 50%;
-  bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+  /* Above the sweep pill (72px up, 64px tall) so Undo never covers the handle. */
+  bottom: calc(150px + env(safe-area-inset-bottom, 0px));
   transform: translateX(-50%);
   z-index: 1000;
   display: flex;
