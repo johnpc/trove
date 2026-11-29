@@ -33,6 +33,9 @@ for (const [name, device] of Object.entries(VIEWPORTS)) {
   // and never shoot mid-transition — wait until no page is still animating in.
   const vis = () => page.locator('.ion-page:not(.ion-page-hidden):not(.ion-page-invisible)').last();
   const settled = async () => {
+    // Ionic starts its page transition a frame or two after the element lands:
+    // give it time to begin, then wait for every animation to finish.
+    await page.waitForTimeout(150);
     await page.waitForFunction(
       () =>
         [...document.querySelectorAll('div.ion-page')].every(
@@ -41,7 +44,7 @@ for (const [name, device] of Object.entries(VIEWPORTS)) {
       null,
       { timeout: 10_000 },
     );
-    await page.waitForTimeout(250);
+    await page.waitForTimeout(200);
   };
   let n = 0;
   const shot = async (label) => {
@@ -60,6 +63,9 @@ for (const [name, device] of Object.entries(VIEWPORTS)) {
   await page.waitForURL(/\/inbox$/);
   await vis().getByTestId('message-row').first().waitFor();
   await shot('inbox-fresh');
+  // Nothing is read until the person shows up: a nudge of the wheel.
+  await page.mouse.move(200, 300);
+  await page.mouse.wheel(0, 1);
   await vis().getByTestId('sweep-count').waitFor({ timeout: 15000 });
   await page.waitForTimeout(400);
   await shot('inbox-read-dimmed');

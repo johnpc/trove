@@ -10,7 +10,9 @@ import {
   IonToolbar,
 } from '@ionic/react';
 import { archiveOutline, bookmark, bookmarkOutline } from 'ionicons/icons';
+import { formatFull } from '../inbox/triage';
 import { LoadState } from '../shell/LoadState';
+import { TabBar } from '../shell/TabBar';
 import { useDocumentTitle } from '../shell/useDocumentTitle';
 import { useMessageDetail } from './useMessageDetail';
 import './messageDetail.css';
@@ -41,7 +43,7 @@ export function MessageDetail() {
                 <span className="tv-muted"> · {m.fromAddress}</span>
               </p>
               <time className="mail__time tv-muted" dateTime={m.receivedAt}>
-                {new Date(m.receivedAt).toLocaleString()}
+                {formatFull(m.receivedAt)}
               </time>
               <pre className="mail__body" data-testid="message-body">
                 {m.body}
@@ -50,6 +52,10 @@ export function MessageDetail() {
           )}
         </LoadState>
       </IonContent>
+      {/* Wide screens keep the rail; phones keep the footer actions and the back button. */}
+      <div className="mail__rail">
+        <TabBar active="Mail" />
+      </div>
       {m && (
         <IonFooter className="mail__footer">
           <IonToolbar>

@@ -72,12 +72,19 @@ describe('inbox mutations', () => {
     const after = new Promise<void>((r) => (release = r));
     act(() => result.current.mutate({ rows: [older], after }));
     await waitFor(() =>
-      expect(qc.getQueryData(INBOX_KEY)).toEqual([newer, { ...older, archivedAt: null }]),
+      expect(qc.getQueryData(INBOX_KEY)).toEqual([
+        newer,
+        { ...older, archivedAt: null, seen: false },
+      ]),
     );
     // The row is back on screen at once, but the write waits for the archive it undoes.
     expect(models.Message.update).not.toHaveBeenCalled();
     release();
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
-    expect(models.Message.update).toHaveBeenCalledWith({ id: older.id, archivedAt: null });
+    expect(models.Message.update).toHaveBeenCalledWith({
+      id: older.id,
+      archivedAt: null,
+      seen: false,
+    });
   });
 });

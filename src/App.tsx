@@ -24,7 +24,9 @@ import '@ionic/react/css/palettes/dark.class.css';
 import './theme/fonts';
 import './theme/variables.css';
 
-setupIonicReact();
+// One look everywhere: iOS mode on phone, tablet and desktop web alike (md mode
+// uppercases buttons and swaps transitions, which read as a different app).
+setupIonicReact({ mode: 'ios' });
 
 const App: React.FC = () => (
   <IonApp>

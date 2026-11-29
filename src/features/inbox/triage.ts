@@ -23,6 +23,9 @@ export const withoutIds = (list: InboxMessage[], ids: Set<string>): InboxMessage
 export const archivedLabel = (count: number): string =>
   count === 1 ? 'Archived 1 email' : `Archived ${count} emails`;
 
+/** Label while the handle is being dragged: what letting go will do. */
+export const releaseLabel = (count: number): string => `Release to archive ${count}`;
+
 /** Label on the sweep handle's track. */
 export const sweepLabel = (count: number): string => {
   if (count === 0) return 'Nothing read yet';
@@ -40,6 +43,15 @@ export function formatReceived(iso: string, now: Date = new Date()): string {
   if (sameDay(d, now))
     return d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
   return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+}
+
+/** Full timestamp for the reading view: "Today, 9:05 AM" or "Sat, Nov 29, 9:05 AM". */
+export function formatFull(iso: string, now: Date = new Date()): string {
+  const d = new Date(iso);
+  const time = d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+  if (sameDay(d, now)) return `Today, ${time}`;
+  const day = d.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+  return `${day}, ${time}`;
 }
 
 export const initialOf = (name: string): string => name.trim().charAt(0).toUpperCase() || '?';

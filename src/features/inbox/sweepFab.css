@@ -18,7 +18,8 @@
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  background-image: linear-gradient(90deg, var(--tv-archive), var(--tv-archive));
+  /* Progress fills with the brand, not a foreign green. */
+  background-image: linear-gradient(90deg, var(--tv-accent-soft), var(--tv-accent-soft));
   background-repeat: no-repeat;
   background-size: calc(var(--sweep-progress, 0) * 100%) 100%;
 }
@@ -27,8 +28,21 @@
   font-weight: 600;
   color: var(--tv-text-muted);
   padding-left: 48px;
-  opacity: calc(1 - var(--sweep-progress, 0));
   user-select: none;
+}
+.sweep--dragging .sweep__label {
+  /* While dragging, the label keeps clear of the travelling handle: it sits at
+     the right until the handle is most of the way there, then slides left. */
+  color: var(--tv-accent-strong);
+  position: absolute;
+  inset: 0 20px 0 20px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+.sweep--far .sweep__label {
+  justify-content: flex-start;
 }
 .sweep__handle {
   position: absolute;
@@ -53,8 +67,8 @@
 }
 .sweep__count {
   position: absolute;
-  top: -4px;
-  right: -4px;
+  top: -2px;
+  right: -2px;
   min-width: 22px;
   height: 22px;
   padding: 0 6px;

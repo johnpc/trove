@@ -17,7 +17,7 @@ describe('message machine', () => {
     expect(triagePatch({ type: 'KEEP' })).toEqual({ kept: true });
     expect(triagePatch({ type: 'UNKEEP' })).toEqual({ kept: false });
     expect(triagePatch({ type: 'ARCHIVE', at: 't' })).toEqual({ archivedAt: 't' });
-    expect(triagePatch({ type: 'RESTORE' })).toEqual({ archivedAt: null });
+    expect(triagePatch({ type: 'RESTORE' })).toEqual({ archivedAt: null, seen: false });
   });
 
   it('walks the lifecycle: fresh → read → kept → archived → restored', () => {
@@ -31,6 +31,7 @@ describe('message machine', () => {
     expect(messageStatus(m)).toBe('archived');
     m = triageTransition(m, { type: 'RESTORE' });
     expect(messageStatus(m)).toBe('kept');
-    expect(messageStatus(triageTransition(m, { type: 'UNKEEP' }))).toBe('read');
+    // Restored mail is fresh again: un-keeping it must not make it sweepable at once.
+    expect(messageStatus(triageTransition(m, { type: 'UNKEEP' }))).toBe('fresh');
   });
 });

@@ -21,6 +21,7 @@
 .tv-toast__msg {
   flex: 1;
   min-width: 0;
+  white-space: nowrap;
 }
 .tv-toast__action {
   flex-shrink: 0;

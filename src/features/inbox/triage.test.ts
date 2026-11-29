@@ -2,7 +2,9 @@ import { describe, it, expect } from 'vitest';
 import { makeMessage } from '../../test/fixtures';
 import {
   archivedLabel,
+  formatFull,
   formatReceived,
+  releaseLabel,
   initialOf,
   keptOnly,
   sortByReceived,
@@ -36,6 +38,7 @@ describe('triage', () => {
     expect(sweepLabel(0)).toBe('Nothing read yet');
     expect(sweepLabel(1)).toBe('Swipe to archive 1 read email');
     expect(sweepLabel(7)).toBe('Swipe to archive 7 read emails');
+    expect(releaseLabel(3)).toBe('Release to archive 3');
   });
 
   it('formats today as a time and other days as a short date', () => {
@@ -44,6 +47,12 @@ describe('triage', () => {
     expect(formatReceived(today.toISOString(), now)).toMatch(/\d/);
     expect(formatReceived(today.toISOString(), now)).not.toMatch(/Nov/);
     expect(formatReceived('2026-11-02T12:00:00Z', now)).toMatch(/Nov/);
+  });
+
+  it('formats the reading-view timestamp as Today or a short weekday date', () => {
+    const now = new Date('2026-11-29T20:00:00Z');
+    expect(formatFull('2026-11-29T15:04:00Z', now)).toMatch(/^Today, /);
+    expect(formatFull('2026-11-02T12:00:00Z', now)).toMatch(/Nov 2, /);
   });
 
   it('takes a safe initial', () => {

@@ -1,5 +1,6 @@
 import { IonIcon, IonRouterLink } from '@ionic/react';
 import { bookmarkOutline, personOutline } from 'ionicons/icons';
+import { LogoMark } from './LogoMark';
 import './tabBar.css';
 
 export type Tab = 'Mail' | 'Trove' | 'You';
@@ -25,16 +26,24 @@ export function TabBar({ active }: { active: Tab }) {
           aria-current={tab === active ? 'page' : undefined}
           data-testid={testId}
         >
-          {tab === 'Mail' ? (
-            <img className="tab-bar__logo" src="/logo.svg" alt="" width="26" height="26" />
-          ) : (
-            <IonIcon
-              className="tab-bar__icon"
-              icon={tab === 'Trove' ? bookmarkOutline : personOutline}
-              aria-hidden="true"
-            />
-          )}
-          <span className="tab-bar__label">{tab}</span>
+          <span className="tab-bar__inner">
+            {tab === 'Mail' ? (
+              <span className="tab-bar__logo" aria-hidden="true">
+                {tab === active ? (
+                  <img src="/logo.svg" alt="" width="26" height="26" />
+                ) : (
+                  <LogoMark />
+                )}
+              </span>
+            ) : (
+              <IonIcon
+                className="tab-bar__icon"
+                icon={tab === 'Trove' ? bookmarkOutline : personOutline}
+                aria-hidden="true"
+              />
+            )}
+            <span className="tab-bar__label">{tab}</span>
+          </span>
         </IonRouterLink>
       ))}
     </nav>

@@ -1,5 +1,5 @@
 .mail {
-  max-width: 44rem;
+  max-width: var(--tv-column);
   margin: 0 auto;
   padding: 20px 20px 32px;
 }
@@ -33,4 +33,25 @@
   --background: var(--tv-surface);
   --border-color: var(--tv-border);
   padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+/* Keep / Archive stay with the reading column instead of the screen edges. */
+.mail__footer ion-buttons {
+  padding: 0 12px;
+}
+.mail__rail {
+  display: none;
+}
+@media (min-width: 1024px) {
+  .mail__rail {
+    display: contents;
+  }
+  .mail__footer ion-toolbar {
+    --padding-start: 0;
+    padding-inline-start: var(--tv-rail);
+  }
+  .mail__footer .toolbar-container,
+  .mail__footer ion-buttons[slot='start'],
+  .mail__footer ion-buttons[slot='end'] {
+    max-width: none;
+  }
 }

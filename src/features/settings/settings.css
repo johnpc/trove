@@ -1,5 +1,5 @@
 .settings {
-  max-width: 44rem;
+  max-width: var(--tv-column);
   margin: 0 auto;
   padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
 }

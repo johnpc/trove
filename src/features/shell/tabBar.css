@@ -11,15 +11,20 @@
   z-index: 10;
 }
 .tab-bar__tab {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 3px;
+  /* The host is an ion-router-link; its shadow anchor is inline, so the column
+     layout lives on an inner wrapper we own. */
+  display: block;
   min-width: 72px;
   text-decoration: none;
   color: var(--tv-text-muted);
   font-size: 0.7rem;
   font-weight: 500;
+}
+.tab-bar__inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
 }
 .tab-bar__tab--active {
   color: var(--tv-accent-strong);
@@ -28,10 +33,31 @@
   font-size: 1.5rem;
 }
 .tab-bar__logo {
-  border-radius: 7px;
-  /* Inactive: the mark goes quiet like the other icons; active: full purple. */
-  filter: grayscale(1) opacity(0.55);
+  display: flex;
+  width: 26px;
+  height: 26px;
 }
-.tab-bar__tab--active .tab-bar__logo {
-  filter: none;
+.tab-bar__logo img {
+  border-radius: 7px;
+}
+
+/* Desktop and landscape tablet: the tab bar becomes a left rail, freeing the
+   bottom edge for the sweep pill and keeping the list in a readable column. */
+@media (min-width: 1024px) {
+  .tab-bar {
+    top: 0;
+    right: auto;
+    width: var(--tv-rail);
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 8px;
+    padding: 24px 0;
+    border-top: none;
+    border-right: 1px solid var(--tv-border);
+  }
+  .tab-bar__tab {
+    min-width: 0;
+    width: 100%;
+    padding: 8px 0;
+  }
 }

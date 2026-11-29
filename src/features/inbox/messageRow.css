@@ -6,8 +6,17 @@
   transition: opacity 180ms ease;
 }
 .row--read .row__item {
+  /* Read rows sink into the page: tinted surface + one step of dimming, not two.
+     The subject must stay legible — it is what you scan before a sweep. */
   --background: var(--tv-surface-read);
-  opacity: var(--tv-seen-opacity);
+  --color: var(--tv-text-read);
+}
+.row--read .row__from,
+.row--read .row__subject {
+  color: var(--tv-text-read);
+}
+.row--read .row__avatar {
+  opacity: 0.6;
 }
 /* Fresh mail carries a slim cyan bar on the left, like a bookmark ribbon. */
 .row--fresh .row__item {
@@ -32,6 +41,17 @@
 }
 .row__label {
   margin: 10px 0;
+  /* Let the label shrink so its lines ellipsize instead of being hard-cut.
+     Ionic's label styles reset h3/p overflow to visible — win that back. */
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+}
+.row__label h3,
+.row__label p {
+  overflow: hidden !important;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .row__top {
   display: flex;
@@ -40,6 +60,8 @@
   align-items: baseline;
 }
 .row__from {
+  flex: 1;
+  min-width: 0;
   font-weight: 600;
   color: var(--tv-text);
   overflow: hidden;
@@ -49,6 +71,7 @@
 .row__time {
   font-size: 0.78rem;
   flex-shrink: 0;
+  white-space: nowrap;
 }
 .row__subject {
   margin: 2px 0 0;
@@ -76,7 +99,7 @@
 .row__keep {
   background: none;
   border: none;
-  padding: 10px;
+  padding: 10px 6px;
   font-size: 1.3rem;
   color: var(--tv-text-muted);
   cursor: pointer;

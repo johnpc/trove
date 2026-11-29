@@ -27,6 +27,8 @@
   --tv-skeleton-base: #ece7f0;
   --tv-skeleton-sheen: #f7f4f9;
 
+  --tv-column: 44rem; /* one reading column for lists, mail, settings */
+  --tv-rail: 0px; /* left rail width on wide screens (see tabBar.css) */
   --tv-radius: 16px;
   --tv-radius-sm: 10px;
   --tv-gap: 16px;
@@ -40,6 +42,35 @@
   --ion-toolbar-background: var(--tv-surface);
   --ion-toolbar-color: var(--tv-text);
   --ion-item-background: var(--tv-surface);
+  --ion-color-primary: var(--tv-accent);
+  --ion-color-primary-rgb: 144, 102, 181;
+  --ion-color-primary-contrast: #ffffff;
+  --ion-color-primary-contrast-rgb: 255, 255, 255;
+  --ion-color-primary-shade: #7f5aa0;
+  --ion-color-primary-tint: #9b75bc;
+  --ion-color-danger: #c84a5a; /* a quieter red for "Sign out" */
+  --ion-color-danger-rgb: 200, 74, 90;
+}
+
+/* Ionic's dark palette (ion-palette-dark) sets its own surfaces with higher
+   specificity than :root. Re-point them at our tokens so cards, items and
+   toolbars keep ONE surface scale in dark mode. */
+html.ion-palette-dark,
+html.ios.ion-palette-dark,
+html.md.ion-palette-dark {
+  --ion-background-color: var(--tv-bg);
+  --ion-background-color-rgb: 21, 18, 28;
+  --ion-text-color: var(--tv-text);
+  --ion-text-color-rgb: 241, 238, 246;
+  --ion-toolbar-background: var(--tv-surface);
+  --ion-toolbar-color: var(--tv-text);
+  --ion-item-background: var(--tv-surface);
+  --ion-card-background: var(--tv-surface);
+  --ion-tab-bar-background: var(--tv-surface);
+  --ion-border-color: var(--tv-border);
+  --ion-color-step-50: #1e1b28;
+  --ion-color-step-100: #27233a;
+  --ion-color-step-150: #302b44;
 }
 
 /* Dark tokens: applied when the OS is dark (and no explicit light override), or
@@ -58,7 +89,8 @@
     --tv-surface-read: #181521;
     --tv-border: #2e2839;
     --tv-text: #f1eef6;
-    --tv-text-muted: #a09bb3;
+    --tv-text-muted: #a9a5b8;
+    --tv-text-read: #8f8ba0;
     --tv-skeleton-base: #28233a;
     --tv-skeleton-sheen: #332d47;
     --tv-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 4px 16px rgba(0, 0, 0, 0.35);
@@ -78,7 +110,8 @@
   --tv-surface-read: #181521;
   --tv-border: #2e2839;
   --tv-text: #f1eef6;
-  --tv-text-muted: #a09bb3;
+  --tv-text-muted: #a9a5b8;
+  --tv-text-read: #8f8ba0;
   --tv-skeleton-base: #28233a;
   --tv-skeleton-sheen: #332d47;
   --tv-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 4px 16px rgba(0, 0, 0, 0.35);
@@ -114,6 +147,37 @@ input:focus-visible {
 /* Safe-area: the first toolbar always clears the notch / Dynamic Island. */
 ion-header ion-toolbar:first-of-type {
   padding-top: max(var(--ion-safe-area-top, 0px), env(safe-area-inset-top, 0px));
+}
+
+/* Wide screens: pages sit right of the tab rail; floating controls centre on
+   the remaining width. */
+@media (min-width: 1024px) {
+  :root {
+    --tv-rail: 88px;
+  }
+  /* .ion-page contains its fixed children (contain: layout), so the rail sits
+     inside each page at left 0 and the page's own chrome moves right of it. */
+  ion-header ion-toolbar {
+    padding-inline-start: var(--tv-rail);
+  }
+  ion-content {
+    --padding-start: var(--tv-rail);
+  }
+  ion-footer ion-toolbar {
+    padding-inline-start: var(--tv-rail);
+  }
+  .sweep,
+  .tv-toast {
+    left: calc(50% + var(--tv-rail) / 2);
+  }
+}
+
+/* Section headers (You screen) — calmer than Ionic's iOS large headers. */
+ion-list-header {
+  font-size: 1.05rem;
+  font-weight: 700;
+  padding-top: 18px;
+  color: var(--tv-text);
 }
 
 /* Role classes */

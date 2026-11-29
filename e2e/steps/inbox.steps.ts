@@ -32,8 +32,11 @@ Then('the message from {string} is kept because I have emailed them', async ({ p
 });
 
 Then('the sweep handle counts at least {int} read email', async ({ page }, n) => {
-  // Rows that sit on screen for the dwell time become "seen"; the handle's
-  // badge is the live count of what one swipe will archive.
+  // Rows that sit on screen for the dwell time become "seen" — once the person
+  // has shown up (a nudge of the wheel counts); the handle's badge is the live
+  // count of what one swipe will archive.
+  await page.mouse.move(200, 300);
+  await page.mouse.wheel(0, 1);
   await expect
     .poll(async () => Number((await visible(page).getByTestId('sweep-count').textContent()) ?? 0), {
       timeout: 20_000,
@@ -68,6 +71,11 @@ Then('no read-and-unkept rows remain', async ({ page }) => {
 
 Then('the inbox lists {int} messages', async ({ page }, n) => {
   await expect(rows(page)).toHaveCount(n);
+});
+
+Then('the sweep handle has nothing to archive', async ({ page }) => {
+  // Undo brings mail back UNREAD, so the next sweep cannot take it by habit.
+  await expect(visible(page).getByTestId('sweep-label')).toHaveText('Nothing read yet');
 });
 
 /** Prove the write reached the server: reload and count again from a cold cache

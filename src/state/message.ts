@@ -37,7 +37,9 @@ export function triagePatch(event: TriageEvent): TriagePatch {
     case 'ARCHIVE':
       return { archivedAt: event.at };
     case 'RESTORE':
-      return { archivedAt: null };
+      // Undo means "I was not done with these": they come back fresh, so the
+      // very next sweep cannot take them again by muscle memory.
+      return { archivedAt: null, seen: false };
   }
 }
 
