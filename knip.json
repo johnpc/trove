@@ -7,5 +7,10 @@
     "scripts/*.mjs",
     "e2e/**/*.mjs"
   ],
-  "ignoreDependencies": ["@aws-amplify/backend-cli"]
+  "ignoreDependencies": [
+    "@aws-amplify/backend-cli",
+    "@aws-cdk/toolkit-lib",
+    "@aws-cdk/cloud-assembly-api",
+    "@isaacs/cliui"
+  ]
 }
