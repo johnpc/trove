@@ -29,11 +29,25 @@ for (const [name, device] of Object.entries(VIEWPORTS)) {
   await fetch(`http://127.0.0.1:${FAKE}/__reset`, { method: 'POST' }).catch(() => {});
   const ctx = await browser.newContext({ ...device, recordVideo: { dir, size: device.viewport } });
   const page = await ctx.newPage();
-  // Ionic keeps the previous page mounted (hidden): always act on the visible one.
-  const vis = () => page.locator('.ion-page:not(.ion-page-hidden)').last();
+  // Ionic keeps the previous page mounted (hidden): always act on the visible one,
+  // and never shoot mid-transition — wait until no page is still animating in.
+  const vis = () => page.locator('.ion-page:not(.ion-page-hidden):not(.ion-page-invisible)').last();
+  const settled = async () => {
+    await page.waitForFunction(
+      () =>
+        [...document.querySelectorAll('div.ion-page')].every(
+          (el) => el.getAnimations().length === 0,
+        ),
+      null,
+      { timeout: 10_000 },
+    );
+    await page.waitForTimeout(250);
+  };
   let n = 0;
-  const shot = async (label) =>
-    page.screenshot({ path: `${dir}/${String(++n).padStart(2, '0')}-${label}.png` });
+  const shot = async (label) => {
+    await settled();
+    await page.screenshot({ path: `${dir}/${String(++n).padStart(2, '0')}-${label}.png` });
+  };
 
   await page.goto(`${BASE}/`);
   await page.getByTestId('welcome').waitFor();

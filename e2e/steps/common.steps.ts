@@ -21,8 +21,9 @@ Given('a visitor opens the app at the root', async ({ page }) => {
 });
 
 Then('they land on the welcome screen', async ({ page }) => {
-  // No redirect: the welcome screen renders in place of whatever was asked for.
-  const welcome = visible(page).getByTestId('welcome');
+  // No redirect: the welcome screen renders in place of whatever was asked for —
+  // on every stacked page, so take the topmost one.
+  const welcome = visible(page).getByTestId('welcome').last();
   await expect(welcome).toContainText('Email that clears itself.');
   await expect(welcome.getByTestId('welcome-signin')).toHaveAttribute('href', '/signin');
 });
