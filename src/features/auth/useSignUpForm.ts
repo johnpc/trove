@@ -1,5 +1,4 @@
 import { useCallback, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { useAuth } from './useAuth';
 import { useAsyncForm } from './useAsyncForm';
 
@@ -8,7 +7,6 @@ type Phase = 'collect' | 'confirm';
 /** Form state + actions for the two-step Cognito sign-up (details, then code). */
 export function useSignUpForm() {
   const { signUp, confirmSignUp, signIn } = useAuth();
-  const navigate = useNavigate();
   const [phase, setPhase] = useState<Phase>('collect');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -17,8 +15,7 @@ export function useSignUpForm() {
 
   const finish = useCallback(async () => {
     await signIn(email, password);
-    navigate('/inbox', { replace: true });
-  }, [email, password, signIn, navigate]);
+  }, [email, password, signIn]);
 
   const submitDetails = useCallback(
     () =>

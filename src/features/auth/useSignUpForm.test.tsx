@@ -2,9 +2,7 @@ import { act, renderHook } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 const auth = vi.hoisted(() => ({ signUp: vi.fn(), confirmSignUp: vi.fn(), signIn: vi.fn() }));
-const navigate = vi.hoisted(() => vi.fn());
 vi.mock('./useAuth', () => ({ useAuth: () => auth }));
-vi.mock('react-router-dom', () => ({ useNavigate: () => navigate }));
 
 import { useSignUpForm } from './useSignUpForm';
 
@@ -24,7 +22,6 @@ describe('useSignUpForm', () => {
     await act(() => result.current.submitCode());
     expect(auth.confirmSignUp).toHaveBeenCalledWith('a@b.com', '123456');
     expect(auth.signIn).toHaveBeenCalledWith('a@b.com', 'pw');
-    expect(navigate).toHaveBeenCalledWith('/inbox', { replace: true });
   });
 
   it('skips confirmation when Cognito does not require it', async () => {

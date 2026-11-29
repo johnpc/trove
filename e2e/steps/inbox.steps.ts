@@ -1,14 +1,8 @@
-import { expect, type Page } from '@playwright/test';
+import { expect } from '@playwright/test';
 import { createBdd } from 'playwright-bdd';
+import { row, rows, visible } from './visible';
 
 const { Given, When, Then } = createBdd();
-
-/** Ionic keeps the previous page mounted (hidden) in the router outlet, so every
- * list assertion scopes to the page that is actually on screen. */
-const visible = (page: Page) => page.locator('.ion-page:not(.ion-page-hidden)').last();
-const rows = (page: Page) => visible(page).getByTestId('message-row');
-const row = (page: Page, from: string) =>
-  rows(page).filter({ has: page.getByTestId('row-from').getByText(from) });
 
 Given('a visitor opens the inbox with a failing network', async ({ page }) => {
   await page.route('**/graphql', (route) =>
@@ -41,15 +35,15 @@ Then('the sweep handle counts at least {int} read email', async ({ page }, n) =>
   // Rows that sit on screen for the dwell time become "seen"; the handle's
   // badge is the live count of what one swipe will archive.
   await expect
-    .poll(async () => Number((await page.getByTestId('sweep-count').textContent()) ?? 0), {
+    .poll(async () => Number((await visible(page).getByTestId('sweep-count').textContent()) ?? 0), {
       timeout: 20_000,
     })
     .toBeGreaterThanOrEqual(n);
 });
 
 When('I swipe the sweep handle across its track', async ({ page }) => {
-  const handle = page.getByTestId('sweep-handle');
-  const track = page.getByTestId('sweep-fab');
+  const handle = visible(page).getByTestId('sweep-handle');
+  const track = visible(page).getByTestId('sweep-fab');
   const h = await handle.boundingBox();
   const t = await track.boundingBox();
   if (!h || !t) throw new Error('sweep handle not laid out');
@@ -96,7 +90,7 @@ Then('the message from {string} shows no kept badge', async ({ page }, from) => 
 });
 
 When('I open the Trove tab', async ({ page }) => {
-  await page.getByTestId('tab-kept').click();
+  await visible(page).getByTestId('tab-kept').click();
   await expect(page).toHaveURL(/\/kept$/);
 });
 

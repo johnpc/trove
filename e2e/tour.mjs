@@ -35,7 +35,7 @@ for (const [name, device] of Object.entries(VIEWPORTS)) {
   const shot = async (label) =>
     page.screenshot({ path: `${dir}/${String(++n).padStart(2, '0')}-${label}.png` });
 
-  await page.goto(`${BASE}/welcome`);
+  await page.goto(`${BASE}/`);
   await page.getByTestId('welcome').waitFor();
   await shot('welcome');
   await page.getByTestId('welcome-signin').click();
@@ -70,6 +70,8 @@ for (const [name, device] of Object.entries(VIEWPORTS)) {
   await page.waitForTimeout(600);
   await shot('after-undo');
 
+  // ion-item only follows routerLink once hydrated; never click a row before that.
+  await vis().locator('ion-item.hydrated').first().waitFor();
   await vis().getByTestId('row-subject').getByText('Thanksgiving photos').first().click();
   await page.getByTestId('message-detail').waitFor();
   await shot('message-detail');

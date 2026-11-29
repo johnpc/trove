@@ -179,6 +179,11 @@ npm run gen:icons      # regenerate every icon from assets/logo*.svg
 - **Sequential e2e.** One seeded account, mutable state → `workers: 1`.
 - **CI = fake backend.** Deterministic, credential-free, fast; the live suite runs nightly instead.
 - **Flaky = broken.** No retries-to-green, no skips; a race is fixed at its cause.
+- **One redirect, one direction.** `AuthRedirects` (beside the outlet) is the only thing that
+  navigates on a session change, and only signed-in → off an entry screen. Signed-out users are
+  never redirected: `RequireAuth` renders the welcome screen in place, so boot needs no navigation.
+  Ionic keeps hidden pages mounted and drops navigations that land mid-transition — two redirects
+  racing after sign-in wedged the router for the whole session (found by screenshot review Nov 29).
 - **Pinned Amplify constructs.** `@aws-amplify/data-construct` is overridden to 1.17.3 and four exact
   devDependencies (`@aws-cdk/toolkit-lib` 1.16.0, `@aws-cdk/cloud-assembly-api` 2.1.1, `@isaacs/cliui`
   8.0.2) exist only so `npm ci` accepts the lockfile: newer construct tarballs bundle nested

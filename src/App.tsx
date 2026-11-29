@@ -3,6 +3,7 @@ import { IonReactRouter } from '@ionic/react-router';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { queryClient } from './lib/queryClient';
 import { AuthProvider } from './features/auth/AuthProvider';
+import { AuthRedirects } from './features/auth/AuthRedirects';
 import { ThemeProvider } from './features/theme/ThemeProvider';
 import { ErrorBoundary } from './features/shell/ErrorBoundary';
 import { Toast } from './features/shell/Toast';
@@ -31,6 +32,7 @@ const App: React.FC = () => (
       <ThemeProvider>
         <AuthProvider>
           <IonReactRouter>
+            <AuthRedirects />
             <ErrorBoundary>
               <AppRoutes />
             </ErrorBoundary>

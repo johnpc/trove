@@ -1,14 +1,12 @@
 import { IonContent, IonPage } from '@ionic/react';
-import { Link, Navigate } from 'react-router-dom';
-import { useAuth } from '../auth/useAuth';
+import { Link } from 'react-router-dom';
 import { useDocumentTitle } from '../shell/useDocumentTitle';
 import './welcome.css';
 
-/** Signed-out landing: the pitch and the two doors in. Signed-in users skip it. */
+/** Signed-out landing: the pitch and the two doors in. (AuthRedirects sends
+ * signed-in users straight to the inbox.) */
 export function Welcome() {
-  const { status } = useAuth();
   useDocumentTitle('Trove');
-  if (status === 'authenticated') return <Navigate to="/inbox" replace />;
 
   return (
     <IonPage>

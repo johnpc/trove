@@ -2,16 +2,14 @@ import { act, renderHook, waitFor } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 const signIn = vi.hoisted(() => vi.fn());
-const navigate = vi.hoisted(() => vi.fn());
 vi.mock('./useAuth', () => ({ useAuth: () => ({ signIn }) }));
-vi.mock('react-router-dom', () => ({ useNavigate: () => navigate }));
 
 import { useSignInForm } from './useSignInForm';
 
 describe('useSignInForm', () => {
   beforeEach(() => vi.clearAllMocks());
 
-  it('signs in and lands on the inbox', async () => {
+  it('signs in with the typed credentials', async () => {
     signIn.mockResolvedValue(undefined);
     const { result } = renderHook(() => useSignInForm());
     act(() => {
@@ -20,7 +18,6 @@ describe('useSignInForm', () => {
     });
     await act(() => result.current.submit());
     expect(signIn).toHaveBeenCalledWith('a@b.com', 'pw');
-    expect(navigate).toHaveBeenCalledWith('/inbox', { replace: true });
   });
 
   it('surfaces the failure and stays put', async () => {
@@ -28,6 +25,5 @@ describe('useSignInForm', () => {
     const { result } = renderHook(() => useSignInForm());
     await act(() => result.current.submit());
     await waitFor(() => expect(result.current.error).toBe('bad creds'));
-    expect(navigate).not.toHaveBeenCalled();
   });
 });

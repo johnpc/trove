@@ -18,9 +18,10 @@ vi.mock('./lib/dataClient', () => ({
 import App from './App';
 
 describe('App', () => {
-  it('boots to the welcome screen for a signed-out visitor', async () => {
+  it('boots to the welcome screen for a signed-out visitor, without leaving the root URL', async () => {
     window.history.replaceState({}, '', '/');
     render(<App />);
     expect(await screen.findByTestId('welcome')).toBeInTheDocument();
+    expect(window.location.pathname).toBe('/');
   });
 });

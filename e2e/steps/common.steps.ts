@@ -1,5 +1,6 @@
 import { expect } from '@playwright/test';
 import { createBdd } from 'playwright-bdd';
+import { visible } from './visible';
 
 const { Given, Then } = createBdd();
 
@@ -20,7 +21,8 @@ Given('a visitor opens the app at the root', async ({ page }) => {
 });
 
 Then('they land on the welcome screen', async ({ page }) => {
-  await expect(page).toHaveURL(/\/welcome$/);
-  await expect(page.getByTestId('welcome')).toContainText('Email that clears itself.');
-  await expect(page.getByTestId('welcome-signin')).toHaveAttribute('href', '/signin');
+  // No redirect: the welcome screen renders in place of whatever was asked for.
+  const welcome = visible(page).getByTestId('welcome');
+  await expect(welcome).toContainText('Email that clears itself.');
+  await expect(welcome.getByTestId('welcome-signin')).toHaveAttribute('href', '/signin');
 });

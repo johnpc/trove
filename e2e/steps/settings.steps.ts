@@ -1,24 +1,27 @@
 import { expect } from '@playwright/test';
 import { createBdd } from 'playwright-bdd';
+import { visible } from './visible';
 
 const { When, Then } = createBdd();
 
 When('I open the You tab', async ({ page }) => {
-  await page.getByTestId('tab-you').click();
+  await visible(page).getByTestId('tab-you').click();
   await expect(page).toHaveURL(/\/settings$/);
 });
 
 Then('my account email is shown', async ({ page }) => {
-  await expect(page.getByTestId('settings-email')).toHaveText(process.env.TEST_USERNAME ?? '');
+  await expect(visible(page).getByTestId('settings-email')).toHaveText(
+    process.env.TEST_USERNAME ?? '',
+  );
 });
 
 Then('the mailboxes {string} and {string} are listed', async ({ page }, a, b) => {
-  await expect(page.getByTestId('mailbox-row').filter({ hasText: a })).toBeVisible();
-  await expect(page.getByTestId('mailbox-row').filter({ hasText: b })).toBeVisible();
+  await expect(visible(page).getByTestId('mailbox-row').filter({ hasText: a })).toBeVisible();
+  await expect(visible(page).getByTestId('mailbox-row').filter({ hasText: b })).toBeVisible();
 });
 
 When('I choose the {string} appearance', async ({ page }, theme) => {
-  await page.getByTestId(`theme-${theme.toLowerCase()}`).click();
+  await visible(page).getByTestId(`theme-${theme.toLowerCase()}`).click();
 });
 
 Then('the page renders in dark mode', async ({ page }) => {
@@ -31,5 +34,5 @@ Then('the page follows the system appearance', async ({ page }) => {
 });
 
 When('I sign out', async ({ page }) => {
-  await page.getByTestId('settings-signout').click();
+  await visible(page).getByTestId('settings-signout').click();
 });

@@ -1,0 +1,18 @@
+import { describe, it, expect } from 'vitest';
+import { isEntryPath, redirectFor } from './route';
+
+describe('route guard', () => {
+  it('classifies entry paths', () => {
+    expect(isEntryPath('/welcome')).toBe(true);
+    expect(isEntryPath('/reset')).toBe(true);
+    expect(isEntryPath('/inbox')).toBe(false);
+  });
+
+  it('sends signed-in users off entry screens and nobody else anywhere', () => {
+    expect(redirectFor('authenticated', '/signin')).toBe('/inbox');
+    expect(redirectFor('authenticated', '/inbox')).toBeNull();
+    expect(redirectFor('unauthenticated', '/settings')).toBeNull();
+    expect(redirectFor('unauthenticated', '/welcome')).toBeNull();
+    expect(redirectFor('loading', '/welcome')).toBeNull();
+  });
+});

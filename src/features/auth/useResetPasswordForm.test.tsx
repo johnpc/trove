@@ -6,9 +6,7 @@ const auth = vi.hoisted(() => ({
   confirmResetPassword: vi.fn(),
   signIn: vi.fn(),
 }));
-const navigate = vi.hoisted(() => vi.fn());
 vi.mock('./useAuth', () => ({ useAuth: () => auth }));
-vi.mock('react-router-dom', () => ({ useNavigate: () => navigate }));
 
 import { useResetPasswordForm } from './useResetPasswordForm';
 
@@ -28,7 +26,6 @@ describe('useResetPasswordForm', () => {
     await act(() => result.current.submitNewPassword());
     expect(auth.confirmResetPassword).toHaveBeenCalledWith('a@b.com', '42', 'newpw');
     expect(auth.signIn).toHaveBeenCalledWith('a@b.com', 'newpw');
-    expect(navigate).toHaveBeenCalledWith('/inbox', { replace: true });
   });
 
   it('surfaces a failed request', async () => {

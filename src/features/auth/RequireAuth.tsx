@@ -1,11 +1,12 @@
 import { IonContent, IonPage } from '@ionic/react';
 import type { ReactNode } from 'react';
-import { Navigate } from 'react-router-dom';
 import { SkeletonRows } from '../shell/SkeletonRows';
+import { Welcome } from '../welcome/Welcome';
 import { useAuth } from './useAuth';
 
-/** Gate for signed-in-only screens: skeleton while the session resolves,
- * redirect to the welcome screen when there is none, else the screen. */
+/** Gate for signed-in-only screens: a skeleton while the session resolves, the
+ * welcome screen IN PLACE while signed out (no redirect, so the URL you came
+ * for is where you land after signing in), the screen itself once signed in. */
 export function RequireAuth({ children }: { children: ReactNode }) {
   const { status } = useAuth();
   if (status === 'loading') {
@@ -17,6 +18,6 @@ export function RequireAuth({ children }: { children: ReactNode }) {
       </IonPage>
     );
   }
-  if (status === 'unauthenticated') return <Navigate to="/welcome" replace />;
+  if (status === 'unauthenticated') return <Welcome />;
   return <>{children}</>;
 }
