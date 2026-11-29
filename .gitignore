@@ -62,3 +62,6 @@ ios-smoke-output/
 
 # UX evidence tour output
 /review-evidence
+
+# The fake backend outputs are committed (CI runs on them) — not a real-backend secret.
+!e2e/fake/amplify_outputs.fake.json

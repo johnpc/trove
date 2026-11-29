@@ -22,7 +22,7 @@ const run = promisify(execFile);
 
 // The prod Amplify app that serves trove.jpc.io (hosting + backend). Verified
 // against `aws amplify list-apps`.
-const APP_ID = 'TROVE_APP_ID';
+const APP_ID = 'd3nykv28897z4c';
 const BRANCH = 'main';
 const REGION = 'us-west-2';
 const PROFILE = 'personal';
