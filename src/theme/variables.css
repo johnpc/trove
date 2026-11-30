@@ -200,7 +200,9 @@ ion-header ion-toolbar:first-of-type {
   /* The sidebar carries the mailbox filter and the way into the Archive. */
   .mbchips,
   .inbox-page--wide [data-testid='open-archive'],
-  .inbox-page--wide ion-back-button {
+  .inbox-page--wide.can-go-back ion-header ion-back-button {
+    /* The sidebar is the way back and the way to the Archive; Ionic's own
+       `.can-go-back > ion-header ion-back-button` rule is what we out-rank. */
     display: none;
   }
   .inbox-page--wide ion-title {
