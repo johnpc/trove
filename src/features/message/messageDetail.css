@@ -97,9 +97,11 @@
   flex: 0 0 auto;
   white-space: nowrap;
 }
-/* Reading panes up to 1600px give the secondaries icons only (their names stay
-   for assistive tech and as tooltips): six labelled actions need a wider pane. */
-@media (min-width: 1024px) and (max-width: 1599px) {
+/* Narrow reading panes give the secondaries icons only (their names stay for
+   assistive tech and as tooltips): six labelled actions need a wider pane. From
+   1200px the pane has the room, and words beat a bare arrow with "all" stuck to
+   it — the only text in a row of glyphs, which is how it read in review. */
+@media (min-width: 1024px) and (max-width: 1199px) {
   .inbox__pane .mail__actions {
     gap: 8px;
   }
@@ -113,6 +115,9 @@
   }
   .inbox__pane .mail__rf-all {
     display: inline;
+    /* Raised to the icon's optical line; it sat low against the glyph. */
+    align-self: center;
+    margin-inline: 1px 0;
   }
   .inbox__pane .mail__rf-label {
     position: absolute;

@@ -44,3 +44,25 @@
   color: var(--tv-text-muted);
   opacity: 1;
 }
+
+/* Beside a sidebar the first section no longer hugs a phone navbar: it gets the
+   same 24px it would get anywhere else in the column. */
+@media (min-width: 768px) {
+  .settings ion-list-header:first-child {
+    padding-top: 24px;
+  }
+  /* A 600px-wide iOS segmented control is a phone control stretched. Hold it
+     to a desktop width and let the cards be the wide things. */
+  .settings ion-segment {
+    max-width: 360px;
+    margin-inline-start: 16px;
+  }
+}
+
+/* A card's internal lines separate four distinct tappable rows: that is
+   structure, not the decorative divider the mail list uses, so it takes the
+   stronger token (3:1) — in dark mode the quiet one vanished entirely. */
+.settings ion-list.list-inset ion-item,
+.mailbox-page ion-list.list-inset ion-item {
+  --border-color: var(--tv-border-strong);
+}

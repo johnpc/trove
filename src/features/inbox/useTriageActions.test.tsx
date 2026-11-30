@@ -86,6 +86,22 @@ describe('useTriageActions', () => {
     expect(showToast).toHaveBeenLastCalledWith('Archived 1 email', expect.anything(), UNDO_MS);
   });
 
+  it('an Undo ends its batch: the next archive counts only itself', () => {
+    api.archive.mockResolvedValue(undefined);
+    const { result } = renderHook(() => useTriageActions(), { wrapper: queryWrapper() });
+    const swept = [makeMessage(), makeMessage(), makeMessage()];
+    const later = [makeMessage()];
+    const t0 = new Date('2026-12-01T12:00:00Z');
+    act(() => result.current.archiveMany(swept, t0));
+    act(() => showToast.mock.calls.at(-1)?.[1].run());
+    api.restore.mockClear();
+    // Still inside the ten seconds, but those three are already back.
+    act(() => result.current.archiveMany(later, new Date(t0.getTime() + 2000)));
+    expect(showToast).toHaveBeenLastCalledWith('Archived 1 email', expect.anything(), UNDO_MS);
+    act(() => showToast.mock.calls.at(-1)?.[1].run());
+    expect(api.restore).toHaveBeenCalledWith({ rows: later, after: expect.any(Promise) });
+  });
+
   it('archiveMany ignores an empty selection', () => {
     api.archive.mockResolvedValue(undefined);
     const { result } = renderHook(() => useTriageActions(), { wrapper: queryWrapper() });

@@ -54,6 +54,14 @@
   .inbox__pane {
     height: 100%;
     overflow-y: auto;
+    /* A reading pane is a document: on paper, like the list beside it, not on
+       the page colour, where the actions and the body floated unanchored. */
+    background: var(--tv-surface);
+  }
+  .inbox__pane .empty-state {
+    /* Centred in the pane, not in a 60vh box that starts under the header. */
+    min-height: 100%;
+    box-sizing: border-box;
   }
   .inbox__pane .mail {
     margin: 0;
@@ -64,7 +72,7 @@
     position: sticky;
     top: 0;
     z-index: 1;
-    background: var(--tv-bg);
+    background: var(--tv-surface);
     border-bottom: 1px solid var(--tv-border);
   }
   .inbox__pane-actions .mail__actions {

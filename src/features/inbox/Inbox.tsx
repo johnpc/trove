@@ -78,9 +78,11 @@ export function Inbox({ mode = 'inbox' }: { mode?: InboxMode }) {
           )}
         </div>
       </IonContent>
-      {mode === 'inbox' && !composing.open && (
-        <SweepFab count={inbox.pending.length} onSweep={inbox.sweep} />
-      )}
+      {/* The pill belongs to the list column, so it stays while a draft is open
+          beside it: the list is still live, and the app's main control going
+          quietly missing read as a broken screen. (A narrow screen writes on
+          its own page, where this list is not rendered at all.) */}
+      {mode === 'inbox' && <SweepFab count={inbox.pending.length} onSweep={inbox.sweep} />}
       <TabBar active="Mail" />
     </IonPage>
   );

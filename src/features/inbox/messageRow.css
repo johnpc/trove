@@ -1,8 +1,23 @@
+/* The trailing lane: 44px for a bare bookmark, 88px where a labelled pill
+   shows. The row's text stops before it instead of running under it. */
+.row {
+  --tv-row-lane: 52px;
+}
+.row--seen,
+.row--archived,
+.row--filed {
+  --tv-row-lane: 96px;
+}
+@media (hover: hover) {
+  /* Pointer screens also show Archive on the row, which needs a lane of its
+     own — it used to paint straight over the end of the subject. */
+  .row:not(.row--archived):not(.row--filed) {
+    --tv-row-lane-total: calc(var(--tv-row-lane) + 52px);
+  }
+}
 .row__item {
   --padding-start: var(--tv-gutter);
-  /* The trailing action lane, which now sits beside the link rather than in
-     its end slot: the label stops before it instead of under it. */
-  --inner-padding-end: 104px;
+  --inner-padding-end: var(--tv-row-lane-total, var(--tv-row-lane));
   --background: var(--tv-surface);
   --border-color: var(--tv-border);
   /* Hover is a ring, never the lavender tint that means "read" — and never an
@@ -46,10 +61,12 @@
 }
 .row--seen .row__avatar {
   /* Same 40 px slot as every other row (the column grid must not shift) and
-     the same legible initial: identity is how you scan before a sweep. The
-     disc lifts to the surface colour so it still reads on the tinted row. */
+     the same legible initial: identity is how you scan before a sweep. One
+     rule for both themes: the disc recedes WITH the row. Lifting it to the
+     surface colour made it the brightest thing on a dimmed row in light mode
+     and the darkest in dark mode — the same CSS pointing two ways. */
   font-size: 0.85rem;
-  background: var(--tv-surface);
+  opacity: 0.75;
 }
 /* Mail the provider still has unread carries a slim cyan bar on the left,
    painted on the item's native box (the host's own shadow never shows). It
@@ -86,7 +103,7 @@
   align-items: center;
   justify-content: center;
   font-weight: 700;
-  background: var(--tv-accent-soft);
+  background: var(--tv-avatar);
   color: var(--tv-accent-strong);
 }
 .row--kept .row__avatar {
@@ -172,11 +189,15 @@
   top: 50%;
   transform: translateY(-50%);
   z-index: 2;
-  width: 88px;
+  width: calc(var(--tv-row-lane) - 8px);
   min-height: 44px;
   display: inline-flex;
   align-items: center;
+  /* Always right-aligned, pill or bare glyph, so the icon column never jogs
+     from row to row as rows become seen. */
   justify-content: flex-end;
+  flex-direction: row-reverse;
+  gap: 5px;
   background: none;
   border: none;
   padding: 10px 0;
@@ -188,9 +209,7 @@
   color: var(--tv-keep-text);
 }
 .row__keep--pill {
-  justify-content: center;
-  gap: 5px;
-  padding: 6px 6px;
+  padding: 6px 10px;
   border-radius: 999px;
   border: 1px solid var(--tv-keep);
   color: var(--tv-keep-text);
@@ -198,35 +217,31 @@
   font-size: 0.85rem;
   font-weight: 600;
 }
-/* A seen row is supposed to recede. Its Keep pill keeps its 44 px target and
-   its words for assistive tech, but drops to a quiet bookmark until the row is
-   hovered, focused, or the one open in the pane — so a column of seen rows
-   reads as mail, not as a column of buttons. */
-.row--seen .row__keep--pill {
-  border-color: transparent;
-  background: transparent;
-  font-weight: 500;
-}
-.row--seen .row__keep--pill .row__keep-label {
-  display: none;
-}
+/* A seen row is supposed to recede, so on a POINTER screen its Keep pill drops
+   to a quiet bookmark until the row is hovered, focused or open in the pane —
+   a column of seen rows reads as mail, not as a column of buttons. Touch
+   screens have no hover to reveal it with, and Keep is the one decision left
+   on the row, so there the pill keeps its border and its word. */
 @media (hover: hover) {
-  .row--seen:hover .row__keep--pill {
+  .row--seen .row__keep--pill {
+    border-color: transparent;
+    background: transparent;
+    font-weight: 500;
+  }
+  .row--seen .row__keep--pill .row__keep-label {
+    visibility: hidden;
+  }
+  .row--seen:hover .row__keep--pill,
+  .row--seen:focus-within .row__keep--pill,
+  .row--seen.row--selected .row__keep--pill {
     border-color: var(--tv-keep);
     background: var(--tv-surface);
   }
-  .row--seen:hover .row__keep--pill .row__keep-label {
-    display: inline;
+  .row--seen:hover .row__keep--pill .row__keep-label,
+  .row--seen:focus-within .row__keep--pill .row__keep-label,
+  .row--seen.row--selected .row__keep--pill .row__keep-label {
+    visibility: visible;
   }
-}
-.row--seen:focus-within .row__keep--pill,
-.row--seen.row--selected .row__keep--pill {
-  border-color: var(--tv-keep);
-  background: var(--tv-surface);
-}
-.row--seen:focus-within .row__keep--pill .row__keep-label,
-.row--seen.row--selected .row__keep--pill .row__keep-label {
-  display: inline;
 }
 .row__keep--pill ion-icon {
   font-size: 1rem;
@@ -259,8 +274,8 @@
   align-items: center;
   justify-content: center;
   position: absolute;
-  /* Left of the trailing lane (88px at 8px in), in the date's column. */
-  right: 104px;
+  /* Left of the trailing lane, in the date's column. */
+  right: calc(var(--tv-row-lane) + 8px);
   /* On the timestamp's line (the first), whatever the row's height. */
   top: 4px;
   width: 44px;

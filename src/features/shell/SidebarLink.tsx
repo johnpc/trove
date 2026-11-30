@@ -16,6 +16,7 @@ const classFor = (item: SidebarItem) =>
     'sidebar__item',
     item.kind === 'folder' && 'sidebar__item--folder',
     item.active && 'sidebar__item--active',
+    item.within && 'sidebar__item--within',
   ]
     .filter(Boolean)
     .join(' ');

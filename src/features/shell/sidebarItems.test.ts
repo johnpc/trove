@@ -19,7 +19,8 @@ describe('sidebarItems', () => {
     expect(on('/archive')).toEqual(['side-archive']);
     expect(on('/archive', '?mailbox=a')).toEqual(['side-mailbox-a']);
     expect(on('/settings')).toEqual(['side-you']);
-    expect(on('/mailboxes/a')).toEqual(['side-you']);
+    // A mailbox's own page lights that mailbox, not the account at the bottom.
+    expect(on('/mailboxes/a')).toEqual(['side-mailbox-a']);
     expect(on('/mail/m1')).toEqual(['side-inbox']);
     expect(on('/compose')).toEqual(['side-inbox']);
   });
@@ -47,11 +48,12 @@ describe('sidebarItems', () => {
       ['folder', 'Receipts'],
     ]);
     expect(g.mailboxes.find((i) => i.label === '2026')?.to).toBe('/folder/a/Travel%2F2026');
-    // The folder lights up, and so does the mailbox it belongs to (the rail's only cue).
+    // Exactly the folder lights up; its mailbox is only marked as containing
+    // it, which the compact rail paints because it lists no folders.
     expect(g.mailboxes.filter((i) => i.active).map((i) => i.testId)).toEqual([
-      'side-mailbox-b',
       'side-folder-b-Label_1',
     ]);
+    expect(g.mailboxes.filter((i) => i.within).map((i) => i.testId)).toEqual(['side-mailbox-b']);
   });
 
   it('counts unread per mailbox and shows them on Inbox and each mailbox', () => {

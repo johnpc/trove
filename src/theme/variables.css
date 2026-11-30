@@ -8,11 +8,12 @@
 
   --tv-accent: #9066b5; /* brand purple: marks, handle, rings — never under text */
   --tv-accent-fill: #7d55a6; /* filled controls carrying white text: 5.6:1 */
-  --tv-accent-strong: #664897; /* deep purple — 7.6:1 on white, for text */
+  --tv-accent-strong: #664897; /* deep purple — 7.15:1 on white, for text */
   --tv-accent-contrast: #ffffff;
   --tv-accent-soft: #f5f0f7;
   --tv-keep: #664897; /* the "kept" mark */
   --tv-keep-soft: #eadaef;
+  --tv-avatar: #e9dff1; /* the sender disc: visible as a shape, not just its initial */
   --tv-keep-text: #664897;
   --tv-unread: #1d8fb3; /* left bar on fresh mail: 3.6:1 on white, 3.1:1 on the read tint */
   --tv-danger: #c0404f; /* 5.0:1 on white */
@@ -22,6 +23,7 @@
   --tv-surface-read: #f0ecf6; /* read rows sink into the page */
   --tv-surface-raised: #ffffff; /* the pill and toast float above everything */
   --tv-border: #dcd3e4; /* row dividers and card edges: a seen line, still quiet */
+  --tv-border-strong: #9a90ad; /* 3:1 — rows of a card are structure, not decoration */
   --tv-text: #424154;
   --tv-text-muted: #605d75; /* 6.4:1 on white, 5.4:1 on the read tint */
   --tv-text-read: #605d75; /* one dimmed text tone: 5.4:1 on the read tint */
@@ -87,15 +89,17 @@ html.md.ion-palette-dark {
     --tv-accent-soft: #2a2238;
     --tv-keep: #c9aae8;
     --tv-keep-soft: #2f2740;
+    --tv-avatar: #332b47;
     --tv-keep-text: #c9aae8;
     --tv-bg: #15121c;
     --tv-surface: #231e30;
-    --tv-surface-read: #322a47; /* a tint you can see against #231e30 */
+    --tv-surface-read: #1b1726; /* seen rows sink, in dark as in light: BELOW #231e30 */
     --tv-surface-raised: #312943;
     --tv-border: #352e44;
+    --tv-border-strong: #6d6490; /* 3:1 — rows of a card are structure, not decoration */
     --tv-text: #f1eef6;
     --tv-text-muted: #a9a5b8;
-    --tv-text-read: #9e9ab0; /* 5.1:1 on the dark read tint */
+    --tv-text-read: #9e9ab0; /* 6.8:1 on the dark read tint */
     --ion-color-primary-contrast: var(--tv-accent-contrast);
     --ion-color-primary-contrast-rgb: 21, 18, 28;
     --ion-color-primary-shade: #9f7ec2;
@@ -115,15 +119,17 @@ html.md.ion-palette-dark {
   --tv-accent-soft: #2a2238;
   --tv-keep: #c9aae8;
   --tv-keep-soft: #2f2740;
+  --tv-avatar: #332b47;
   --tv-keep-text: #c9aae8;
   --tv-bg: #15121c;
   --tv-surface: #231e30;
-  --tv-surface-read: #322a47; /* a tint you can see against #231e30 */
+  --tv-surface-read: #1b1726; /* seen rows sink, in dark as in light: BELOW #231e30 */
   --tv-surface-raised: #312943;
   --tv-border: #352e44;
+  --tv-border-strong: #6d6490; /* 3:1 — rows of a card are structure, not decoration */
   --tv-text: #f1eef6;
   --tv-text-muted: #a9a5b8;
-  --tv-text-read: #9e9ab0; /* 5.1:1 on the dark read tint */
+  --tv-text-read: #9e9ab0; /* 6.8:1 on the dark read tint */
   --ion-color-primary-contrast: var(--tv-accent-contrast);
   --ion-color-primary-contrast-rgb: 21, 18, 28;
   --ion-color-primary-shade: #9f7ec2;
@@ -178,6 +184,13 @@ ion-header ion-toolbar:first-of-type {
   .ion-page:has(.sidebar) ion-header ion-toolbar {
     padding-inline-start: var(--tv-rail);
   }
+  /* Beside a sidebar, every page's title reads from the left — one rule, so a
+     page cannot centre at one width and left-align at the next. */
+  .ion-page:has(.sidebar) ion-header ion-title {
+    position: static;
+    text-align: left;
+    padding-inline: var(--tv-gutter);
+  }
   .ion-page:has(.sidebar) ion-content {
     --padding-start: var(--tv-rail);
   }
@@ -198,7 +211,8 @@ ion-header ion-toolbar:first-of-type {
      chips and the back button would say it twice. */
   .ion-page:has(.sidebar) .mbchips,
   /* Except a folder: the rail lists no folders below 1200px, so its own way
-     back (to the mailbox that owns it) is the only one. */
+     back (to the mailbox that owns it) is the only one. A message still opens
+     as its own page here, and keeps its Back. */
   .inbox-page:has(.sidebar).can-go-back:not(.inbox-page--folder) ion-header ion-back-button {
     /* Ionic's own `.can-go-back > ion-header ion-back-button` rule is what we out-rank. */
     display: none;
@@ -245,11 +259,15 @@ ion-header ion-toolbar:first-of-type {
     .tv-toast {
     width: calc(var(--tv-list) - 32px);
   }
-  .inbox-page--wide ion-title {
-    /* In flow after the start buttons, not Ionic's absolute centre. */
-    position: static;
-    text-align: left;
-    padding-inline: var(--tv-gutter);
+}
+
+/* Desktops: the sidebar names every mailbox and lists its folders, so a page
+   that is one of those needs no phone-style back button stretched over 1200px.
+   A section header and a title are enough. */
+@media (min-width: 1200px) {
+  .inbox-page--folder:has(.sidebar).can-go-back ion-header ion-back-button,
+  .mailbox-page:has(.sidebar).can-go-back ion-header ion-back-button {
+    display: none;
   }
 }
 

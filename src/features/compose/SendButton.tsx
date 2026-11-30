@@ -21,6 +21,10 @@ export function SendButton({
   return (
     <IonButton
       strong
+      /* The toolbar sets its own text colour, which a bare solid button takes
+         as its fill: Send came out charcoal on the phone while the pane's was
+         purple. Say which colour it is. */
+      color="primary"
       fill={solid ? 'solid' : undefined}
       disabled={busy}
       /* A string, not a boolean: React hands a custom element `true` as "". */

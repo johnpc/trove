@@ -37,7 +37,7 @@ export function MailboxPage() {
   });
 
   return (
-    <IonPage>
+    <IonPage className="mailbox-page">
       <Sidebar />
       <IonHeader>
         <IonToolbar>

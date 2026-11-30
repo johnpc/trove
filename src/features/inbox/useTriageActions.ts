@@ -70,6 +70,10 @@ export function useTriageActions() {
       const undo = {
         label: 'Undo',
         run: () => {
+          // This batch is spent. Without this, a later archive inside the same
+          // ten seconds joined it — the toast counted rows that were already
+          // back, and its Undo restored them a second time.
+          if (pending === batch) pending = null;
           // Back as unseen, so the very next sweep cannot take them by habit.
           unsee(batch.rows.map((r) => r.id));
           restore.mutate({ rows: batch.rows, after: batch.settled });

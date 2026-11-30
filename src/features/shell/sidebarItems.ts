@@ -7,6 +7,9 @@ export interface SidebarItem {
   to: string;
   testId: string;
   active: boolean;
+  /** The current page lives under this item (a folder of this mailbox). Only
+   * the compact rail paints it, where folders are not listed to light up. */
+  within?: boolean;
   color?: string;
   /** Unread messages behind this link, when the inbox is known. */
   count?: number;
@@ -70,10 +73,11 @@ export function sidebarItems(
         label: mb.displayName,
         to: `${listPath}?mailbox=${mb.id}`,
         testId: `side-mailbox-${mb.id}`,
-        // Lit while narrowed to it, and while one of its folders is open (the
-        // compact rail shows no folder items, so this is the orientation there).
-        active:
-          ((onList || onArchive) && chosen === mb.id) || pathname.startsWith(`/folder/${mb.id}/`),
+        // Lit while narrowed to it, and on its own page. A folder of this
+        // mailbox lights the FOLDER; the mailbox only shows that it contains
+        // it, and only on the rail, where no folder item exists to light.
+        active: ((onList || onArchive) && chosen === mb.id) || pathname === `/mailboxes/${mb.id}`,
+        within: pathname.startsWith(`/folder/${mb.id}/`),
         color: mb.color ?? undefined,
         count: unread.byMailbox[mb.id] ?? 0,
       },
@@ -85,7 +89,8 @@ export function sidebarItems(
         label: 'You',
         to: '/settings',
         testId: 'side-you',
-        active: pathname.startsWith('/settings') || pathname.startsWith('/mailboxes'),
+        // Not the mailbox pages: those light their own mailbox above.
+        active: pathname.startsWith('/settings'),
       },
     ],
   };

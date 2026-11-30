@@ -25,7 +25,7 @@ export function ReadingPane({ id, status, onArchived, onRestore }: Props) {
         <EmptyState
           icon={mailOpenOutline}
           title="Nothing open"
-          message="Pick a message to read it here. ↑ ↓ to move, e to archive, k to keep."
+          message="Pick a message to read it here. ↑↓ to move, e to archive, k to keep."
           testId="pane-empty"
         />
       )}

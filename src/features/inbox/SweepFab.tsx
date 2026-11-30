@@ -41,8 +41,8 @@ export function SweepFab({ count, onSweep }: { count: number; onSweep: () => voi
   const labelStyle: CSSProperties = !dragging
     ? {}
     : progress < 0.5
-      ? { left: dx + HANDLE_GAP, right: 16, textAlign: 'left' }
-      : { left: 16, right: `calc(100% - ${dx}px + 8px)`, textAlign: 'right' };
+      ? { left: dx + HANDLE_GAP, right: 16, textAlign: 'center' }
+      : { left: 16, right: `calc(100% - ${dx}px + 8px)`, textAlign: 'center' };
 
   return (
     <div className={className} style={style} data-testid="sweep-fab">

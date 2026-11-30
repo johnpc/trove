@@ -36,7 +36,10 @@
   font-size: 0.85rem;
   font-weight: 600;
   color: var(--tv-text-muted);
-  padding-left: 48px;
+  /* Equal insets, so the words sit on the track's centre line. A left-only
+     inset to clear the handle pushed them a half-handle to the right. */
+  padding-inline: 60px;
+  text-align: center;
   user-select: none;
 }
 .sweep--dragging .sweep__label {
@@ -66,8 +69,10 @@
   bottom: -16px;
   /* Opaque from the pill's top edge down (80px above this box's bottom), then a
      short fade: a row must never be half-legible under the pill. Stops are in
-     px, not %, because the box is a different height on desktop. */
-  background: linear-gradient(to top, var(--tv-bg) 0 80px, transparent 152px);
+     px, not %, because the box is a different height on desktop. The colour is
+     the ROW's surface, not the page's: page colour washed a lavender band
+     across the white list and ended in a hard line at the card's edge. */
+  background: linear-gradient(to top, var(--tv-surface) 0 80px, transparent 152px);
   pointer-events: none;
   z-index: -1;
 }
@@ -94,8 +99,10 @@
 }
 .sweep__count {
   position: absolute;
-  top: -2px;
-  right: -2px;
+  /* Inside the handle's circle with clearance: at -2px its ring merged with
+     the track's own border, which the track then clipped. */
+  top: 1px;
+  right: 1px;
   min-width: 22px;
   height: 22px;
   padding: 0 6px;
@@ -117,9 +124,13 @@
 }
 
 @media (min-width: 768px) {
-  /* No tab bar on desktop: the scrim runs to the bottom edge. */
+  /* No tab bar on desktop: the scrim runs to the bottom edge. From here the
+     list is a card narrower than the window, so the scrim stays inside it
+     (bleeding a little past the pill) instead of striping the whole width. */
   .sweep::before {
+    left: -40px;
+    right: -40px;
     bottom: -100px;
-    background: linear-gradient(to top, var(--tv-bg) 0 164px, transparent 236px);
+    background: linear-gradient(to top, var(--tv-surface) 0 164px, transparent 236px);
   }
 }

@@ -149,6 +149,15 @@
     color: var(--tv-accent-strong);
     font-weight: 600;
   }
+  /* Below 1200 the rail lists no folders, so the mailbox holding the open one
+     is the only orientation there is. Above it, the folder itself lights up
+     and two lit items would be two claims about where you are. */
+  @media (max-width: 1199px) {
+    .sidebar__item--within {
+      background: var(--tv-accent-soft);
+      color: var(--tv-accent-strong);
+    }
+  }
   .sidebar__item--active ion-icon {
     color: var(--tv-accent-strong);
   }
@@ -255,14 +264,26 @@
     position: relative;
   }
   .sidebar__count {
+    /* The same filled badge the phone's tab bar wears, not a bare numeral
+       floating into the icon: one datum, one treatment. */
     position: absolute;
-    top: 2px;
-    right: 2px;
+    top: 0;
+    right: 0;
     margin: 0;
     min-width: 18px;
-    padding: 0 4px;
+    height: 18px;
+    padding: 0 5px;
+    box-sizing: border-box;
+    border-radius: 9px;
+    border: 2px solid var(--tv-surface);
+    background: var(--tv-accent-fill);
+    color: var(--tv-accent-contrast);
     font-size: 0.65rem;
-    line-height: 18px;
+    line-height: 14px;
+  }
+  .sidebar__item--active .sidebar__count {
+    background: var(--tv-accent-fill);
+    color: var(--tv-accent-contrast);
   }
 }
 
