@@ -22,12 +22,13 @@
   font-size: 14px;
 }
 /* An opaque plate from the pill's top edge up past the toast, fading out above:
-   without it, crisp row text shows through the gap between toast and pill. */
+   without it, crisp row text shows through the gap between toast and pill, and
+   beside it. Full-bleed, like the pill's own scrim. */
 .tv-toast::before {
   content: '';
   position: absolute;
-  left: -8px;
-  right: -8px;
+  left: -100vw;
+  right: -100vw;
   top: -40px;
   bottom: -12px;
   background: linear-gradient(to top, var(--tv-bg) 0, var(--tv-bg) 68%, transparent);
