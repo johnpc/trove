@@ -57,7 +57,17 @@ export default defineConfig({
     // VIDEO=1 records a .webm per test under test-results/ for PR demo artifacts.
     video: process.env.VIDEO ? 'on' : 'off',
   },
-  projects: [{ name: 'mobile-chrome', use: { ...devices['Pixel 7'] } }],
+  // Phones run every scenario but the wide-screen ones; the desktop project runs
+  // only those (tagged @desktop): the split layout, the reading pane, the draft
+  // beside the list. One shared account, so still one worker.
+  projects: [
+    { name: 'mobile-chrome', use: { ...devices['Pixel 7'] }, grepInvert: /@desktop/ },
+    {
+      name: 'desktop-chrome',
+      use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } },
+      grep: /@desktop/,
+    },
+  ],
   webServer: [
     ...(FAKE
       ? [

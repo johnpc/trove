@@ -17,7 +17,11 @@ vi.mock('../../lib/dataClient', async (orig) => ({
 }));
 vi.mock('../shell/toastBus', () => toast);
 vi.mock('../settings/mailboxApi', () => ({
-  useMailboxes: () => ({ data: [{ id: 'mb-a', displayName: 'Personal', address: 'a@b.c' }] }),
+  useMailboxes: () => ({
+    data: [{ id: 'mb-a', displayName: 'Personal', address: 'a@b.c' }],
+    isSuccess: true,
+    isError: false,
+  }),
 }));
 vi.mock('react-router-dom', async (orig) => ({
   ...(await orig<typeof import('react-router-dom')>()),
@@ -94,6 +98,22 @@ describe('useCompose', () => {
     await waitFor(() => expect(result.current.draft).not.toBeNull());
     act(() => result.current.leave());
     expect(navigate).toHaveBeenCalledWith('/inbox?mailbox=mb-a', { replace: true });
+  });
+
+  it('what was typed survives a remount of the same draft (page ↔ pane), until it is left', async () => {
+    const first = renderHook(() => useCompose(), { wrapper: wrap('/compose?mode=new') });
+    await waitFor(() => expect(first.result.current.draft).not.toBeNull());
+    act(() => first.result.current.set('body', 'kept across'));
+    first.unmount();
+    const again = renderHook(() => useCompose(), {
+      wrapper: wrap('/inbox?compose=1&mode=new'),
+    });
+    await waitFor(() => expect(again.result.current.draft?.body).toBe('kept across'));
+    act(() => again.result.current.leave());
+    again.unmount();
+    const fresh = renderHook(() => useCompose(), { wrapper: wrap('/compose?mode=new') });
+    await waitFor(() => expect(fresh.result.current.draft).not.toBeNull());
+    expect(fresh.result.current.draft?.body).toBe('');
   });
 
   it('quotes a message that is not in the inbox cache by fetching it', async () => {

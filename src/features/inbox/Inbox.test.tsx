@@ -120,6 +120,19 @@ describe('Inbox', () => {
     wide.value = false;
   });
 
+  it('a narrow screen has no pane: ?compose=1 goes to the compose page with the draft params', () => {
+    wide.value = false;
+    render(
+      <MemoryRouter initialEntries={['/inbox?mailbox=a&compose=1&mode=reply&quote=q1']}>
+        <Routes>
+          <Route path="/inbox" element={<Inbox />} />
+          <Route path="/compose" element={<Probe />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+    expect(screen.getByTestId('probe')).toHaveTextContent('?mode=reply&quote=q1');
+  });
+
   it('a page mounted for another route (the hidden Archive) never closes the selection', () => {
     wide.value = true;
     inbox.messages = []; // the archive list does not hold the open inbox message

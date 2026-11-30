@@ -24,7 +24,7 @@ export function ComposeForm({ draft, mailboxes, set, problem, error }: Props) {
   // Cc stays folded until it has something to say or the writer asks for it.
   const [showCc, setShowCc] = useState(draft.cc.trim() !== '');
   useEffect(() => {
-    if (needsRecipient) to.current?.querySelector('input')?.focus();
+    if (needsRecipient) to.current?.querySelector('textarea')?.focus();
     else {
       body.current?.focus();
       body.current?.setSelectionRange(0, 0);

@@ -192,7 +192,9 @@ then build on it. Impossible combinations must be unrepresentable, not merely un
 - **≥ 80 % coverage** (statements/branches/functions/lines), **CRAP ≤ 15** per function.
 - **No dead code** (knip), **no duplicate blocks** ≥ 8 lines / 70 tokens (jscpd), **Halstead
   difficulty ≤ 20** per function.
-- **Every `.feature` maps to a CI matrix area** (`check:features`).
+- **Every `.feature` maps to a CI matrix area** (`check:features`). Two Playwright projects:
+  `mobile-chrome` runs everything except `@desktop`, `desktop-chrome` (1440×900) runs only those —
+  the wide layout (reading pane, compose beside the list) is a user-visible surface of its own.
 - **Honest e2e:** data flows assert on rendered real seeded data; the sweep scenario restores state
   via Undo so the suite leaves the inbox as it found it.
 - Prettier clean, build green. `npm run quality` runs all of it; husky runs it on commit.

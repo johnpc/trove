@@ -1,17 +1,26 @@
-import { expect } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 import { createBdd } from 'playwright-bdd';
 import { visible } from './visible';
 
 const { When, Then } = createBdd();
 
+/** The compose screen's title: the page header on phones, the pane's own bar on
+ * wide screens (where the page header still says Inbox). */
+const composeTitled = (page: Page, title: string) =>
+  expect(
+    visible(page)
+      .locator('[data-testid="compose-title"], [data-testid="screen-title"]')
+      .filter({ hasText: new RegExp(`^${title}$`) }),
+  ).toHaveCount(1);
+
 When('I start a reply', async ({ page }) => {
   await visible(page).getByTestId('detail-reply').click();
-  await expect(visible(page).getByTestId('screen-title')).toHaveText('Reply');
+  await composeTitled(page, 'Reply');
 });
 
 When('I start a reply to all', async ({ page }) => {
   await visible(page).getByTestId('detail-reply-all').click();
-  await expect(visible(page).getByTestId('screen-title')).toHaveText('Reply all');
+  await composeTitled(page, 'Reply all');
 });
 
 Then('the draft copies {string}', async ({ page }, cc) => {
@@ -20,7 +29,7 @@ Then('the draft copies {string}', async ({ page }, cc) => {
 
 When('I start a forward', async ({ page }) => {
   await visible(page).getByTestId('detail-forward').click();
-  await expect(visible(page).getByTestId('screen-title')).toHaveText('Forward');
+  await composeTitled(page, 'Forward');
 });
 
 When('I start a new message', async ({ page }) => {
@@ -28,7 +37,7 @@ When('I start a new message', async ({ page }) => {
     .locator('[data-testid="open-compose"]:visible, [data-testid="side-compose"]:visible')
     .first()
     .click();
-  await expect(visible(page).getByTestId('screen-title')).toHaveText('New message');
+  await composeTitled(page, 'New message');
 });
 
 Then(

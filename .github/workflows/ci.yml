@@ -68,7 +68,9 @@ jobs:
           - name: inbox
             paths: .features-gen/e2e/features/inbox
           - name: message
-            paths: .features-gen/e2e/features/message
+            paths: .features-gen/e2e/features/message/compose.feature.spec.js .features-gen/e2e/features/message/message.feature.spec.js
+          - name: compose-pane
+            paths: .features-gen/e2e/features/message/composePane.feature.spec.js
           - name: settings
             paths: .features-gen/e2e/features/settings
     steps:

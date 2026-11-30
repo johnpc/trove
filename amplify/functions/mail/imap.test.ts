@@ -218,6 +218,6 @@ describe('imapProvider · inbox read states', () => {
       ['<b@x>', false],
       ['uid:5', false],
     ]);
-    expect(s.log).toContain('fetch INBOX 1:*');
+    expect(s.log).toContain('fetch INBOX 1:*'); // 3 messages: the window covers them all
   });
 });

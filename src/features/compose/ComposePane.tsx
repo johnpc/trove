@@ -1,4 +1,6 @@
 import { IonButton } from '@ionic/react';
+import { useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
 import { LoadState } from '../shell/LoadState';
 import { CancelButton } from './CancelButton';
 import { TITLE } from './composeDraft';
@@ -12,11 +14,17 @@ import './compose.css';
 export function ComposePane() {
   const c = useCompose();
   const title = TITLE[c.draft?.kind ?? 'new'];
+  // A row was tapped beside an untouched draft: that message is what the reader
+  // wants, so the draft steps aside (nothing typed is nothing lost).
+  const wanted = !!new URLSearchParams(useLocation().search).get('m');
+  useEffect(() => {
+    if (wanted && !c.dirty) c.leave();
+  }, [wanted, c.dirty, c]);
   return (
     <section className="inbox__pane compose-pane" aria-label={title} data-testid="compose-pane">
       <div className="compose-pane__bar">
-        <CancelButton dirty={c.dirty} onLeave={c.leave} />
-        <h2 className="compose-pane__title" data-testid="screen-title">
+        <CancelButton dirty={c.dirty} onLeave={c.leave} escape />
+        <h2 className="compose-pane__title" data-testid="compose-title">
           {title}
         </h2>
         <IonButton

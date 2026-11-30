@@ -12,7 +12,10 @@ import { useListCopy } from './listCopy';
 import { useInbox, type InboxMode } from './useInbox';
 import { useKnownAddresses } from './knownSendersApi';
 import { useMailboxFilter } from './useMailboxFilter';
+import { Navigate } from 'react-router-dom';
 import { ComposePane } from '../compose/ComposePane';
+import { useComposing } from '../compose/useComposing';
+import { listTargets } from './listTargets';
 import { useSearchParam } from './searchParam';
 import { usePane } from './usePane';
 import { useSeenObserver } from './useSeenObserver';
@@ -24,15 +27,17 @@ import './inbox.css';
 export function Inbox({ mode = 'inbox' }: { mode?: InboxMode }) {
   const filter = useMailboxFilter();
   const search = useSearchParam('q');
-  const composing = !!useSearchParam('compose').value;
+  const wide = useWideLayout();
+  const composing = useComposing(mode, wide);
   const inbox = useInbox(mode, filter.selected, search.value ?? '');
   const mailboxes = useMailboxes();
   const known = useKnownAddresses();
   const observe = useSeenObserver(inbox.markSeen);
-  const wide = useWideLayout();
-  const { open, advance, status } = usePane(mode, inbox, wide && !composing);
+  const { open, advance, status } = usePane(mode, inbox, wide && !composing.open);
+  const rows = listTargets(wide, composing, open);
   const copy = useListCopy(mode);
   useDocumentTitle(copy.title);
+  if (composing.pageFor) return <Navigate to={composing.pageFor} replace />;
 
   return (
     <IonPage className={wide ? 'inbox-page inbox-page--wide' : 'inbox-page'}>
@@ -51,16 +56,16 @@ export function Inbox({ mode = 'inbox' }: { mode?: InboxMode }) {
             mode={mode}
             known={known}
             observe={observe}
-            hrefFor={wide ? open.hrefFor : (id) => `/mail/${id}`}
-            selected={wide ? open.selected : null}
+            hrefFor={rows.hrefFor}
+            selected={rows.selected}
             empty={
               search.value
                 ? { title: 'Nothing matches', hint: `No mail here mentions “${search.value}”.` }
                 : { title: copy.empty, hint: copy.hint }
             }
           />
-          {wide && composing && <ComposePane />}
-          {wide && !composing && (
+          {wide && composing.open && <ComposePane />}
+          {wide && !composing.open && (
             <ReadingPane
               id={open.selected}
               status={status}
@@ -73,7 +78,9 @@ export function Inbox({ mode = 'inbox' }: { mode?: InboxMode }) {
           )}
         </div>
       </IonContent>
-      {mode === 'inbox' && <SweepFab count={inbox.pending.length} onSweep={inbox.sweep} />}
+      {mode === 'inbox' && !composing.open && (
+        <SweepFab count={inbox.pending.length} onSweep={inbox.sweep} />
+      )}
       <TabBar active="Mail" />
     </IonPage>
   );

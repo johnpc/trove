@@ -23,12 +23,17 @@ export function useCompose() {
   // Who we are (every connected address) must be known before a reply-all is
   // seeded, or it would Cc ourselves: the draft waits for the mailbox list.
   const selves = useMemo(() => (mailboxes.data ?? []).map((m) => m.address), [mailboxes.data]);
-  const ready = done && !mailboxes.isLoading;
+  const ready = done && (mailboxes.isSuccess || mailboxes.isError);
   const first = mailboxes.data?.[0]?.id ?? '';
-  const { draft, set, dirty } = useDraft(search, quoted, ready, first, selves);
+  const { draft, set, dirty, forget } = useDraft(search, quoted, ready, first, selves);
   const problem = draft ? draftProblem(draft) : 'Loading…';
 
-  const leave = useLeave();
+  const back = useLeave();
+  /** Leaving, sent or not, is the end of this draft. */
+  const leave = useCallback(() => {
+    forget();
+    back();
+  }, [forget, back]);
 
   const submit = useCallback(
     () =>

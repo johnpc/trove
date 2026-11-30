@@ -1,0 +1,56 @@
+import { expect } from '@playwright/test';
+import { createBdd } from 'playwright-bdd';
+import { hydratedRows, visible } from './visible';
+
+const { When, Then } = createBdd();
+
+/** Wide screens: a row opens in the pane (`?m=`), never on its own page. */
+When('I open the message {string} beside the list', async ({ page }, subject) => {
+  await hydratedRows(page);
+  await visible(page).getByTestId('row-subject').getByText(subject).first().click();
+  await expect(visible(page).getByTestId('reading-pane').getByTestId('message-subject')).toHaveText(
+    subject,
+  );
+  await expect(page).toHaveURL(/\/inbox\?.*m=/);
+});
+
+Then('the draft sits beside the list, addressed to {string}', async ({ page }, to) => {
+  const pane = visible(page).getByTestId('compose-pane');
+  await expect(pane.getByTestId('compose-title')).toHaveText('Reply');
+  await expect(pane.getByLabel('To', { exact: true })).toHaveValue(to);
+  await expect(visible(page).getByTestId('message-row').first()).toBeVisible();
+  await expect(page).toHaveURL(/\/inbox\?.*compose=1/);
+});
+
+Then('the row {string} stays selected', async ({ page }, subject) => {
+  const row = visible(page)
+    .getByTestId('message-row')
+    .filter({ has: page.getByTestId('row-subject').getByText(subject) });
+  await expect(row.first()).toHaveClass(/row--selected/);
+});
+
+Then('the pane shows nothing selected and the list is still there', async ({ page }) => {
+  await expect(visible(page).getByTestId('pane-empty')).toBeVisible();
+  await expect(visible(page).getByTestId('compose-pane')).toHaveCount(0);
+  await expect(visible(page).getByTestId('message-row').first()).toBeVisible();
+});
+
+When('I write {string} into the draft', async ({ page }, text) => {
+  const body = visible(page).getByTestId('compose-body');
+  await body.fill(`${text}${await body.inputValue()}`);
+});
+
+When('I click the row {string}', async ({ page }, subject) => {
+  await visible(page).getByTestId('row-subject').getByText(subject).first().click();
+});
+
+Then('the draft is still open', async ({ page }) => {
+  await expect(visible(page).getByTestId('compose-pane')).toBeVisible();
+  await expect(page).toHaveURL(/compose=1/);
+});
+
+Then('the pane reads {string}', async ({ page }, subject) => {
+  await expect(visible(page).getByTestId('reading-pane').getByTestId('message-subject')).toHaveText(
+    subject,
+  );
+});

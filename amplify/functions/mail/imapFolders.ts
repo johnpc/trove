@@ -25,10 +25,15 @@ export async function foldersOnce(client: ImapSession): Promise<Folder[]> {
 }
 
 /** \\Seen for every INBOX message, keyed the way we key messages (Message-ID). */
+/** How far back the read-state pull looks: Trove holds the recent inbox, not
+ * a 50k-message archive, and the envelopes come back with the flags. */
+const READ_WINDOW = 500;
+
 export async function inboxReadOnce(client: ImapSession): Promise<Map<string, boolean>> {
   const box = await client.mailboxOpen('INBOX');
   if (box.exists === 0) return new Map();
-  const fetched = await client.fetchAll('1:*', { uid: true, flags: true, envelope: true });
+  const range = `${Math.max(1, box.exists - READ_WINDOW + 1)}:*`;
+  const fetched = await client.fetchAll(range, { uid: true, flags: true, envelope: true });
   return new Map(
     fetched.map((f) => [f.envelope?.messageId ?? `uid:${f.uid}`, Boolean(f.flags?.has('\\Seen'))]),
   );

@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { dataClient, unwrap } from '../../lib/dataClient';
 import { KNOWN_SENDERS_KEY } from '../inbox/knownSendersApi';
+import { bareAddress, entriesIn } from './addressLine';
 import type { Draft } from './composeDraft';
 
 /** Send a draft from its mailbox. Recipients become known senders at once, so
@@ -24,10 +25,7 @@ export function useSendMail() {
       return d;
     },
     onSuccess: (d) => {
-      const addresses = `${d.to},${d.cc}`
-        .split(',')
-        .map((p) => (p.match(/<([^>]+)>/)?.[1] ?? p).trim().toLowerCase())
-        .filter((a) => a.includes('@'));
+      const addresses = entriesIn(`${d.to}, ${d.cc}`).map(bareAddress);
       qc.setQueryData<Set<string>>(
         KNOWN_SENDERS_KEY,
         (set) => new Set([...(set ?? []), ...addresses]),
