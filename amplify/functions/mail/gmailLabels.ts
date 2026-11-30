@@ -3,8 +3,9 @@ import { idsOf, type Call } from './gmail';
 import type { ListResponse } from './gmailTypes';
 import type { Folder } from './types';
 
-/** Every message id carrying all of `labels`, a few pages deep. */
-async function idsWith(call: Call, labels: string[], pages = 4): Promise<Set<string>> {
+/** Every message id carrying all of `labels`, a couple of pages deep — 1000
+ * ids, far more than Trove tracks per mailbox, and every page costs quota. */
+async function idsWith(call: Call, labels: string[], pages = 2): Promise<Set<string>> {
   const out = new Set<string>();
   const q = labels.map((l) => `labelIds=${l}`).join('&');
   let token: string | undefined;
