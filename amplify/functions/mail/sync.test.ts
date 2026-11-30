@@ -30,6 +30,7 @@ function fakeStore(
     createMessage: async (_mb, m, kept) => void calls.push(`create ${m.externalId} kept=${kept}`),
     upsertKnownSender: async (_o, address) => void calls.push(`known ${address}`),
     markRemote: async (ids, remote) => void calls.push(`remote ${ids.join(',')}=${remote}`),
+    markRemoteRead: async (ids, read) => void calls.push(`remoteRead ${ids.join(',')}=${read}`),
     deleteMessages: async (ids) => void calls.push(`delete ${ids.join(',')}`),
     updateMailbox: async (_id, patch) =>
       void calls.push(
@@ -48,6 +49,7 @@ const provider = (over: Partial<MailProvider> = {}): MailProvider => ({
   ],
   archive: vi.fn(async () => {}),
   restore: vi.fn(async () => {}),
+  markRead: vi.fn(async () => {}),
   ...over,
 });
 
@@ -112,5 +114,66 @@ describe('dropDuplicates', () => {
     const clean = fakeStore([rows[0], rows[3]]);
     await dropDuplicates(mailbox, clean);
     expect(clean.calls).toEqual([]);
+  });
+});
+
+describe('pushDecisions · read state', () => {
+  it('pushes read and unread changes once, grouped, and skips rows never synced', async () => {
+    const store = fakeStore([
+      {
+        id: '1',
+        externalId: 'x1',
+        archivedAt: null,
+        remoteArchived: false,
+        read: true,
+        remoteRead: false,
+      },
+      {
+        id: '2',
+        externalId: 'x2',
+        archivedAt: null,
+        remoteArchived: false,
+        read: true,
+        remoteRead: false,
+      },
+      {
+        id: '3',
+        externalId: 'x3',
+        archivedAt: null,
+        remoteArchived: false,
+        read: false,
+        remoteRead: true,
+      },
+      {
+        id: '4',
+        externalId: 'x4',
+        archivedAt: null,
+        remoteArchived: false,
+        read: true,
+        remoteRead: true,
+      },
+      {
+        id: '5',
+        externalId: 'x5',
+        archivedAt: null,
+        remoteArchived: false,
+        read: true,
+        remoteRead: null,
+      },
+      {
+        id: '6',
+        externalId: null,
+        archivedAt: null,
+        remoteArchived: null,
+        read: false,
+        remoteRead: true,
+      },
+    ]);
+    const p = provider();
+    await pushDecisions(mailbox, p, store);
+    expect(p.markRead).toHaveBeenCalledWith(['x1', 'x2'], true);
+    expect(p.markRead).toHaveBeenCalledWith(['x3'], false);
+    expect(p.markRead).toHaveBeenCalledTimes(2);
+    expect(store.calls).toEqual(['remoteRead 1,2=true', 'remoteRead 3=false']);
   });
 });

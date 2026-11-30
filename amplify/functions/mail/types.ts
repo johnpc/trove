@@ -32,6 +32,8 @@ export interface MailProvider {
   /** Mirror an archive / a restore to the provider. */
   archive(externalIds: string[]): Promise<void>;
   restore(externalIds: string[]): Promise<void>;
+  /** Mirror read / unread to the provider. */
+  markRead(externalIds: string[], read: boolean): Promise<void>;
 }
 
 /** The Mailbox row fields the sync reads and writes. */
@@ -48,6 +50,9 @@ export interface MessageRow {
   externalId: string | null;
   archivedAt: string | null;
   remoteArchived: boolean | null;
+  /** Local read state and what the provider last showed; absent = unknown. */
+  read?: boolean | null;
+  remoteRead?: boolean | null;
 }
 
 /** Persistence the sync needs; the data client implements it, tests fake it. */
@@ -58,6 +63,7 @@ export interface Store {
   createMessage(mailbox: MailboxRow, m: IncomingMessage, kept: boolean): Promise<void>;
   upsertKnownSender(owner: string, address: string, name: string | null): Promise<void>;
   markRemote(messageIds: string[], remoteArchived: boolean): Promise<void>;
+  markRemoteRead(messageIds: string[], remoteRead: boolean): Promise<void>;
   deleteMessages(messageIds: string[]): Promise<void>;
   updateMailbox(
     id: string,

@@ -1,6 +1,6 @@
 import { expect } from '@playwright/test';
 import { createBdd } from 'playwright-bdd';
-import { hydratedRows, visible } from './visible';
+import { hydratedRows, row, visible } from './visible';
 
 const { When, Then } = createBdd();
 
@@ -33,4 +33,19 @@ Then('after a reload a message titled {string} is listed', async ({ page }, subj
   await expect(visible(page).getByTestId('row-subject').getByText(subject).first()).toBeVisible({
     timeout: 30_000,
   });
+});
+
+When('I mark it unread', async ({ page }) => {
+  await visible(page).getByTestId('detail-toggle-read').click();
+  // Ionic moves aria-label onto its inner shadow button and blanks the host, so
+  // assert the button's own label text (hidden by CSS on phones, still present).
+  await expect(visible(page).getByTestId('detail-toggle-read')).toContainText('Mark read');
+});
+
+Then('the message from {string} is unread', async ({ page }, from) => {
+  await expect(row(page, from).first()).toHaveClass(/row--unread/);
+});
+
+Then('the message from {string} is read', async ({ page }, from) => {
+  await expect(row(page, from).first()).not.toHaveClass(/row--unread/);
 });

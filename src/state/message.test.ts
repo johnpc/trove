@@ -32,4 +32,8 @@ describe('message machine', () => {
     // Un-keeping a restored row: sweepable only if it is seen again in this session.
     expect(messageStatus(triageTransition(m, { type: 'UNKEEP' }), false)).toBe('fresh');
   });
+
+  it('UNREAD puts the provider flag back', () => {
+    expect(triagePatch({ type: 'UNREAD' })).toEqual({ read: false });
+  });
 });

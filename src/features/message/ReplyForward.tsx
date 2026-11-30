@@ -1,11 +1,17 @@
 import { IonButton, IonIcon } from '@ionic/react';
-import { arrowRedoOutline, returnUpBackOutline } from 'ionicons/icons';
+import {
+  arrowRedoOutline,
+  mailOutline,
+  mailUnreadOutline,
+  returnUpBackOutline,
+} from 'ionicons/icons';
 import { composeHref } from '../compose/composeDraft';
 import type { InboxMessage } from '../inbox/triage';
 
-/** Reply and Forward lead to the compose screen with the message quoted. On
- * narrow phones the labels hide (CSS) and the icons carry the meaning. */
-export function ReplyForward({ m }: { m: InboxMessage }) {
+/** Reply and Forward lead to the compose screen with the message quoted; Mark
+ * unread hands the message back to the provider as new. On narrow phones the
+ * labels hide (CSS) and the icons carry the meaning. */
+export function ReplyForward({ m, onToggleRead }: { m: InboxMessage; onToggleRead?: () => void }) {
   return (
     <>
       <IonButton
@@ -30,6 +36,19 @@ export function ReplyForward({ m }: { m: InboxMessage }) {
         <IonIcon slot="start" icon={arrowRedoOutline} />
         <span className="mail__rf-label">Forward</span>
       </IonButton>
+      {onToggleRead && (
+        <IonButton
+          className="mail__rf"
+          fill="clear"
+          color="primary"
+          onClick={onToggleRead}
+          aria-label={m.read ? 'Mark unread' : 'Mark read'}
+          data-testid="detail-toggle-read"
+        >
+          <IonIcon slot="start" icon={m.read ? mailUnreadOutline : mailOutline} />
+          <span className="mail__rf-label">{m.read ? 'Mark unread' : 'Mark read'}</span>
+        </IonButton>
+      )}
     </>
   );
 }

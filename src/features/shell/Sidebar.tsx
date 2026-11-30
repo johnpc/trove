@@ -1,9 +1,10 @@
 import { IonButton, IonIcon, IonRouterLink } from '@ionic/react';
 import { archiveOutline, createOutline, personOutline } from 'ionicons/icons';
 import { useLocation } from 'react-router-dom';
+import { useInboxMessages } from '../inbox/inboxApi';
 import { useMailboxes } from '../settings/mailboxApi';
 import { LogoMark } from './LogoMark';
-import { sidebarItems, type SidebarItem } from './sidebarItems';
+import { sidebarItems, unreadCounts, type SidebarItem } from './sidebarItems';
 import { useRailLayout } from './useWideLayout';
 
 /** Wide-screen navigation: the mail client's left column. Inbox, Archive, each
@@ -16,7 +17,13 @@ export function Sidebar() {
 function SidebarBody() {
   const { pathname, search } = useLocation();
   const mailboxes = useMailboxes();
-  const groups = sidebarItems(mailboxes.data ?? [], pathname, search);
+  const inbox = useInboxMessages();
+  const groups = sidebarItems(
+    mailboxes.data ?? [],
+    pathname,
+    search,
+    unreadCounts(inbox.data ?? []),
+  );
   return (
     <aside className="sidebar" aria-label="Primary" data-testid="sidebar">
       <div className="sidebar__brand">
@@ -69,6 +76,11 @@ function link(item: SidebarItem) {
         )}
         {ICONS[item.kind] && <IonIcon icon={ICONS[item.kind] ?? undefined} aria-hidden="true" />}
         <span className="sidebar__label">{item.label}</span>
+        {!!item.count && (
+          <span className="sidebar__count" aria-label={`${item.count} unread`}>
+            {item.count}
+          </span>
+        )}
       </span>
     </IonRouterLink>
   );

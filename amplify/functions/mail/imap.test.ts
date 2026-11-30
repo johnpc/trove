@@ -45,6 +45,14 @@ function fakeSession(
       log.push(`append ${path}`);
       return {};
     },
+    messageFlagsAdd: async (uids, flags) => {
+      log.push(`+flags ${uids.join(',')} ${flags.join(',')}`);
+      return true;
+    },
+    messageFlagsRemove: async (uids, flags) => {
+      log.push(`-flags ${uids.join(',')} ${flags.join(',')}`);
+      return true;
+    },
     ...over,
   };
 }
@@ -129,5 +137,19 @@ describe('imapProvider', () => {
       ),
     ).rejects.toThrow('boom');
     expect(s.log).toEqual(['connect', 'logout']);
+  });
+
+  it('marks read / unread by flagging the matching INBOX uids; unknown ids do nothing', async () => {
+    const s = fakeSession({
+      inbox: [{ uid: 7, flags: new Set(), source: raw('a@x', 'A <a@x.io>', 'one', 'first') }],
+    });
+    const p = imapProvider(() => s);
+    await p.markRead(['<a@x>'], true);
+    await p.markRead(['<a@x>'], false);
+    await p.markRead(['<missing@x>'], true);
+    expect(s.log.filter((l) => l.includes('flags'))).toEqual([
+      '+flags 7 \\Seen',
+      '-flags 7 \\Seen',
+    ]);
   });
 });

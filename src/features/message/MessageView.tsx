@@ -32,11 +32,13 @@ export function MessageActions({
   onKeep,
   onArchive,
   onRestore,
+  onToggleRead,
 }: {
   m: InboxMessage;
   onKeep: () => void;
   onArchive: () => void;
   onRestore?: () => void;
+  onToggleRead?: () => void;
 }) {
   if (m.archivedAt && onRestore) {
     return (
@@ -45,7 +47,7 @@ export function MessageActions({
           <IonIcon slot="start" icon={arrowUndoOutline} />
           Restore
         </IonButton>
-        <ReplyForward m={m} />
+        <ReplyForward m={m} onToggleRead={onToggleRead} />
       </div>
     );
   }
@@ -65,7 +67,7 @@ export function MessageActions({
         <IonIcon slot="start" icon={archiveOutline} />
         Archive
       </IonButton>
-      <ReplyForward m={m} />
+      <ReplyForward m={m} onToggleRead={onToggleRead} />
     </div>
   );
 }

@@ -68,6 +68,9 @@ const schema = a
         // reflects, so the sync can push archive/restore without re-reading.
         externalId: a.string(),
         remoteArchived: a.boolean(),
+        // What the provider currently shows for read, so the sync can push a
+        // read / unread decision exactly once.
+        remoteRead: a.boolean(),
         // Threading: the RFC 5322 Message-ID (In-Reply-To of a reply) and, for
         // Gmail, the thread the reply must join.
         messageId: a.string(),

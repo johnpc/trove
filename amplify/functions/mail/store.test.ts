@@ -49,9 +49,30 @@ describe('makeStore', () => {
     const { client, reset } = fakeClient();
     const store = makeStore(client);
     expect(await store.listMessages('mb')).toEqual([
-      { id: 'm1', externalId: 'x1', archivedAt: 't', remoteArchived: null },
-      { id: 'm2', externalId: null, archivedAt: null, remoteArchived: null },
-      { id: 'm3', externalId: 'x3', archivedAt: null, remoteArchived: true },
+      {
+        id: 'm1',
+        externalId: 'x1',
+        archivedAt: 't',
+        remoteArchived: null,
+        read: null,
+        remoteRead: null,
+      },
+      {
+        id: 'm2',
+        externalId: null,
+        archivedAt: null,
+        remoteArchived: null,
+        read: null,
+        remoteRead: null,
+      },
+      {
+        id: 'm3',
+        externalId: 'x3',
+        archivedAt: null,
+        remoteArchived: true,
+        read: null,
+        remoteRead: null,
+      },
     ]);
     reset();
     expect([...(await store.existingExternalIds('mb'))]).toEqual(['x1', 'x3']);

@@ -79,5 +79,12 @@ export function imapProvider(open: () => ImapSession): MailProvider {
         const src = await firstExisting(c, ARCHIVE_FOLDERS);
         if (src) await moveAll(c, src, 'INBOX', ids);
       }),
+    markRead: (ids, read) =>
+      withSession(open, async (c) => {
+        const uids = await findByMessageId(c, 'INBOX', ids);
+        if (!uids.length) return;
+        if (read) await c.messageFlagsAdd(uids, ['\\Seen'], { uid: true });
+        else await c.messageFlagsRemove(uids, ['\\Seen'], { uid: true });
+      }),
   };
 }

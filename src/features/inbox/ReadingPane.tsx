@@ -40,7 +40,14 @@ export function ReadingPane({ id, status, onArchived, onRestore }: Props) {
 }
 
 function OpenMessage({ id, status, onArchived, onRestore }: Props & { id: string }) {
-  const { message: m, status: load, refetch, keep, archive } = useMessageView(id, onArchived);
+  const {
+    message: m,
+    status: load,
+    refetch,
+    keep,
+    archive,
+    toggleRead,
+  } = useMessageView(id, onArchived);
   const line = status ? STATE_LINE[status] : '';
   return (
     <LoadState status={load} onRetry={() => void refetch()} emptyTitle="This email is gone">
@@ -52,6 +59,7 @@ function OpenMessage({ id, status, onArchived, onRestore }: Props & { id: string
               onKeep={keep}
               onArchive={archive}
               onRestore={() => onRestore(id)}
+              onToggleRead={toggleRead}
             />
             {line && (
               <p className="inbox__pane-state tv-muted" data-testid="pane-state">

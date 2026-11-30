@@ -8,6 +8,16 @@ Feature: Reading a message
     When I open the message titled "Thanksgiving photos"
     Then the message detail shows "fridge" in the body
 
+  Scenario: Marking a message unread hands it back as new
+    Given I am signed in
+    When I open the message titled "Thanksgiving photos"
+    And I mark it unread
+    And I go back
+    Then the message from "Mom" is unread
+    When I open the message titled "Thanksgiving photos"
+    And I go back
+    Then the message from "Mom" is read
+
   Scenario: Archiving from the detail screen returns to the inbox with Undo
     Given I am signed in
     When I open the message titled "Your November statement is ready"

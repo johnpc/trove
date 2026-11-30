@@ -59,6 +59,8 @@ describe('senderFor', () => {
       search: async () => [],
       messageMove: async () => ({}),
       append,
+      messageFlagsAdd: async () => true,
+      messageFlagsRemove: async () => true,
     };
     const s = await senderFor(
       {

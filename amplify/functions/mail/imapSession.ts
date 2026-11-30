@@ -32,6 +32,12 @@ export interface ImapSession {
   ): Promise<object | false>;
   /** File a raw message in a folder (the Sent copy of what SMTP delivered). */
   append(path: string, content: Buffer, flags?: string[]): Promise<object | false>;
+  messageFlagsAdd(range: number[], flags: string[], options?: { uid?: boolean }): Promise<boolean>;
+  messageFlagsRemove(
+    range: number[],
+    flags: string[],
+    options?: { uid?: boolean },
+  ): Promise<boolean>;
 }
 export interface ImapFetched {
   uid: number;

@@ -69,5 +69,6 @@ export function gmailProvider(accessToken: string, fetchImpl: typeof fetch = fet
     sentRecipients: () => sentOnce(call),
     archive: (ids) => modify(call, ids, [], ['INBOX']),
     restore: (ids) => modify(call, ids, ['INBOX'], []),
+    markRead: (ids, read) => modify(call, ids, read ? [] : ['UNREAD'], read ? ['UNREAD'] : []),
   };
 }

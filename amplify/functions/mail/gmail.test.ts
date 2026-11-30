@@ -93,6 +93,11 @@ describe('gmailProvider', () => {
     ]);
     await p.archive(['a']);
     await p.restore(['b']);
+    await p.markRead(['a'], true);
+    await p.markRead(['b'], false);
+    const modifies = calls.filter((c) => c.url.includes('/modify')).map((c) => c.body);
+    expect(modifies).toContain(JSON.stringify({ addLabelIds: [], removeLabelIds: ['UNREAD'] }));
+    expect(modifies).toContain(JSON.stringify({ addLabelIds: ['UNREAD'], removeLabelIds: [] }));
     expect(calls.find((c) => c.url.includes('/messages/a/modify'))?.body).toBe(
       JSON.stringify({ addLabelIds: [], removeLabelIds: ['INBOX'] }),
     );

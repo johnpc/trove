@@ -1,4 +1,4 @@
-import { useCallback, useEffect } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { loadStatus } from '../../state/load';
 import { useTriageActions } from '../inbox/useTriageActions';
 import { useMessage } from './messageApi';
@@ -8,10 +8,13 @@ import { useMessage } from './messageApi';
  * hands control back through `onArchived` so the host decides where to go. */
 export function useMessageView(id: string, onArchived: () => void) {
   const { message, isLoading, isError, refetch } = useMessage(id);
-  const { markSeen, markRead, toggleKept, archiveMany } = useTriageActions();
+  const { markSeen, markRead, toggleRead, toggleKept, archiveMany } = useTriageActions();
 
+  // Once per open: a later "mark unread" must not be undone by this effect.
+  const opened = useRef<string | null>(null);
   useEffect(() => {
-    if (!message) return;
+    if (!message || opened.current === message.id) return;
+    opened.current = message.id;
     markSeen(message);
     markRead(message);
   }, [message, markSeen, markRead]);
@@ -26,6 +29,10 @@ export function useMessageView(id: string, onArchived: () => void) {
     onArchived();
   }, [message, archiveMany, onArchived]);
 
+  const flipRead = useCallback(() => {
+    if (message) toggleRead(message);
+  }, [message, toggleRead]);
+
   const status = loadStatus({ isLoading, isError, isEmpty: !message });
-  return { message, status, refetch, keep, archive };
+  return { message, status, refetch, keep, archive, toggleRead: flipRead };
 }

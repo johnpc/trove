@@ -57,6 +57,7 @@ export function createStore(owner: string): Store {
       body: m.body,
       receivedAt: m.receivedAt,
       read: false,
+      remoteRead: false,
       kept: known.has(m.fromAddress.toLowerCase()),
       archivedAt: null,
     })),

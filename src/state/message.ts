@@ -11,6 +11,7 @@ export type TriageEvent =
   | { type: 'KEEP' }
   | { type: 'UNKEEP' }
   | { type: 'READ' }
+  | { type: 'UNREAD' }
   | { type: 'ARCHIVE'; at: string }
   | { type: 'RESTORE' };
 
@@ -37,6 +38,8 @@ export function triagePatch(event: TriageEvent): TriagePatch {
       return { kept: false };
     case 'READ':
       return { read: true };
+    case 'UNREAD':
+      return { read: false };
     case 'ARCHIVE':
       return { archivedAt: event.at };
     case 'RESTORE':

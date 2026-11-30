@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { sidebarItems } from './sidebarItems';
+import { sidebarItems, unreadCounts } from './sidebarItems';
 
 const boxes = [
   { id: 'a', displayName: 'Personal', color: '#123' },
@@ -31,5 +31,18 @@ describe('sidebarItems', () => {
     ]);
     expect(sidebarItems(boxes, '/archive', '').mailboxes[0].to).toBe('/archive?mailbox=a');
     expect(sidebarItems(boxes, '/settings', '').mailboxes[0].to).toBe('/inbox?mailbox=a');
+  });
+
+  it('counts unread per mailbox and shows them on Inbox and each mailbox', () => {
+    const counts = unreadCounts([
+      { mailboxId: 'a', read: false },
+      { mailboxId: 'a', read: true },
+      { mailboxId: 'b', read: null },
+    ]);
+    expect(counts).toEqual({ total: 2, byMailbox: { a: 1, b: 1 } });
+    const g = sidebarItems(boxes, '/inbox', '', counts);
+    expect(g.main[0].count).toBe(2);
+    expect(g.mailboxes.map((i) => i.count)).toEqual([1, 1]);
+    expect(sidebarItems(boxes, '/inbox', '').main[0].count).toBe(0);
   });
 });

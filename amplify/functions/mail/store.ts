@@ -26,11 +26,15 @@ const toRow = (m: {
   externalId?: string | null;
   archivedAt?: string | null;
   remoteArchived?: boolean | null;
+  read?: boolean | null;
+  remoteRead?: boolean | null;
 }): MessageRow => ({
   id: m.id,
   externalId: m.externalId ?? null,
   archivedAt: m.archivedAt ?? null,
   remoteArchived: m.remoteArchived ?? null,
+  read: m.read ?? null,
+  remoteRead: m.remoteRead ?? null,
 });
 
 /** The Store the sync needs, on top of the data client. Rows written for a
@@ -54,6 +58,7 @@ export function makeStore(client: Client): Store {
         ...m,
         kept,
         remoteArchived: false,
+        remoteRead: m.read,
       };
       fail((await client.models.Message.create(input)).errors);
     },
@@ -72,6 +77,10 @@ export function makeStore(client: Client): Store {
     async markRemote(messageIds, remoteArchived) {
       for (const id of messageIds)
         fail((await client.models.Message.update({ id, remoteArchived })).errors);
+    },
+    async markRemoteRead(messageIds, remoteRead) {
+      for (const id of messageIds)
+        fail((await client.models.Message.update({ id, remoteRead })).errors);
     },
     async updateMailbox(id, patch) {
       fail((await client.models.Mailbox.update({ id, ...patch })).errors);

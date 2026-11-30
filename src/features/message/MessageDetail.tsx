@@ -22,7 +22,7 @@ import './messageDetail.css';
 export function MessageDetail() {
   const wide = useWideLayout();
   const { id = '' } = useParams<{ id: string }>();
-  const { message: m, status, refetch, keep, archive } = useMessageDetail();
+  const { message: m, status, refetch, keep, archive, toggleRead } = useMessageDetail();
   useDocumentTitle(m?.subject);
   if (wide) {
     // Which list holds it decides the pane; wait for the message to know.
@@ -51,7 +51,7 @@ export function MessageDetail() {
       {m && (
         <IonFooter className="mail__footer">
           <IonToolbar>
-            <MessageActions m={m} onKeep={keep} onArchive={archive} />
+            <MessageActions m={m} onKeep={keep} onArchive={archive} onToggleRead={toggleRead} />
           </IonToolbar>
         </IonFooter>
       )}

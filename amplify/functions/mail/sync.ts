@@ -1,3 +1,4 @@
+import { pushRead } from './pushRead';
 import type { MailProvider, MailboxRow, Store } from './types';
 
 /** One sync pass for one mailbox: pull what is new, keep mail from people the
@@ -89,4 +90,5 @@ export async function pushDecisions(mailbox: MailboxRow, provider: MailProvider,
       false,
     );
   }
+  await pushRead(rows, provider, store);
 }

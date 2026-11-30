@@ -131,6 +131,22 @@
   .sidebar__item--active ion-icon {
     color: var(--tv-accent-strong);
   }
+  .sidebar__count {
+    margin-inline-start: auto;
+    min-width: 22px;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: var(--tv-accent-soft);
+    color: var(--tv-accent-strong);
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 20px;
+    text-align: center;
+  }
+  .sidebar__item--active .sidebar__count {
+    background: var(--tv-accent-fill);
+    color: var(--tv-accent-contrast);
+  }
   .sidebar__dot {
     display: inline-flex;
     align-items: center;
@@ -190,5 +206,18 @@
     height: 22px;
     margin: 0;
     font-size: 0.7rem;
+  }
+  .sidebar__inner {
+    position: relative;
+  }
+  .sidebar__count {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    margin: 0;
+    min-width: 18px;
+    padding: 0 4px;
+    font-size: 0.65rem;
+    line-height: 18px;
   }
 }

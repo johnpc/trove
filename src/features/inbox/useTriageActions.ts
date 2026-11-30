@@ -27,6 +27,12 @@ export function useTriageActions() {
     [triage],
   );
 
+  /** "Mark unread" / "Mark read": the provider follows on the next sync. */
+  const toggleRead = useCallback(
+    (m: InboxMessage) => triage.mutate({ id: m.id, event: { type: m.read ? 'UNREAD' : 'READ' } }),
+    [triage],
+  );
+
   const toggleKept = useCallback(
     (m: InboxMessage) => triage.mutate({ id: m.id, event: { type: m.kept ? 'UNKEEP' : 'KEEP' } }),
     [triage],
@@ -62,5 +68,5 @@ export function useTriageActions() {
     [archive, restore, qc],
   );
 
-  return { markSeen, markRead, toggleKept, archiveMany };
+  return { markSeen, markRead, toggleRead, toggleKept, archiveMany };
 }
