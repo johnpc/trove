@@ -4,6 +4,7 @@ const jose = vi.hoisted(() => ({ jwtVerify: vi.fn(), createRemoteJWKSet: vi.fn((
 vi.mock('jose', () => jose);
 
 import { audiencesFor, parseAnswer, verifiedEmail } from './verify';
+import { peekClaims } from './log';
 
 const env = {
   APPLE_AUDIENCES: 'com.johncorser.trove, com.johncorser.trove.signin',
@@ -54,5 +55,15 @@ describe('verifiedEmail', () => {
     jose.jwtVerify.mockResolvedValue({ payload: {} });
     expect(await verifiedEmail({ provider: 'google', token: 't' }, env)).toBeNull();
     expect(await verifiedEmail({ provider: 'google', token: 't' }, {})).toBeNull();
+  });
+});
+
+describe('peekClaims', () => {
+  it('decodes the payload without verifying, and tolerates junk', () => {
+    const body = Buffer.from(JSON.stringify({ iss: 'i', aud: 'a', email: 'e' })).toString(
+      'base64url',
+    );
+    expect(peekClaims(`h.${body}.s`)).toEqual({ iss: 'i', aud: 'a', email: 'e' });
+    expect(peekClaims('junk')).toEqual({});
   });
 });

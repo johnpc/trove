@@ -5,6 +5,8 @@ export const socialTrigger = (name: string) =>
   defineFunction({
     name,
     entry: `../${name}/handler.ts`,
+    // A cold start plus the first JWKS fetch can brush the 3 s default.
+    timeoutSeconds: 15,
     environment: {
       // Audiences the native sheets and the web clients mint identity tokens for.
       APPLE_AUDIENCES: 'com.johncorser.trove,com.johncorser.trove.signin',

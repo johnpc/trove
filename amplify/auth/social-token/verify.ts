@@ -1,4 +1,5 @@
 import { createRemoteJWKSet, jwtVerify } from 'jose';
+import { logRejection } from './log';
 
 /** Which native sign-in sheet produced the identity token. */
 export type Provider = 'apple' | 'google';
@@ -54,13 +55,16 @@ export function parseAnswer(raw: string | undefined): SocialAnswer | null {
 }
 
 /** Verifies the provider's identity token (signature, issuer, audience, expiry)
- * and returns the email it asserts, lower-cased; null when anything is off. */
+ * and returns the email it asserts, lower-cased; null when anything is off.
+ * Rejections are logged with their reason (never the token) so a misconfigured
+ * audience or a provider quirk is visible in CloudWatch, not a guessing game. */
 export async function verifiedEmail(
   answer: SocialAnswer,
   env: NodeJS.ProcessEnv = process.env,
 ): Promise<string | null> {
   const audience = audiencesFor(answer.provider, env);
-  if (audience.length === 0) return null;
+  const reject = (reason: string) => logRejection(answer, audience, reason);
+  if (audience.length === 0) return reject('no audiences configured');
   try {
     const { payload } = await jwtVerify(answer.token, keys(answer.provider), {
       issuer: ISSUERS[answer.provider].issuer,
@@ -68,9 +72,10 @@ export async function verifiedEmail(
     });
     const email = typeof payload.email === 'string' ? payload.email.toLowerCase() : null;
     const verified = payload.email_verified;
-    if (!email || verified === false || verified === 'false') return null;
+    if (!email) return reject('no email claim');
+    if (verified === false || verified === 'false') return reject('email not verified');
     return email;
-  } catch {
-    return null;
+  } catch (e) {
+    return reject(e instanceof Error ? `${e.name}: ${e.message}` : String(e));
   }
 }
