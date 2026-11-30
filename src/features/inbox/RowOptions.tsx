@@ -1,4 +1,5 @@
-import { IonItemOption, IonItemOptions } from '@ionic/react';
+import { IonIcon, IonItemOption, IonItemOptions } from '@ionic/react';
+import { archiveOutline } from 'ionicons/icons';
 
 /** Swipe right reveals Keep/Unkeep (or Restore in the Archive view). */
 export function StartOptions({
@@ -32,6 +33,7 @@ export function EndOptions({ onArchive }: { onArchive: () => void }) {
   return (
     <IonItemOptions side="end">
       <IonItemOption onClick={onArchive} data-testid="row-archive-option">
+        <IonIcon slot="top" icon={archiveOutline} aria-hidden="true" />
         Archive
       </IonItemOption>
     </IonItemOptions>

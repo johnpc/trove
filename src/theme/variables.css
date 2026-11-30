@@ -94,7 +94,7 @@ html.md.ion-palette-dark {
     --tv-border: #352e44;
     --tv-text: #f1eef6;
     --tv-text-muted: #a9a5b8;
-    --tv-text-read: #8f8ba0;
+    --tv-text-read: #9e9ab0; /* 5.1:1 on the dark read tint */
     --tv-skeleton-base: #28233a;
     --tv-skeleton-sheen: #332d47;
     --tv-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 4px 16px rgba(0, 0, 0, 0.35);
@@ -116,7 +116,7 @@ html.md.ion-palette-dark {
   --tv-border: #352e44;
   --tv-text: #f1eef6;
   --tv-text-muted: #a9a5b8;
-  --tv-text-read: #8f8ba0;
+  --tv-text-read: #9e9ab0; /* 5.1:1 on the dark read tint */
   --tv-skeleton-base: #28233a;
   --tv-skeleton-sheen: #332d47;
   --tv-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 4px 16px rgba(0, 0, 0, 0.35);
@@ -164,13 +164,13 @@ ion-header ion-toolbar:first-of-type {
      inside each page at left 0 and the page's own chrome moves right of it.
      Only pages that render the tab bar: welcome / sign-in have no rail and
      centre on the whole viewport. */
-  .ion-page:has(> .tab-bar) ion-header ion-toolbar {
+  .ion-page:has(.tab-bar) ion-header ion-toolbar {
     padding-inline-start: var(--tv-rail);
   }
-  .ion-page:has(> .tab-bar) ion-content {
+  .ion-page:has(.tab-bar) ion-content {
     --padding-start: var(--tv-rail);
   }
-  .ion-page:has(> .tab-bar) ion-footer ion-toolbar {
+  .ion-page:has(.tab-bar) ion-footer ion-toolbar {
     padding-inline-start: var(--tv-rail);
   }
   .sweep {

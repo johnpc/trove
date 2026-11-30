@@ -3,9 +3,10 @@
   --inner-padding-end: 4px;
   --background: var(--tv-surface);
   --border-color: var(--tv-border);
-  /* Hover is a ring, never the lavender tint that means "read". */
+  /* Hover is a ring, never the lavender tint that means "read" — and never an
+     opaque overlay, which would paint over the unread bar on the native part. */
   --background-hover: var(--tv-surface);
-  --background-hover-opacity: 1;
+  --background-hover-opacity: 0;
   transition: opacity 180ms ease;
 }
 @media (hover: hover) {
@@ -160,11 +161,11 @@
      dates share a right edge, with a 44 px tall target (iOS minimum) and a
      clear gap from the timestamp. */
   box-sizing: border-box;
-  width: 96px;
+  width: 88px;
   min-height: 44px;
   /* The trailing inset is on the margin, so a bare glyph and a bordered pill
-     end on the same x. */
-  margin: 0 10px 0 4px; /* + Ionic's own 8px end-slot margin = 12 */
+     end on the same x; Ionic's own 8px end-slot margin adds to the gap. */
+  margin: 0 10px 0 12px;
   display: inline-flex;
   align-items: center;
   justify-content: flex-end;
@@ -180,8 +181,8 @@
 }
 .row__keep--pill {
   justify-content: center;
-  gap: 6px;
-  padding: 6px 10px;
+  gap: 5px;
+  padding: 6px 6px;
   border-radius: 999px;
   border: 1px solid var(--tv-keep);
   color: var(--tv-keep-text);
