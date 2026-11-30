@@ -35,9 +35,10 @@ export function MessageRow({
   onArchive,
   onRestore,
 }: Props) {
-  const kept = status === 'kept';
   const seen = status === 'seen';
   const archived = status === 'archived';
+  // An archived row keeps its own flag, so Restore's outcome is legible.
+  const kept = status === 'kept' || (archived && m.kept === true);
 
   return (
     <IonItemSliding

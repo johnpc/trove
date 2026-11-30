@@ -68,6 +68,6 @@
 }
 .tv-toast__close {
   color: var(--tv-text-muted);
-  font-size: 18px;
+  font-size: 24px;
   line-height: 1;
 }

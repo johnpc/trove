@@ -45,7 +45,7 @@
 }
 .auth__cta {
   margin-top: 8px;
-  background: var(--tv-accent);
+  background: var(--tv-accent-fill);
   color: var(--tv-accent-contrast);
   border: none;
   border-radius: 999px;

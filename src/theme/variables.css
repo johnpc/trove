@@ -6,7 +6,8 @@
 :root {
   --tv-font-sans: 'Inter', system-ui, sans-serif;
 
-  --tv-accent: #9066b5; /* brand purple */
+  --tv-accent: #9066b5; /* brand purple: marks, handle, rings — never under text */
+  --tv-accent-fill: #7d55a6; /* filled controls carrying white text: 5.6:1 */
   --tv-accent-strong: #664897; /* deep purple — 7.6:1 on white, for text */
   --tv-accent-contrast: #ffffff;
   --tv-accent-soft: #f5f0f7;
@@ -15,7 +16,7 @@
   --tv-keep-text: #664897;
   --tv-archive: #40ca7c; /* the sweep's green */
   --tv-unread: #49c4e7; /* left bar on fresh mail */
-  --tv-danger: #c84b45;
+  --tv-danger: #c0404f; /* 5.0:1 on white */
 
   --tv-bg: #f5f0f7;
   --tv-surface: #ffffff;
@@ -24,7 +25,7 @@
   --tv-border: #e9e3ee;
   --tv-text: #424154;
   --tv-text-muted: #605d75; /* 6.4:1 on white, 5.4:1 on the read tint */
-  --tv-text-read: #6a6880; /* read-row preview: 4.6:1 on the read tint */
+  --tv-text-read: #605d75; /* one dimmed text tone: 5.4:1 on the read tint */
   --tv-seen-opacity: 0.6;
   --tv-skeleton-base: #ece7f0;
   --tv-skeleton-sheen: #f7f4f9;
@@ -45,8 +46,8 @@
   --ion-toolbar-background: var(--tv-surface);
   --ion-toolbar-color: var(--tv-text);
   --ion-item-background: var(--tv-surface);
-  --ion-color-primary: var(--tv-accent);
-  --ion-color-primary-rgb: 144, 102, 181;
+  --ion-color-primary: var(--tv-accent-fill);
+  --ion-color-primary-rgb: 125, 85, 166;
   --ion-color-primary-contrast: #ffffff;
   --ion-color-primary-contrast-rgb: 255, 255, 255;
   --ion-color-primary-shade: #7f5aa0;
@@ -81,6 +82,8 @@ html.md.ion-palette-dark {
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
     --tv-accent: #b58fdc;
+    --tv-accent-fill: #b58fdc;
+    --tv-danger: #f26d7d; /* 5.6:1 on the dark card */
     --tv-accent-strong: #c9aae8;
     --tv-accent-contrast: #15121c;
     --tv-accent-soft: #2a2238;
@@ -103,6 +106,8 @@ html.md.ion-palette-dark {
 }
 :root[data-theme='dark'] {
   --tv-accent: #b58fdc;
+  --tv-accent-fill: #b58fdc;
+  --tv-danger: #f26d7d; /* 5.6:1 on the dark card */
   --tv-accent-strong: #c9aae8;
   --tv-accent-contrast: #15121c;
   --tv-accent-soft: #2a2238;

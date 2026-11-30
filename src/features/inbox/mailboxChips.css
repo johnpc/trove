@@ -52,7 +52,7 @@
   white-space: nowrap;
 }
 .mbchip--on .mbchip__pill {
-  background: var(--tv-accent);
+  background: var(--tv-accent-fill);
   color: var(--tv-accent-contrast);
-  border-color: var(--tv-accent);
+  border-color: var(--tv-accent-fill);
 }

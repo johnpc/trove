@@ -33,7 +33,7 @@
 }
 .welcome__cta {
   width: 100%;
-  background: var(--tv-accent);
+  background: var(--tv-accent-fill);
   color: var(--tv-accent-contrast);
   border-radius: 999px;
   padding: 14px;

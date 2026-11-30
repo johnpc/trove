@@ -24,7 +24,7 @@
   font: inherit;
   font-weight: 700;
   color: var(--tv-accent-contrast);
-  background: var(--tv-accent);
+  background: var(--tv-accent-fill);
   border: none;
   border-radius: var(--tv-radius);
   text-decoration: none;

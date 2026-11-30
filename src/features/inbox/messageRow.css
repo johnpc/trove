@@ -55,16 +55,11 @@
 .row--unread .row__item::part(native) {
   box-shadow: inset 4px 0 0 var(--tv-unread);
 }
-/* Swipe actions: brand tints with a white label, never Ionic's stock palette. */
+/* Swipe actions: the brand fill with a readable label, never Ionic's palette. */
 .row ion-item-option {
+  --background: var(--tv-accent-fill);
   --color: var(--tv-accent-contrast);
   font-weight: 600;
-}
-.row ion-item-options[side='end'] ion-item-option {
-  --background: var(--tv-archive);
-}
-.row ion-item-options[side='start'] ion-item-option {
-  --background: var(--tv-keep);
 }
 .row__avatar,
 .row__label,
@@ -116,7 +111,7 @@
 .row__top {
   display: flex;
   justify-content: space-between;
-  gap: 8px;
+  gap: 16px;
   align-items: baseline;
 }
 .row__from {
@@ -165,7 +160,7 @@
   min-height: 44px;
   /* The trailing inset is on the margin, so a bare glyph and a bordered pill
      end on the same x; Ionic's own 8px end-slot margin adds to the gap. */
-  margin: 0 10px 0 12px;
+  margin: 0 10px 0 16px;
   display: inline-flex;
   align-items: center;
   justify-content: flex-end;
