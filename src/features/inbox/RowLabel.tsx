@@ -10,10 +10,24 @@ interface Props {
   known: boolean;
 }
 
+/** What a screen reader hears about the row's fate: the same words the state
+ * line shows sighted readers, since the tint and the missing preview say nothing aloud. */
+function spokenState({ m, seen, kept, archived }: Props): string {
+  const parts: string[] = [];
+  if (!m.read) parts.push('Unread.');
+  if (archived) return parts.join(' ');
+  if (kept) parts.push('Kept: the sweep leaves this alone.');
+  else if (seen) parts.push('Seen: the next sweep archives this unless you keep it.');
+  return parts.join(' ');
+}
+
 /** The row's text: sender and time, subject, preview (unless seen), kept badge. */
-export function RowLabel({ m, seen, kept, archived, known }: Props) {
+export function RowLabel(props: Props) {
+  const { m, seen, kept, archived, known } = props;
+  const spoken = spokenState(props);
   return (
     <IonLabel className="row__label">
+      {spoken && <span className="tv-sr-only">{spoken}</span>}
       <div className="row__top">
         <span className="row__from" data-testid="row-from">
           {m.fromName}

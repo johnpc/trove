@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import {
   composeTransition,
   initialCompose,
+  isOnScreen,
   isSending,
   isWritable,
   sendError,
@@ -46,6 +47,8 @@ describe('compose machine', () => {
     const sending = after([{ type: 'READY' }, { type: 'EDIT' }, { type: 'SEND' }]);
     expect(isSending(sending)).toBe(true);
     expect(isWritable(sending)).toBe(false);
+    expect(isOnScreen(sending)).toBe(true); // the form stays put; only Send waits
+    expect(isOnScreen(initialCompose)).toBe(false);
     expect(after([{ type: 'SEND' }], sending)).toEqual(sending);
     expect(after([{ type: 'SENT' }], sending)).toEqual({ status: 'sent' });
     const failed = after([{ type: 'FAILED', error: 'Gmail needs permission' }], sending);

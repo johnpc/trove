@@ -15,7 +15,7 @@
   --tv-keep-soft: #eadaef;
   --tv-keep-text: #664897;
   --tv-archive: #40ca7c; /* the sweep's green */
-  --tv-unread: #49c4e7; /* left bar on fresh mail */
+  --tv-unread: #1d8fb3; /* left bar on fresh mail: 3.6:1 on white, 3.1:1 on the read tint */
   --tv-danger: #c0404f; /* 5.0:1 on white */
 
   --tv-bg: #f5f0f7;

@@ -1,4 +1,5 @@
 import { useCallback, useEffect } from 'react';
+import { overlayUp } from '../shell/overlayUp';
 import type { InboxMessage } from './triage';
 
 interface Args {
@@ -27,6 +28,7 @@ function keyAction(e: KeyboardEvent): InboxKey | null {
   if (t?.closest?.('input,textarea,select,ion-input,ion-textarea,ion-searchbar,[contenteditable]'))
     return null;
   if (e.metaKey || e.ctrlKey || e.altKey) return null;
+  if (overlayUp()) return null; // a sheet, alert or popover owns the keyboard while it is up
   if (e.repeat && (e.key === 'e' || e.key === 'k')) return null; // holding e is not ten archives
   const table: Record<string, InboxKey> = {
     ArrowDown: 'down',

@@ -24,8 +24,9 @@ async function moveBatch(batch: MessageRow[], provider: MailProvider, store: Sto
       batch[0].remoteFolder ?? null,
       to,
     );
-  } catch (e) {
-    if (to === null) throw e;
+  } catch {
+    // The source is gone too (a folder renamed at the provider): nothing to move
+    // from; the rows stay in the inbox here and the provider keeps its copy.
     return store.unfile(ids(batch));
   }
   await store.markRemoteFolder(ids(batch), to);

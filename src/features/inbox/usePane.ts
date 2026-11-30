@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import type { MessageStatus } from '../../state/message';
+import { isListPath } from '../compose/composeInPane';
 import type { InboxMode, useInbox } from './useInbox';
 import { useInboxKeys } from './useInboxKeys';
 import { useSelectedMessage } from './useSelectedMessage';
@@ -19,11 +20,11 @@ const STATUS_OF: Partial<Record<InboxMode, MessageStatus>> = {
 export function usePane(mode: InboxMode, inbox: ReturnType<typeof useInbox>, wide: boolean) {
   const open = useSelectedMessage();
   const { pathname } = useLocation();
-  // This instance was mounted for one path ('/', '/inbox' or '/archive'); it is
-  // current only while that is still the path. Two routes render the inbox, so
+  // This instance belongs to one list route (inbox, archive, or the folder
+  // route — which Ionic reuses from one folder to the next); it is current only
+  // while the location is one of its own paths. Two routes render the inbox, so
   // a mode check alone would let two pages answer one keypress.
-  const [mounted] = useState(pathname);
-  const active = wide && pathname === mounted;
+  const active = wide && isListPath(mode, pathname);
   // Archived and filed rows are out of the inbox: `e` brings one back, keep is moot.
   const archiveMode = mode !== 'inbox';
 

@@ -100,6 +100,7 @@ describe('Compose', () => {
   it('Cancel leaves at once when nothing was typed, and asks first when something was', () => {
     compose.status = 'ready';
     compose.dirty = false;
+    compose.busy = false;
     const first = mount();
     fireEvent.click(screen.getByTestId('compose-cancel'));
     expect(compose.leave).toHaveBeenCalledTimes(1);

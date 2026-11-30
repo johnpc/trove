@@ -17,7 +17,8 @@ vi.mock('./sync', () => sync);
 vi.mock('./store', () => ({ makeStore: () => ({ store: true }) }));
 
 import { connectMailbox } from './connect';
-import { isBusy, ownerOf, providerFor, syncAll, type SecretRow } from './handlers';
+import { isBusy } from './busy';
+import { ownerOf, providerFor, syncAll, type SecretRow } from './handlers';
 import type { Client } from './store';
 
 const google = { clientId: 'c', clientSecret: 's' };
@@ -45,7 +46,7 @@ function fakeClient(
   const client = {
     models: {
       MailboxSecret: {
-        list: async () => ({ data: secrets }),
+        list: async () => ({ data: secrets, nextToken: null }),
         listMailboxSecretByMailboxId: async () => ({
           data: secrets.map((s) => ({ ...s, id: 'sec' })),
         }),
@@ -135,6 +136,7 @@ describe('syncAll', () => {
       owner: 'u::u',
       provider: 'GMAIL',
       syncCursor: '9',
+      knownSendersAt: null,
     });
     expect(log).toEqual([
       'sync failed m1: token revoked',

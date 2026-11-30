@@ -22,8 +22,8 @@ export async function pullFolders(
   log: (s: string) => void = console.log,
 ) {
   const all = await store.folderRows(mailbox.id);
-  // Folders never pulled go first (they are the ones with mail waiting).
-  const due = [...all].sort((a, b) => Number(!!a.syncCursor) - Number(!!b.syncCursor));
+  // Least recently pulled first (never pulled = most due): every folder gets its turn.
+  const due = [...all].sort((a, b) => (a.lastPulledAt ?? '').localeCompare(b.lastPulledAt ?? ''));
   const have = await store.existingExternalIds(mailbox.id);
   for (const folder of due.slice(0, FOLDERS_PER_SYNC)) {
     try {
@@ -34,7 +34,7 @@ export async function pullFolders(
         await createOrTrim(store, mailbox, incoming, known.has(m.fromAddress));
         have.add(m.externalId);
       }
-      await store.updateFolderCursor(folder.id, cursor);
+      await store.updateFolderCursor(folder.id, cursor, new Date().toISOString());
     } catch (e) {
       log(`folder ${folder.externalId}: ${e instanceof Error ? e.message : String(e)}`);
       // The provider is out of budget for now: the rest of this run would only

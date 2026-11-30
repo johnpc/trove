@@ -15,6 +15,16 @@
 .mail__from {
   font-weight: 600;
 }
+.mail__state {
+  max-width: var(--tv-column);
+  margin: 0 auto;
+  padding: 10px var(--tv-gutter) 0;
+  font-size: 0.85rem;
+}
+.inbox__pane-actions .mail__state {
+  margin: 0;
+  padding: 0 var(--tv-pane-gutter, 20px) 12px;
+}
 .mail__recipients {
   margin: 2px 0 0;
   font-size: 0.85rem;
@@ -74,7 +84,8 @@
 
 /* Reply / Forward never take a second line: on narrow phones they are icons. */
 .mail__rf-all {
-  /* The word that tells Reply all from Reply, kept when the label hides. */
+  /* The word that tells Reply all from Reply, shown only where the label hides. */
+  display: none;
   margin-inline: 2px 2px;
   font-size: 0.7rem;
   font-weight: 700;
@@ -99,6 +110,9 @@
   }
   .inbox__pane .mail__rf ion-icon {
     margin: 0;
+  }
+  .inbox__pane .mail__rf-all {
+    display: inline;
   }
   .inbox__pane .mail__rf-label {
     position: absolute;
@@ -132,6 +146,9 @@
   }
   .mail__rf ion-icon {
     margin: 0;
+  }
+  .mail__rf-all {
+    display: inline;
   }
   .mail__rf-label {
     position: absolute;

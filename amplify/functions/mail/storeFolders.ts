@@ -27,10 +27,10 @@ async function unfile(client: Client, mailboxId: string, folder: string) {
         { ...PAGE, nextToken, filter: { folder: { eq: folder } } },
       ),
   );
+  // `remoteFolder` stays: it still names where the provider has the mail, so the
+  // next sync moves it home (or gives up gracefully if that place is gone too).
   for (const r of rows)
-    fail(
-      (await client.models.Message.update({ id: r.id, folder: null, remoteFolder: null })).errors,
-    );
+    fail((await client.models.Message.update({ id: r.id, folder: null })).errors);
 }
 
 /** Rows the provider no longer lists go (and their mail comes home); renamed ones follow. */

@@ -1,6 +1,7 @@
 import { pushFolder } from './pushFolder';
 import { RateLimited } from './gmailTypes';
 import { pullFolders } from './pullFolders';
+import { refreshKnownSenders } from './knownSenders';
 import { pullNew } from './pullNew';
 import { pullRead } from './pullRead';
 import { pushRead } from './pushRead';
@@ -17,7 +18,7 @@ export async function syncMailbox(
 ): Promise<void> {
   await store.updateMailbox(mailbox.id, { syncStatus: 'SYNCING' });
   try {
-    const known = await refreshKnownSenders(mailbox, provider, store);
+    const known = await refreshKnownSenders(mailbox, provider, store, new Date());
     await store.replaceFolders(mailbox, await provider.folders());
     await dropDuplicates(mailbox, store);
     const cursor = await pullNew(mailbox, provider, store, known);
@@ -57,16 +58,6 @@ export async function dropDuplicates(mailbox: MailboxRow, store: Store) {
     else seen.add(r.externalId);
   }
   if (extra.length) await store.deleteMessages(extra);
-}
-
-async function refreshKnownSenders(mailbox: MailboxRow, provider: MailProvider, store: Store) {
-  const known = await store.knownSenderAddresses(mailbox.owner);
-  for (const r of await provider.sentRecipients()) {
-    if (known.has(r.address)) continue;
-    await store.upsertKnownSender(mailbox.owner, r.address, r.name);
-    known.add(r.address);
-  }
-  return known;
 }
 
 /** Local truth wins: what the user archived leaves the provider's inbox, what

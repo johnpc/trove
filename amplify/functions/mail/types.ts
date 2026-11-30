@@ -36,8 +36,10 @@ export interface PullResult {
 
 /** What a mail provider must offer the sync, whatever the protocol. */
 export interface MailProvider {
-  /** New inbox mail since `cursor` (null = first pull, recent mail only). */
-  pullInbox(cursor: string | null): Promise<PullResult>;
+  /** New inbox mail since `cursor` (null = first pull, recent mail only).
+   * `have` lets a provider whose cursor went stale page back only as far as
+   * mail we already hold, instead of taking the newest few and losing the rest. */
+  pullInbox(cursor: string | null, have: ReadonlySet<string>): Promise<PullResult>;
   /** The same for one folder, so mail filed by a rule is not invisible here. */
   pullFolder(folder: string, cursor: string | null): Promise<PullResult>;
   /** Addresses the user has written to; mail from them is kept by default. */
@@ -62,6 +64,8 @@ export interface MailboxRow {
   owner: string;
   provider: 'GMAIL' | 'IMAP';
   syncCursor: string | null;
+  /** When the Sent folder was last read for known senders; null = never. */
+  knownSendersAt?: string | null;
 }
 
 /** A Message row as the sync sees it. */

@@ -59,6 +59,25 @@ describe('Toast', () => {
     expect(screen.queryByTestId('app-toast')).toBeNull();
   });
 
+  it('Undo takes focus, the clock pauses while focus stays on the toast, and Escape dismisses', () => {
+    vi.useFakeTimers();
+    mount();
+    act(() => showToast('Archived 1 email', { label: 'Undo', run: vi.fn() }, 1000));
+    expect(document.activeElement).toBe(screen.getByTestId('app-toast-action'));
+    // Focused: no deadline runs out underneath the person.
+    act(() => vi.advanceTimersByTime(5000));
+    expect(screen.getByTestId('app-toast')).toBeInTheDocument();
+    // Focus leaves: the clock restarts in full.
+    act(() => fireEvent.blur(screen.getByTestId('app-toast'), { relatedTarget: document.body }));
+    act(() => vi.advanceTimersByTime(999));
+    expect(screen.getByTestId('app-toast')).toBeInTheDocument();
+    act(() => vi.advanceTimersByTime(1));
+    expect(screen.queryByTestId('app-toast')).toBeNull();
+    act(() => showToast('Note', undefined, 1000));
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(screen.queryByTestId('app-toast')).toBeNull();
+  });
+
   it('a route change drops a stale toast but keeps one shown moments before', () => {
     vi.useFakeTimers();
     mount();

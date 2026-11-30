@@ -102,10 +102,10 @@ describe('imapProvider', () => {
   it('first pull takes the recent inbox, incremental pull only UIDs above the cursor, and always logs out', async () => {
     const s = fakeSession({ inbox });
     const p = imapProvider(() => s);
-    const first = await p.pullInbox(null);
+    const first = await p.pullInbox(null, new Set());
     expect(first.messages.map((m) => m.externalId)).toEqual(['<a@x>', '<b@x>']);
     expect(first.cursor).toBe('4');
-    const inc = await p.pullInbox('3');
+    const inc = await p.pullInbox('3', new Set());
     expect(inc.messages.map((m) => m.externalId)).toEqual(['<b@x>']);
     expect(s.log.filter((l) => l === 'logout')).toHaveLength(2);
     expect(s.log).toContain('fetch INBOX 4:* uid');

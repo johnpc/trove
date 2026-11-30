@@ -58,7 +58,11 @@ export function AuthSubmit({
 }) {
   return (
     <>
-      {error && <p className="auth__error">{error}</p>}
+      {error && (
+        <p className="auth__error" role="alert">
+          {error}
+        </p>
+      )}
       <button type="button" className="auth__cta" disabled={busy || disabled} onClick={onClick}>
         {busy ? busyLabel : label}
       </button>

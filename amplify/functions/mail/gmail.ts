@@ -1,11 +1,12 @@
 import { parseAddressList } from './address';
 import { header, toIncoming } from './gmailMessage';
+import { sinceHistory } from './gmailHistory';
 import { inboxReadOnce, labelsOnce } from './gmailLabels';
-import { json, type GmailMessage, type HistoryResponse, type ListResponse } from './gmailTypes';
+import { json, type GmailMessage, type ListResponse } from './gmailTypes';
 import type { IncomingMessage, MailProvider, PullResult } from './types';
 
 const API = 'https://gmail.googleapis.com/gmail/v1/users/me';
-const FIRST_PULL = 50;
+export const FIRST_PULL = 50;
 /** A label's first pull takes a smaller bite: each message costs a fetch, and
  * the provider's per-minute budget is shared with the inbox and the read pull. */
 const FIRST_PULL_FOLDER = 10;
@@ -25,24 +26,14 @@ const recentIn = async (call: Call, label: string) => {
   return idsOf(await call<ListResponse>(`/messages?labelIds=${label}&maxResults=${max}`));
 };
 
-/** Message ids added to INBOX since the history cursor; a stale cursor (404)
- * falls back to the recent inbox, which the store dedupes. */
-async function sinceHistory(call: Call, cursor: string, label = 'INBOX') {
-  try {
-    const path = `/history?startHistoryId=${cursor}&historyTypes=messageAdded&labelId=${label}&maxResults=200`;
-    const h = await call<HistoryResponse>(path);
-    const added = (h.history ?? []).flatMap((x) =>
-      (x.messagesAdded ?? []).map((a) => a.message.id),
-    );
-    return [...new Set(added)];
-  } catch {
-    return recentIn(call, label);
-  }
-}
-
-async function pullOnce(call: Call, cursor: string | null, label = 'INBOX'): Promise<PullResult> {
+async function pullOnce(
+  call: Call,
+  cursor: string | null,
+  have: ReadonlySet<string>,
+  label = 'INBOX',
+): Promise<PullResult> {
   const profile = await call<{ historyId: string }>('/profile');
-  const ids = cursor ? await sinceHistory(call, cursor, label) : await recentIn(call, label);
+  const ids = cursor ? await sinceHistory(call, cursor, label, have) : await recentIn(call, label);
   const messages: IncomingMessage[] = [];
   for (const id of ids)
     messages.push(toIncoming(await call<GmailMessage>(`/messages/${id}?format=full`)));
@@ -79,8 +70,8 @@ async function modify(call: Call, ids: string[], add: string[], remove: string[]
 export function gmailProvider(accessToken: string, fetchImpl: typeof fetch = fetch): MailProvider {
   const call = caller(accessToken, fetchImpl);
   return {
-    pullInbox: (cursor) => pullOnce(call, cursor),
-    pullFolder: (folder, cursor) => pullOnce(call, cursor, folder),
+    pullInbox: (cursor, have) => pullOnce(call, cursor, have),
+    pullFolder: (folder, cursor) => pullOnce(call, cursor, new Set(), folder),
     sentRecipients: () => sentOnce(call),
     archive: (ids) => modify(call, ids, [], ['INBOX']),
     restore: (ids) => modify(call, ids, ['INBOX'], []),

@@ -4,7 +4,13 @@ import { RateLimited } from './gmailTypes';
 import type { FolderRow } from './places';
 import type { MailProvider, MailboxRow, MessageRow, Store } from './types';
 
-const mailbox: MailboxRow = { id: 'mb', owner: 'u::u', provider: 'GMAIL', syncCursor: null };
+const mailbox: MailboxRow = {
+  id: 'mb',
+  owner: 'u::u',
+  provider: 'GMAIL',
+  syncCursor: null,
+  knownSendersAt: null,
+};
 const incoming = (externalId: string, fromAddress: string) => ({
   externalId,
   fromName: 'x',
@@ -84,6 +90,7 @@ describe('syncMailbox', () => {
     expect(store.calls).toEqual([
       'mailbox SYNCING',
       'known mom@x.io',
+      'mailbox SYNCING',
       'folders Receipts',
       'create a kept=true',
       'create b kept=false',
@@ -343,13 +350,41 @@ describe('pushDecisions · folders', () => {
   });
 });
 
+describe('syncMailbox · known senders', () => {
+  it('reads the Sent folder at most once an hour', async () => {
+    const sent = vi.fn(async () => [{ address: 'new@x.io', name: null }]);
+    const recent = { ...mailbox, knownSendersAt: '2026-11-30T11:30:00Z' };
+    const store = fakeStore([], [], ['a', 'b', 'c']);
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-11-30T12:00:00Z'));
+    try {
+      await syncMailbox(recent, provider({ sentRecipients: sent }), store);
+      expect(sent).not.toHaveBeenCalled();
+      const stale = { ...mailbox, knownSendersAt: '2026-11-30T10:00:00Z' };
+      await syncMailbox(stale, provider({ sentRecipients: sent }), store);
+      expect(sent).toHaveBeenCalledTimes(1);
+      expect(store.calls).toContain('known new@x.io');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});
+
 describe('syncMailbox · mail filed by the provider', () => {
   it('a provider out of budget ends the folder pass, leaving the mailbox healthy', async () => {
     const store = fakeStore(
       [],
       [],
       [],
-      [{ id: 'f-1', externalId: 'Receipts', name: 'Receipts', syncCursor: null }],
+      [
+        {
+          id: 'f-1',
+          externalId: 'Receipts',
+          name: 'Receipts',
+          syncCursor: null,
+          lastPulledAt: null,
+        },
+      ],
     );
     const p = provider({
       pullInbox: async () => ({ messages: [], cursor: 'h9' }),
@@ -364,8 +399,8 @@ describe('syncMailbox · mail filed by the provider', () => {
 
   it('a folder that fails keeps its cursor, and the next run reaches the one behind it', async () => {
     const folders = [
-      { id: 'f-1', externalId: 'Bad', name: 'Bad', syncCursor: null },
-      { id: 'f-2', externalId: 'Good', name: 'Good', syncCursor: null },
+      { id: 'f-1', externalId: 'Bad', name: 'Bad', syncCursor: null, lastPulledAt: null },
+      { id: 'f-2', externalId: 'Good', name: 'Good', syncCursor: null, lastPulledAt: null },
     ];
     const p = provider({
       pullInbox: async () => ({ messages: [], cursor: 'h9' }),
@@ -380,7 +415,12 @@ describe('syncMailbox · mail filed by the provider', () => {
     expect(first.calls).toContain('mailbox READY cursor=h9');
     // Next tick: Bad is still cursor-less, so a stable order tries it again —
     // give it a cursor (as a successful run would) and Good comes up.
-    const second = fakeStore([], [], [], [{ ...folders[0], syncCursor: 'u1' }, folders[1]]);
+    const second = fakeStore(
+      [],
+      [],
+      [],
+      [{ ...folders[0], syncCursor: 'u1', lastPulledAt: '2026-11-30T01:00:00Z' }, folders[1]],
+    );
     await syncMailbox(mailbox, p, second, () => undefined);
     expect(second.calls).toContain('folderCursor f-2=u2');
   });
@@ -391,7 +431,15 @@ describe('syncMailbox · mail filed by the provider', () => {
       [],
       [],
       [],
-      [{ id: 'f-1', externalId: 'Receipts', name: 'Receipts', syncCursor: null }],
+      [
+        {
+          id: 'f-1',
+          externalId: 'Receipts',
+          name: 'Receipts',
+          syncCursor: null,
+          lastPulledAt: null,
+        },
+      ],
     );
     const base = store.updateMailbox;
     store.updateMailbox = async (id, patch) => {
@@ -416,8 +464,20 @@ describe('syncMailbox · mail filed by the provider', () => {
       [],
       [],
       [
-        { id: 'f-1', externalId: 'Receipts', name: 'Receipts', syncCursor: null },
-        { id: 'f-2', externalId: 'Travel', name: 'Travel', syncCursor: 'u7' },
+        {
+          id: 'f-1',
+          externalId: 'Receipts',
+          name: 'Receipts',
+          syncCursor: null,
+          lastPulledAt: null,
+        },
+        {
+          id: 'f-2',
+          externalId: 'Travel',
+          name: 'Travel',
+          syncCursor: 'u7',
+          lastPulledAt: '2026-11-30T00:00:00Z',
+        },
       ],
     );
     const asked: [string, string | null][] = [];

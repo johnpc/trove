@@ -17,13 +17,14 @@ export function ComposePane() {
   // A row was tapped beside an untouched draft: that message is what the reader
   // wants, so the draft steps aside (nothing typed is nothing lost).
   const wanted = !!new URLSearchParams(useLocation().search).get('m');
+  const { dirty, leave } = c;
   useEffect(() => {
-    if (wanted && !c.dirty) c.leave();
-  }, [wanted, c.dirty, c]);
+    if (wanted && !dirty) leave();
+  }, [wanted, dirty, leave]);
   return (
     <section className="inbox__pane compose-pane" aria-label={title} data-testid="compose-pane">
       <div className="compose-pane__bar">
-        <CancelButton dirty={c.dirty} onLeave={c.leave} escape />
+        <CancelButton dirty={c.dirty} onLeave={c.leave} escape busy={c.busy} />
         <h2 className="compose-pane__title" data-testid="compose-title">
           {title}
         </h2>

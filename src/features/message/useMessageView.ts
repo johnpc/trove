@@ -2,7 +2,10 @@ import { useCallback, useEffect, useMemo, useReducer, useRef } from 'react';
 import type { FolderRecord } from '../../lib/dataClient';
 import { loadStatus } from '../../state/load';
 import { othersOn } from '../compose/addressLine';
+import { useRestoreFromArchive } from '../inbox/archiveApi';
 import { foldersOf, useFolders } from '../inbox/folderApi';
+import { restoredLabel } from '../inbox/triage';
+import { showToast } from '../shell/toastBus';
 import { useMailboxes } from '../settings/mailboxApi';
 import { useMove } from '../inbox/useMove';
 import { useTriageActions } from '../inbox/useTriageActions';
@@ -20,6 +23,7 @@ export function useMessageView(id: string, onArchived: () => void) {
   const selves = useMemo(() => (mailboxes.data ?? []).map((m) => m.address), [mailboxes.data]);
   const canReplyAll = !!message && othersOn(message, selves).length > 0;
   const move = useMove();
+  const restoreOne = useRestoreFromArchive();
 
   // Once per OPEN, not once per mount: Ionic keeps a page the reader left
   // mounted, so coming back to it is a new open and must mark it read again —
@@ -49,6 +53,14 @@ export function useMessageView(id: string, onArchived: () => void) {
     if (message) toggleRead(message);
   }, [message, toggleRead]);
 
+  /** Back from the Archive to the inbox; it leaves this list like an archive. */
+  const restore = useCallback(() => {
+    if (!message) return;
+    restoreOne.mutate(message);
+    showToast(restoredLabel(1));
+    onArchived();
+  }, [message, restoreOne, onArchived]);
+
   /** File it (or send it back to the inbox); it leaves this list like an archive. */
   const moveTo = useCallback(
     (to: FolderRecord | null) => {
@@ -69,6 +81,7 @@ export function useMessageView(id: string, onArchived: () => void) {
     toggleRead: flipRead,
     folders,
     moveTo,
+    restore,
     selves,
     canReplyAll,
     /** The host says when this view is entered again (Ionic page events). */

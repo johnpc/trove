@@ -1,6 +1,7 @@
 import { mailOpenOutline } from 'ionicons/icons';
 import type { MessageStatus } from '../../state/message';
 import { MessageActions, MessageArticle } from '../message/MessageView';
+import { StateLine } from '../message/StateLine';
 import { useMessageView } from '../message/useMessageView';
 import { EmptyState } from '../shell/EmptyState';
 import { LoadState } from '../shell/LoadState';
@@ -13,14 +14,6 @@ interface Props {
   onArchived: () => void;
   onRestore: (id: string) => void;
 }
-
-const STATE_LINE: Record<MessageStatus, string> = {
-  fresh: '',
-  seen: 'Seen · the next sweep archives this unless you keep it.',
-  kept: 'Kept · the sweep leaves this alone.',
-  filed: 'Filed in a folder · the sweep never sees it.',
-  archived: 'In the Archive.',
-};
 
 /** The right-hand pane on wide screens: the open message, or an invitation. */
 export function ReadingPane({ id, status, onArchived, onRestore }: Props) {
@@ -53,7 +46,7 @@ function OpenMessage({ id, status, onArchived, onRestore }: Props & { id: string
     selves,
     canReplyAll,
   } = useMessageView(id, onArchived);
-  const line = status ? STATE_LINE[status] : '';
+
   return (
     <LoadState status={load} onRetry={() => void refetch()} emptyTitle="This email is gone">
       {m && (
@@ -69,11 +62,7 @@ function OpenMessage({ id, status, onArchived, onRestore }: Props & { id: string
               onMove={moveTo}
               canReplyAll={canReplyAll}
             />
-            {line && (
-              <p className="inbox__pane-state tv-muted" data-testid="pane-state">
-                {line}
-              </p>
-            )}
+            {status && <StateLine m={m} status={status} />}
           </div>
           <MessageArticle m={m} selves={selves} />
         </>

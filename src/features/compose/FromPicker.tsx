@@ -18,6 +18,7 @@ export function FromPicker({
       <span className="auth__label">From</span>
       <IonSelect
         className="compose__from"
+        aria-label="From"
         value={value}
         interface="popover"
         onIonChange={(e) => onChange(String(e.detail.value))}

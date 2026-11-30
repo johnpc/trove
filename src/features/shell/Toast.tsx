@@ -1,7 +1,7 @@
 import { useEffect, useReducer } from 'react';
 import { useLocation } from 'react-router-dom';
 import { initialToast, toastTransition } from '../../state/toast';
-import { onToast } from './toastBus';
+import { useToastClock, useUndoFocus } from './useToastClock';
 import './Toast.css';
 
 /** A single transient toast, bottom-center, above the sweep bar. Driven by the
@@ -17,27 +17,27 @@ export function Toast() {
     dispatch({ type: 'NAVIGATE', at: Date.now() });
   }, [pathname]);
 
-  useEffect(() => {
-    let timer: ReturnType<typeof setTimeout>;
-    const off = onToast((toast) => {
-      dispatch({ type: 'SHOW', toast, at: Date.now() });
-      clearTimeout(timer);
-      timer = setTimeout(() => dispatch({ type: 'EXPIRE' }), toast.durationMs);
-    });
-    return () => {
-      off();
-      clearTimeout(timer);
-    };
-  }, []);
+  const { timer, arm } = useToastClock(dispatch);
+  const action = useUndoFocus(state.status === 'visible' ? state.shownAt : null);
 
   if (state.status === 'hidden') return null;
   const { toast } = state;
   return (
     <div className="tv-toast-layer">
-      <div className="tv-toast" role="alert" data-testid="app-toast">
+      <div
+        className="tv-toast"
+        role="alert"
+        data-testid="app-toast"
+        onFocus={() => clearTimeout(timer.current)}
+        onBlur={(e) => {
+          // Leaving the toast entirely: the clock runs again from the start.
+          if (!e.currentTarget.contains(e.relatedTarget as Node | null)) arm(toast.durationMs);
+        }}
+      >
         <span className="tv-toast__msg">{toast.message}</span>
         {toast.action && (
           <button
+            ref={action}
             className="tv-toast__action"
             data-testid="app-toast-action"
             onClick={() => {

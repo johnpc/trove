@@ -15,7 +15,8 @@ export interface Store {
   markRemoteFolder(messageIds: string[], remoteFolder: string | null): Promise<void>;
   /** The mailbox's folders as the sync tracks them (with their own cursors). */
   folderRows(mailboxId: string): Promise<FolderRow[]>;
-  updateFolderCursor(folderId: string, syncCursor: string): Promise<void>;
+  /** The folder was pulled now, up to `syncCursor`. */
+  updateFolderCursor(folderId: string, syncCursor: string, pulledAt: string): Promise<void>;
   /** Back to the inbox, locally: the folder the user chose no longer exists. */
   unfile(messageIds: string[]): Promise<void>;
   /** The mailbox's Folder rows become exactly `folders` (create, rename, drop). */
@@ -26,6 +27,7 @@ export interface Store {
     patch: {
       syncCursor?: string;
       lastSyncedAt?: string;
+      knownSendersAt?: string;
       syncStatus: 'SYNCING' | 'READY' | 'ERROR';
       syncError?: string | null;
     },

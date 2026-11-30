@@ -19,4 +19,5 @@ export interface FolderRow {
   externalId: string;
   name: string;
   syncCursor: string | null;
+  lastPulledAt: string | null;
 }

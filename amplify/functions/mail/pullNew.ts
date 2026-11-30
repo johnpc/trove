@@ -7,8 +7,8 @@ export async function pullNew(
   store: Store,
   known: Set<string>,
 ) {
-  const { messages, cursor } = await provider.pullInbox(mailbox.syncCursor);
   const have = await store.existingExternalIds(mailbox.id);
+  const { messages, cursor } = await provider.pullInbox(mailbox.syncCursor, have);
   for (const m of messages) {
     if (have.has(m.externalId)) continue;
     await createOrTrim(store, mailbox, m, known.has(m.fromAddress));

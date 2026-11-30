@@ -55,6 +55,10 @@
 .row--unread .row__item::part(native) {
   box-shadow: inset 4px 0 0 var(--tv-unread);
 }
+/* Unread is also said in weight, never by colour alone. */
+.row--unread .row__item .row__label .row__subject {
+  font-weight: 700;
+}
 /* Swipe actions: the brand fill with a readable label, never Ionic's palette. */
 .row ion-item-option {
   --background: var(--tv-accent-fill);

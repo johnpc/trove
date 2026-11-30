@@ -76,4 +76,14 @@ describe('runNuke', () => {
     c.update.mockResolvedValueOnce({ data: null, errors: [{ message: 'denied' }] } as never);
     await expect(runNuke(c.client, 'me', 'mb', '2026-11-23T00:00:00Z')).rejects.toThrow(/denied/);
   });
+
+  it('counts the rows a failing chunk did archive before it complains', async () => {
+    const c = client('me', [[row('a', '2026-11-01T00:00:00Z'), row('b', '2026-11-01T00:00:00Z')]]);
+    c.update.mockImplementation(async ({ id }) =>
+      id === 'b' ? ({ data: null, errors: [{ message: 'denied' }] } as never) : { data: {} },
+    );
+    // Both rows sit in one chunk; the error names b, a is archived and must be known.
+    await expect(runNuke(c.client, 'me', 'mb', '2026-11-23T00:00:00Z')).rejects.toThrow(/denied/);
+    expect(c.update).toHaveBeenCalledWith(expect.objectContaining({ id: 'a' }));
+  });
 });

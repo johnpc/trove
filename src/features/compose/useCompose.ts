@@ -3,6 +3,7 @@ import { useLocation } from 'react-router-dom';
 import {
   composeTransition,
   initialCompose,
+  isOnScreen,
   isSending,
   isWritable,
   sendError,
@@ -67,7 +68,7 @@ export function useCompose() {
   }, [draft, problem, state, send, me.mailboxes, leave]);
 
   const status: LoadStatus =
-    state.status === 'unavailable' ? 'error' : draft && isWritable(state) ? 'ready' : 'loading';
+    state.status === 'unavailable' ? 'error' : draft && isOnScreen(state) ? 'ready' : 'loading';
   return {
     draft,
     set: edit,

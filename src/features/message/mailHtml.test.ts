@@ -93,6 +93,17 @@ describe('sanitizeHtml · privacy edges', () => {
     expect(html).toContain('href="mailto:a@b.co"');
   });
 
+  it('a sender cannot hide their mail from assistive tech or dress text as a control', () => {
+    const { html } = sanitizeHtml(
+      '<div aria-hidden="true" role="button" aria-live="assertive">hello</div>',
+      true,
+    );
+    expect(html).not.toContain('aria-hidden');
+    expect(html).not.toContain('role=');
+    expect(html).not.toContain('aria-live');
+    expect(html).toContain('hello');
+  });
+
   it('a held image is a labelled chip, not a broken picture', () => {
     const { html } = sanitizeHtml('<img src="https://x.test/a.png" alt="Banner">', false);
     expect(html).toContain('class="mail__held"');

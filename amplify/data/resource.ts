@@ -41,6 +41,8 @@ const schema = a
         // Provider sync state: where the next pull resumes, and how it went.
         syncCursor: a.string(),
         lastSyncedAt: a.datetime(),
+        // When the Sent folder was last read for known senders (hourly is plenty).
+        knownSendersAt: a.datetime(),
         syncStatus: a.enum(['CONNECTING', 'SYNCING', 'READY', 'ERROR']),
         syncError: a.string(),
       })
@@ -101,8 +103,10 @@ const schema = a
         owner: a.string().authorization((allow) => [allow.owner().to(['read'])]),
         externalId: a.string().required(),
         name: a.string().required(),
-        // Where this folder's own pull resumes (mail can arrive straight here).
+        // Where this folder's own pull resumes (mail can arrive straight here),
+        // and when it last ran, so every folder gets its turn.
         syncCursor: a.string(),
+        lastPulledAt: a.datetime(),
       })
       .secondaryIndexes((index) => [index('mailboxId')])
       .authorization((allow) => [allow.owner()]),

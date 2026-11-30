@@ -36,12 +36,13 @@ export function Compose() {
       <IonHeader>
         <IonToolbar>
           <IonButtons slot="start">
-            <CancelButton dirty={c.dirty} onLeave={c.leave} />
+            <CancelButton dirty={c.dirty} onLeave={c.leave} busy={c.busy} />
           </IonButtons>
           <IonTitle data-testid="screen-title">{title}</IonTitle>
           <IonButtons slot="end">
             <IonButton
               strong
+              fill="solid"
               disabled={c.busy || !!c.problem}
               onClick={() => void c.submit()}
               data-testid="compose-send"

@@ -36,6 +36,7 @@ const FORBID_ATTR = [
   'face',
   'size',
   'tabindex',
+  'role',
 ];
 
 const WEB_LINK = /^(https?:|mailto:)/i;
@@ -76,7 +77,13 @@ function holdImage(img: HTMLImageElement) {
  * reader asks for them. `blocked` is how many are being held. */
 export function sanitizeHtml(raw: string, showImages: boolean) {
   hookLinks();
-  const clean = DOMPurify.sanitize(raw, { FORBID_TAGS, FORBID_ATTR, ALLOW_DATA_ATTR: false });
+  const clean = DOMPurify.sanitize(raw, {
+    FORBID_TAGS,
+    FORBID_ATTR,
+    ALLOW_DATA_ATTR: false,
+    // aria-hidden would silence the mail for a screen reader; role could fake a control.
+    ALLOW_ARIA_ATTR: false,
+  });
   const doc = new DOMParser().parseFromString(clean, 'text/html');
   const imgs = [...doc.querySelectorAll('img')];
   imgs.filter((i) => isUnresolvable(i.getAttribute('src'))).forEach((i) => i.remove());

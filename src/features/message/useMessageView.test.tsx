@@ -29,6 +29,9 @@ vi.mock('../inbox/folderApi', async (orig) => ({
   useFolders: () => folders,
 }));
 vi.mock('../inbox/useMove', () => ({ useMove: () => move }));
+const restoreOne = vi.hoisted(() => ({ mutate: vi.fn() }));
+vi.mock('../inbox/archiveApi', () => ({ useRestoreFromArchive: () => restoreOne }));
+vi.mock('../shell/toastBus', () => ({ showToast: vi.fn() }));
 vi.mock('../settings/mailboxApi', () => ({
   useMailboxes: () => ({ data: [{ id: 'mb1', address: 'me@trove.demo' }], isLoading: false }),
 }));
@@ -94,5 +97,15 @@ describe('useMessageView', () => {
     expect(actions.markRead).toHaveBeenCalledTimes(1);
     act(() => result.current.reopen());
     expect(actions.markRead).toHaveBeenCalledTimes(2);
+  });
+
+  it('restore brings an archived message back and hands control to the host', () => {
+    const m = makeMessage({ archivedAt: 't' });
+    state.message = m;
+    const done = vi.fn();
+    const { result } = renderHook(() => useMessageView(m.id, done));
+    act(() => result.current.restore());
+    expect(restoreOne.mutate).toHaveBeenCalledWith(m);
+    expect(done).toHaveBeenCalled();
   });
 });

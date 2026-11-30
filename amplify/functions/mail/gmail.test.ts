@@ -89,10 +89,10 @@ describe('gmailProvider', () => {
       },
     });
     const p = gmailProvider('tok', f);
-    const first = await p.pullInbox(null);
+    const first = await p.pullInbox(null, new Set());
     expect(first.cursor).toBe('900');
     expect(first.messages.map((m) => m.externalId)).toEqual(['a']);
-    const inc = await p.pullInbox('800');
+    const inc = await p.pullInbox('800', new Set());
     expect(inc.messages.map((m) => m.externalId)).toEqual(['b']);
     expect(await p.sentRecipients()).toEqual([
       { address: 'dana@x.io', name: 'Dana' },
@@ -120,12 +120,12 @@ describe('gmailProvider', () => {
       '/messages/a?': msg('a'),
     });
     const p = gmailProvider('tok', f);
-    expect((await p.pullInbox('stale')).messages).toHaveLength(1);
+    expect((await p.pullInbox('stale', new Set())).messages).toHaveLength(1);
     const bad = gmailProvider(
       'tok',
       vi.fn(async () => new Response('denied', { status: 403 })) as typeof fetch,
     );
-    await expect(bad.pullInbox(null)).rejects.toThrow('Gmail 403');
+    await expect(bad.pullInbox(null, new Set())).rejects.toThrow('Gmail 403');
   });
   it('exchanges codes and refreshes access tokens against the token endpoint', async () => {
     const calls: string[] = [];
@@ -221,5 +221,58 @@ describe('gmailProvider · over quota', () => {
       .catch((x) => x);
     expect(e).toBeInstanceOf(Error);
     expect(e).not.toBeInstanceOf(RateLimited);
+  });
+});
+
+describe('gmailProvider · nothing lost on the way in', () => {
+  it('walks every history page before moving the cursor', async () => {
+    const { f } = fakeFetch({
+      '/profile': { historyId: '900' },
+      '/history?startHistoryId=800&historyTypes=messageAdded&labelId=INBOX&maxResults=500&pageToken=p2':
+        {
+          history: [{ messagesAdded: [{ message: { id: 'c' } }] }],
+        },
+      '/history?': {
+        history: [{ messagesAdded: [{ message: { id: 'b' } }] }],
+        nextPageToken: 'p2',
+      },
+      '/messages/b?': msg('b'),
+      '/messages/c?': msg('c'),
+    });
+    const inc = await gmailProvider('tok', f).pullInbox('800', new Set());
+    expect(inc.messages.map((m) => m.externalId)).toEqual(['b', 'c']);
+  });
+
+  it('a stale cursor pages the inbox back to mail already held, not just the newest few', async () => {
+    const { f } = fakeFetch({
+      '/profile': { historyId: '900' },
+      '/history?': () => {
+        throw new Error('Gmail 404: historyId too old');
+      },
+      '/messages?labelIds=INBOX&maxResults=50&pageToken=p2': {
+        messages: [{ id: 'y' }, { id: 'old' }],
+      },
+      '/messages?labelIds=INBOX&maxResults=50': {
+        messages: [{ id: 'n1' }, { id: 'n2' }],
+        nextPageToken: 'p2',
+      },
+      '/messages/n1?': msg('n1'),
+      '/messages/n2?': msg('n2'),
+      '/messages/y?': msg('y'),
+    });
+    const out = await gmailProvider('tok', f).pullInbox('1', new Set(['old']));
+    expect(out.messages.map((m) => m.externalId)).toEqual(['n1', 'n2', 'y']);
+  });
+
+  it('a quota refusal during history is reported, not turned into fifty more fetches', async () => {
+    const quota = { error: { code: 403, message: 'Quota exceeded for quota metric' } };
+    const f = vi.fn(async (url: string) =>
+      url.includes('/history?')
+        ? new Response(JSON.stringify(quota), { status: 403 })
+        : new Response(JSON.stringify({ historyId: '9' }), { status: 200 }),
+    ) as typeof fetch;
+    await expect(gmailProvider('tok', f).pullInbox('1', new Set())).rejects.toBeInstanceOf(
+      RateLimited,
+    );
   });
 });

@@ -69,8 +69,8 @@ export function makeStore(client: Client): Store {
     unfile: (ids) => patchEach(client, ids, { folder: null, remoteFolder: null }),
     replaceFolders: (mailbox, folders) => replaceFolders(client, mailbox, folders),
     folderRows: (mailboxId) => folderRows(client, mailboxId),
-    async updateFolderCursor(id, syncCursor) {
-      fail((await client.models.Folder.update({ id, syncCursor })).errors);
+    async updateFolderCursor(id, syncCursor, lastPulledAt) {
+      fail((await client.models.Folder.update({ id, syncCursor, lastPulledAt })).errors);
     },
     async updateMailbox(id, patch) {
       fail((await client.models.Mailbox.update({ id, ...patch })).errors);

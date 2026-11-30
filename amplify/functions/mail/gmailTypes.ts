@@ -28,6 +28,7 @@ export interface ListResponse {
 export interface HistoryResponse {
   history?: { messagesAdded?: { message: { id: string; labelIds?: string[] } }[] }[];
   historyId?: string;
+  nextPageToken?: string;
 }
 
 /** Thrown when the provider is rate-limited: nothing is wrong with the mailbox,

@@ -15,6 +15,7 @@ import { useWideLayout } from '../shell/useWideLayout';
 import { useDocumentTitle } from '../shell/useDocumentTitle';
 import { MessageActions, MessageArticle } from './MessageView';
 import { listPathFor } from './listPath';
+import { StateLine } from './StateLine';
 import { useMessageDetail } from './useMessageDetail';
 import './messageDetail.css';
 
@@ -32,6 +33,7 @@ export function MessageDetail() {
     toggleRead,
     folders,
     moveTo,
+    restore,
     selves,
     canReplyAll,
   } = useMessageDetail();
@@ -54,7 +56,12 @@ export function MessageDetail() {
       </IonHeader>
       <IonContent>
         <LoadState status={status} onRetry={() => void refetch()} emptyTitle="This email is gone">
-          {m && <MessageArticle m={m} selves={selves} />}
+          {m && (
+            <>
+              <StateLine m={m} />
+              <MessageArticle m={m} selves={selves} />
+            </>
+          )}
         </LoadState>
       </IonContent>
       <div className="mail__rail">
@@ -67,6 +74,7 @@ export function MessageDetail() {
               m={m}
               onKeep={keep}
               onArchive={archive}
+              onRestore={restore}
               onToggleRead={toggleRead}
               folders={folders}
               onMove={moveTo}

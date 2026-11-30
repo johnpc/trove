@@ -25,6 +25,9 @@ export const initialCompose: ComposeState = { status: 'loading' };
 
 /** True while the draft is on screen and can be typed into. */
 export const isWritable = (s: ComposeState) => s.status === 'writing';
+/** True while the draft is on screen at all: writing, mid-send, or just sent. */
+export const isOnScreen = (s: ComposeState) =>
+  s.status === 'writing' || s.status === 'sending' || s.status === 'sent';
 /** True while a send is in flight: Send and Cancel both wait for it. */
 export const isSending = (s: ComposeState) => s.status === 'sending';
 /** What the last send failed with, if it did. */

@@ -70,8 +70,9 @@ async function archiveInChunks(client: NukeClient, ids: string[], archivedAt: st
     const replies = await Promise.all(
       chunk.map((id) => client.models.Message.update({ id, archivedAt })),
     );
+    // Count what landed before complaining: an Undo must know every row it covers.
+    replies.forEach((r, i) => !r.errors?.length && done.push(chunk[i]));
     replies.forEach((r) => fail(r.errors));
-    done.push(...chunk);
   }
   return done;
 }
