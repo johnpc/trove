@@ -224,8 +224,8 @@
     position: absolute;
     /* The lane (88px) + its margins + Ionic's end-slot margin: the date's column. */
     right: calc(88px + 10px + 16px + 8px);
-    top: 50%;
-    transform: translateY(-50%);
+    /* On the timestamp's line (the first), whatever the row's height. */
+    top: 4px;
     width: 44px;
     height: 44px;
     z-index: 2;
