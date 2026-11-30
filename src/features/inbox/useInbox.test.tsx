@@ -14,7 +14,18 @@ const actions = vi.hoisted(() => ({
   toggleKept: vi.fn(),
   archiveMany: vi.fn(),
 }));
+const archiveQuery = vi.hoisted(() => ({
+  data: undefined as InboxMessage[] | undefined,
+  isLoading: false,
+  isError: false,
+  refetch: vi.fn(),
+}));
+const restoreOne = vi.hoisted(() => ({ mutate: vi.fn() }));
 vi.mock('./inboxApi', () => ({ useInboxMessages: () => query }));
+vi.mock('./archiveApi', () => ({
+  useArchivedMessages: () => archiveQuery,
+  useRestoreFromArchive: () => restoreOne,
+}));
 vi.mock('./useTriageActions', () => ({ useTriageActions: () => actions }));
 const seenSet = vi.hoisted(() => ({ ids: new Set<string>() }));
 vi.mock('./seenSession', () => ({ useSeen: () => seenSet.ids }));
@@ -72,5 +83,25 @@ describe('useInbox', () => {
     query.isLoading = false;
     query.data = [];
     expect(renderHook(() => useInbox()).result.current.status).toBe('empty');
+  });
+
+  it('archive mode lists the archived query, never marks seen, and restores rows', () => {
+    const gone = makeMessage({ archivedAt: '2026-11-29T00:00:00Z' });
+    archiveQuery.data = [gone];
+    const { result } = renderHook(() => useInbox('archive'));
+    expect(result.current.messages).toEqual([gone]);
+    expect(result.current.pending).toEqual([]);
+    act(() => result.current.markSeen(gone.id));
+    expect(actions.markSeen).not.toHaveBeenCalled();
+    act(() => result.current.restore(gone.id));
+    expect(restoreOne.mutate).toHaveBeenCalledWith(gone);
+  });
+
+  it('filters to one mailbox when asked', () => {
+    const other = makeMessage({ mailboxId: 'mb2' });
+    query.data = [seen, kept, fresh, other];
+    const { result } = renderHook(() => useInbox('inbox', 'mb2'));
+    expect(result.current.messages).toEqual([other]);
+    expect(result.current.pending).toEqual([]);
   });
 });

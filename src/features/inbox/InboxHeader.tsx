@@ -1,0 +1,46 @@
+import {
+  IonBackButton,
+  IonButton,
+  IonButtons,
+  IonHeader,
+  IonIcon,
+  IonTitle,
+  IonToolbar,
+} from '@ionic/react';
+import { archiveOutline } from 'ionicons/icons';
+import type { MailboxRecord } from '../../lib/dataClient';
+import { MailboxChips } from './MailboxChips';
+import type { InboxMode } from './useInbox';
+
+interface Props {
+  mode: InboxMode;
+  title: string;
+  mailboxes: MailboxRecord[];
+  filter: { selected: string | null; select: (id: string | null) => void };
+}
+
+/** The list screen's header: title, the way into (or back out of) the Archive,
+ * and the mailbox chips. The chosen mailbox follows into the Archive view. */
+export function InboxHeader({ mode, title, mailboxes, filter }: Props) {
+  const archiveHref = filter.selected ? `/archive?mailbox=${filter.selected}` : '/archive';
+  return (
+    <IonHeader>
+      <IonToolbar>
+        {mode === 'archive' && (
+          <IonButtons slot="start">
+            <IonBackButton defaultHref="/inbox" text="Inbox" />
+          </IonButtons>
+        )}
+        <IonTitle data-testid="screen-title">{title}</IonTitle>
+        {mode === 'inbox' && (
+          <IonButtons slot="end">
+            <IonButton routerLink={archiveHref} aria-label="Archive" data-testid="open-archive">
+              <IonIcon slot="icon-only" icon={archiveOutline} />
+            </IonButton>
+          </IonButtons>
+        )}
+      </IonToolbar>
+      <MailboxChips mailboxes={mailboxes} selected={filter.selected} onSelect={filter.select} />
+    </IonHeader>
+  );
+}

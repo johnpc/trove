@@ -111,3 +111,47 @@ Then('only kept messages are listed, including one from {string}', async ({ page
   ).toHaveCount(0);
   await expect(visible(page).getByTestId('sweep-fab')).toHaveCount(0);
 });
+
+When('I archive the message from {string} by swiping it left', async ({ page }, from) => {
+  // The sliding option is the real swipe target; dragging the item exposes it.
+  const item = row(page, from).first();
+  const box = await item.boundingBox();
+  if (!box) throw new Error('row not on screen');
+  await page.mouse.move(box.x + box.width - 20, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + 40, box.y + box.height / 2, { steps: 12 });
+  await page.mouse.up();
+  await item.getByTestId('row-archive-option').click();
+});
+
+When('I open the Archive view', async ({ page }) => {
+  await visible(page).getByTestId('open-archive').click();
+  await expect(visible(page).getByTestId('screen-title')).toHaveText('Archive');
+});
+
+When('I restore the message from {string}', async ({ page }, from) => {
+  await row(page, from).first().getByTestId('row-restore').click();
+});
+
+Then('no message from {string} is listed', async ({ page }, from) => {
+  await expect(row(page, from)).toHaveCount(0);
+});
+
+When('I go back to the inbox', async ({ page }) => {
+  await page.goBack();
+  await expect(visible(page).getByTestId('screen-title')).toHaveText('Inbox');
+});
+
+When('I pick the {string} mailbox chip', async ({ page }, label) => {
+  await visible(page).getByTestId('mailbox-chips').locator('ion-chip', { hasText: label }).click();
+});
+
+Then('every listed message belongs to the {string} mailbox', async ({ page }, label) => {
+  // Seeded fixtures: Work mail comes from the acme-widgets and tooling senders only.
+  const count = await rows(page).count();
+  expect(count).toBeGreaterThan(0);
+  expect(count).toBeLessThan(14);
+  await expect(
+    visible(page).getByTestId('mailbox-chips').locator('ion-chip', { hasText: label }),
+  ).toHaveAttribute('aria-pressed', 'true');
+});

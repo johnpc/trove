@@ -67,6 +67,11 @@ async function flow(page, shot) {
   await page.getByTestId('app-toast').getByText('Restored').waitFor();
   await page.waitForTimeout(400);
   await shot('after-undo');
+  await vis().getByTestId('open-archive').click();
+  await vis().getByText('Archive', { exact: true }).waitFor();
+  await shot('archive');
+  await page.goBack();
+  await vis().locator('ion-item.hydrated').first().waitFor();
 
   // ion-item only follows routerLink once hydrated; never click a row before that.
   await vis().locator('ion-item.hydrated').first().waitFor();

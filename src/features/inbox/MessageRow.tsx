@@ -1,6 +1,8 @@
-import { IonItem, IonItemOption, IonItemOptions, IonItemSliding, IonLabel } from '@ionic/react';
+import { IonItem, IonItemSliding, IonLabel } from '@ionic/react';
 import type { MessageStatus } from '../../state/message';
 import { KeepButton } from './KeepButton';
+import { RestoreButton } from './RestoreButton';
+import { EndOptions, StartOptions } from './RowOptions';
 import { formatReceived, initialOf, type InboxMessage } from './triage';
 import './messageRow.css';
 
@@ -15,6 +17,8 @@ interface Props {
   observe: (el: HTMLElement | null) => void;
   onToggleKept: (id: string) => void;
   onArchive: (id: string) => void;
+  /** Archive view only: bring the row back to the inbox. */
+  onRestore?: (id: string) => void;
 }
 
 /** One inbox row. Swipe right → Keep, swipe left → Archive, tap → open. The row
@@ -29,9 +33,11 @@ export function MessageRow({
   observe,
   onToggleKept,
   onArchive,
+  onRestore,
 }: Props) {
   const kept = status === 'kept';
   const seen = status === 'seen';
+  const archived = status === 'archived';
 
   return (
     <IonItemSliding
@@ -41,15 +47,12 @@ export function MessageRow({
       data-status={status}
       ref={observe}
     >
-      <IonItemOptions side="start">
-        <IonItemOption
-          color="tertiary"
-          onClick={() => onToggleKept(m.id)}
-          data-testid="row-keep-option"
-        >
-          {kept ? 'Unkeep' : 'Keep'}
-        </IonItemOption>
-      </IonItemOptions>
+      <StartOptions
+        archived={archived}
+        kept={kept}
+        onRestore={() => onRestore?.(m.id)}
+        onToggleKept={() => onToggleKept(m.id)}
+      />
       <IonItem routerLink={`/mail/${m.id}`} detail={false} lines="full" className="row__item">
         <div className="row__avatar" aria-hidden="true">
           {initialOf(m.fromName)}
@@ -73,22 +76,18 @@ export function MessageRow({
             </span>
           )}
         </IonLabel>
-        <KeepButton
-          kept={kept}
-          prominent={seen}
-          subject={m.subject}
-          onToggle={() => onToggleKept(m.id)}
-        />
+        {archived ? (
+          <RestoreButton subject={m.subject} onRestore={() => onRestore?.(m.id)} />
+        ) : (
+          <KeepButton
+            kept={kept}
+            prominent={seen}
+            subject={m.subject}
+            onToggle={() => onToggleKept(m.id)}
+          />
+        )}
       </IonItem>
-      <IonItemOptions side="end">
-        <IonItemOption
-          color="success"
-          onClick={() => onArchive(m.id)}
-          data-testid="row-archive-option"
-        >
-          Archive
-        </IonItemOption>
-      </IonItemOptions>
+      {!archived && <EndOptions onArchive={() => onArchive(m.id)} />}
     </IonItemSliding>
   );
 }

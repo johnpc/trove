@@ -1,28 +1,32 @@
 import { useCallback, useMemo } from 'react';
 import { loadStatus } from '../../state/load';
 import { messageStatus, type MessageStatus } from '../../state/message';
+import { useArchivedMessages, useRestoreFromArchive } from './archiveApi';
 import { useInboxMessages } from './inboxApi';
-import { keptOnly, sweepTargets, type InboxMessage } from './triage';
 import { useSeen } from './seenSession';
+import { inMailbox, keptOnly, sweepTargets, type InboxMessage } from './triage';
 import { useTriageActions } from './useTriageActions';
 
-export type InboxMode = 'inbox' | 'kept';
+export type InboxMode = 'inbox' | 'kept' | 'archive';
 
-/** Inbox screen orchestration: the list, what the sweep would archive, and the
- * row/FAB actions. Components only render what this returns. */
-export function useInbox(mode: InboxMode = 'inbox') {
-  const q = useInboxMessages();
+/** Inbox screen orchestration: the list (inbox, trove, or archive), optionally
+ * one mailbox of it, what the sweep would archive, and the row/FAB actions.
+ * Components only render what this returns. */
+export function useInbox(mode: InboxMode = 'inbox', mailboxId: string | null = null) {
+  const live = useInboxMessages();
+  const archived = useArchivedMessages(mode === 'archive');
+  const q = mode === 'archive' ? archived : live;
   const seen = useSeen();
   const { markSeen, toggleKept, archiveMany } = useTriageActions();
+  const restoreOne = useRestoreFromArchive();
+
   const messages = useMemo(() => {
-    const all = q.data ?? [];
+    const all = inMailbox(q.data ?? [], mailboxId);
     return mode === 'kept' ? keptOnly(all) : all;
-  }, [q.data, mode]);
-  const pending = useMemo(() => sweepTargets(messages, seen), [messages, seen]);
-  /** The row's status, with this session's seen set folded in. */
-  const statusOf = useCallback(
-    (m: InboxMessage): MessageStatus => messageStatus(m, seen.has(m.id)),
-    [seen],
+  }, [q.data, mode, mailboxId]);
+  const pending = useMemo(
+    () => (mode === 'inbox' ? sweepTargets(messages, seen) : []),
+    [messages, seen, mode],
   );
   const status = loadStatus({
     isLoading: q.isLoading,
@@ -30,33 +34,19 @@ export function useInbox(mode: InboxMode = 'inbox') {
     isEmpty: messages.length === 0,
   });
 
+  /** The row's status, with this session's seen set folded in. */
+  const statusOf = useCallback(
+    (m: InboxMessage): MessageStatus => messageStatus(m, seen.has(m.id)),
+    [seen],
+  );
   const byId = useCallback((id: string) => messages.find((m) => m.id === id), [messages]);
-
-  const markSeenById = useCallback(
-    (id: string) => {
+  const withRow = useCallback(
+    (fn: (m: InboxMessage) => void) => (id: string) => {
       const m = byId(id);
-      if (m) markSeen(m);
+      if (m) fn(m);
     },
-    [byId, markSeen],
+    [byId],
   );
-
-  const toggleKeptById = useCallback(
-    (id: string) => {
-      const m = byId(id);
-      if (m) toggleKept(m);
-    },
-    [byId, toggleKept],
-  );
-
-  const archiveById = useCallback(
-    (id: string) => {
-      const m = byId(id);
-      if (m) archiveMany([m]);
-    },
-    [byId, archiveMany],
-  );
-
-  const sweep = useCallback(() => archiveMany(pending), [archiveMany, pending]);
 
   return {
     messages,
@@ -64,9 +54,11 @@ export function useInbox(mode: InboxMode = 'inbox') {
     status,
     statusOf,
     refetch: q.refetch,
-    markSeen: markSeenById,
-    toggleKept: toggleKeptById,
-    archive: archiveById,
-    sweep,
+    // Archived rows are never "seen": the list is for finding, not triage.
+    markSeen: mode === 'archive' ? () => undefined : withRow(markSeen),
+    toggleKept: withRow(toggleKept),
+    archive: withRow((m) => archiveMany([m])),
+    restore: withRow((m) => restoreOne.mutate(m)),
+    sweep: useCallback(() => archiveMany(pending), [archiveMany, pending]),
   };
 }

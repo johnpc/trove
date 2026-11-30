@@ -31,11 +31,11 @@ describe('useGmailConnect', () => {
     expect(m.add).toHaveBeenCalledWith(expect.objectContaining({ id: 'g' }));
     expect(m.toast).toHaveBeenCalledWith('Connected me@gmail.com. Pulling your inbox…');
   });
-  it('reports a failure as a toast and clears busy', async () => {
+  it('records a failure on the machine and clears busy', async () => {
     m.start.mockRejectedValue(new Error('cancelled'));
     const { result } = renderHook(() => useGmailConnect());
     await act(() => result.current.start());
-    expect(m.toast).toHaveBeenCalledWith('cancelled');
+    expect(result.current.error).toBe('cancelled');
     expect(result.current.busy).toBe(false);
   });
 });

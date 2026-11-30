@@ -1,29 +1,26 @@
-import { useCallback, useState } from 'react';
+import { useCallback } from 'react';
+import { useAsyncForm } from '../auth/useAsyncForm';
 import { showToast } from '../shell/toastBus';
 import { connectGmail, useAddMailbox } from './connectApi';
 import { startGmailConnect } from './gmailConnect';
 
 /** The "Connect Gmail" action. On the web it leaves for Google's consent page
  * (GmailCallback finishes); in the shells the native sheet returns a code here
- * and the mailbox is connected in place. */
+ * and the mailbox is connected in place. One action in flight at a time, via
+ * the asyncForm machine; failures surface as a toast (there is no form here). */
 export function useGmailConnect() {
   const add = useAddMailbox();
-  const [busy, setBusy] = useState(false);
-  const start = useCallback(async () => {
-    if (busy) return;
-    setBusy(true);
-    try {
-      const code = await startGmailConnect();
-      if (code) {
+  const { busy, error, run } = useAsyncForm('Gmail connect failed.');
+  const start = useCallback(
+    () =>
+      run(async () => {
+        const code = await startGmailConnect();
+        if (!code) return;
         const mb = await connectGmail(code, '');
         add(mb);
         showToast(`Connected ${mb.address}. Pulling your inbox…`);
-      }
-    } catch (e) {
-      showToast(e instanceof Error ? e.message : 'Gmail connect failed.');
-    } finally {
-      setBusy(false);
-    }
-  }, [busy, add]);
-  return { start, busy };
+      }).then(() => undefined),
+    [run, add],
+  );
+  return { start, busy, error };
 }

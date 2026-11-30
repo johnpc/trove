@@ -14,13 +14,14 @@ import { sortByReceived, withoutIds, type InboxMessage } from './triage';
 
 export const INBOX_KEY = ['inbox'] as const;
 
-/** Every non-archived message the user owns, newest first (all pages). */
-export async function listInbox(): Promise<InboxMessage[]> {
+export async function listWhere(filter: {
+  archivedAt: { attributeExists: boolean };
+}): Promise<InboxMessage[]> {
   const out: InboxMessage[] = [];
   let nextToken: string | null | undefined;
   do {
     const res = await dataClient.models.Message.list({
-      filter: { archivedAt: { attributeExists: false } },
+      filter,
       limit: 500,
       nextToken: nextToken ?? undefined,
     });
@@ -29,6 +30,9 @@ export async function listInbox(): Promise<InboxMessage[]> {
   } while (nextToken);
   return sortByReceived(out);
 }
+
+/** Every non-archived message the user owns, newest first (all pages). */
+export const listInbox = () => listWhere({ archivedAt: { attributeExists: false } });
 
 export async function patchMessage(id: string, patch: TriagePatch): Promise<void> {
   unwrap(await dataClient.models.Message.update({ id, ...patch }));

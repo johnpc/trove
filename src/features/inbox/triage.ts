@@ -13,6 +13,10 @@ export const sweepTargets = (list: InboxMessage[], seen: ReadonlySet<string>): I
 export const keptOnly = (list: InboxMessage[]): InboxMessage[] =>
   list.filter((m) => messageStatus(m, false) === 'kept');
 
+/** One mailbox's messages, or everything when no mailbox is chosen. */
+export const inMailbox = (list: InboxMessage[], mailboxId: string | null): InboxMessage[] =>
+  mailboxId ? list.filter((m) => m.mailboxId === mailboxId) : list;
+
 /** Newest first. */
 export const sortByReceived = (list: InboxMessage[]): InboxMessage[] =>
   [...list].sort((a, b) => b.receivedAt.localeCompare(a.receivedAt));

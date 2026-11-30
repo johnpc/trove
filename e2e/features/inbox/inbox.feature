@@ -38,6 +38,24 @@ Feature: Inbox and multiswipe
     When I tap keep on the message from "Northwind Outfitters"
     Then the message from "Northwind Outfitters" shows no kept badge
 
+  Scenario: Archived mail is findable, and Restore brings one message back
+    Given I am signed in
+    When I archive the message from "Jira" by swiping it left
+    Then an undo toast says "Archived"
+    When I open the Archive view
+    Then a message from "Jira" titled "Sync worker" is listed
+    When I restore the message from "Jira"
+    Then no message from "Jira" is listed
+    When I go back to the inbox
+    Then a message from "Jira" titled "Sync worker" is listed
+
+  Scenario: The inbox can be narrowed to one mailbox
+    Given I am signed in
+    When I pick the "Work" mailbox chip
+    Then every listed message belongs to the "Work" mailbox
+    When I pick the "All" mailbox chip
+    Then the inbox lists 14 messages
+
   Scenario: A failed load offers a retry instead of a blank inbox
     Given I am signed in
     And a visitor opens the inbox with a failing network

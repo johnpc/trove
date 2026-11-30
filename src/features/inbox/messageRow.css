@@ -21,6 +21,9 @@
   --color: var(--tv-text-read);
   --min-height: 48px;
 }
+.row--archived .row__item {
+  --background: var(--tv-surface-read);
+}
 .row--seen .row__item .row__label {
   margin: 6px 0;
   /* Room for the Keep pill, so the timestamp never runs into it. */

@@ -48,7 +48,10 @@ export function MailboxList({ mailboxes, isLoading, isError, onRetry }: Props) {
           onClick={() => void gmail.start()}
           data-testid="mailbox-connect-gmail"
         >
-          <IonLabel>{gmail.busy ? 'Connecting Gmail…' : 'Connect Gmail'}</IonLabel>
+          <IonLabel>
+            {gmail.busy ? 'Connecting Gmail…' : 'Connect Gmail'}
+            {gmail.error && <p className="tv-sub">{gmail.error}</p>}
+          </IonLabel>
         </IonItem>
         <IonItem button detail routerLink="/connect/imap" data-testid="mailbox-connect-imap">
           <IonLabel>Connect iCloud or IMAP</IonLabel>

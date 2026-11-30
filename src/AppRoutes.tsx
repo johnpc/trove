@@ -36,6 +36,14 @@ export function AppRoutes() {
         />
       ))}
       <Route
+        path="/archive"
+        element={
+          <RequireAuth>
+            <Inbox mode="archive" />
+          </RequireAuth>
+        }
+      />
+      <Route
         path="/kept"
         element={
           <RequireAuth>

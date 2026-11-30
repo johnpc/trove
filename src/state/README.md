@@ -17,3 +17,6 @@ Hooks dispatch events; components render by `status`. Nothing in a component dec
 
 Rules: transitions are total (every event in every state returns a state), impossible
 combinations cannot be expressed, and each machine has an exhaustive unit test.
+
+- `seen.ts` — the per-session seen set (MARK / UNSEE / RESET). Client-only; the store in
+  `features/inbox/seenSession.ts` holds it in memory for the life of the app process.

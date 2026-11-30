@@ -19,7 +19,7 @@ vi.mock('../theme/useTheme', () => ({
 }));
 
 vi.mock('../mailboxes/useGmailConnect', () => ({
-  useGmailConnect: () => ({ start: vi.fn(), busy: false }),
+  useGmailConnect: () => ({ start: vi.fn(), busy: false, error: null }),
 }));
 import { Settings } from './Settings';
 

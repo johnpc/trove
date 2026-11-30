@@ -1,15 +1,16 @@
-import { IonContent, IonHeader, IonList, IonPage, IonTitle, IonToolbar } from '@ionic/react';
+import { IonContent, IonList, IonPage } from '@ionic/react';
+import { useMailboxes } from '../settings/mailboxApi';
 import { LoadState } from '../shell/LoadState';
 import { TabBar } from '../shell/TabBar';
 import { useDocumentTitle } from '../shell/useDocumentTitle';
+import { InboxHeader } from './InboxHeader';
 import { MessageRow } from './MessageRow';
 import { SweepFab } from './SweepFab';
-import { useInbox } from './useInbox';
+import { useInbox, type InboxMode } from './useInbox';
 import { useKnownAddresses } from './knownSendersApi';
+import { useMailboxFilter } from './useMailboxFilter';
 import { useSeenObserver } from './useSeenObserver';
 import './inbox.css';
-
-import type { InboxMode } from './useInbox';
 
 const COPY = {
   inbox: { title: 'Inbox', tab: 'Mail', empty: 'Inbox clear', hint: 'Nothing left to read. Nice.' },
@@ -19,12 +20,20 @@ const COPY = {
     empty: 'Nothing kept yet',
     hint: 'Swipe a message right to keep it here.',
   },
+  archive: {
+    title: 'Archive',
+    tab: 'Mail',
+    empty: 'Nothing archived',
+    hint: 'Swept messages land here. Restore brings one back.',
+  },
 } as const;
 
-/** The unified inbox (every mailbox in one list, plus the sweep handle), or in
- * `kept` mode the trove: only what you've explicitly kept, no sweep. */
+/** The unified inbox (every mailbox in one list, plus the sweep handle); in
+ * `kept` mode the trove; in `archive` mode what the sweep took, with Restore. */
 export function Inbox({ mode = 'inbox' }: { mode?: InboxMode }) {
-  const inbox = useInbox(mode);
+  const filter = useMailboxFilter();
+  const inbox = useInbox(mode, filter.selected);
+  const mailboxes = useMailboxes();
   const known = useKnownAddresses();
   const observe = useSeenObserver(inbox.markSeen);
   const copy = COPY[mode];
@@ -32,11 +41,12 @@ export function Inbox({ mode = 'inbox' }: { mode?: InboxMode }) {
 
   return (
     <IonPage>
-      <IonHeader>
-        <IonToolbar>
-          <IonTitle>{copy.title}</IonTitle>
-        </IonToolbar>
-      </IonHeader>
+      <InboxHeader
+        mode={mode}
+        title={copy.title}
+        mailboxes={mailboxes.data ?? []}
+        filter={filter}
+      />
       <IonContent>
         <div className="inbox__list">
           <LoadState
@@ -50,12 +60,13 @@ export function Inbox({ mode = 'inbox' }: { mode?: InboxMode }) {
                 <MessageRow
                   key={m.id}
                   message={m}
-                  status={inbox.statusOf(m)}
+                  status={mode === 'archive' ? 'archived' : inbox.statusOf(m)}
                   known={known.has(m.fromAddress.toLowerCase())}
                   showKept={mode === 'inbox'}
                   observe={observe}
                   onToggleKept={inbox.toggleKept}
                   onArchive={inbox.archive}
+                  onRestore={inbox.restore}
                 />
               ))}
             </IonList>
