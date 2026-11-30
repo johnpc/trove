@@ -13,6 +13,9 @@ import './sweepFab.css';
 const HANDLE_WIDTH = 56;
 /** Handle width + breathing room, px. */
 const HANDLE_GAP = HANDLE_WIDTH + 12;
+/** 0→1 over a tenth of the track starting at `from`: the two labels never overlap. */
+const ramp = (progress: number, from: number): number =>
+  Math.min(1, Math.max(0, (progress - from) * 10));
 
 export function SweepFab({ count, onSweep }: { count: number; onSweep: () => void }) {
   const disabled = count === 0;
@@ -27,15 +30,14 @@ export function SweepFab({ count, onSweep }: { count: number; onSweep: () => voi
   // While dragging the label rides beside the handle: to its right at first,
   // crossfading to a mirror on its left as the handle passes the middle, so the
   // copy never jumps sides and never sits under the handle.
-  const fade = Math.min(1, Math.max(0, (progress - 0.4) * 5));
   const labelStyle: CSSProperties = !dragging
     ? {}
-    : { left: dx + HANDLE_GAP, right: 16, textAlign: 'left', opacity: 1 - fade };
+    : { left: dx + HANDLE_GAP, right: 16, textAlign: 'left', opacity: 1 - ramp(progress, 0.35) };
   const mirrorStyle: CSSProperties = {
     left: 16,
     right: `calc(100% - ${dx}px + 8px)`,
     textAlign: 'right',
-    opacity: fade,
+    opacity: ramp(progress, 0.5),
   };
 
   return (
