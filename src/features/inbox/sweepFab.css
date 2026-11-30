@@ -4,7 +4,8 @@
   left: 50%;
   bottom: calc(72px + env(safe-area-inset-bottom, 0px));
   transform: translateX(-50%);
-  width: min(92vw, 420px);
+  /* Never wider than the reading column, so the pill lines up with the list. */
+  width: min(92vw, calc(var(--tv-column) - 32px));
   z-index: 20;
 }
 .sweep__track {
@@ -12,7 +13,7 @@
   z-index: 1;
   height: 64px;
   border-radius: 999px;
-  background: var(--tv-surface);
+  background: var(--tv-surface-raised);
   border: 1px solid var(--tv-border);
   box-shadow: var(--tv-shadow-hover);
   display: flex;
@@ -52,7 +53,7 @@
   left: calc(50% - 50vw);
   right: calc(50% - 50vw);
   top: -24px;
-  bottom: -16px;
+  bottom: -100px;
   background: linear-gradient(to top, var(--tv-bg) 30%, transparent);
   pointer-events: none;
   z-index: -1;

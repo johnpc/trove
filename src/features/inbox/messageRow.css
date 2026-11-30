@@ -19,9 +19,11 @@
   --background: var(--tv-surface-read);
   --color: var(--tv-text-read);
 }
-.row--read .row__from,
-.row--read .row__subject {
+.row--read .row__item .row__label .row__from,
+.row--read .row__item .row__label .row__subject {
+  /* Four classes deep on purpose: Ionic's scoped label styles out-rank two. */
   color: var(--tv-text-read);
+  font-weight: 500;
 }
 .row--read .row__avatar {
   opacity: 0.6;
@@ -60,6 +62,10 @@
   overflow: hidden !important;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+.row__item .row__label .row__snippet,
+.row__item .row__label .row__time {
+  color: var(--tv-text-muted);
 }
 .row__top {
   display: flex;

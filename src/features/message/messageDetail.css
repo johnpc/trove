@@ -35,6 +35,9 @@
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 /* Keep / Archive stay with the reading column instead of the screen edges. */
+.mail__actions ion-button {
+  --border-radius: 999px;
+}
 .mail__actions {
   max-width: var(--tv-column);
   margin: 0 auto;

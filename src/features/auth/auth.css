@@ -1,9 +1,11 @@
 .auth__body {
   max-width: 420px;
+  min-height: 100%;
   margin: 0 auto;
   padding: 24px 20px;
   display: flex;
   flex-direction: column;
+  justify-content: center;
   gap: 14px;
 }
 .auth__title {

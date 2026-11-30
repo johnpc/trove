@@ -62,8 +62,8 @@ export function Settings() {
           </IonList>
           <p className="tv-muted settings__version">Trove v0.0.1</p>
         </div>
-        <TabBar active="You" />
       </IonContent>
+      <TabBar active="You" />
     </IonPage>
   );
 }

@@ -70,7 +70,12 @@ export function MessageDetail() {
                 <IonIcon slot="start" icon={m.kept ? bookmark : bookmarkOutline} />
                 {m.kept ? 'Kept' : 'Keep'}
               </IonButton>
-              <IonButton fill="clear" color="medium" onClick={archive} data-testid="detail-archive">
+              <IonButton
+                fill="outline"
+                color="medium"
+                onClick={archive}
+                data-testid="detail-archive"
+              >
                 <IonIcon slot="start" icon={archiveOutline} />
                 Archive
               </IonButton>

@@ -16,8 +16,8 @@ export function Welcome() {
           <h1 className="welcome__title tv-heading">Trove</h1>
           <p className="welcome__tagline">Email that clears itself.</p>
           <p className="welcome__pitch tv-muted">
-            Every message you’ve read is done. Swipe once to archive all of it, and keep only what
-            matters — across every inbox, on every device.
+            Every message you’ve read is done. One sweep archives all of it; you keep only what
+            matters.
           </p>
           <Link className="welcome__cta" to="/signin" data-testid="welcome-signin">
             Sign in
