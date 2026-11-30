@@ -343,6 +343,54 @@ describe('pushDecisions · folders', () => {
 });
 
 describe('syncMailbox · mail filed by the provider', () => {
+  it('a folder that fails keeps its cursor and lets the rest of the sync finish', async () => {
+    const store = fakeStore(
+      [],
+      [],
+      [],
+      [
+        { id: 'f-1', externalId: 'Bad', name: 'Bad', syncCursor: null },
+        { id: 'f-2', externalId: 'Good', name: 'Good', syncCursor: null },
+      ],
+    );
+    const p = provider({
+      pullInbox: async () => ({ messages: [], cursor: 'h9' }),
+      pullFolder: async (folder) => {
+        if (folder === 'Bad') throw new Error('folder gone');
+        return { messages: [], cursor: 'u2' };
+      },
+    });
+    await syncMailbox(mailbox, p, store, () => undefined);
+    expect(store.calls).not.toContain('folderCursor f-1=u2');
+    expect(store.calls).toContain('folderCursor f-2=u2');
+    expect(store.calls).toContain('mailbox READY cursor=h9');
+  });
+
+  it('the inbox cursor is saved before any folder is touched', async () => {
+    const order: string[] = [];
+    const store = fakeStore(
+      [],
+      [],
+      [],
+      [{ id: 'f-1', externalId: 'Receipts', name: 'Receipts', syncCursor: null }],
+    );
+    const base = store.updateMailbox;
+    store.updateMailbox = async (id, patch) => {
+      if (patch.syncCursor) order.push('cursor');
+      return base(id, patch);
+    };
+    const p = provider({
+      pullInbox: async () => ({ messages: [], cursor: 'h9' }),
+      pullFolder: async () => {
+        order.push('folder');
+        return { messages: [], cursor: 'u1' };
+      },
+    });
+    await syncMailbox(mailbox, p, store);
+    // Saved, then folders, then the closing READY write (which carries it again).
+    expect(order).toEqual(['cursor', 'folder', 'cursor']);
+  });
+
   it('pulls each folder on its own cursor and stores what it finds already filed', async () => {
     const store = fakeStore(
       [],

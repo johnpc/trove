@@ -1,4 +1,5 @@
 import { pushFolder } from './pushFolder';
+import { RateLimited } from './gmailTypes';
 import { pullFolders } from './pullFolders';
 import { pullNew } from './pullNew';
 import { pullRead } from './pullRead';
@@ -12,6 +13,7 @@ export async function syncMailbox(
   mailbox: MailboxRow,
   provider: MailProvider,
   store: Store,
+  log: (s: string) => void = console.log,
 ): Promise<void> {
   await store.updateMailbox(mailbox.id, { syncStatus: 'SYNCING' });
   try {
@@ -19,9 +21,9 @@ export async function syncMailbox(
     await store.replaceFolders(mailbox, await provider.folders());
     await dropDuplicates(mailbox, store);
     const cursor = await pullNew(mailbox, provider, store, known);
-    await pullFolders(mailbox, provider, store, known);
-    // What was pulled is in; a failed push below must not make us pull it again.
+    // What was pulled is in; nothing below may make us pull it again.
     await store.updateMailbox(mailbox.id, { syncCursor: cursor, syncStatus: 'SYNCING' });
+    await pullFolders(mailbox, provider, store, known, log);
     await pushDecisions(mailbox, provider, store);
     await store.updateMailbox(mailbox.id, {
       syncCursor: cursor,
@@ -30,6 +32,11 @@ export async function syncMailbox(
       syncError: null,
     });
   } catch (e) {
+    // The mailbox is fine, the provider is busy: stay READY and come back.
+    if (e instanceof RateLimited) {
+      await store.updateMailbox(mailbox.id, { syncStatus: 'READY', syncError: null });
+      throw e;
+    }
     const message = e instanceof Error ? e.message : String(e);
     await store.updateMailbox(mailbox.id, {
       syncStatus: 'ERROR',

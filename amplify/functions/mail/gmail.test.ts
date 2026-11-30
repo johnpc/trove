@@ -1,5 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import { gmailProvider } from './gmail';
+import { RateLimited } from './gmailTypes';
 import { exchangeCode, refreshAccessToken } from './gmailAuth';
 import { bodyOf, htmlOf, toIncoming } from './gmailMessage';
 
@@ -192,7 +193,7 @@ describe('gmailProvider · pulling a label', () => {
   it('first pull lists the label, later pulls ask its history', async () => {
     const { f, calls } = fakeFetch({
       '/profile': { historyId: '900' },
-      '/messages?labelIds=Label_7&maxResults=50': { messages: [{ id: 'a' }] },
+      '/messages?labelIds=Label_7&maxResults=15': { messages: [{ id: 'a' }] },
       '/messages/a?': msg('a'),
       '/history?': { history: [{ messagesAdded: [{ message: { id: 'a' } }] }] },
     });
@@ -202,5 +203,23 @@ describe('gmailProvider · pulling a label', () => {
     expect(first.cursor).toBe('900');
     await p.pullFolder('Label_7', '800');
     expect(calls.some((c) => c.url.includes('labelId=Label_7'))).toBe(true);
+  });
+});
+
+describe('gmailProvider · over quota', () => {
+  it('a quota 403 (and a 429) is RateLimited, other errors are not', async () => {
+    const quota = {
+      error: { code: 403, message: "Quota exceeded for quota metric 'Total Query Cost'" },
+    };
+    const over = vi.fn(async () => new Response(JSON.stringify(quota), { status: 403 }));
+    await expect(gmailProvider('tok', over as typeof fetch).folders()).rejects.toBeInstanceOf(
+      RateLimited,
+    );
+    const denied = vi.fn(async () => new Response('{"error":{"code":403}}', { status: 403 }));
+    const e = await gmailProvider('tok', denied as typeof fetch)
+      .folders()
+      .catch((x) => x);
+    expect(e).toBeInstanceOf(Error);
+    expect(e).not.toBeInstanceOf(RateLimited);
   });
 });

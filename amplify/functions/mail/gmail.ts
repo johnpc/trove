@@ -6,6 +6,9 @@ import type { IncomingMessage, MailProvider, PullResult } from './types';
 
 const API = 'https://gmail.googleapis.com/gmail/v1/users/me';
 const FIRST_PULL = 50;
+/** A label's first pull takes a smaller bite: each message costs a fetch, and
+ * the provider's per-minute budget is shared with the inbox and the read pull. */
+const FIRST_PULL_FOLDER = 15;
 
 export type Call = <T>(path: string, init?: RequestInit) => Promise<T>;
 
@@ -17,8 +20,10 @@ function caller(accessToken: string, fetchImpl: typeof fetch): Call {
 
 export const idsOf = (list: ListResponse) => (list.messages ?? []).map((x) => x.id);
 
-const recentIn = async (call: Call, label: string) =>
-  idsOf(await call<ListResponse>(`/messages?labelIds=${label}&maxResults=${FIRST_PULL}`));
+const recentIn = async (call: Call, label: string) => {
+  const max = label === 'INBOX' ? FIRST_PULL : FIRST_PULL_FOLDER;
+  return idsOf(await call<ListResponse>(`/messages?labelIds=${label}&maxResults=${max}`));
+};
 
 /** Message ids added to INBOX since the history cursor; a stale cursor (404)
  * falls back to the recent inbox, which the store dedupes. */

@@ -1,29 +1,40 @@
 import { createOrTrim } from './pullNew';
 import type { MailProvider, MailboxRow, Store } from './types';
 
+/** How many folders one sync pulls, newest cursor-less first. A mailbox with
+ * twenty labels would otherwise spend a whole provider quota on its first run;
+ * the rest follow on the next tick, two minutes later. */
+const FOLDERS_PER_SYNC = 3;
+
 /** Mail can arrive straight into a folder: a provider rule files it and it
  * never passes through the inbox. Each folder keeps its own cursor, so this
  * pulls only what is new there, and every row lands already filed (`folder`
- * and `remoteFolder` both set — nothing to push back). */
+ * and `remoteFolder` both set — nothing to push back). One folder's failure
+ * (quota, a folder deleted mid-run) leaves its cursor alone and the rest of the
+ * sync intact: the next tick picks it up. */
 export async function pullFolders(
   mailbox: MailboxRow,
   provider: MailProvider,
   store: Store,
   known: Set<string>,
+  log: (s: string) => void = console.log,
 ) {
+  const all = await store.folderRows(mailbox.id);
+  // Folders never pulled go first (they are the ones with mail waiting).
+  const due = [...all].sort((a, b) => Number(!!a.syncCursor) - Number(!!b.syncCursor));
   const have = await store.existingExternalIds(mailbox.id);
-  for (const folder of await store.folderRows(mailbox.id)) {
-    const { messages, cursor } = await provider.pullFolder(folder.externalId, folder.syncCursor);
-    for (const m of messages) {
-      if (have.has(m.externalId)) continue;
-      await createOrTrim(
-        store,
-        mailbox,
-        { ...m, folder: folder.externalId },
-        known.has(m.fromAddress),
-      );
-      have.add(m.externalId);
+  for (const folder of due.slice(0, FOLDERS_PER_SYNC)) {
+    try {
+      const { messages, cursor } = await provider.pullFolder(folder.externalId, folder.syncCursor);
+      for (const m of messages) {
+        if (have.has(m.externalId)) continue;
+        const incoming = { ...m, folder: folder.externalId };
+        await createOrTrim(store, mailbox, incoming, known.has(m.fromAddress));
+        have.add(m.externalId);
+      }
+      await store.updateFolderCursor(folder.id, cursor);
+    } catch (e) {
+      log(`folder ${folder.externalId}: ${e instanceof Error ? e.message : String(e)}`);
     }
-    await store.updateFolderCursor(folder.id, cursor);
   }
 }

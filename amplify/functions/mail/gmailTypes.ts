@@ -30,8 +30,15 @@ export interface HistoryResponse {
   historyId?: string;
 }
 
+/** Thrown when the provider is rate-limited: nothing is wrong with the mailbox,
+ * the sync simply continues on the next tick. */
+export class RateLimited extends Error {}
+
 /** Parses a Gmail API response, turning HTTP errors into exceptions. */
 export async function json<T>(res: Response): Promise<T> {
-  if (!res.ok) throw new Error(`Gmail ${res.status}: ${(await res.text()).slice(0, 300)}`);
-  return (await res.json()) as T;
+  if (res.ok) return (await res.json()) as T;
+  const body = (await res.text()).slice(0, 300);
+  const quota = res.status === 429 || (res.status === 403 && body.includes('Quota exceeded'));
+  const message = `Gmail ${res.status}: ${body}`;
+  throw quota ? new RateLimited(message) : new Error(message);
 }

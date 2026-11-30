@@ -1,6 +1,7 @@
 import { makeStore, type Client } from './store';
 import { gmailProvider } from './gmail';
 import { refreshAccessToken, type GoogleApp } from './gmailAuth';
+import { RateLimited } from './gmailTypes';
 import { imapProvider } from './imap';
 import { openImap } from './imapSession';
 import { syncMailbox } from './sync';
@@ -77,9 +78,14 @@ export async function syncAll(
       syncCursor: mb.data.syncCursor ?? null,
     };
     try {
-      await syncMailbox(row, await providerFor(secret, google), makeStore(client));
+      await syncMailbox(row, await providerFor(secret, google), makeStore(client), log);
       log(`synced ${provider} ${row.id}`);
     } catch (e) {
+      // Rate-limited is not broken: say so and leave the mailbox READY.
+      if (e instanceof RateLimited) {
+        log(`rate-limited ${provider} ${row.id}, retrying next tick`);
+        continue;
+      }
       log(`sync failed ${row.id}: ${e instanceof Error ? e.message : String(e)}`);
     }
   }
