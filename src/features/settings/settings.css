@@ -39,3 +39,8 @@
 .settings ion-segment-button.segment-button-checked {
   --color-checked: var(--tv-accent-strong);
 }
+/* The row chevron is an indicator: it needs 3:1, which the dimmed text tone gives. */
+.settings ion-item::part(detail-icon) {
+  color: var(--tv-text-muted);
+  opacity: 1;
+}

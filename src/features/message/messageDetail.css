@@ -37,11 +37,10 @@
   --padding-end: 0;
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
-/* Keep / Archive stay with the reading column instead of the screen edges. */
+/* Keep / Archive share the reading column's width on every screen. */
 .mail__actions ion-button {
   --border-radius: 999px;
   flex: 1;
-  max-width: 200px;
   margin: 0;
 }
 .mail__actions {
