@@ -69,7 +69,9 @@
 }
 
 /* Reply / Forward never take a second line: on narrow phones they are icons. */
-.mail__rf {
+.mail__actions .mail__rf {
+  /* Out-ranks `.mail__actions ion-button { flex: 1 }`: the secondaries keep
+     their natural width so six actions share one line. */
   flex: 0 0 auto;
   white-space: nowrap;
 }
