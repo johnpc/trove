@@ -1,5 +1,5 @@
 import { IonContent, IonPage, IonSpinner } from '@ionic/react';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { showToast } from '../shell/toastBus';
 import { useAuth } from './useAuth';
@@ -13,8 +13,14 @@ export function AuthCallback() {
   const { hash } = useLocation();
   const navigate = useNavigate();
   const { refresh } = useAuth();
+  // The router re-renders this page (and hands out a new `navigate`) while the
+  // exchange is in flight; the one-time state would read as "not ours" on a
+  // second pass and bounce to sign-in mid-flow. Run exactly once per mount.
+  const started = useRef(false);
 
   useEffect(() => {
+    if (started.current) return;
+    started.current = true;
     const back = () => navigate('/signin', { replace: true });
     const identity = consumeGoogleCallback(hash);
     if (!identity) {

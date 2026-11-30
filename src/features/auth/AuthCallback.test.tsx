@@ -1,4 +1,5 @@
 import { render, screen, waitFor } from '@testing-library/react';
+import { StrictMode } from 'react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
@@ -15,15 +16,18 @@ vi.mock('../shell/toastBus', () => ({ showToast: m.toast }));
 
 import { AuthCallback } from './AuthCallback';
 
+// StrictMode double-invokes effects, like the router does in production.
 const mount = () =>
   render(
-    <MemoryRouter initialEntries={['/auth/callback#id_token=x&state=s']}>
-      <Routes>
-        <Route path="/auth/callback" element={<AuthCallback />} />
-        <Route path="/inbox" element={<p>inbox</p>} />
-        <Route path="/signin" element={<p>signin</p>} />
-      </Routes>
-    </MemoryRouter>,
+    <StrictMode>
+      <MemoryRouter initialEntries={['/auth/callback#id_token=x&state=s']}>
+        <Routes>
+          <Route path="/auth/callback" element={<AuthCallback />} />
+          <Route path="/inbox" element={<p>inbox</p>} />
+          <Route path="/signin" element={<p>signin</p>} />
+        </Routes>
+      </MemoryRouter>
+    </StrictMode>,
   );
 
 describe('AuthCallback', () => {
@@ -39,6 +43,7 @@ describe('AuthCallback', () => {
     expect(screen.getByTestId('auth-callback')).toBeInTheDocument();
     await waitFor(() => expect(screen.getByText('inbox')).toBeInTheDocument());
     expect(m.refresh).toHaveBeenCalled();
+    expect(m.consume).toHaveBeenCalledTimes(1);
   });
   it('goes back to sign-in with a toast when the exchange fails, or silently when the URL is not ours', async () => {
     m.consume.mockReturnValue({ provider: 'google', token: 'x', email: 'a@b.c' });
