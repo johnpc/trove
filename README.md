@@ -87,11 +87,12 @@ Secrets (sandbox: `npx ampx sandbox secret set NAME`; hosting: SSM `/amplify/sha
 `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `SIWA_CLIENT_ID` (the Services ID
 `com.johncorser.trove.signin`), `SIWA_TEAM_ID`, `SIWA_KEY_ID`, `SIWA_PRIVATE_KEY` (the `.p8`).
 
-Provider consoles point at the production hosted-UI domain
-`https://trove-auth.auth.us-west-2.amazoncognito.com/oauth2/idpresponse` (Google: Trove project →
-Auth Platform → Clients; Apple: Services ID `com.johncorser.trove.signin` → Sign in with Apple
-config). A new sandbox gets an auto-generated domain; add its `/oauth2/idpresponse` URL to both
-consoles before testing social sign-in against it. Native (Capacitor) callback
+Provider consoles list each stack's hosted-UI domain (`auth.oauth.domain` in the outputs) as
+`https://<domain>/oauth2/idpresponse` — production is `8e711feaadd8e449ac9d.auth.us-west-2.amazoncognito.com`
+(Google: project "Trove" → Auth Platform → Clients → "Trove web (Cognito)"; Apple: Services ID
+`com.johncorser.trove.signin` → Sign in with Apple → Configure). A new sandbox gets its own domain;
+add its URL to both consoles before testing social sign-in against it. Never pin `domainPrefix`:
+changing the domain breaks every registered URL. Native (Capacitor) callback
 `com.johncorser.trove://auth/` is registered but the in-app browser flow is a later slice.
 
 ## Develop

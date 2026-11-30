@@ -11,9 +11,8 @@ export const auth = defineAuth({
   loginWith: {
     email: true,
     externalProviders: {
-      // Fixed hosted-UI domain in production so provider consoles can list the
-      // redirect URI up front; sandboxes get an auto-generated one.
-      ...(process.env.AWS_BRANCH === 'main' ? { domainPrefix: 'trove-auth' } : {}),
+      // The hosted-UI domain is auto-generated per stack and must stay put: the
+      // provider consoles list its /oauth2/idpresponse URL (see README).
       google: {
         clientId: secret('GOOGLE_CLIENT_ID'),
         clientSecret: secret('GOOGLE_CLIENT_SECRET'),
