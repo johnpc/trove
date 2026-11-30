@@ -14,9 +14,9 @@
 .settings ion-list-header:first-child {
   padding-top: 8px;
 }
-.settings ion-list[inset] {
-  margin-top: 8px;
-  margin-bottom: 0;
+/* Ionic reflects `inset` as a class, not an attribute: match the class. */
+.settings ion-list.list-inset {
+  margin: 8px 16px 0;
 }
 .settings__block {
   padding: 8px 16px 0;
