@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="160" viewBox="0 0 600 160" role="img" aria-label="Winter sale: 40% off everything">
+  <rect width="600" height="160" rx="16" fill="#2b3a8f"/>
+  <circle cx="520" cy="40" r="60" fill="#3b4db0" opacity=".6"/>
+  <circle cx="80" cy="140" r="70" fill="#3b4db0" opacity=".5"/>
+  <text x="40" y="72" font-family="Inter, system-ui, sans-serif" font-size="40" font-weight="700" fill="#fff">Winter sale</text>
+  <text x="40" y="116" font-family="Inter, system-ui, sans-serif" font-size="24" fill="#dfe4ff">40% off everything · tonight only</text>
+</svg>

@@ -40,7 +40,7 @@ export const MESSAGES: MessageFixture[] = [
     body: 'Your cart misses you. Free shipping over $50 — tonight only. Shop the sale before midnight.',
     bodyHtml:
       '<div><h2>40% off everything</h2>' +
-      '<img src="https://northwind-outfitters.demo/banner.png" alt="Winter sale banner" width="600">' +
+      '<img src="https://trove.jpc.io/demo/sale-banner.svg" alt="Winter sale banner" width="600">' +
       '<p>Your cart misses you. <strong>Free shipping over $50</strong> — tonight only.</p>' +
       '<p><a href="https://northwind-outfitters.demo/sale">Shop the sale</a> before midnight.</p>' +
       '<script>alert(1)</script></div>',

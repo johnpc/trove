@@ -73,6 +73,16 @@
   flex: 0 0 auto;
 }
 @media (max-width: 479px) {
+  /* Five actions on one line: Keep and Archive share what three icons leave. */
+  .mail__actions {
+    flex-wrap: nowrap;
+    gap: 8px;
+  }
+  .mail__actions ion-button {
+    min-width: 0;
+    --padding-start: 10px;
+    --padding-end: 10px;
+  }
   .mail__rf {
     --padding-start: 8px;
     --padding-end: 8px;
