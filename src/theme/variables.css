@@ -164,7 +164,7 @@ ion-header ion-toolbar:first-of-type {
 @media (min-width: 1024px) {
   :root {
     --tv-rail: 240px; /* the sidebar */
-    --tv-list: 400px; /* the message list column beside the reading pane */
+    --tv-list: 440px; /* the message list column beside the reading pane */
   }
   /* .ion-page contains its fixed children (contain: layout), so the rail sits
      inside each page at left 0 and the page's own chrome moves right of it.
@@ -199,7 +199,8 @@ ion-header ion-toolbar:first-of-type {
   }
   /* The sidebar carries the mailbox filter and the way into the Archive. */
   .mbchips,
-  .inbox-page--wide [data-testid='open-archive'] {
+  .inbox-page--wide [data-testid='open-archive'],
+  .inbox-page--wide ion-back-button {
     display: none;
   }
   .inbox-page--wide ion-title {

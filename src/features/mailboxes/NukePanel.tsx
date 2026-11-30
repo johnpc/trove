@@ -4,7 +4,12 @@ import { NukeConfirm } from './NukeConfirm';
 import { nukeButtonLabel, nukeDoneLabel, nukePreview, NUKE_PRESETS } from './nukeRange';
 import type { useNuke } from './useNuke';
 
-const today = () => new Date().toISOString().slice(0, 10);
+/** The local calendar day, for the date input's cap. */
+const today = () => {
+  const d = new Date();
+  const mm = String(d.getMonth() + 1).padStart(2, '0');
+  return `${d.getFullYear()}-${mm}-${String(d.getDate()).padStart(2, '0')}`;
+};
 
 /** "Archive everything older than…": a preset or a date, a live, truthful
  * line about what it would take, one confirmation, and the result. Renders
@@ -16,7 +21,7 @@ export function NukePanel({ nuke }: { nuke: ReturnType<typeof useNuke> }) {
   return (
     <IonList inset className="nuke" data-testid="nuke-panel">
       <p className="nuke__lead" id="nuke-lead">
-        Archive everything in this inbox older than
+        Archive everything in this mailbox older than
       </p>
       <IonSegment
         value={state.preset}

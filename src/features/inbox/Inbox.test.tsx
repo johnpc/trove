@@ -28,8 +28,13 @@ vi.mock('./useMailboxFilter', () => ({ useMailboxFilter: () => filter }));
 const wide = vi.hoisted(() => ({ value: false }));
 vi.mock('../shell/useWideLayout', () => ({ useWideLayout: () => wide.value }));
 vi.mock('./ReadingPane', () => ({
-  ReadingPane: ({ id }: { id: string | null }) => <div data-testid="reading-pane">{id}</div>,
+  ReadingPane: ({ id, status }: { id: string | null; status: string | null }) => (
+    <div data-testid="reading-pane">
+      {id}:{status}
+    </div>
+  ),
 }));
+vi.mock('../shell/Sidebar', () => ({ Sidebar: () => null }));
 
 import { Inbox } from './Inbox';
 
@@ -68,7 +73,7 @@ describe('Inbox', () => {
         <Inbox />
       </MemoryRouter>,
     );
-    expect(screen.getByTestId('reading-pane')).toHaveTextContent(m.id);
+    expect(screen.getByTestId('reading-pane')).toHaveTextContent(`${m.id}:seen`);
     expect(screen.getByTestId('message-row')).toHaveClass('row--selected');
     const item = screen.getByTestId('message-row').querySelector('ion-item') as HTMLElement & {
       routerLink?: string;

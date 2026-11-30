@@ -27,7 +27,7 @@ describe('NukePanel', () => {
     const nuke = nukeWith(picking);
     render(<NukePanel nuke={nuke} />);
     expect(screen.getByTestId('nuke-preview')).toHaveTextContent(
-      '2 messages in this inbox arrived more than a week ago.',
+      '2 messages in this mailbox arrived more than a week ago.',
     );
     fireEvent.click(screen.getByTestId('nuke-run'));
     expect(nuke.ask).toHaveBeenCalled();

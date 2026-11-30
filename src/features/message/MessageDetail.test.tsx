@@ -1,5 +1,9 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
+
+function Probe() {
+  return <div data-testid="probe">{useLocation().search}</div>;
+}
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { makeMessage } from '../../test/fixtures';
 import type { InboxMessage } from '../inbox/triage';
@@ -12,6 +16,8 @@ const detail = vi.hoisted(() => ({
   archive: vi.fn(),
 }));
 vi.mock('./useMessageDetail', () => ({ useMessageDetail: () => detail }));
+const wide = vi.hoisted(() => ({ value: false }));
+vi.mock('../shell/useWideLayout', () => ({ useWideLayout: () => wide.value }));
 
 import { MessageDetail } from './MessageDetail';
 
@@ -60,5 +66,19 @@ describe('MessageDetail', () => {
     detail.status = 'empty';
     renderDetail();
     expect(screen.getByTestId('load-empty')).toHaveTextContent('This email is gone');
+  });
+
+  it('on a wide screen a deep link lands in the inbox pane', () => {
+    wide.value = true;
+    render(
+      <MemoryRouter initialEntries={['/mail/m9']}>
+        <Routes>
+          <Route path="/mail/:id" element={<MessageDetail />} />
+          <Route path="/inbox" element={<Probe />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+    expect(screen.getByTestId('probe')).toHaveTextContent('?m=m9');
+    wide.value = false;
   });
 });

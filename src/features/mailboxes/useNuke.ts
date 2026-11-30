@@ -32,6 +32,7 @@ export function useNuke(mailboxId: string) {
         run: () => {
           unsee(ids);
           restore.mutate({ rows, after: Promise.resolve() });
+          dispatch({ type: 'RESET' });
           showToast(restoredLabel(rows.length), undefined, 4000);
         },
       };

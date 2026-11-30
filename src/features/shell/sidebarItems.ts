@@ -21,6 +21,9 @@ export function sidebarItems(
 ): { main: SidebarItem[]; mailboxes: SidebarItem[]; end: SidebarItem[] } {
   const chosen = new URLSearchParams(search).get('mailbox');
   const onList = isList(pathname);
+  const onArchive = pathname === '/archive';
+  // A mailbox narrows whichever list is open; from anywhere else it opens the inbox.
+  const listPath = onArchive ? '/archive' : '/inbox';
   return {
     main: [
       {
@@ -35,15 +38,15 @@ export function sidebarItems(
         label: 'Archive',
         to: '/archive',
         testId: 'side-archive',
-        active: pathname === '/archive',
+        active: onArchive && !chosen,
       },
     ],
     mailboxes: mailboxes.map((mb) => ({
       kind: 'mailbox',
       label: mb.displayName,
-      to: `/inbox?mailbox=${mb.id}`,
+      to: `${listPath}?mailbox=${mb.id}`,
       testId: `side-mailbox-${mb.id}`,
-      active: onList && chosen === mb.id,
+      active: (onList || onArchive) && chosen === mb.id,
       color: mb.color ?? undefined,
     })),
     end: [

@@ -13,20 +13,39 @@ const view = vi.hoisted(() => ({
 vi.mock('../message/useMessageView', () => ({ useMessageView: () => view }));
 import { ReadingPane } from './ReadingPane';
 
+const props = { onArchived: vi.fn(), onRestore: vi.fn() };
+
 describe('ReadingPane', () => {
   beforeEach(() => vi.clearAllMocks());
 
   it('invites a pick when nothing is open', () => {
-    render(<ReadingPane id={null} onClose={vi.fn()} />);
-    expect(screen.getByTestId('pane-empty')).toHaveTextContent('Nothing open');
+    render(<ReadingPane id={null} status={null} {...props} />);
+    expect(screen.getByTestId('pane-empty')).toHaveTextContent('No message selected');
   });
 
-  it('shows the open message with its actions', () => {
+  it('shows the open message, its triage state, and Keep / Archive', () => {
     view.message = makeMessage({ subject: 'Hello there', kept: true });
-    render(<ReadingPane id="m1" onClose={vi.fn()} />);
+    render(<ReadingPane id="m1" status="kept" {...props} />);
     expect(screen.getByTestId('message-subject')).toHaveTextContent('Hello there');
     expect(screen.getByTestId('detail-keep')).toHaveTextContent('Kept');
+    expect(screen.getByTestId('pane-state')).toHaveTextContent(
+      'Kept · the sweep leaves this alone',
+    );
     fireEvent.click(screen.getByTestId('detail-archive'));
     expect(view.archive).toHaveBeenCalled();
+  });
+
+  it('an archived message offers Restore instead of Archive; a fresh one has no state line', () => {
+    view.message = makeMessage({ archivedAt: '2026-11-29T00:00:00Z' });
+    render(<ReadingPane id="m1" status="archived" {...props} />);
+    expect(screen.queryByTestId('detail-archive')).toBeNull();
+    fireEvent.click(screen.getByTestId('detail-restore'));
+    expect(props.onRestore).toHaveBeenCalledWith('m1');
+  });
+
+  it('a fresh message has no state line', () => {
+    view.message = makeMessage();
+    render(<ReadingPane id="m2" status="fresh" {...props} />);
+    expect(screen.queryByTestId('pane-state')).toBeNull();
   });
 });

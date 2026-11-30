@@ -81,7 +81,8 @@ export function nukePreview(
       : `arrived ${NUKE_PRESETS.find((p) => p.key === preset)?.ago}`;
   const k = summary.keptStays;
   const kept = k ? ` ${plural(k, 'kept message')} ${k === 1 ? 'stays' : 'stay'}.` : '';
-  return `${plural(summary.count, 'message')} in this inbox ${when}.${kept}`;
+  if (summary.count === 0) return `Nothing here ${when}.${kept}`;
+  return `${plural(summary.count, 'message')} in this mailbox ${when}.${kept}`;
 }
 
 export const nukeButtonLabel = (count: number): string => `Archive ${plural(count, 'message')}`;

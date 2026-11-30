@@ -7,20 +7,28 @@ import {
   IonPage,
   IonToolbar,
 } from '@ionic/react';
+import { Navigate, useParams } from 'react-router-dom';
 import { LoadState } from '../shell/LoadState';
+import { Sidebar } from '../shell/Sidebar';
 import { TabBar } from '../shell/TabBar';
+import { useWideLayout } from '../shell/useWideLayout';
 import { useDocumentTitle } from '../shell/useDocumentTitle';
 import { MessageActions, MessageArticle } from './MessageView';
 import { useMessageDetail } from './useMessageDetail';
 import './messageDetail.css';
 
-/** A single email on its own page (phones; deep links everywhere). */
+/** A single email on its own page (phones). A wide screen reads it in the
+ * inbox's pane instead, so a deep link lands there. */
 export function MessageDetail() {
+  const wide = useWideLayout();
+  const { id = '' } = useParams<{ id: string }>();
   const { message: m, status, refetch, keep, archive } = useMessageDetail();
   useDocumentTitle(m?.subject);
+  if (wide) return <Navigate to={`/inbox?m=${id}`} replace />;
 
   return (
     <IonPage>
+      <Sidebar />
       <IonHeader>
         <IonToolbar>
           <IonButtons slot="start">
@@ -33,7 +41,6 @@ export function MessageDetail() {
           {m && <MessageArticle m={m} />}
         </LoadState>
       </IonContent>
-      {/* Wide screens keep the sidebar; phones keep the footer actions and the back button. */}
       <div className="mail__rail">
         <TabBar active="Mail" />
       </div>

@@ -16,16 +16,19 @@ describe('sidebarItems', () => {
     expect(on('/inbox')).toEqual(['side-inbox']);
     expect(on('/inbox', '?mailbox=b&m=x')).toEqual(['side-mailbox-b']);
     expect(on('/archive')).toEqual(['side-archive']);
+    expect(on('/archive', '?mailbox=a')).toEqual(['side-mailbox-a']);
     expect(on('/settings')).toEqual(['side-you']);
     expect(on('/mailboxes/a')).toEqual(['side-you']);
     expect(on('/mail/m1')).toEqual([]);
   });
 
-  it('links mailboxes to the narrowed list with their colour', () => {
+  it('links mailboxes to the narrowed list with their colour; the Archive stays the Archive', () => {
     const g = sidebarItems(boxes, '/inbox', '');
     expect(g.mailboxes.map((i) => [i.to, i.color])).toEqual([
       ['/inbox?mailbox=a', '#123'],
       ['/inbox?mailbox=b', undefined],
     ]);
+    expect(sidebarItems(boxes, '/archive', '').mailboxes[0].to).toBe('/archive?mailbox=a');
+    expect(sidebarItems(boxes, '/settings', '').mailboxes[0].to).toBe('/inbox?mailbox=a');
   });
 });

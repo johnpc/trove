@@ -17,7 +17,9 @@ export type NukeEvent =
   | { type: 'CANCEL' }
   | { type: 'CONFIRM' }
   | { type: 'DONE'; archived: number }
-  | { type: 'FAILED'; error: string };
+  | { type: 'FAILED'; error: string }
+  /** Undo brought the mail back: offer the clean-up again. */
+  | { type: 'RESET' };
 
 export const initialNuke: NukeState = { status: 'picking', preset: 'week', date: null };
 
@@ -26,6 +28,15 @@ const pick = (s: NukeState, patch: Partial<Pick<NukeState, 'preset' | 'date'>>):
   preset: patch.preset ?? s.preset,
   date: patch.date === undefined ? s.date : patch.date,
 });
+
+/** What the run reports back; only a running clean-up can finish. */
+function settle(state: NukeState, event: NukeEvent): NukeState {
+  if (state.status !== 'running') return state;
+  if (event.type === 'DONE')
+    return { ...pick(state, {}), status: 'done', archived: event.archived };
+  if (event.type === 'FAILED') return { ...pick(state, {}), status: 'failed', error: event.error };
+  return state;
+}
 
 export function nukeTransition(state: NukeState, event: NukeEvent): NukeState {
   switch (event.type) {
@@ -40,12 +51,9 @@ export function nukeTransition(state: NukeState, event: NukeEvent): NukeState {
     case 'CONFIRM':
       return state.status === 'confirming' ? { ...pick(state, {}), status: 'running' } : state;
     case 'DONE':
-      return state.status === 'running'
-        ? { ...pick(state, {}), status: 'done', archived: event.archived }
-        : state;
     case 'FAILED':
-      return state.status === 'running'
-        ? { ...pick(state, {}), status: 'failed', error: event.error }
-        : state;
+      return settle(state, event);
+    case 'RESET':
+      return state.status === 'done' ? pick(state, {}) : state;
   }
 }

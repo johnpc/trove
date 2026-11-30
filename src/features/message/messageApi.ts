@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { dataClient, unwrap } from '../../lib/dataClient';
-import { INBOX_KEY } from '../inbox/inboxApi';
+import { INBOX_KEY, listInbox } from '../inbox/inboxApi';
 import type { InboxMessage } from '../inbox/triage';
 
 const messageKey = (id: string) => ['message', id] as const;
@@ -19,10 +19,13 @@ export function useMessage(id: string) {
     queryFn: () => getMessage(id),
     enabled: !fromInbox,
   });
+  // Observe the inbox cache for live triage patches. Disabled, but with the
+  // REAL queryFn: an observer's options become the query's, so a placeholder
+  // here would answer the next invalidate with an empty inbox.
   const inboxNow = useQuery({
     queryKey: INBOX_KEY,
     enabled: false,
-    queryFn: () => [] as InboxMessage[],
+    queryFn: listInbox,
   }).data?.find((m) => m.id === id);
   return {
     message: inboxNow ?? q.data ?? null,

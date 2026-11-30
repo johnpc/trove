@@ -18,7 +18,7 @@ export function NukeConfirm({
     <IonAlert
       isOpen={open}
       header={`${nukeButtonLabel(count)}?`}
-      message="They move to the Archive and leave your provider's inbox on the next sync. You can restore any of them later."
+      message="They move to Trove's Archive, and out of the inbox at your mail provider too. You can bring any of them back later."
       buttons={[
         { text: 'Cancel', role: 'cancel', handler: onCancel },
         { text: 'Archive', role: 'destructive', handler: onConfirm },

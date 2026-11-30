@@ -1,7 +1,6 @@
 import { IonIcon, IonRouterLink } from '@ionic/react';
 import { person, personOutline } from 'ionicons/icons';
 import { LogoMark } from './LogoMark';
-import { Sidebar } from './Sidebar';
 import './tabBar.css';
 
 export type Tab = 'Mail' | 'You';
@@ -21,7 +20,6 @@ const glyph = (_tab: Tab, active: boolean) => (active ? person : personOutline);
 export function TabBar({ active }: { active: Tab }) {
   return (
     <>
-      <Sidebar />
       <nav className="tab-bar" aria-label="Primary">
         {TABS.map(({ tab, to, testId }) => (
           <IonRouterLink

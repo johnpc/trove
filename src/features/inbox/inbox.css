@@ -75,6 +75,11 @@
     flex: 0 0 auto;
     min-width: 140px;
   }
+  .inbox__pane-state {
+    margin: 0;
+    padding: 0 32px 12px;
+    font-size: 0.85rem;
+  }
   .inbox__pane .empty-state {
     min-height: 60vh;
   }

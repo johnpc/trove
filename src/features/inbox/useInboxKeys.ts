@@ -1,0 +1,69 @@
+import { useCallback, useEffect } from 'react';
+import type { InboxMessage } from './triage';
+
+interface Args {
+  enabled: boolean;
+  messages: InboxMessage[];
+  selected: string | null;
+  select: (id: string | null) => void;
+  archive: (id: string) => void;
+  keep: (id: string) => void;
+}
+
+/** The row after `id` (or before, with -1); the nearest one that exists. */
+export function neighbour(list: InboxMessage[], id: string | null, dir: 1 | -1): string | null {
+  if (list.length === 0) return null;
+  const i = list.findIndex((m) => m.id === id);
+  if (i < 0) return list[0].id;
+  return list[Math.min(list.length - 1, Math.max(0, i + dir))]?.id ?? null;
+}
+
+type InboxKey = 'down' | 'up' | 'close' | 'archive' | 'keep';
+
+/** The action a keydown means, or null: nothing in fields, nothing with modifiers. */
+function keyAction(e: KeyboardEvent): InboxKey | null {
+  const t = e.target as HTMLElement | null;
+  if (t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) return null;
+  if (e.metaKey || e.ctrlKey || e.altKey) return null;
+  const table: Record<string, InboxKey> = {
+    ArrowDown: 'down',
+    ArrowUp: 'up',
+    Escape: 'close',
+    e: 'archive',
+    k: 'keep',
+  };
+  return table[e.key] ?? null;
+}
+
+/** Desktop keyboard: ↑/↓ walk the list, e archives the open message and moves
+ * on, k toggles keep, Esc closes the pane. Only while the layout is wide and
+ * the focus is not in a field. Also hands back `advance`, used after an
+ * archive from the pane so the next message opens instead of "No message". */
+export function useInboxKeys({ enabled, messages, selected, select, archive, keep }: Args) {
+  const advance = useCallback(() => {
+    if (!selected) return;
+    // The row that now sits where the open one was; the previous one at the end.
+    const i = messages.findIndex((m) => m.id === selected);
+    const rest = messages.filter((m) => m.id !== selected);
+    select(rest[Math.min(Math.max(i, 0), rest.length - 1)]?.id ?? null);
+  }, [messages, selected, select]);
+
+  useEffect(() => {
+    if (!enabled) return;
+    const onKey = (e: KeyboardEvent) => {
+      const action = keyAction(e);
+      if (action === 'down' || action === 'up') {
+        e.preventDefault();
+        select(neighbour(messages, selected, action === 'down' ? 1 : -1));
+      } else if (action === 'close') select(null);
+      else if (action === 'archive' && selected) {
+        advance();
+        archive(selected);
+      } else if (action === 'keep' && selected) keep(selected);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [enabled, messages, selected, select, archive, keep, advance]);
+
+  return { advance };
+}

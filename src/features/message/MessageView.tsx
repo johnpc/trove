@@ -1,5 +1,5 @@
 import { IonButton, IonIcon } from '@ionic/react';
-import { archiveOutline, bookmark, bookmarkOutline } from 'ionicons/icons';
+import { archiveOutline, arrowUndoOutline, bookmark, bookmarkOutline } from 'ionicons/icons';
 import { formatFull } from '../inbox/triage';
 import type { InboxMessage } from '../inbox/triage';
 
@@ -24,16 +24,29 @@ export function MessageArticle({ m }: { m: InboxMessage }) {
   );
 }
 
-/** Keep and Archive: the only two decisions on a message. */
+/** Keep and Archive: the only two decisions on a message. An archived message
+ * offers Restore instead of Archive. */
 export function MessageActions({
   m,
   onKeep,
   onArchive,
+  onRestore,
 }: {
   m: InboxMessage;
   onKeep: () => void;
   onArchive: () => void;
+  onRestore?: () => void;
 }) {
+  if (m.archivedAt && onRestore) {
+    return (
+      <div className="mail__actions">
+        <IonButton fill="outline" color="primary" onClick={onRestore} data-testid="detail-restore">
+          <IonIcon slot="start" icon={arrowUndoOutline} />
+          Restore to inbox
+        </IonButton>
+      </div>
+    );
+  }
   return (
     <div className="mail__actions">
       <IonButton

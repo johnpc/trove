@@ -12,6 +12,7 @@ import { useParams } from 'react-router-dom';
 import { loadStatus } from '../../state/load';
 import { useMailboxes } from '../settings/mailboxApi';
 import { LoadState } from '../shell/LoadState';
+import { Sidebar } from '../shell/Sidebar';
 import { TabBar } from '../shell/TabBar';
 import { useDocumentTitle } from '../shell/useDocumentTitle';
 import { MailboxFacts } from './MailboxFacts';
@@ -36,6 +37,7 @@ export function MailboxPage() {
 
   return (
     <IonPage>
+      <Sidebar />
       <IonHeader>
         <IonToolbar>
           <IonButtons slot="start">

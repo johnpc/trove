@@ -40,6 +40,12 @@ describe('nuke machine', () => {
     expect(nukeTransition(initialNuke, { type: 'CANCEL' })).toBe(initialNuke);
   });
 
+  it('RESET (Undo) reopens the clean-up only from done', () => {
+    const done = run([{ type: 'ASK' }, { type: 'CONFIRM' }, { type: 'DONE', archived: 2 }]);
+    expect(nukeTransition(done, { type: 'RESET' })).toEqual(initialNuke);
+    expect(nukeTransition(initialNuke, { type: 'RESET' })).toBe(initialNuke);
+  });
+
   it('a new choice after a run starts over', () => {
     const done = run([{ type: 'ASK' }, { type: 'CONFIRM' }, { type: 'DONE', archived: 2 }]);
     expect(nukeTransition(done, { type: 'PRESET', preset: 'day' })).toEqual({

@@ -9,6 +9,7 @@ import {
   IonTitle,
   IonToolbar,
 } from '@ionic/react';
+import { Sidebar } from '../shell/Sidebar';
 import { TabBar } from '../shell/TabBar';
 import { ThemePicker } from '../theme/ThemePicker';
 import { useDocumentTitle } from '../shell/useDocumentTitle';
@@ -23,6 +24,7 @@ export function Settings() {
 
   return (
     <IonPage>
+      <Sidebar />
       <IonHeader>
         <IonToolbar>
           <IonTitle>You</IonTitle>
