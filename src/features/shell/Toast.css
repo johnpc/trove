@@ -1,12 +1,32 @@
+/* The layer fills the band between the toast's fade and the pill's top edge in
+   page colour, so no row is half-legible beside or under the toast. It does not
+   take pointer events; the toast inside it does. */
+.tv-toast-layer {
+  position: fixed;
+  left: 0;
+  right: 0;
+  /* Sits on the sweep pill's top edge (72px up, 64px tall) with 12px of air. */
+  bottom: calc(136px + env(safe-area-inset-bottom, 0px));
+  z-index: 1000;
+  display: flex;
+  justify-content: center;
+  padding-bottom: 12px;
+  background: var(--tv-bg);
+  pointer-events: none;
+}
+.tv-toast-layer::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  height: 56px;
+  background: linear-gradient(to top, var(--tv-bg) 0 28px, transparent 56px);
+}
 /* App-level transient toast, bottom-center above the sweep bar. Tokens only. */
 .tv-toast {
-  position: fixed;
-  left: 50%;
-  /* 12px above the sweep pill (72px up, 64px tall) on every breakpoint, which
-     is what ::before's reach assumes. */
-  bottom: calc(148px + env(safe-area-inset-bottom, 0px));
-  transform: translateX(-50%);
-  z-index: 1000;
+  position: relative;
+  pointer-events: auto;
   display: flex;
   align-items: center;
   gap: 12px;
@@ -21,29 +41,7 @@
   box-shadow: var(--tv-shadow-hover);
   font-size: 14px;
 }
-/* Two full-bleed plates in page colour, one above the toast and one filling the
-   12px gap down to the pill: without them, crisp row text shows beside and
-   between the two floating bars. They sit OUTSIDE the toast's own box, so its
-   card keeps its surface, border and shadow. */
-.tv-toast::before,
-.tv-toast::after {
-  content: '';
-  position: absolute;
-  left: -100vw;
-  right: -100vw;
-  pointer-events: none;
-  z-index: -1;
-}
-.tv-toast::before {
-  bottom: 100%;
-  height: 56px;
-  background: linear-gradient(to top, var(--tv-bg) 0 28px, transparent 56px);
-}
-.tv-toast::after {
-  top: 100%;
-  height: 12px; /* exactly the gap to the pill's top edge */
-  background: var(--tv-bg);
-}
+
 .tv-toast__msg {
   flex: 1;
   min-width: 0;

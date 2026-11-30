@@ -33,29 +33,31 @@ export function Toast() {
   if (state.status === 'hidden') return null;
   const { toast } = state;
   return (
-    <div className="tv-toast" role="alert" data-testid="app-toast">
-      <span className="tv-toast__msg">{toast.message}</span>
-      {toast.action && (
+    <div className="tv-toast-layer">
+      <div className="tv-toast" role="alert" data-testid="app-toast">
+        <span className="tv-toast__msg">{toast.message}</span>
+        {toast.action && (
+          <button
+            className="tv-toast__action"
+            data-testid="app-toast-action"
+            onClick={() => {
+              // Dismiss first: an action may show its own toast (Undo → "Restored…"),
+              // and a dismiss after it would swallow that.
+              dispatch({ type: 'DISMISS' });
+              toast.action?.run();
+            }}
+          >
+            {toast.action.label}
+          </button>
+        )}
         <button
-          className="tv-toast__action"
-          data-testid="app-toast-action"
-          onClick={() => {
-            // Dismiss first: an action may show its own toast (Undo → "Restored…"),
-            // and a dismiss after it would swallow that.
-            dispatch({ type: 'DISMISS' });
-            toast.action?.run();
-          }}
+          className="tv-toast__close"
+          aria-label="Dismiss"
+          onClick={() => dispatch({ type: 'DISMISS' })}
         >
-          {toast.action.label}
+          ×
         </button>
-      )}
-      <button
-        className="tv-toast__close"
-        aria-label="Dismiss"
-        onClick={() => dispatch({ type: 'DISMISS' })}
-      >
-        ×
-      </button>
+      </div>
     </div>
   );
 }

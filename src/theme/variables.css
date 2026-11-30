@@ -171,15 +171,13 @@ ion-header ion-toolbar:first-of-type {
   ion-footer ion-toolbar {
     padding-inline-start: var(--tv-rail);
   }
-  .sweep,
-  .tv-toast {
-    left: calc(50% + var(--tv-rail) / 2);
-  }
   .sweep {
+    left: calc(50% + var(--tv-rail) / 2);
     bottom: 20px;
   }
-  .tv-toast {
-    bottom: 96px; /* pill top (84px) + the same 12px gap as on phones */
+  .tv-toast-layer {
+    left: var(--tv-rail);
+    bottom: 84px; /* the pill's top edge on desktop */
   }
 }
 
