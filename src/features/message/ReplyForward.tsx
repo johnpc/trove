@@ -33,8 +33,10 @@ export function ReplyForward({
         title="Reply"
         data-testid="detail-reply"
       >
-        <IonIcon slot="start" icon={returnUpBackOutline} />
-        <span className="mail__rf-label">Reply</span>
+        <span className="mail__rf-stack">
+          <IonIcon icon={returnUpBackOutline} aria-hidden="true" />
+          <span className="mail__rf-label">Reply</span>
+        </span>
       </IonButton>
       {canReplyAll && (
         <IonButton
@@ -46,14 +48,12 @@ export function ReplyForward({
           title="Reply all"
           data-testid="detail-reply-all"
         >
-          {/* A different glyph from Reply, not the same arrow with a word stuck
-              to it: where the labels hide, the two were one icon apart. */}
-          <IonIcon slot="start" icon={arrowUndoOutline} />
-          {/* "all" rides along even when the label hides: this is not Reply. */}
-          <span className="mail__rf-all" aria-hidden="true">
-            all
+          {/* A different glyph from Reply; the word is always on screen, so no
+              "all" has to ride a bare arrow. */}
+          <span className="mail__rf-stack">
+            <IonIcon icon={arrowUndoOutline} aria-hidden="true" />
+            <span className="mail__rf-label">Reply all</span>
           </span>
-          <span className="mail__rf-label">Reply all</span>
         </IonButton>
       )}
       <IonButton
@@ -65,8 +65,10 @@ export function ReplyForward({
         title="Forward"
         data-testid="detail-forward"
       >
-        <IonIcon slot="start" icon={arrowRedoOutline} />
-        <span className="mail__rf-label">Forward</span>
+        <span className="mail__rf-stack">
+          <IonIcon icon={arrowRedoOutline} aria-hidden="true" />
+          <span className="mail__rf-label">Forward</span>
+        </span>
       </IonButton>
       {onToggleRead && (
         <IonButton
@@ -78,9 +80,11 @@ export function ReplyForward({
           title={m.read ? 'Mark unread' : 'Mark read'}
           data-testid="detail-toggle-read"
         >
-          {/* A closed envelope to mark unread, an open one to mark read. */}
-          <IonIcon slot="start" icon={m.read ? mailOutline : mailOpenOutline} />
-          <span className="mail__rf-label">{m.read ? 'Mark unread' : 'Mark read'}</span>
+          <span className="mail__rf-stack">
+            {/* A closed envelope to mark unread, an open one to mark read. */}
+            <IonIcon icon={m.read ? mailOutline : mailOpenOutline} aria-hidden="true" />
+            <span className="mail__rf-label">{m.read ? 'Mark unread' : 'Mark read'}</span>
+          </span>
         </IonButton>
       )}
     </>

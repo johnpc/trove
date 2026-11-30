@@ -28,8 +28,10 @@ export function MoveMenu({ m, folders, onMove }: Props) {
         title="Move"
         data-testid="detail-move"
       >
-        <IonIcon slot="start" icon={folderOutline} />
-        <span className="mail__rf-label">Move</span>
+        <span className="mail__rf-stack">
+          <IonIcon icon={folderOutline} aria-hidden="true" />
+          <span className="mail__rf-label">Move</span>
+        </span>
       </IonButton>
       <IonActionSheet
         isOpen={open}
