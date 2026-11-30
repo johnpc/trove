@@ -19,12 +19,12 @@
 
   --tv-bg: #f5f0f7;
   --tv-surface: #ffffff;
-  --tv-surface-read: #ede9f3; /* read rows sink into the page */
+  --tv-surface-read: #f0ecf6; /* read rows sink into the page */
   --tv-surface-raised: #ffffff; /* the pill and toast float above everything */
   --tv-border: #e9e3ee;
   --tv-text: #424154;
-  --tv-text-muted: #6a6880; /* 5.3:1 on white */
-  --tv-text-read: #7d7990; /* read rows: dimmer than muted, still 4.5:1 */
+  --tv-text-muted: #605d75; /* 6.4:1 on white, 5.4:1 on the read tint */
+  --tv-text-read: #6a6880; /* read-row preview: 4.6:1 on the read tint */
   --tv-seen-opacity: 0.6;
   --tv-skeleton-base: #ece7f0;
   --tv-skeleton-sheen: #f7f4f9;
@@ -194,6 +194,8 @@ html.ion-palette-dark ion-list[inset] {
 /* Secondary text ("Demo", "Coming soon", addresses) must still be readable. */
 ion-note {
   --color: var(--tv-text-muted);
+  color: var(--tv-text-muted);
+  opacity: 1;
 }
 ion-item ion-label .tv-sub {
   color: var(--tv-text-muted);
