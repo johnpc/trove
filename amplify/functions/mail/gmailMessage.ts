@@ -8,20 +8,35 @@ export const header = (m: GmailMessage, name: string) =>
 const decode = (b64: string) =>
   Buffer.from(b64.replace(/-/g, '+').replace(/_/g, '/'), 'base64').toString('utf8');
 
-/** Best text body: a text/plain part, else text from the HTML part. */
-export function bodyOf(part: GmailPart | undefined): string {
-  if (!part) return '';
+/** Every part of a (possibly nested) MIME tree, depth first. */
+function flatten(part: GmailPart | undefined): GmailPart[] {
+  if (!part) return [];
   const flat: GmailPart[] = [];
   const walk = (p: GmailPart) => {
     flat.push(p);
     p.parts?.forEach(walk);
   };
   walk(part);
-  const plain = flat.find((p) => p.mimeType === 'text/plain' && p.body?.data);
-  if (plain?.body?.data) return decode(plain.body.data).trim();
-  const html = flat.find((p) => p.mimeType === 'text/html' && p.body?.data);
-  return html?.body?.data ? htmlToText(decode(html.body.data)) : '';
+  return flat;
 }
+
+const partData = (flat: GmailPart[], mimeType: string) => {
+  const found = flat.find((p) => p.mimeType === mimeType && p.body?.data);
+  return found?.body?.data ? decode(found.body.data) : null;
+};
+
+/** Best text body: a text/plain part, else text from the HTML part. */
+export function bodyOf(part: GmailPart | undefined): string {
+  const flat = flatten(part);
+  const plain = partData(flat, 'text/plain');
+  if (plain) return plain.trim();
+  const html = partData(flat, 'text/html');
+  return html ? htmlToText(html) : '';
+}
+
+/** The sender's HTML part as written, for the rich reading view. */
+export const htmlOf = (part: GmailPart | undefined): string | null =>
+  partData(flatten(part), 'text/html');
 
 /** A Gmail API message → the provider-neutral shape. */
 export function toIncoming(m: GmailMessage): IncomingMessage {
@@ -34,9 +49,11 @@ export function toIncoming(m: GmailMessage): IncomingMessage {
     subject: header(m, 'Subject') || '(no subject)',
     snippet: m.snippet?.trim() || snippetOf(body),
     body,
+    bodyHtml: htmlOf(m.payload),
     receivedAt: new Date(Number(m.internalDate ?? Date.now())).toISOString(),
     read: !(m.labelIds ?? []).includes('UNREAD'),
     messageId: header(m, 'Message-ID') || null,
     threadId: m.threadId ?? null,
+    references: header(m, 'References') || null,
   };
 }

@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { makeMessage } from '../../test/fixtures';
-import { composeHref, draftFor, draftProblem, prefixed, quoteOf } from './composeDraft';
+import { composeHref, draftFor, prefixed, quoteOf } from './composeDraft';
+import { draftProblem } from './draftProblem';
 
 describe('composeDraft', () => {
   const m = makeMessage({
@@ -12,6 +13,7 @@ describe('composeDraft', () => {
     body: 'line 1\nline 2',
     externalId: 'gmail-id-1',
     messageId: '<abc@mail>',
+    references: '<old@mail>',
     threadId: 't-9',
     receivedAt: '2026-11-29T09:05:00Z',
   });
@@ -33,6 +35,8 @@ describe('composeDraft', () => {
       inReplyTo: '<abc@mail>',
       threadId: 't-9',
     });
+    // The chain the original carried, then its own id, so a reply to a reply threads.
+    expect(d.references).toBe('<old@mail> <abc@mail>');
     expect(d.body).toContain('Mom <mom@family.demo> wrote:\n> line 1\n> line 2');
     expect(quoteOf(m)).toMatch(/^\n\nOn .*2026.*wrote:/);
   });
@@ -53,6 +57,7 @@ describe('composeDraft', () => {
       body: '',
       inReplyTo: null,
       threadId: null,
+      references: null,
     });
     expect(draftFor('?mailbox=mb-b&to=a@b.com&subject=Yo', undefined, 'x')).toMatchObject({
       mailboxId: 'mb-b',

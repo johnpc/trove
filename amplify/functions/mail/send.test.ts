@@ -23,6 +23,7 @@ describe('send helpers', () => {
           subject: 'Re: Thanksgiving 🎉',
           body: 'line 1\nline 2',
           inReplyTo: '<x@y>',
+          references: '<w@y> <x@y>',
         },
         new Date('2026-11-30T12:00:00Z'),
       )
@@ -31,7 +32,7 @@ describe('send helpers', () => {
     expect(raw).toMatch(/^Subject: =\?UTF-8\?/m);
     expect(raw).toMatch(/^To: a@b.com$/m);
     expect(raw).toMatch(/^In-Reply-To: <x@y>$/m);
-    expect(raw).toMatch(/^References: <x@y>$/m);
+    expect(raw).toMatch(/^References: <w@y> <x@y>$/m);
     expect(raw).toContain('line 1\nline 2');
     expect(base64url(Buffer.from('hi?>'))).toBe('aGk_Pg');
   });
@@ -57,7 +58,7 @@ describe('runSend', () => {
 
   it('sends from the mailbox with the built MIME and notes every recipient', async () => {
     const sendFn = vi.fn<MailSender['send']>(async () => undefined);
-    const sender = { send: sendFn };
+    const sender = async () => ({ send: sendFn });
     const noteRecipient = vi.fn(async () => undefined);
     expect(await runSend(client('me'), 'me', args, { sender, noteRecipient })).toBe(true);
     const [msg, raw] = sendFn.mock.calls[0];
@@ -67,17 +68,20 @@ describe('runSend', () => {
       subject: 'Hi',
       body: 'Hello',
       inReplyTo: null,
+      references: null,
     });
     expect(raw.toString()).toMatch(/^Subject: Hi$/m);
     expect(noteRecipient).toHaveBeenCalledWith('me', 'ann@c.org', 'Ann');
   });
 
   it('refuses a mailbox the caller does not own and never sends', async () => {
-    const sender = { send: vi.fn(async () => undefined) };
+    const send = vi.fn(async () => undefined);
+    const sender = vi.fn(async () => ({ send }));
     const deps = { sender, noteRecipient: vi.fn(async () => undefined) };
     await expect(runSend(client('you'), 'me', args, deps)).rejects.toThrow(/not found/);
     await expect(runSend(client(null), 'me', args, deps)).rejects.toThrow(/not found/);
-    expect(sender.send).not.toHaveBeenCalled();
+    expect(sender).not.toHaveBeenCalled();
+    expect(send).not.toHaveBeenCalled();
   });
 
   it('rememberRecipients writes each new address once and skips known ones', async () => {

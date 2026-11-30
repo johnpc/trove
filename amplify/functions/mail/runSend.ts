@@ -9,6 +9,8 @@ export interface SendArgs {
   subject: string;
   body: string;
   inReplyTo?: string | null;
+  /** The quoted message's References plus its Message-ID. */
+  references?: string | null;
   /** Gmail: the thread the reply joins. */
   threadId?: string | null;
 }
@@ -23,8 +25,9 @@ export interface SendClient {
   };
 }
 export interface SendDeps {
-  /** The sender for the mailbox (built from its stored credentials). */
-  sender: MailSender;
+  /** Builds the sender from the mailbox's stored credentials. Called ONLY after
+   * the owner check passes, so a stranger's mailboxId never reaches a secret. */
+  sender(): Promise<MailSender>;
   /** Remember someone the user wrote to. */
   noteRecipient(owner: string, address: string, name: string | null): Promise<void>;
 }
@@ -47,8 +50,10 @@ export async function runSend(
     subject: args.subject,
     body: args.body,
     inReplyTo: args.inReplyTo ?? null,
+    references: args.references ?? null,
   };
-  await deps.sender.send(msg, await toMime(msg));
+  const sender = await deps.sender();
+  await sender.send(msg, await toMime(msg));
   for (const r of to) await deps.noteRecipient(owner, r.address, r.name);
   return true;
 }

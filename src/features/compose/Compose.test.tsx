@@ -22,6 +22,8 @@ const compose = vi.hoisted(() => ({
   error: null as string | null,
   busy: false,
   submit: vi.fn(),
+  status: 'ready' as 'ready' | 'loading' | 'error' | 'empty',
+  retry: vi.fn(),
 }));
 vi.mock('./useCompose', () => ({ useCompose: () => compose }));
 vi.mock('../shell/Sidebar', () => ({ Sidebar: () => null }));
@@ -64,8 +66,18 @@ describe('Compose', () => {
     compose.draft = null;
     compose.error = null;
     compose.problem = 'Loading…';
+    compose.status = 'loading';
     mount();
     expect(screen.getAllByTestId('load-loading').length).toBeGreaterThan(0);
     expect(screen.queryByTestId('compose-body')).toBeNull();
+  });
+
+  it('offers a retry when the quoted message could not be read', () => {
+    compose.status = 'error';
+    mount();
+    expect(screen.getByTestId('load-error')).toBeInTheDocument();
+    expect(screen.queryByTestId('compose-body')).toBeNull();
+    fireEvent.click(screen.getByTestId('load-retry'));
+    expect(compose.retry).toHaveBeenCalled();
   });
 });

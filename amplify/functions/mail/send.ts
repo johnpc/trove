@@ -10,6 +10,8 @@ export interface Outgoing {
   body: string;
   /** The Message-ID this answers, when it is a reply. */
   inReplyTo: string | null;
+  /** The thread so far: the quoted message's References plus its Message-ID. */
+  references: string | null;
 }
 
 /** What a provider must offer to send. */
@@ -44,7 +46,7 @@ export function toMime(msg: Outgoing, date: Date = new Date()): Promise<Buffer> 
     text: msg.body,
     date,
     inReplyTo: msg.inReplyTo ?? undefined,
-    references: msg.inReplyTo ?? undefined,
+    references: msg.references ?? msg.inReplyTo ?? undefined,
   })
     .compile()
     .build();

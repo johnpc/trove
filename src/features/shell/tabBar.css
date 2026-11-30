@@ -156,7 +156,7 @@
     border-radius: 50%;
     margin: 0 5px;
     background: var(--tv-accent);
-    color: #fff;
+    color: var(--tv-accent-contrast);
     font-size: 0; /* the initial shows only on the compact rail */
     font-weight: 700;
     flex-shrink: 0;

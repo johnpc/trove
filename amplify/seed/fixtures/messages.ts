@@ -6,6 +6,8 @@ export interface MessageFixture {
   subject: string;
   snippet: string;
   body: string;
+  /** The sender's HTML part, when they sent one (marketing mail, newsletters). */
+  bodyHtml?: string;
   receivedAt: string;
 }
 
@@ -36,6 +38,12 @@ export const MESSAGES: MessageFixture[] = [
     subject: 'Last chance: 40% off everything ends tonight',
     snippet: 'Your cart misses you. Free shipping over $50 — tonight only.',
     body: 'Your cart misses you. Free shipping over $50 — tonight only. Shop the sale before midnight.',
+    bodyHtml:
+      '<div><h2>40% off everything</h2>' +
+      '<img src="https://northwind-outfitters.demo/banner.png" alt="Winter sale banner" width="600">' +
+      '<p>Your cart misses you. <strong>Free shipping over $50</strong> — tonight only.</p>' +
+      '<p><a href="https://northwind-outfitters.demo/sale">Shop the sale</a> before midnight.</p>' +
+      '<script>alert(1)</script></div>',
     receivedAt: '2026-11-29T13:30:00Z',
   },
   {
@@ -63,6 +71,10 @@ export const MESSAGES: MessageFixture[] = [
     subject: 'Saturday: markets, a rocket, and the week in five charts',
     snippet: 'Good morning. Here is what mattered this week, in five charts and one longer read.',
     body: 'Good morning. Here is what mattered this week, in five charts and one longer read. Markets closed higher…',
+    bodyHtml:
+      '<div><p>Good morning. Here is what mattered this week, in five charts and one longer read.</p>' +
+      '<ul><li>Markets closed higher.</li><li>A rocket landed itself, again.</li></ul>' +
+      '<blockquote>The week in one line: everything compounds.</blockquote></div>',
     receivedAt: '2026-11-29T11:00:00Z',
   },
   {

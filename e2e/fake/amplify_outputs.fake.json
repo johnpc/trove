@@ -257,6 +257,13 @@
               "isRequired": true,
               "attributes": []
             },
+            "bodyHtml": {
+              "name": "bodyHtml",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false,
+              "attributes": []
+            },
             "receivedAt": {
               "name": "receivedAt",
               "isArray": false,
@@ -299,6 +306,13 @@
               "isRequired": false,
               "attributes": []
             },
+            "remoteRead": {
+              "name": "remoteRead",
+              "isArray": false,
+              "type": "Boolean",
+              "isRequired": false,
+              "attributes": []
+            },
             "messageId": {
               "name": "messageId",
               "isArray": false,
@@ -308,6 +322,13 @@
             },
             "threadId": {
               "name": "threadId",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false,
+              "attributes": []
+            },
+            "references": {
+              "name": "references",
               "isArray": false,
               "type": "String",
               "isRequired": false,
@@ -757,6 +778,12 @@
             },
             "inReplyTo": {
               "name": "inReplyTo",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false
+            },
+            "references": {
+              "name": "references",
               "isArray": false,
               "type": "String",
               "isRequired": false

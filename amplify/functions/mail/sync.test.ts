@@ -13,6 +13,8 @@ const incoming = (externalId: string, fromAddress: string) => ({
   receivedAt: '2026-01-01T00:00:00Z',
   read: false,
   messageId: null,
+  bodyHtml: null,
+  references: null,
   threadId: null,
 });
 

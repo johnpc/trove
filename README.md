@@ -38,6 +38,9 @@ Mail from people you've emailed arrives already kept — the badge says so, one 
 | Desktop layout: sidebar, list, reading pane       | ✅     |
 | Compose, reply, forward (Gmail API / SMTP)        | ✅     |
 | Search (sender, address, subject, preview)        | ✅     |
+| HTML mail, sanitized, remote images held back     | ✅     |
+| Mark unread; read state pushed to the provider    | ✅     |
+| Unread counts per mailbox in the sidebar          | ✅     |
 | Light / dark / system appearance                  | ✅     |
 | Email + password sign-in, sign-up, password reset | ✅     |
 | Long-lived sessions (sign in once per device)     | ✅     |

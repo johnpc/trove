@@ -1,7 +1,4 @@
 import { ImapFlow } from 'imapflow';
-import { simpleParser } from 'mailparser';
-import { htmlToText, snippetOf } from './address';
-import type { IncomingMessage } from './types';
 
 export interface ImapAccount {
   host: string;
@@ -58,31 +55,6 @@ export const openImap = (acct: ImapAccount): ImapSession =>
     auth: { user: acct.username, pass: acct.password },
     logger: false,
   });
-
-/** A raw RFC 822 message → the provider-neutral shape. */
-export async function parseRaw(
-  uid: number,
-  source: Buffer,
-  flags: Set<string> | undefined,
-): Promise<IncomingMessage> {
-  const mail = await simpleParser(source);
-  const from = mail.from?.value[0];
-  const body =
-    (mail.text ?? '').trim() || (typeof mail.html === 'string' ? htmlToText(mail.html) : '');
-  const address = (from?.address ?? '').toLowerCase();
-  return {
-    externalId: mail.messageId ?? `uid:${uid}`,
-    messageId: mail.messageId ?? null,
-    threadId: null,
-    fromName: from?.name || address.split('@')[0] || 'Unknown',
-    fromAddress: address,
-    subject: mail.subject || '(no subject)',
-    snippet: snippetOf(body),
-    body,
-    receivedAt: (mail.date ?? new Date()).toISOString(),
-    read: Boolean(flags?.has('\\Seen')),
-  };
-}
 
 /** Runs `fn` on a connected session and always logs out. */
 export async function withSession<T>(

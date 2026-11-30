@@ -85,6 +85,12 @@ echo "https://files.jpc.io/d/${HASH}-${FILENAME}"   # PERMANENT — the 307 on c
    scope, SMTP via nodemailer for IMAP accounts, demo mailboxes send nowhere). Recipients become
    KnownSenders at once, so their replies are kept by default.
 
+7. **Reading HTML mail**: a message the sender wrote in HTML renders through
+   `src/features/message/HtmlBody.tsx`. `mailHtml.ts` sanitizes it first (DOMPurify, with
+   `script`/`style`/`iframe`/`form` and every `style` attribute dropped, links forced to
+   `target=_blank rel=noopener`), then holds **remote images** back — loading one tells the sender
+   the mail was opened — behind a "Show images" button. Plain-text mail keeps the `<pre>` body.
+
 The lifecycle is the `message` machine (`src/state/message.ts`); list helpers live in
 `src/features/inbox/triage.ts`. Nothing in a component decides.
 

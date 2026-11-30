@@ -89,3 +89,49 @@
     clip: rect(0, 0, 0, 0);
   }
 }
+
+/* A sender's own HTML. Sanitized before it reaches the DOM (mailHtml.ts); the
+   rules below keep a wide marketing layout inside the reading column. */
+.mail__body--html {
+  white-space: normal;
+  font-family: inherit;
+}
+.mail__html {
+  overflow-x: auto;
+}
+.mail__html img,
+.mail__html table {
+  max-width: 100%;
+  height: auto;
+}
+.mail__html img:not([src]) {
+  display: inline-block;
+  min-width: 2rem;
+  padding: 4px 8px;
+  border: 1px dashed var(--tv-border);
+  border-radius: 6px;
+  color: var(--tv-text-read);
+  font-size: 0.8rem;
+}
+.mail__html a {
+  color: var(--tv-accent-strong);
+}
+.mail__html blockquote {
+  margin: 0.75rem 0;
+  padding-left: var(--tv-gutter);
+  border-left: 3px solid var(--tv-border);
+  color: var(--tv-text-read);
+}
+.mail__html h1,
+.mail__html h2,
+.mail__html h3 {
+  font-size: 1.05rem;
+  margin: 0.75rem 0 0.25rem;
+}
+.mail__images {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 0.5rem;
+  font-size: 0.85rem;
+}

@@ -1,0 +1,32 @@
+import { simpleParser } from 'mailparser';
+import { htmlToText, snippetOf } from './address';
+import type { IncomingMessage } from './types';
+
+/** A raw RFC 822 message → the provider-neutral shape. */
+export async function parseRaw(
+  uid: number,
+  source: Buffer,
+  flags: Set<string> | undefined,
+): Promise<IncomingMessage> {
+  const mail = await simpleParser(source);
+  const from = mail.from?.value[0];
+  const body =
+    (mail.text ?? '').trim() || (typeof mail.html === 'string' ? htmlToText(mail.html) : '');
+  const address = (from?.address ?? '').toLowerCase();
+  return {
+    externalId: mail.messageId ?? `uid:${uid}`,
+    messageId: mail.messageId ?? null,
+    threadId: null,
+    fromName: from?.name || address.split('@')[0] || 'Unknown',
+    fromAddress: address,
+    subject: mail.subject || '(no subject)',
+    snippet: snippetOf(body),
+    body,
+    bodyHtml: typeof mail.html === 'string' ? mail.html : null,
+    references: Array.isArray(mail.references)
+      ? mail.references.join(' ')
+      : (mail.references ?? null),
+    receivedAt: (mail.date ?? new Date()).toISOString(),
+    read: Boolean(flags?.has('\\Seen')),
+  };
+}

@@ -1,4 +1,5 @@
-import { parseRaw, withSession, type ImapFetched, type ImapSession } from './imapSession';
+import { withSession, type ImapFetched, type ImapSession } from './imapSession';
+import { parseRaw } from './parseRaw';
 import type { IncomingMessage, MailProvider, PullResult } from './types';
 
 const FIRST_PULL = 50;

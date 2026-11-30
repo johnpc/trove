@@ -114,6 +114,11 @@ When('I open the Archive view', async ({ page }) => {
   await expect(visible(page).getByTestId('screen-title')).toHaveText('Archive');
 });
 
+When('I go back to the Archive', async ({ page }) => {
+  await page.goBack();
+  await expect(visible(page).getByTestId('screen-title')).toHaveText('Archive');
+});
+
 When('I restore the message from {string}', async ({ page }, from) => {
   await row(page, from).first().getByTestId('row-restore').click();
 });

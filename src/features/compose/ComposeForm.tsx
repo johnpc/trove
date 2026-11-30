@@ -14,17 +14,20 @@ interface Props {
   error: string | null;
 }
 
-/** The fields. Focus lands where the typing starts: To for a new message, the
- * top of the body (above the quote) for a reply or forward. */
+/** The fields. Focus lands where the typing starts: To while it is empty (a new
+ * message, a forward), else the top of the body above the quote (a reply). */
 export function ComposeForm({ draft, mailboxes, set, problem, error }: Props) {
   const body = useRef<HTMLTextAreaElement>(null);
   const to = useRef<HTMLDivElement>(null);
+  const needsRecipient = draft.to.trim() === '';
   useEffect(() => {
-    if (draft.kind === 'new') to.current?.querySelector('input')?.focus();
+    if (needsRecipient) to.current?.querySelector('input')?.focus();
     else {
       body.current?.focus();
       body.current?.setSelectionRange(0, 0);
     }
+    // Once, when the draft kind is known: later typing must not steal focus.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [draft.kind]);
   return (
     <form className="compose" onSubmit={(e) => e.preventDefault()}>
@@ -61,14 +64,14 @@ export function ComposeForm({ draft, mailboxes, set, problem, error }: Props) {
           data-testid="compose-body"
         />
       </label>
-      {error ? (
-        <p className="auth__error compose__note" role="alert" data-testid="compose-problem">
-          {error}
+      {problem ? (
+        <p className="tv-muted compose__note" data-testid="compose-problem">
+          {problem}
         </p>
       ) : (
-        problem && (
-          <p className="tv-muted compose__note" data-testid="compose-problem">
-            {problem}
+        error && (
+          <p className="auth__error compose__note" role="alert" data-testid="compose-problem">
+            {error}
           </p>
         )
       )}

@@ -16,6 +16,7 @@ const draft: Draft = {
   mailboxId: 'mb',
   to: 'Ann <ann@c.org>, bob@d.com',
   subject: 'Hi',
+  references: null,
   body: 'Hello',
   inReplyTo: '<x@y>',
   threadId: 't1',

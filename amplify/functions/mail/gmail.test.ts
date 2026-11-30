@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { gmailProvider } from './gmail';
 import { exchangeCode, refreshAccessToken } from './gmailAuth';
-import { bodyOf, toIncoming } from './gmailMessage';
+import { bodyOf, htmlOf, toIncoming } from './gmailMessage';
 
 const b64 = (s: string) => Buffer.from(s).toString('base64url');
 const msg = (id: string, over: object = {}) => ({
@@ -43,6 +43,12 @@ describe('toIncoming / bodyOf', () => {
     expect(bodyOf(undefined)).toBe('');
     expect(toIncoming(msg('2', { labelIds: ['INBOX'], snippet: '' })).read).toBe(true);
     expect(toIncoming(msg('3', { payload: { headers: [] } })).subject).toBe('(no subject)');
+  });
+
+  it('keeps the sender HTML part as written, and null when there is none', () => {
+    expect(toIncoming(msg('1')).bodyHtml).toBe('<p>Hello <b>you</b></p>');
+    expect(htmlOf({ mimeType: 'text/plain', body: { data: b64('plain') } })).toBeNull();
+    expect(htmlOf(undefined)).toBeNull();
   });
 });
 

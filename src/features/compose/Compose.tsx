@@ -45,7 +45,7 @@ export function Compose() {
         </IonToolbar>
       </IonHeader>
       <IonContent>
-        <LoadState status={c.draft ? 'ready' : 'loading'} emptyTitle="">
+        <LoadState status={c.status} onRetry={c.retry} emptyTitle="">
           {c.draft && (
             <ComposeForm
               draft={c.draft}

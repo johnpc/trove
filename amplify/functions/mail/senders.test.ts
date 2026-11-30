@@ -17,6 +17,7 @@ const msg = {
   subject: 'Hi',
   body: 'Hello',
   inReplyTo: null,
+  references: null,
 };
 const raw = Buffer.from('Subject: Hi\r\n\r\nHello');
 
@@ -83,7 +84,10 @@ describe('senderFor', () => {
         auth: { user: 'u@icloud.com', pass: 'pw' },
       }),
     );
-    expect(nodemailer.sendMail).toHaveBeenCalledWith({ raw });
+    expect(nodemailer.sendMail).toHaveBeenCalledWith({
+      raw,
+      envelope: { from: msg.from.address, to: msg.to.map((t) => t.address) },
+    });
     expect(append).toHaveBeenCalledWith('Sent Messages', raw, ['\\Seen']);
   });
 

@@ -58,6 +58,9 @@ const schema = a
         subject: a.string().required(),
         snippet: a.string().required(),
         body: a.string().required(),
+        // The sender's own HTML, when they sent any. Rendered sanitized, with
+        // remote images held back until the reader asks for them.
+        bodyHtml: a.string(),
         receivedAt: a.datetime().required(),
         // The provider's read state (Gmail UNREAD / IMAP \Seen), kept by sync.
         // "Seen" — glanced at in the list — is client-side and per session.
@@ -75,6 +78,9 @@ const schema = a
         // Gmail, the thread the reply must join.
         messageId: a.string(),
         threadId: a.string(),
+        // The References header as received, so a reply can carry the whole
+        // chain and strict clients keep threading it.
+        references: a.string(),
       })
       .secondaryIndexes((index) => [index('mailboxId'), index('externalId')])
       .authorization((allow) => [allow.owner()]),
@@ -147,6 +153,7 @@ const schema = a
         subject: a.string().required(),
         body: a.string().required(),
         inReplyTo: a.string(),
+        references: a.string(),
         threadId: a.string(),
       })
       .returns(a.boolean())

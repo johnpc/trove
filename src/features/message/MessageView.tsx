@@ -2,6 +2,7 @@ import { IonButton, IonIcon } from '@ionic/react';
 import { archiveOutline, arrowUndoOutline, bookmark, bookmarkOutline } from 'ionicons/icons';
 import { formatFull } from '../inbox/triage';
 import type { InboxMessage } from '../inbox/triage';
+import { HtmlBody } from './HtmlBody';
 import { ReplyForward } from './ReplyForward';
 
 /** The message itself: subject, sender, time, body. */
@@ -18,9 +19,13 @@ export function MessageArticle({ m }: { m: InboxMessage }) {
       <time className="mail__time tv-muted" dateTime={m.receivedAt}>
         {formatFull(m.receivedAt)}
       </time>
-      <pre className="mail__body" data-testid="message-body">
-        {m.body}
-      </pre>
+      {m.bodyHtml ? (
+        <HtmlBody html={m.bodyHtml} />
+      ) : (
+        <pre className="mail__body" data-testid="message-body">
+          {m.body}
+        </pre>
+      )}
     </article>
   );
 }

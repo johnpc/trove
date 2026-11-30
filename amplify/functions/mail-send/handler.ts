@@ -15,11 +15,13 @@ export const handler: Schema['sendMail']['functionHandler'] = async (event) => {
   const env = runtimeEnv();
   const client = await dataClient(env);
   const { mailboxId, threadId } = event.arguments;
-  const secrets = await client.models.MailboxSecret.listMailboxSecretByMailboxId({ mailboxId });
-  fail(secrets.errors);
   const store = makeStore(client);
   return runSend(client, owner, event.arguments, {
-    sender: await senderFor(secrets.data[0] ?? null, googleApp(env), threadId ?? null),
+    sender: async () => {
+      const secrets = await client.models.MailboxSecret.listMailboxSecretByMailboxId({ mailboxId });
+      fail(secrets.errors);
+      return senderFor(secrets.data[0] ?? null, googleApp(env), threadId ?? null);
+    },
     noteRecipient: rememberRecipients(await store.knownSenderAddresses(owner), (o, a, n) =>
       store.upsertKnownSender(o, a, n),
     ),

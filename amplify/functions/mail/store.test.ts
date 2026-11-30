@@ -92,6 +92,8 @@ describe('makeStore', () => {
       receivedAt: 't',
       read: true,
       messageId: null,
+      bodyHtml: null,
+      references: null,
       threadId: null,
     };
     await store.createMessage(mailbox, m, true);

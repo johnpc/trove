@@ -8,6 +8,8 @@ export interface IncomingMessage {
   subject: string;
   snippet: string;
   body: string;
+  /** The sender's HTML part, when the message had one. */
+  bodyHtml: string | null;
   receivedAt: string;
   /** The provider's read state. */
   read: boolean;
@@ -15,6 +17,8 @@ export interface IncomingMessage {
   messageId: string | null;
   /** Gmail's thread, for replies to join. */
   threadId: string | null;
+  /** The References header as received: the thread so far. */
+  references: string | null;
 }
 
 export interface PullResult {

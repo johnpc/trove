@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { imapProvider } from './imap';
-import { parseRaw, withSession, type ImapSession, type ImapFetched } from './imapSession';
+import { withSession, type ImapSession, type ImapFetched } from './imapSession';
+import { parseRaw } from './parseRaw';
 
 const raw = (id: string, from: string, subject: string, text: string) =>
   Buffer.from(
@@ -79,6 +80,17 @@ describe('parseRaw', () => {
     expect(bare.externalId).toBe('uid:9');
     expect(bare.subject).toBe('(no subject)');
     expect(bare.read).toBe(false);
+    expect(m.bodyHtml).toBeNull();
+  });
+
+  it('keeps an HTML part as written and still reads the text alongside it', async () => {
+    const source = Buffer.from(
+      'Message-ID: <h@x>\r\nFrom: N <n@x.io>\r\nSubject: Sale\r\n' +
+        'Content-Type: text/html; charset=utf-8\r\n\r\n<p>Sale <b>today</b></p>\r\n',
+    );
+    const m = await parseRaw(11, source, undefined);
+    expect(m.bodyHtml).toContain('<b>today</b>');
+    expect(m.body).toContain('Sale today');
   });
 });
 

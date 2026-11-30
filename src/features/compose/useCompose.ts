@@ -1,9 +1,10 @@
 import { useCallback } from 'react';
+import type { LoadStatus } from '../../state/load';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useAsyncForm } from '../auth/useAsyncForm';
 import { useMailboxes } from '../settings/mailboxApi';
 import { showToast } from '../shell/toastBus';
-import { draftProblem } from './composeDraft';
+import { draftProblem } from './draftProblem';
 import { useSendMail } from './composeApi';
 import { useDraft } from './useDraft';
 import { useQuoted } from './useQuoted';
@@ -18,7 +19,7 @@ export function useCompose() {
   const mailboxes = useMailboxes();
   const send = useSendMail();
   const { error, busy, run } = useAsyncForm('Could not send that message.');
-  const { quoted, done } = useQuoted(new URLSearchParams(search).get('quote'));
+  const { quoted, done, failed, refetch } = useQuoted(new URLSearchParams(search).get('quote'));
   const { draft, set } = useDraft(search, quoted, done, mailboxes.data?.[0]?.id ?? '');
   const problem = draft ? draftProblem(draft) : 'Loading…';
 
@@ -36,5 +37,16 @@ export function useCompose() {
     [run, problem, send, draft, mailboxes.data, navigate, historyKey],
   );
 
-  return { draft, set, mailboxes: mailboxes.data ?? [], problem, error, busy, submit };
+  const status: LoadStatus = failed ? 'error' : draft ? 'ready' : 'loading';
+  return {
+    draft,
+    set,
+    mailboxes: mailboxes.data ?? [],
+    problem,
+    error,
+    busy,
+    submit,
+    status,
+    retry: refetch,
+  };
 }

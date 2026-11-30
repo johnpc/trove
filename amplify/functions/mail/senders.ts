@@ -42,8 +42,13 @@ function smtpSender(
     auth: { user: acct.username, pass: acct.password },
   });
   return {
-    async send(_msg, raw) {
-      await transport.sendMail({ raw });
+    async send(msg, raw) {
+      // A raw message carries no parsed headers, so nodemailer would find no
+      // recipients and refuse with EENVELOPE; hand it the envelope explicitly.
+      await transport.sendMail({
+        raw,
+        envelope: { from: msg.from.address, to: msg.to.map((t) => t.address) },
+      });
       await withSession(open, async (c) => {
         const sent = await firstExisting(c, SENT_FOLDERS);
         if (sent) await c.append(sent, raw, ['\\Seen']);

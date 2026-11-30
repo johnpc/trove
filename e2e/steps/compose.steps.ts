@@ -9,6 +9,11 @@ When('I start a reply', async ({ page }) => {
   await expect(visible(page).getByTestId('screen-title')).toHaveText('Reply');
 });
 
+When('I start a forward', async ({ page }) => {
+  await visible(page).getByTestId('detail-forward').click();
+  await expect(visible(page).getByTestId('screen-title')).toHaveText('Forward');
+});
+
 When('I start a new message', async ({ page }) => {
   await visible(page)
     .locator('[data-testid="open-compose"]:visible, [data-testid="side-compose"]:visible')
@@ -20,8 +25,8 @@ When('I start a new message', async ({ page }) => {
 Then(
   'the draft is addressed to {string} with the subject {string}',
   async ({ page }, to, subject) => {
-    await expect(visible(page).getByLabel('To')).toHaveValue(to);
-    await expect(visible(page).getByLabel('Subject')).toHaveValue(subject);
+    await expect(visible(page).getByLabel('To', { exact: true })).toHaveValue(to);
+    await expect(visible(page).getByLabel('Subject', { exact: true })).toHaveValue(subject);
   },
 );
 
@@ -36,8 +41,8 @@ Then('the draft cannot be sent yet because {string}', async ({ page }, why) => {
 });
 
 When('I address it to {string} with the subject {string}', async ({ page }, to, subject) => {
-  await visible(page).getByLabel('To').fill(to);
-  await visible(page).getByLabel('Subject').fill(subject);
+  await visible(page).getByLabel('To', { exact: true }).fill(to);
+  await visible(page).getByLabel('Subject', { exact: true }).fill(subject);
 });
 
 When('I write {string} and send', async ({ page }, text) => {

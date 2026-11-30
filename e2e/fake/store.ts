@@ -55,6 +55,7 @@ export function createStore(owner: string): Store {
       subject: m.subject,
       snippet: m.snippet,
       body: m.body,
+      bodyHtml: m.bodyHtml ?? null,
       receivedAt: m.receivedAt,
       read: false,
       remoteRead: false,

@@ -34,16 +34,16 @@ export function InboxHeader({ mode, title, mailboxes, filter, search }: Props) {
           </IonButtons>
         )}
         <IonTitle data-testid="screen-title">{title}</IonTitle>
-        {mode === 'inbox' && (
-          <IonButtons slot="end">
-            <IonButton routerLink="/compose" aria-label="New message" data-testid="open-compose">
-              <IonIcon slot="icon-only" icon={createOutline} />
-            </IonButton>
+        <IonButtons slot="end">
+          <IonButton routerLink="/compose" aria-label="New message" data-testid="open-compose">
+            <IonIcon slot="icon-only" icon={createOutline} />
+          </IonButton>
+          {mode === 'inbox' && (
             <IonButton routerLink={archiveHref} aria-label="Archive" data-testid="open-archive">
               <IonIcon slot="icon-only" icon={archiveOutline} />
             </IonButton>
-          </IonButtons>
-        )}
+          )}
+        </IonButtons>
       </IonToolbar>
       <IonSearchbar
         className="inbox__search"

@@ -196,6 +196,13 @@ ion-header ion-toolbar:first-of-type {
   .ion-page:has(.sidebar) [data-testid='open-compose'] {
     display: none;
   }
+  /* The rail lists every mailbox as the filter and holds the way back, so the
+     chips and the back button would say it twice. */
+  .ion-page:has(.sidebar) .mbchips,
+  .ion-page:has(.sidebar).can-go-back ion-header ion-back-button {
+    /* Ionic's own `.can-go-back > ion-header ion-back-button` rule is what we out-rank. */
+    display: none;
+  }
   .tv-toast-layer {
     left: var(--tv-rail);
     bottom: 84px; /* the pill's top edge */
@@ -222,17 +229,21 @@ ion-header ion-toolbar:first-of-type {
     )
     .tv-toast-layer {
     right: calc(100% - var(--tv-rail) - var(--tv-list));
+    /* The band fills the list column, which is a white surface here — page
+       colour would cut a lavender stripe through the list. */
+    background: var(--tv-surface);
+  }
+  body:has(
+      ion-router-outlet > .ion-page:not(.ion-page-hidden):not(.ion-page-invisible) .inbox__layout
+    )
+    .tv-toast-layer::before {
+    background: linear-gradient(to top, var(--tv-surface) 0 28px, transparent 56px);
   }
   body:has(
       ion-router-outlet > .ion-page:not(.ion-page-hidden):not(.ion-page-invisible) .inbox__layout
     )
     .tv-toast {
     width: calc(var(--tv-list) - 32px);
-  }
-  .inbox-page--wide .mbchips,
-  .inbox-page--wide.can-go-back ion-header ion-back-button {
-    /* Ionic's own `.can-go-back > ion-header ion-back-button` rule is what we out-rank. */
-    display: none;
   }
   .inbox-page--wide ion-title {
     /* In flow after the start buttons, not Ionic's absolute centre. */
