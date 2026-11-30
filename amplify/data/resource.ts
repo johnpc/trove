@@ -1,4 +1,7 @@
 import { type ClientSchema, a, defineData } from '@aws-amplify/backend';
+import { gmailConnect } from '../functions/gmail-connect/resource';
+import { imapConnect } from '../functions/imap-connect/resource';
+import { mailSync } from '../functions/mail-sync/resource';
 
 /**
  * TROVE data schema.
@@ -14,44 +17,111 @@ import { type ClientSchema, a, defineData } from '@aws-amplify/backend';
  *                set = archived (hidden from the inbox, restorable by undo).
  * - KnownSender: an address the user has written to. Mail from a known sender
  *                defaults to kept at ingest — the multiswipe never sweeps it.
+ * - MailboxSecret: provider credentials (Gmail refresh token, IMAP password).
+ *                Readable by the sync functions ONLY — never by a client.
+ *
+ * The sync functions write rows on the user's behalf over IAM, stamping the
+ * user's `owner` so the owner rule still scopes every client read.
  */
-const schema = a.schema({
-  Mailbox: a
-    .model({
-      provider: a.enum(['DEMO', 'GMAIL', 'OUTLOOK', 'ICLOUD', 'IMAP']),
-      address: a.string().required(),
-      displayName: a.string().required(),
-      color: a.string(),
-      messages: a.hasMany('Message', 'mailboxId'),
-    })
-    .authorization((allow) => [allow.owner()]),
+const workers = [gmailConnect, imapConnect, mailSync];
+const schema = a
+  .schema({
+    Mailbox: a
+      .model({
+        // Declared so the sync functions (IAM) can stamp rows for a user;
+        // clients may read it but never set it.
+        owner: a.string().authorization((allow) => [allow.owner().to(['read'])]),
+        provider: a.enum(['DEMO', 'GMAIL', 'OUTLOOK', 'ICLOUD', 'IMAP']),
+        address: a.string().required(),
+        displayName: a.string().required(),
+        color: a.string(),
+        messages: a.hasMany('Message', 'mailboxId'),
+        // Provider sync state: where the next pull resumes, and how it went.
+        syncCursor: a.string(),
+        lastSyncedAt: a.datetime(),
+        syncStatus: a.enum(['CONNECTING', 'SYNCING', 'READY', 'ERROR']),
+        syncError: a.string(),
+      })
+      .authorization((allow) => [allow.owner()]),
 
-  Message: a
-    .model({
-      mailboxId: a.id().required(),
-      mailbox: a.belongsTo('Mailbox', 'mailboxId'),
-      fromName: a.string().required(),
-      fromAddress: a.string().required(),
-      subject: a.string().required(),
-      snippet: a.string().required(),
-      body: a.string().required(),
-      receivedAt: a.datetime().required(),
-      seen: a.boolean().default(false),
-      kept: a.boolean().default(false),
-      archivedAt: a.datetime(),
-    })
-    .secondaryIndexes((index) => [index('mailboxId')])
-    .authorization((allow) => [allow.owner()]),
+    Message: a
+      .model({
+        mailboxId: a.id().required(),
+        mailbox: a.belongsTo('Mailbox', 'mailboxId'),
+        // Declared so the sync functions (IAM) can stamp rows for a user;
+        // clients may read it but never set it.
+        owner: a.string().authorization((allow) => [allow.owner().to(['read'])]),
+        fromName: a.string().required(),
+        fromAddress: a.string().required(),
+        subject: a.string().required(),
+        snippet: a.string().required(),
+        body: a.string().required(),
+        receivedAt: a.datetime().required(),
+        seen: a.boolean().default(false),
+        kept: a.boolean().default(false),
+        archivedAt: a.datetime(),
+        // Provider identity of this message and what the provider currently
+        // reflects, so the sync can push archive/restore without re-reading.
+        externalId: a.string(),
+        remoteArchived: a.boolean(),
+      })
+      .secondaryIndexes((index) => [index('mailboxId'), index('externalId')])
+      .authorization((allow) => [allow.owner()]),
 
-  KnownSender: a
-    .model({
-      address: a.string().required(),
-      name: a.string(),
-      lastSentAt: a.datetime(),
-    })
-    .secondaryIndexes((index) => [index('address')])
-    .authorization((allow) => [allow.owner()]),
-});
+    KnownSender: a
+      .model({
+        // Declared so the sync functions (IAM) can stamp rows for a user;
+        // clients may read it but never set it.
+        owner: a.string().authorization((allow) => [allow.owner().to(['read'])]),
+        address: a.string().required(),
+        name: a.string(),
+        lastSentAt: a.datetime(),
+      })
+      .secondaryIndexes((index) => [index('address')])
+      .authorization((allow) => [allow.owner()]),
+
+    MailboxSecret: a
+      .model({
+        mailboxId: a.id().required(),
+        owner: a.string().required(),
+        provider: a.enum(['GMAIL', 'IMAP']),
+        refreshToken: a.string(),
+        imapHost: a.string(),
+        imapPort: a.integer(),
+        imapUser: a.string(),
+        imapPassword: a.string(),
+      })
+      .secondaryIndexes((index) => [index('mailboxId')])
+      // Every model needs a client-side rule; this group has no members, so no
+      // signed-in user can ever read a secret. The functions use IAM (below).
+      .authorization((allow) => [allow.group('mail-workers-none')]),
+
+    /** Finish a Gmail connect: the OAuth code from Google becomes a Mailbox. */
+    connectGmail: a
+      .mutation()
+      .arguments({ code: a.string().required(), redirectUri: a.string().required() })
+      .returns(a.ref('Mailbox'))
+      .authorization((allow) => [allow.authenticated()])
+      .handler(a.handler.function(gmailConnect)),
+
+    /** Connect an IMAP account (iCloud, Fastmail, …) with an app password. */
+    connectImap: a
+      .mutation()
+      .arguments({
+        host: a.string().required(),
+        port: a.integer().required(),
+        username: a.string().required(),
+        password: a.string().required(),
+        displayName: a.string().required(),
+      })
+      .returns(a.ref('Mailbox'))
+      .authorization((allow) => [allow.authenticated()])
+      .handler(a.handler.function(imapConnect)),
+  })
+  // The sync workers get IAM access to every model (there is no per-model
+  // function grant in Gen2); MailboxSecret has no owner rule, so they are the
+  // only principals that can ever read it.
+  .authorization((allow) => workers.map((w) => allow.resource(w)));
 
 export type Schema = ClientSchema<typeof schema>;
 

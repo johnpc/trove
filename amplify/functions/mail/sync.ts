@@ -1,0 +1,78 @@
+import type { MailProvider, MailboxRow, Store } from './types';
+
+/** One sync pass for one mailbox: pull what is new, keep mail from people the
+ * user has written to, then push the user's archive / restore decisions back.
+ * Every step is idempotent, so a crash mid-way just repeats work next time. */
+export async function syncMailbox(
+  mailbox: MailboxRow,
+  provider: MailProvider,
+  store: Store,
+): Promise<void> {
+  await store.updateMailbox(mailbox.id, { syncStatus: 'SYNCING' });
+  try {
+    const known = await refreshKnownSenders(mailbox, provider, store);
+    const cursor = await pullNew(mailbox, provider, store, known);
+    await pushDecisions(mailbox, provider, store);
+    await store.updateMailbox(mailbox.id, {
+      syncCursor: cursor,
+      lastSyncedAt: new Date().toISOString(),
+      syncStatus: 'READY',
+      syncError: null,
+    });
+  } catch (e) {
+    const message = e instanceof Error ? e.message : String(e);
+    await store.updateMailbox(mailbox.id, {
+      syncStatus: 'ERROR',
+      syncError: message.slice(0, 500),
+    });
+    throw e;
+  }
+}
+
+async function refreshKnownSenders(mailbox: MailboxRow, provider: MailProvider, store: Store) {
+  const known = await store.knownSenderAddresses(mailbox.owner);
+  for (const r of await provider.sentRecipients()) {
+    if (known.has(r.address)) continue;
+    await store.upsertKnownSender(mailbox.owner, r.address, r.name);
+    known.add(r.address);
+  }
+  return known;
+}
+
+async function pullNew(
+  mailbox: MailboxRow,
+  provider: MailProvider,
+  store: Store,
+  known: Set<string>,
+) {
+  const { messages, cursor } = await provider.pullInbox(mailbox.syncCursor);
+  const have = await store.existingExternalIds(mailbox.id);
+  for (const m of messages) {
+    if (have.has(m.externalId)) continue;
+    await store.createMessage(mailbox, m, known.has(m.fromAddress));
+    have.add(m.externalId);
+  }
+  return cursor;
+}
+
+/** Local truth wins: what the user archived leaves the provider's inbox, what
+ * they restored (undo) comes back. `remoteArchived` records what was pushed. */
+export async function pushDecisions(mailbox: MailboxRow, provider: MailProvider, store: Store) {
+  const rows = (await store.listMessages(mailbox.id)).filter((r) => r.externalId);
+  const toArchive = rows.filter((r) => r.archivedAt && r.remoteArchived !== true);
+  const toRestore = rows.filter((r) => !r.archivedAt && r.remoteArchived === true);
+  if (toArchive.length) {
+    await provider.archive(toArchive.map((r) => r.externalId as string));
+    await store.markRemote(
+      toArchive.map((r) => r.id),
+      true,
+    );
+  }
+  if (toRestore.length) {
+    await provider.restore(toRestore.map((r) => r.externalId as string));
+    await store.markRemote(
+      toRestore.map((r) => r.id),
+      false,
+    );
+  }
+}

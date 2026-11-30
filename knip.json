@@ -1,5 +1,5 @@
 {
-  "entry": ["amplify/backend.ts", "e2e/**/*.steps.ts", "scripts/*.mjs"],
+  "entry": ["amplify/backend.ts", "amplify/**/handler.ts", "e2e/**/*.steps.ts", "scripts/*.mjs"],
   "project": [
     "src/**/*.{ts,tsx}",
     "amplify/**/*.ts",

@@ -1,0 +1,127 @@
+import { describe, it, expect } from 'vitest';
+import { imapProvider } from './imap';
+import { parseRaw, withSession, type ImapSession, type ImapFetched } from './imapSession';
+
+const raw = (id: string, from: string, subject: string, text: string) =>
+  Buffer.from(
+    `Message-ID: <${id}>\r\nFrom: ${from}\r\nTo: me@x.io\r\nSubject: ${subject}\r\nDate: Tue, 14 Nov 2023 22:13:20 +0000\r\nContent-Type: text/plain\r\n\r\n${text}\r\n`,
+  );
+
+function fakeSession(
+  over: Partial<ImapSession> & {
+    inbox?: ImapFetched[];
+    sent?: ImapFetched[];
+    folders?: string[];
+  } = {},
+): ImapSession & { log: string[] } {
+  const log: string[] = [];
+  let current = 'INBOX';
+  const inbox = over.inbox ?? [];
+  const sent = over.sent ?? [];
+  return {
+    log,
+    connect: async () => void log.push('connect'),
+    logout: async () => void log.push('logout'),
+    list: async () =>
+      (over.folders ?? ['INBOX', 'Sent Messages', 'Archive']).map((path) => ({ path })),
+    mailboxOpen: async (path) => {
+      current = path;
+      log.push(`open ${path}`);
+      return { exists: path === 'INBOX' ? inbox.length : sent.length };
+    },
+    fetchAll: async (range, _q, opts) => {
+      log.push(`fetch ${current} ${range}${opts?.uid ? ' uid' : ''}`);
+      return current === 'INBOX' ? inbox : sent;
+    },
+    search: async (q) => {
+      log.push(`search ${current} ${q.header?.['message-id']}`);
+      return q.header?.['message-id'] === '<a@x>' ? [7] : [];
+    },
+    messageMove: async (uids, dest) => {
+      log.push(`move ${uids.join(',')} -> ${dest}`);
+      return {};
+    },
+    ...over,
+  };
+}
+
+describe('parseRaw', () => {
+  it('maps a raw RFC 822 message, using Message-ID as the external id and \\Seen as seen', async () => {
+    const m = await parseRaw(
+      5,
+      raw('a@x', '"Mom" <Mom@Family.demo>', 'Photos', 'Finally got them.'),
+      new Set(['\\Seen']),
+    );
+    expect(m).toMatchObject({
+      externalId: '<a@x>',
+      fromName: 'Mom',
+      fromAddress: 'mom@family.demo',
+      subject: 'Photos',
+      body: 'Finally got them.',
+      seen: true,
+    });
+    expect(m.receivedAt).toBe('2023-11-14T22:13:20.000Z');
+    const bare = await parseRaw(9, Buffer.from('From: x@y.io\r\n\r\nhi'), undefined);
+    expect(bare.externalId).toBe('uid:9');
+    expect(bare.subject).toBe('(no subject)');
+    expect(bare.seen).toBe(false);
+  });
+});
+
+describe('imapProvider', () => {
+  const inbox: ImapFetched[] = [
+    { uid: 3, flags: new Set(), source: raw('a@x', 'A <a@x.io>', 'one', 'first') },
+    { uid: 4, flags: new Set(['\\Seen']), source: raw('b@x', 'B <b@x.io>', 'two', 'second') },
+  ];
+  it('first pull takes the recent inbox, incremental pull only UIDs above the cursor, and always logs out', async () => {
+    const s = fakeSession({ inbox });
+    const p = imapProvider(() => s);
+    const first = await p.pullInbox(null);
+    expect(first.messages.map((m) => m.externalId)).toEqual(['<a@x>', '<b@x>']);
+    expect(first.cursor).toBe('4');
+    const inc = await p.pullInbox('3');
+    expect(inc.messages.map((m) => m.externalId)).toEqual(['<b@x>']);
+    expect(s.log.filter((l) => l === 'logout')).toHaveLength(2);
+    expect(s.log).toContain('fetch INBOX 4:* uid');
+  });
+  it('reads sent recipients from the first sent folder that exists, deduplicated', async () => {
+    const sent: ImapFetched[] = [
+      {
+        uid: 1,
+        envelope: { to: [{ name: 'Dana', address: 'Dana@x.io' }], cc: [{ address: 'bob@y.io' }] },
+      },
+      { uid: 2, envelope: { to: [{ address: 'dana@x.io' }] } },
+    ];
+    const p = imapProvider(() => fakeSession({ sent }));
+    expect(await p.sentRecipients()).toEqual([
+      { address: 'dana@x.io', name: 'Dana' },
+      { address: 'bob@y.io', name: null },
+    ]);
+    expect(await imapProvider(() => fakeSession({ folders: ['INBOX'] })).sentRecipients()).toEqual(
+      [],
+    );
+  });
+  it('archives by moving matching Message-IDs out of INBOX and restores by moving them back', async () => {
+    const s = fakeSession({ inbox });
+    const p = imapProvider(() => s);
+    await p.archive(['<a@x>', '<missing@x>']);
+    expect(s.log).toContain('move 7 -> Archive');
+    await p.restore(['<a@x>']);
+    expect(s.log.filter((l) => l.startsWith('move'))).toEqual([
+      'move 7 -> Archive',
+      'move 7 -> INBOX',
+    ]);
+  });
+  it('withSession logs out even when the body throws', async () => {
+    const s = fakeSession();
+    await expect(
+      withSession(
+        () => s,
+        async () => {
+          throw new Error('boom');
+        },
+      ),
+    ).rejects.toThrow('boom');
+    expect(s.log).toEqual(['connect', 'logout']);
+  });
+});

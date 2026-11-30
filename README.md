@@ -39,7 +39,8 @@ Mail from people you've emailed arrives already kept — the badge says so, one 
 | Email + password sign-in, sign-up, password reset | ✅     |
 | Long-lived sessions (sign in once per device)     | ✅     |
 | PWA + iOS + Android shells                        | ✅     |
-| Gmail / Outlook / iCloud / IMAP sync              | ⬜     |
+| Gmail + IMAP (iCloud, Fastmail…) sync, 2-min poll | ✅     |
+| Outlook / Graph sync                              | ⬜     |
 | Sign in with Apple / Google                       | ✅     |
 | Compose, reply, search, snooze                    | ⬜     |
 
@@ -97,6 +98,26 @@ localhost) and key `N8T9563Z54`; Google web client `…kqtp…` (redirects `http
 `http://localhost:5173/auth/callback`) and iOS client `…j7ng…` (bundle id). Token audiences the Lambdas
 accept live in `amplify/auth/social-token/resource.ts` as plain env values: never `secret()` there,
 because `process.env` only ever sees Amplify's placeholder string for a secret.
+
+## Mailbox sync
+
+Connected mailboxes live in `amplify/functions/`: `gmail-connect` and `imap-connect` back the
+`connectGmail` / `connectImap` mutations (verify credentials, create the Mailbox + its
+`MailboxSecret`, run the first pull); `mail-sync` runs **every 2 minutes** and, per mailbox, pulls new
+inbox mail since the cursor, learns known senders from the Sent folder (mail from them is kept at
+ingest), and pushes the user's decisions back: archived here → out of the provider's inbox, restored
+(undo) → back in. `remoteArchived` records what was pushed, so every step is idempotent.
+
+- **Gmail**: authorization-code flow with `gmail.modify`, offline access; the refresh token is the
+  secret. Cursor = `historyId`; a stale cursor falls back to the recent inbox and dedupes by message id.
+  Archive = remove the `INBOX` label. Google treats the scope as restricted: until the app passes
+  Google's verification the consent screen warns and only ~100 users can grant it.
+- **IMAP**: `imapflow` + `mailparser`; app-specific password. Messages are keyed by `Message-ID`
+  (stable across moves); cursor = highest INBOX UID; archive = move to the first existing `Archive`
+  folder; restore = search by Message-ID there and move back.
+- `MailboxSecret` has a member-less group rule, so no signed-in client can read it; the functions get
+  schema-level IAM access (`allow.resource`). Providers are modelled as a `MailProvider` port and the
+  store as a `Store` port (`amplify/functions/mail/types.ts`), so the sync logic is unit-tested with fakes.
 
 ## Develop
 

@@ -48,7 +48,11 @@ describe('Settings', () => {
     expect(screen.getAllByTestId('mailbox-row')).toHaveLength(2);
     expect(screen.getByText('Gmail')).toBeInTheDocument();
     expect(screen.getByText('Demo')).toBeInTheDocument();
-    expect(screen.getByTestId('mailbox-connect')).toHaveTextContent('Coming soon');
+    expect(screen.getByTestId('mailbox-connect-gmail')).toHaveTextContent('Connect Gmail');
+    expect(screen.getByTestId('mailbox-connect-imap')).toHaveAttribute(
+      'router-link',
+      '/connect/imap',
+    );
     expect(screen.getByTestId('theme-picker')).toBeInTheDocument();
     fireEvent.click(screen.getByTestId('settings-signout'));
     expect(settings.signOut).toHaveBeenCalled();
@@ -62,7 +66,8 @@ describe('Settings', () => {
         <Settings />
       </MemoryRouter>,
     );
-    expect(screen.getByTestId('load-empty')).toHaveTextContent('No mailboxes yet');
+    expect(screen.getByTestId('mailbox-empty')).toHaveTextContent('No mailboxes yet');
+    expect(screen.getByTestId('mailbox-connect-gmail')).toBeInTheDocument();
     unmount();
     settings.mailboxes.isError = true;
     render(

@@ -46,17 +46,20 @@ export function AuthSubmit({
   busy,
   error,
   onClick,
+  disabled = false,
 }: {
   label: string;
   busyLabel: string;
   busy: boolean;
   error: string | null;
   onClick: () => void;
+  /** Form not yet valid: the button waits without pretending to be busy. */
+  disabled?: boolean;
 }) {
   return (
     <>
       {error && <p className="auth__error">{error}</p>}
-      <button type="button" className="auth__cta" disabled={busy} onClick={onClick}>
+      <button type="button" className="auth__cta" disabled={busy || disabled} onClick={onClick}>
         {busy ? busyLabel : label}
       </button>
     </>

@@ -1,0 +1,128 @@
+import { describe, it, expect, vi } from 'vitest';
+import { gmailProvider } from './gmail';
+import { exchangeCode, refreshAccessToken } from './gmailAuth';
+import { bodyOf, toIncoming } from './gmailMessage';
+
+const b64 = (s: string) => Buffer.from(s).toString('base64url');
+const msg = (id: string, over: object = {}) => ({
+  id,
+  snippet: 'Hi there',
+  labelIds: ['INBOX', 'UNREAD'],
+  internalDate: '1700000000000',
+  payload: {
+    mimeType: 'multipart/alternative',
+    headers: [
+      { name: 'From', value: 'Mom <mom@family.demo>' },
+      { name: 'Subject', value: 'Photos' },
+    ],
+    parts: [{ mimeType: 'text/html', body: { data: b64('<p>Hello <b>you</b></p>') } }],
+  },
+  ...over,
+});
+
+describe('toIncoming / bodyOf', () => {
+  it('maps headers, prefers text/plain, falls back to html text, and reads UNREAD as unseen', () => {
+    const m = toIncoming(msg('1'));
+    expect(m).toMatchObject({
+      externalId: '1',
+      fromName: 'Mom',
+      fromAddress: 'mom@family.demo',
+      subject: 'Photos',
+      snippet: 'Hi there',
+      body: 'Hello you',
+      seen: false,
+    });
+    expect(m.receivedAt).toBe('2023-11-14T22:13:20.000Z');
+    expect(bodyOf({ mimeType: 'text/plain', body: { data: b64('plain') } })).toBe('plain');
+    expect(bodyOf(undefined)).toBe('');
+    expect(toIncoming(msg('2', { labelIds: ['INBOX'], snippet: '' })).seen).toBe(true);
+    expect(toIncoming(msg('3', { payload: { headers: [] } })).subject).toBe('(no subject)');
+  });
+});
+
+function fakeFetch(routes: Record<string, object | (() => object)>) {
+  const calls: { url: string; body?: string }[] = [];
+  const f = vi.fn(async (url: string, init?: RequestInit) => {
+    calls.push({ url, body: init?.body as string | undefined });
+    const key = Object.keys(routes).find((k) => url.includes(k));
+    if (!key) return new Response('nope', { status: 404 });
+    const v = routes[key];
+    return new Response(JSON.stringify(typeof v === 'function' ? v() : v), { status: 200 });
+  });
+  return { f: f as typeof fetch, calls };
+}
+
+describe('gmailProvider', () => {
+  it('first pull lists the inbox, incremental pull uses history, archive/restore modify labels', async () => {
+    const { f, calls } = fakeFetch({
+      '/profile': { historyId: '900' },
+      '/messages?labelIds=INBOX': { messages: [{ id: 'a' }] },
+      '/history?': {
+        history: [{ messagesAdded: [{ message: { id: 'b' } }, { message: { id: 'b' } }] }],
+      },
+      '/messages/a?': msg('a'),
+      '/messages/b?': msg('b'),
+      '/messages/a/modify': {},
+      '/messages/b/modify': {},
+      '/messages?labelIds=SENT': { messages: [{ id: 's1' }] },
+      '/messages/s1?': {
+        id: 's1',
+        payload: {
+          headers: [
+            { name: 'To', value: 'Dana <dana@x.io>, dana@x.io' },
+            { name: 'Cc', value: 'bob@y.io' },
+          ],
+        },
+      },
+    });
+    const p = gmailProvider('tok', f);
+    const first = await p.pullInbox(null);
+    expect(first.cursor).toBe('900');
+    expect(first.messages.map((m) => m.externalId)).toEqual(['a']);
+    const inc = await p.pullInbox('800');
+    expect(inc.messages.map((m) => m.externalId)).toEqual(['b']);
+    expect(await p.sentRecipients()).toEqual([
+      { address: 'dana@x.io', name: 'Dana' },
+      { address: 'bob@y.io', name: 'bob' },
+    ]);
+    await p.archive(['a']);
+    await p.restore(['b']);
+    expect(calls.find((c) => c.url.includes('/messages/a/modify'))?.body).toBe(
+      JSON.stringify({ addLabelIds: [], removeLabelIds: ['INBOX'] }),
+    );
+    expect(calls.find((c) => c.url.includes('/messages/b/modify'))?.body).toBe(
+      JSON.stringify({ addLabelIds: ['INBOX'], removeLabelIds: [] }),
+    );
+    expect(calls.every((c) => c.url.startsWith('https://gmail.googleapis.com/'))).toBe(true);
+  });
+  it('falls back to a recent-inbox list when the history cursor is stale, and surfaces API errors', async () => {
+    const { f } = fakeFetch({
+      '/profile': { historyId: '1' },
+      '/messages?labelIds=INBOX': { messages: [{ id: 'a' }] },
+      '/messages/a?': msg('a'),
+    });
+    const p = gmailProvider('tok', f);
+    expect((await p.pullInbox('stale')).messages).toHaveLength(1);
+    const bad = gmailProvider(
+      'tok',
+      vi.fn(async () => new Response('denied', { status: 403 })) as typeof fetch,
+    );
+    await expect(bad.pullInbox(null)).rejects.toThrow('Gmail 403');
+  });
+  it('exchanges codes and refreshes access tokens against the token endpoint', async () => {
+    const calls: string[] = [];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string, init?: RequestInit) => {
+        calls.push(`${url} ${init?.body}`);
+        return new Response(JSON.stringify({ access_token: 'at', refresh_token: 'rt' }));
+      }),
+    );
+    const app = { clientId: 'cid', clientSecret: 'sec' };
+    expect((await exchangeCode(app, 'code1', 'https://x/cb')).refresh_token).toBe('rt');
+    expect(await refreshAccessToken(app, 'rt')).toBe('at');
+    expect(calls[0]).toContain('grant_type=authorization_code');
+    expect(calls[1]).toContain('grant_type=refresh_token');
+    vi.unstubAllGlobals();
+  });
+});

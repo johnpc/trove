@@ -1,0 +1,134 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+
+const gmail = vi.hoisted(() => ({ gmailProvider: vi.fn(() => ({ kind: 'gmail' })) }));
+const gmailAuth = vi.hoisted(() => ({ refreshAccessToken: vi.fn(async () => 'access') }));
+const imap = vi.hoisted(() => ({
+  imapProvider: vi.fn((_open: () => object) => ({ kind: 'imap' })),
+}));
+const imapSession = vi.hoisted(() => ({ openImap: vi.fn((_acct: object) => ({})) }));
+const sync = vi.hoisted(() => ({
+  syncMailbox: vi.fn(async (_mb: object, _p: object, _s: object) => {}),
+}));
+vi.mock('./gmail', () => gmail);
+vi.mock('./gmailAuth', () => gmailAuth);
+vi.mock('./imap', () => imap);
+vi.mock('./imapSession', () => imapSession);
+vi.mock('./sync', () => sync);
+vi.mock('./store', () => ({ makeStore: () => ({ store: true }) }));
+
+import { connectMailbox } from './connect';
+import { ownerOf, providerFor, syncAll, type SecretRow } from './handlers';
+import type { Client } from './store';
+
+const google = { clientId: 'c', clientSecret: 's' };
+const gmailSecret: SecretRow = {
+  mailboxId: 'm1',
+  owner: 'u::u',
+  provider: 'GMAIL',
+  refreshToken: 'rt',
+};
+const imapSecret: SecretRow = {
+  mailboxId: 'm2',
+  owner: 'u::u',
+  provider: 'IMAP',
+  imapHost: 'imap.mail.me.com',
+  imapUser: 'me@icloud.com',
+  imapPassword: 'app-pw',
+};
+
+function fakeClient(secrets: SecretRow[], mailboxes: Record<string, object | null>) {
+  const calls: string[] = [];
+  const client = {
+    models: {
+      MailboxSecret: {
+        list: async () => ({ data: secrets }),
+        create: async (input: object) => {
+          calls.push('secret.create');
+          return { data: { ...input, id: 'sec' } };
+        },
+      },
+      Mailbox: {
+        get: async ({ id }: { id: string }) => ({ data: mailboxes[id] ?? null }),
+        create: async (input: object) => {
+          calls.push('mailbox.create');
+          return { data: { ...input, id: 'mb-new' } };
+        },
+      },
+    },
+  };
+  return { client: client as Client, calls };
+}
+
+describe('providerFor / ownerOf', () => {
+  it('builds Gmail from a refreshed token and IMAP from the stored account, else refuses', async () => {
+    expect(await providerFor(gmailSecret, google)).toEqual({ kind: 'gmail' });
+    expect(gmailAuth.refreshAccessToken).toHaveBeenCalledWith(google, 'rt');
+    expect(await providerFor(imapSecret, google)).toEqual({ kind: 'imap' });
+    const openCall = imap.imapProvider.mock.calls.at(0) as [() => object] | undefined;
+    if (!openCall) throw new Error('imap provider never built');
+    openCall[0]();
+    expect(imapSession.openImap).toHaveBeenCalledWith({
+      host: 'imap.mail.me.com',
+      port: 993,
+      username: 'me@icloud.com',
+      password: 'app-pw',
+    });
+    await expect(
+      providerFor({ mailboxId: 'x', owner: 'o', provider: 'GMAIL' }, google),
+    ).rejects.toThrow('incomplete credentials');
+    expect(ownerOf({ sub: 'abc', username: 'abc' })).toBe('abc::abc');
+  });
+});
+
+describe('syncAll', () => {
+  beforeEach(() => sync.syncMailbox.mockReset());
+  it('syncs each connected mailbox, skips demo/missing ones, and keeps going past a failure', async () => {
+    sync.syncMailbox.mockRejectedValueOnce(new Error('token revoked')).mockResolvedValue(undefined);
+    const { client } = fakeClient(
+      [
+        gmailSecret,
+        imapSecret,
+        { ...gmailSecret, mailboxId: 'demo' },
+        { ...gmailSecret, mailboxId: 'gone' },
+      ],
+      {
+        m1: { id: 'm1', provider: 'GMAIL', syncCursor: '9' },
+        m2: { id: 'm2', provider: 'IMAP' },
+        demo: { id: 'demo', provider: 'DEMO' },
+        gone: null,
+      },
+    );
+    const log: string[] = [];
+    await syncAll(client, google, (s) => log.push(s));
+    expect(sync.syncMailbox).toHaveBeenCalledTimes(2);
+    expect(sync.syncMailbox.mock.calls[0][0]).toEqual({
+      id: 'm1',
+      owner: 'u::u',
+      provider: 'GMAIL',
+      syncCursor: '9',
+    });
+    expect(log).toEqual(['sync failed m1: token revoked', 'synced IMAP m2']);
+  });
+});
+
+describe('connectMailbox', () => {
+  it('creates the mailbox and its secret, runs the first sync, and returns the fresh row', async () => {
+    const { client, calls } = fakeClient([], {
+      'mb-new': { id: 'mb-new', provider: 'GMAIL', syncStatus: 'READY' },
+    });
+    const out = await connectMailbox(
+      client,
+      'u::u',
+      { provider: 'GMAIL', address: 'a@b.c', displayName: 'a' },
+      { refreshToken: 'rt' },
+      google,
+    );
+    expect(calls).toEqual(['mailbox.create', 'secret.create']);
+    expect(sync.syncMailbox).toHaveBeenCalledWith(
+      { id: 'mb-new', owner: 'u::u', provider: 'GMAIL', syncCursor: null },
+      { kind: 'gmail' },
+      { store: true },
+    );
+    expect(out).toMatchObject({ id: 'mb-new', syncStatus: 'READY' });
+  });
+});

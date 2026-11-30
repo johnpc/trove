@@ -1,0 +1,66 @@
+/** Provider-neutral shapes the sync works with. */
+
+/** One email as the provider hands it over, before it becomes a Message row. */
+export interface IncomingMessage {
+  externalId: string;
+  fromName: string;
+  fromAddress: string;
+  subject: string;
+  snippet: string;
+  body: string;
+  receivedAt: string;
+  /** Already read at the provider → counts as seen here (sweepable). */
+  seen: boolean;
+}
+
+export interface PullResult {
+  messages: IncomingMessage[];
+  /** Where the next pull resumes. */
+  cursor: string;
+}
+
+/** What a mail provider must offer the sync, whatever the protocol. */
+export interface MailProvider {
+  /** New inbox mail since `cursor` (null = first pull, recent mail only). */
+  pullInbox(cursor: string | null): Promise<PullResult>;
+  /** Addresses the user has written to; mail from them is kept by default. */
+  sentRecipients(): Promise<{ address: string; name: string | null }[]>;
+  /** Mirror an archive / a restore to the provider. */
+  archive(externalIds: string[]): Promise<void>;
+  restore(externalIds: string[]): Promise<void>;
+}
+
+/** The Mailbox row fields the sync reads and writes. */
+export interface MailboxRow {
+  id: string;
+  owner: string;
+  provider: 'GMAIL' | 'IMAP';
+  syncCursor: string | null;
+}
+
+/** A Message row as the sync sees it. */
+export interface MessageRow {
+  id: string;
+  externalId: string | null;
+  archivedAt: string | null;
+  remoteArchived: boolean | null;
+}
+
+/** Persistence the sync needs; the data client implements it, tests fake it. */
+export interface Store {
+  listMessages(mailboxId: string): Promise<MessageRow[]>;
+  existingExternalIds(mailboxId: string): Promise<Set<string>>;
+  knownSenderAddresses(owner: string): Promise<Set<string>>;
+  createMessage(mailbox: MailboxRow, m: IncomingMessage, kept: boolean): Promise<void>;
+  upsertKnownSender(owner: string, address: string, name: string | null): Promise<void>;
+  markRemote(messageIds: string[], remoteArchived: boolean): Promise<void>;
+  updateMailbox(
+    id: string,
+    patch: {
+      syncCursor?: string;
+      lastSyncedAt?: string;
+      syncStatus: 'SYNCING' | 'READY' | 'ERROR';
+      syncError?: string | null;
+    },
+  ): Promise<void>;
+}

@@ -50,6 +50,13 @@
               "isRequired": true,
               "attributes": []
             },
+            "owner": {
+              "name": "owner",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false,
+              "attributes": []
+            },
             "provider": {
               "name": "provider",
               "isArray": false,
@@ -95,6 +102,36 @@
                   "mailboxId"
                 ]
               }
+            },
+            "syncCursor": {
+              "name": "syncCursor",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false,
+              "attributes": []
+            },
+            "lastSyncedAt": {
+              "name": "lastSyncedAt",
+              "isArray": false,
+              "type": "AWSDateTime",
+              "isRequired": false,
+              "attributes": []
+            },
+            "syncStatus": {
+              "name": "syncStatus",
+              "isArray": false,
+              "type": {
+                "enum": "MailboxSyncStatus"
+              },
+              "isRequired": false,
+              "attributes": []
+            },
+            "syncError": {
+              "name": "syncError",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false,
+              "attributes": []
             },
             "createdAt": {
               "name": "createdAt",
@@ -178,6 +215,13 @@
                 ]
               }
             },
+            "owner": {
+              "name": "owner",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false,
+              "attributes": []
+            },
             "fromName": {
               "name": "fromName",
               "isArray": false,
@@ -241,6 +285,20 @@
               "isRequired": false,
               "attributes": []
             },
+            "externalId": {
+              "name": "externalId",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false,
+              "attributes": []
+            },
+            "remoteArchived": {
+              "name": "remoteArchived",
+              "isArray": false,
+              "type": "Boolean",
+              "isRequired": false,
+              "attributes": []
+            },
             "createdAt": {
               "name": "createdAt",
               "isArray": false,
@@ -272,6 +330,16 @@
                 "queryField": "listMessageByMailboxId",
                 "fields": [
                   "mailboxId"
+                ]
+              }
+            },
+            {
+              "type": "key",
+              "properties": {
+                "name": "messagesByExternalId",
+                "queryField": "listMessageByExternalId",
+                "fields": [
+                  "externalId"
                 ]
               }
             },
@@ -309,6 +377,13 @@
               "isArray": false,
               "type": "ID",
               "isRequired": true,
+              "attributes": []
+            },
+            "owner": {
+              "name": "owner",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false,
               "attributes": []
             },
             "address": {
@@ -391,6 +466,136 @@
             "primaryKeyFieldName": "id",
             "sortKeyFieldNames": []
           }
+        },
+        "MailboxSecret": {
+          "name": "MailboxSecret",
+          "fields": {
+            "id": {
+              "name": "id",
+              "isArray": false,
+              "type": "ID",
+              "isRequired": true,
+              "attributes": []
+            },
+            "mailboxId": {
+              "name": "mailboxId",
+              "isArray": false,
+              "type": "ID",
+              "isRequired": true,
+              "attributes": []
+            },
+            "owner": {
+              "name": "owner",
+              "isArray": false,
+              "type": "String",
+              "isRequired": true,
+              "attributes": []
+            },
+            "provider": {
+              "name": "provider",
+              "isArray": false,
+              "type": {
+                "enum": "MailboxSecretProvider"
+              },
+              "isRequired": false,
+              "attributes": []
+            },
+            "refreshToken": {
+              "name": "refreshToken",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false,
+              "attributes": []
+            },
+            "imapHost": {
+              "name": "imapHost",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false,
+              "attributes": []
+            },
+            "imapPort": {
+              "name": "imapPort",
+              "isArray": false,
+              "type": "Int",
+              "isRequired": false,
+              "attributes": []
+            },
+            "imapUser": {
+              "name": "imapUser",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false,
+              "attributes": []
+            },
+            "imapPassword": {
+              "name": "imapPassword",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false,
+              "attributes": []
+            },
+            "createdAt": {
+              "name": "createdAt",
+              "isArray": false,
+              "type": "AWSDateTime",
+              "isRequired": false,
+              "attributes": [],
+              "isReadOnly": true
+            },
+            "updatedAt": {
+              "name": "updatedAt",
+              "isArray": false,
+              "type": "AWSDateTime",
+              "isRequired": false,
+              "attributes": [],
+              "isReadOnly": true
+            }
+          },
+          "syncable": true,
+          "pluralName": "MailboxSecrets",
+          "attributes": [
+            {
+              "type": "model",
+              "properties": {}
+            },
+            {
+              "type": "key",
+              "properties": {
+                "name": "mailboxSecretsByMailboxId",
+                "queryField": "listMailboxSecretByMailboxId",
+                "fields": [
+                  "mailboxId"
+                ]
+              }
+            },
+            {
+              "type": "auth",
+              "properties": {
+                "rules": [
+                  {
+                    "groupClaim": "cognito:groups",
+                    "provider": "userPools",
+                    "allow": "groups",
+                    "groups": [
+                      "mail-workers-none"
+                    ],
+                    "operations": [
+                      "create",
+                      "update",
+                      "delete",
+                      "read"
+                    ]
+                  }
+                ]
+              }
+            }
+          ],
+          "primaryKeyInfo": {
+            "isCustomPrimaryKey": false,
+            "primaryKeyFieldName": "id",
+            "sortKeyFieldNames": []
+          }
         }
       },
       "enums": {
@@ -403,9 +608,89 @@
             "ICLOUD",
             "IMAP"
           ]
+        },
+        "MailboxSyncStatus": {
+          "name": "MailboxSyncStatus",
+          "values": [
+            "CONNECTING",
+            "SYNCING",
+            "READY",
+            "ERROR"
+          ]
+        },
+        "MailboxSecretProvider": {
+          "name": "MailboxSecretProvider",
+          "values": [
+            "GMAIL",
+            "IMAP"
+          ]
         }
       },
-      "nonModels": {}
+      "nonModels": {},
+      "mutations": {
+        "connectGmail": {
+          "name": "connectGmail",
+          "isArray": false,
+          "type": {
+            "model": "Mailbox"
+          },
+          "isRequired": false,
+          "arguments": {
+            "code": {
+              "name": "code",
+              "isArray": false,
+              "type": "String",
+              "isRequired": true
+            },
+            "redirectUri": {
+              "name": "redirectUri",
+              "isArray": false,
+              "type": "String",
+              "isRequired": true
+            }
+          }
+        },
+        "connectImap": {
+          "name": "connectImap",
+          "isArray": false,
+          "type": {
+            "model": "Mailbox"
+          },
+          "isRequired": false,
+          "arguments": {
+            "host": {
+              "name": "host",
+              "isArray": false,
+              "type": "String",
+              "isRequired": true
+            },
+            "port": {
+              "name": "port",
+              "isArray": false,
+              "type": "Int",
+              "isRequired": true
+            },
+            "username": {
+              "name": "username",
+              "isArray": false,
+              "type": "String",
+              "isRequired": true
+            },
+            "password": {
+              "name": "password",
+              "isArray": false,
+              "type": "String",
+              "isRequired": true
+            },
+            "displayName": {
+              "name": "displayName",
+              "isArray": false,
+              "type": "String",
+              "isRequired": true
+            }
+          }
+        }
+      }
     }
   },
   "version": "1.5",

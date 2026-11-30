@@ -35,7 +35,8 @@ export async function patchMessage(id: string, patch: TriagePatch): Promise<void
 }
 
 export function useInboxMessages() {
-  return useQuery({ queryKey: INBOX_KEY, queryFn: listInbox });
+  // New mail lands server-side every couple of minutes; poll slowly to show it.
+  return useQuery({ queryKey: INBOX_KEY, queryFn: listInbox, refetchInterval: 60_000 });
 }
 
 /** Optimistic single-row event (SEEN / KEEP / UNKEEP). */
