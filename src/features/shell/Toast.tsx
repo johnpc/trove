@@ -1,18 +1,26 @@
 import { useEffect, useReducer } from 'react';
+import { useLocation } from 'react-router-dom';
 import { initialToast, toastTransition } from '../../state/toast';
 import { onToast } from './toastBus';
 import './Toast.css';
 
 /** A single transient toast, bottom-center, above the sweep bar. Driven by the
  * toast machine: SHOW from the bus (arming an EXPIRE timer), DISMISS from the
- * close button, and the action runs then dismisses. role=alert for AT. */
+ * close button, NAVIGATE on a route change (a toast about the last screen is
+ * stale on this one, unless it was shown moments ago), and the action runs then
+ * dismisses. role=alert for AT. */
 export function Toast() {
   const [state, dispatch] = useReducer(toastTransition, initialToast);
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    dispatch({ type: 'NAVIGATE', at: Date.now() });
+  }, [pathname]);
 
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout>;
     const off = onToast((toast) => {
-      dispatch({ type: 'SHOW', toast });
+      dispatch({ type: 'SHOW', toast, at: Date.now() });
       clearTimeout(timer);
       timer = setTimeout(() => dispatch({ type: 'EXPIRE' }), toast.durationMs);
     });

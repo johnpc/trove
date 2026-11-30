@@ -1,6 +1,7 @@
 import { IonIcon } from '@ionic/react';
 import { archiveOutline } from 'ionicons/icons';
-import type { CSSProperties } from 'react';
+import { useCallback, useState, type CSSProperties } from 'react';
+import { pauseSeen } from './seenSession';
 import { releaseLabel, sweepLabel } from './triage';
 import { useFinePointer } from './useFinePointer';
 import { useOwnGesture } from './useOwnGesture';
@@ -15,8 +16,20 @@ const HANDLE_WIDTH = 56;
 const HANDLE_GAP = HANDLE_WIDTH + 12;
 
 export function SweepFab({ count, onSweep }: { count: number; onSweep: () => void }) {
-  const disabled = count === 0;
-  const { trackRef, dx, progress, handlers } = useSweepDrag(onSweep, disabled);
+  // The count you grab is the count you release: freeze it (and stop rows from
+  // becoming seen) for the length of the drag.
+  const [frozen, setFrozen] = useState<number | null>(null);
+  const grab = useCallback(() => {
+    pauseSeen(true);
+    setFrozen(count);
+  }, [count]);
+  const drop = useCallback(() => {
+    pauseSeen(false);
+    setFrozen(null);
+  }, []);
+  const shown = frozen ?? count;
+  const disabled = shown === 0;
+  const { trackRef, dx, progress, handlers } = useSweepDrag(onSweep, disabled, grab, drop);
   const ownGesture = useOwnGesture();
   const fine = useFinePointer();
   const style = { '--sweep-progress': progress } as CSSProperties;
@@ -38,14 +51,14 @@ export function SweepFab({ count, onSweep }: { count: number; onSweep: () => voi
       <div className="sweep__track" ref={trackRef}>
         <span className="sweep__fill" style={{ width: dx + HANDLE_WIDTH }} aria-hidden="true" />
         <span className="sweep__label" data-testid="sweep-label" style={labelStyle}>
-          {dragging ? releaseLabel(count) : sweepLabel(count, fine ? 'Drag' : 'Swipe')}
+          {dragging ? releaseLabel(shown) : sweepLabel(shown, fine ? 'Drag' : 'Slide')}
         </span>
         <button
           ref={ownGesture}
           type="button"
           className="sweep__handle"
           style={{ transform: `translateX(${dx}px)` }}
-          aria-label={disabled ? 'Nothing to archive yet' : `Archive ${count} read emails`}
+          aria-label={disabled ? 'Nothing to archive yet' : `Archive ${shown} seen emails`}
           aria-disabled={disabled}
           data-testid="sweep-handle"
           {...handlers}
@@ -53,7 +66,7 @@ export function SweepFab({ count, onSweep }: { count: number; onSweep: () => voi
           <IonIcon icon={archiveOutline} aria-hidden="true" />
           {!disabled && (
             <span className="sweep__count" data-testid="sweep-count">
-              {count}
+              {shown}
             </span>
           )}
         </button>

@@ -12,17 +12,23 @@ import {
  * down, MOVE while dragging, RELEASE on lift — firing `onFire()` when the handle
  * is far enough. Enter/Space on the focused handle fires too.
  */
-export function useSweepDrag(onFire: () => void, disabled: boolean) {
+export function useSweepDrag(
+  onFire: () => void,
+  disabled: boolean,
+  onGrab?: () => void,
+  onDrop?: () => void,
+) {
   const trackRef = useRef<HTMLDivElement>(null);
   const [state, dispatch] = useReducer(sweepTransition, initialSweep);
 
   const onPointerDown = useCallback(
     (e: PointerEvent<HTMLElement>) => {
       if (disabled) return;
+      onGrab?.();
       dispatch({ type: 'GRAB', x: e.clientX, trackWidth: trackRef.current?.clientWidth ?? 0 });
       e.currentTarget.setPointerCapture?.(e.pointerId);
     },
-    [disabled],
+    [disabled, onGrab],
   );
 
   const onPointerMove = useCallback((e: PointerEvent<HTMLElement>) => {
@@ -32,7 +38,8 @@ export function useSweepDrag(onFire: () => void, disabled: boolean) {
   const onPointerUp = useCallback(() => {
     if (firesOnRelease(state)) onFire();
     dispatch({ type: 'RELEASE' });
-  }, [state, onFire]);
+    onDrop?.();
+  }, [state, onFire, onDrop]);
 
   const onKeyDown = useCallback(
     (e: KeyboardEvent<HTMLElement>) => {

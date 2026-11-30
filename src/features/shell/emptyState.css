@@ -2,8 +2,11 @@
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   text-align: center;
-  padding: 64px 24px;
+  /* Sits in the middle of the free space rather than hugging the header. */
+  min-height: min(60vh, 520px);
+  padding: 32px 24px;
   gap: 6px;
 }
 .empty-state__icon {

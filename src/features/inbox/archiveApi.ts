@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { triagePatch, triageTransition } from '../../state/message';
 import { INBOX_KEY, listWhere, patchMessage } from './inboxApi';
 import { sortByReceived, withoutIds, type InboxMessage } from './triage';
+import { unsee } from './seenSession';
 
 export const ARCHIVE_KEY = ['archive'] as const;
 
@@ -41,6 +42,8 @@ export function useRestoreFromArchive() {
       qc.setQueryData<InboxMessage[]>(INBOX_KEY, (list) =>
         sortByReceived([...(list ?? []), triageTransition(row, { type: 'RESTORE' })]),
       );
+      // Back as unseen, like Undo: the next sweep must not retake it by habit.
+      unsee([row.id]);
       return prev;
     },
     onError: (_e, _row, prev) => {

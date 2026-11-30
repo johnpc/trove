@@ -13,6 +13,7 @@ import { INBOX_KEY, listInbox, patchMessage, useInboxMessages } from './inboxApi
 import { ARCHIVE_KEY, listArchived, useRestoreFromArchive } from './archiveApi';
 import { act } from '@testing-library/react';
 import { makeQueryClient } from '../../test/queryWrapper';
+import { getSeen, markSeen } from './seenSession';
 
 describe('inboxApi', () => {
   beforeEach(() => vi.clearAllMocks());
@@ -70,9 +71,11 @@ describe('inboxApi', () => {
     qc.setQueryData(ARCHIVE_KEY, [gone]);
     qc.setQueryData(INBOX_KEY, [other]);
     models.Message.update.mockResolvedValue({ data: {} });
+    markSeen(gone.id);
     const { result } = renderHook(() => useRestoreFromArchive(), { wrapper: queryWrapper(qc) });
     act(() => result.current.mutate(gone));
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(getSeen().has(gone.id)).toBe(false); // back as unseen, like Undo
     expect(qc.getQueryData(ARCHIVE_KEY)).toEqual([]);
     expect(
       (qc.getQueryData(INBOX_KEY) as { id: string; archivedAt: string | null }[]).map((m) => [

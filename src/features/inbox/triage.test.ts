@@ -38,10 +38,10 @@ describe('triage', () => {
     expect(archivedLabel(1)).toBe('Archived 1 email');
     expect(archivedLabel(4)).toBe('Archived 4 emails');
     expect(sweepLabel(0)).toBe('Nothing seen yet');
-    expect(sweepLabel(1)).toBe('Swipe to archive 1 seen email');
-    expect(sweepLabel(7)).toBe('Swipe to archive 7 seen emails');
+    expect(sweepLabel(1)).toBe('Slide to archive 1 seen email');
+    expect(sweepLabel(7)).toBe('Slide to archive 7 seen emails');
     expect(sweepLabel(7, 'Drag')).toBe('Drag to archive 7 seen emails');
-    expect(releaseLabel(3)).toBe('Release to archive 3');
+    expect(releaseLabel(3)).toBe('Let go: archive 3');
   });
 
   it('formats today as a time and other days as a short date', () => {

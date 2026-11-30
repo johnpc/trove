@@ -33,10 +33,10 @@ export const restoredLabel = (count: number): string =>
   count === 1 ? 'Restored 1 email' : `Restored ${count} emails`;
 
 /** Label while the handle is being dragged: what letting go will do. */
-export const releaseLabel = (count: number): string => `Release to archive ${count}`;
+export const releaseLabel = (count: number): string => `Let go: archive ${count}`;
 
-/** Label on the sweep handle's track. Touch users swipe; mouse users drag. */
-export const sweepLabel = (count: number, verb: 'Swipe' | 'Drag' = 'Swipe'): string => {
+/** Label on the sweep handle's track. Touch users slide; mouse users drag. */
+export const sweepLabel = (count: number, verb: 'Slide' | 'Drag' = 'Slide'): string => {
   if (count === 0) return 'Nothing seen yet';
   return count === 1
     ? `${verb} to archive 1 seen email`

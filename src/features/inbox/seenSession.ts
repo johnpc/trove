@@ -5,6 +5,12 @@ import { initialSeen, seenTransition, type SeenEvent, type SeenState } from '../
  * so it empties when the app is killed, and marking a row costs no network. */
 let state: SeenState = initialSeen;
 const listeners = new Set<() => void>();
+/** While the sweep handle is held, nothing new becomes seen: what you commit to
+ * archiving must not grow under your thumb. */
+let paused = false;
+export const pauseSeen = (on: boolean) => {
+  paused = on;
+};
 
 function dispatchSeen(event: SeenEvent): void {
   const next = seenTransition(state, event);
@@ -13,7 +19,9 @@ function dispatchSeen(event: SeenEvent): void {
   for (const l of listeners) l();
 }
 
-export const markSeen = (id: string) => dispatchSeen({ type: 'MARK', id });
+export const markSeen = (id: string) => {
+  if (!paused) dispatchSeen({ type: 'MARK', id });
+};
 export const unsee = (ids: string[]) => dispatchSeen({ type: 'UNSEE', ids });
 export const resetSeen = () => dispatchSeen({ type: 'RESET' });
 export const getSeen = () => state;
