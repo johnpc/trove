@@ -62,9 +62,9 @@
   right: calc(50% - 50vw);
   /* A short fade from the pill's top edge; rows above it stay crisp, because
      in this app a faded row means a READ row. Stops above the tab bar. */
-  top: -72px;
+  top: -128px;
   bottom: -16px;
-  background: linear-gradient(to top, var(--tv-bg) 55%, transparent);
+  background: linear-gradient(to top, var(--tv-bg) 45%, transparent);
   pointer-events: none;
   z-index: -1;
 }

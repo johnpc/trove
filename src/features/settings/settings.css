@@ -3,16 +3,32 @@
   margin: 0 auto;
   padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px));
 }
+/* 8 pt rhythm: a section header sits 24 px under the previous card and 8 px
+   over its own; the first one hugs the toolbar. */
+.settings ion-list-header {
+  font-size: 1rem;
+  padding-top: 24px;
+  padding-bottom: 0;
+  min-height: 0;
+}
+.settings ion-list-header:first-child {
+  padding-top: 8px;
+}
+.settings ion-list[inset] {
+  margin-top: 8px;
+  margin-bottom: 0;
+}
 .settings__block {
-  padding: 8px 16px;
+  padding: 8px 16px 0;
 }
 .settings__version {
   text-align: center;
   font-size: 0.8rem;
-  margin: 24px 0;
+  margin: 32px 0 0;
 }
+/* The theme control is as wide as the cards under it. */
 .settings ion-segment {
-  max-width: 480px;
+  max-width: none;
 }
 .settings ion-segment-button::part(indicator-background) {
   box-shadow: inset 0 0 0 1px var(--tv-keep);

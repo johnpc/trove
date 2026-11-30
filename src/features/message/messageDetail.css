@@ -21,6 +21,7 @@
   margin-top: 2px;
 }
 .mail__body {
+  max-width: 36rem; /* ~70 characters a line on wide screens */
   margin: 20px 0 0;
   font: inherit;
   font-size: 1rem;

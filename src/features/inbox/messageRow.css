@@ -21,13 +21,8 @@
   --color: var(--tv-text-read);
   --min-height: 48px;
 }
-.row--archived .row__item {
-  --background: var(--tv-surface-read);
-}
 .row--seen .row__item .row__label {
   margin: 6px 0;
-  /* Room for the Keep pill, so the timestamp never runs into it. */
-  padding-inline-end: 10px;
 }
 .row--seen .row__item .row__label .row__time {
   font-size: 0.72rem;
@@ -45,17 +40,28 @@
   font-size: 0.9rem;
 }
 .row--seen .row__avatar {
-  /* Same 40 px slot as every other row (the column grid must not shift); only
-     the letter shrinks. */
-  font-size: 0.8rem;
-  opacity: 0.75;
-  box-shadow: inset 0 0 0 1px var(--tv-border);
+  /* Same 40 px slot as every other row (the column grid must not shift) and
+     the same legible initial: identity is how you scan before a sweep. The
+     disc lifts to the surface colour so it still reads on the tinted row. */
+  font-size: 0.85rem;
+  background: var(--tv-surface);
 }
 /* Mail the provider still has unread carries a slim cyan bar on the left,
-   painted on the item's native box (the host's own shadow never shows). */
-.row--unread.row--fresh .row__item::part(native),
-.row--unread.row--kept .row__item::part(native) {
+   painted on the item's native box (the host's own shadow never shows). It
+   means one thing — unread at the provider — whatever the row's triage state. */
+.row--unread .row__item::part(native) {
   box-shadow: inset 4px 0 0 var(--tv-unread);
+}
+/* Swipe actions: brand tints with a white label, never Ionic's stock palette. */
+.row ion-item-option {
+  --color: var(--tv-accent-contrast);
+  font-weight: 600;
+}
+.row ion-item-options[side='end'] ion-item-option {
+  --background: var(--tv-archive);
+}
+.row ion-item-options[side='start'] ion-item-option {
+  --background: var(--tv-keep);
 }
 .row__avatar,
 .row__label,
@@ -145,10 +151,13 @@
   color: var(--tv-keep-text);
 }
 .row__keep {
-  /* One trailing column for every row variant, so dates share a right edge;
-     a 44 px hit target around the glyph (iOS minimum). */
-  width: 92px;
+  /* One trailing column for every row variant — bookmark, Keep, Restore — so
+     dates share a right edge, with a 44 px tall target (iOS minimum) and a
+     clear gap from the timestamp. */
+  box-sizing: border-box;
+  width: 96px;
   min-height: 44px;
+  margin: 0 4px 0 12px;
   display: inline-flex;
   align-items: center;
   justify-content: flex-end;
@@ -165,9 +174,7 @@
 .row__keep--pill {
   justify-content: center;
   gap: 6px;
-  min-height: 36px;
-  padding: 6px 12px;
-  margin-inline-end: 6px;
+  padding: 6px 10px;
   border-radius: 999px;
   border: 1px solid var(--tv-keep);
   color: var(--tv-keep-text);

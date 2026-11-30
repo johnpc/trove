@@ -3,7 +3,6 @@ import { archiveOutline } from 'ionicons/icons';
 import { useCallback, useState, type CSSProperties } from 'react';
 import { pauseSeen } from './seenSession';
 import { releaseLabel, sweepLabel } from './triage';
-import { useFinePointer } from './useFinePointer';
 import { useOwnGesture } from './useOwnGesture';
 import { useSweepDrag } from './useSweepDrag';
 import './sweepFab.css';
@@ -31,7 +30,6 @@ export function SweepFab({ count, onSweep }: { count: number; onSweep: () => voi
   const disabled = shown === 0;
   const { trackRef, dx, progress, handlers } = useSweepDrag(onSweep, disabled, grab, drop);
   const ownGesture = useOwnGesture();
-  const fine = useFinePointer();
   const style = { '--sweep-progress': progress } as CSSProperties;
   const dragging = progress > 0.05;
   const className = ['sweep', disabled && 'sweep--idle', dragging && 'sweep--dragging']
@@ -51,7 +49,7 @@ export function SweepFab({ count, onSweep }: { count: number; onSweep: () => voi
       <div className="sweep__track" ref={trackRef}>
         <span className="sweep__fill" style={{ width: dx + HANDLE_WIDTH }} aria-hidden="true" />
         <span className="sweep__label" data-testid="sweep-label" style={labelStyle}>
-          {dragging ? releaseLabel(shown) : sweepLabel(shown, fine ? 'Drag' : 'Slide')}
+          {dragging ? releaseLabel(shown) : sweepLabel(shown)}
         </span>
         <button
           ref={ownGesture}

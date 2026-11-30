@@ -1,12 +1,26 @@
 .mbchips {
   display: flex;
   gap: 6px;
-  padding: 6px 16px 8px;
+  /* Same inset as the row avatars, so "All" lines up with the list below. */
+  padding: 6px 12px 8px;
   overflow-x: auto;
   scrollbar-width: none;
   max-width: var(--tv-column);
   margin: 0 auto;
   box-sizing: border-box;
+}
+@media (min-width: 768px) {
+  /* The list is a bordered card here: chips start on its edge. */
+  .mbchips {
+    padding-inline: 0;
+  }
+}
+@media (min-width: 1024px) {
+  /* Centre on the page right of the tab rail, like the card does. */
+  .mbchips {
+    max-width: calc(var(--tv-column) + var(--tv-rail));
+    padding-inline-start: var(--tv-rail);
+  }
 }
 .mbchips::-webkit-scrollbar {
   display: none;

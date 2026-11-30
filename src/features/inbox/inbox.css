@@ -17,5 +17,7 @@
      ending in a hard slab against the lavender page. */
   .inbox__list ion-list {
     border-inline: 1px solid var(--tv-border);
+    border-radius: var(--tv-radius);
+    overflow: hidden; /* swipe actions stay inside the rounded card */
   }
 }

@@ -35,12 +35,10 @@ export const restoredLabel = (count: number): string =>
 /** Label while the handle is being dragged: what letting go will do. */
 export const releaseLabel = (count: number): string => `Let go: archive ${count}`;
 
-/** Label on the sweep handle's track. Touch users slide; mouse users drag. */
-export const sweepLabel = (count: number, verb: 'Slide' | 'Drag' = 'Slide'): string => {
+/** Label on the sweep handle's track; the same words on every input. */
+export const sweepLabel = (count: number): string => {
   if (count === 0) return 'Nothing seen yet';
-  return count === 1
-    ? `${verb} to archive 1 seen email`
-    : `${verb} to archive ${count} seen emails`;
+  return count === 1 ? 'Slide to archive 1 seen email' : `Slide to archive ${count} seen emails`;
 };
 
 const sameDay = (a: Date, b: Date) =>
