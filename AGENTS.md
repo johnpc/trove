@@ -156,7 +156,10 @@ at phone, tablet and desktop sizes, light and dark, and writes stills + a video 
 folder to a fresh reviewer; two rounds of that found the swipe-back gesture collision, the
 router wedge on the first-visit path, the phone row clipping and the drag-label occlusion. Stills
 and video come from separate browser contexts (a recording context leaves a stale strip in
-screenshots), and each still waits for Ionic's page transition to finish.
+screenshots), each still waits for Ionic's page transition to finish, and every still is captured
+with an explicit full-viewport **clip** — a plain capture in a mobile-emulated context can stitch a
+stale tile into the frame (it drew a phantom second search field on the iPad folder screen, which
+cost two review rounds before being traced to the screenshot, not the app).
 
 ## Reachable without a pointer
 

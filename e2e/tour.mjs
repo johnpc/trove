@@ -184,6 +184,18 @@ async function settled(page) {
   await page.waitForTimeout(200);
 }
 
+/**
+ * One still. The clip is the whole viewport on purpose: a plain full-viewport
+ * capture in a mobile-emulated context can stitch a STALE tile into the frame —
+ * on the iPad Mini folder screen it drew a second search field clipped to the
+ * bottom edge that exists nowhere in the DOM (chased twice by UI reviewers,
+ * Nov 30). Asking for an explicit clip takes the fresh-composite path.
+ */
+async function shoot(page, path) {
+  const { width, height } = page.viewportSize();
+  await page.screenshot({ path, clip: { x: 0, y: 0, width, height } });
+}
+
 for (const [name, device] of Object.entries(VIEWPORTS)) {
   const dir = `${OUT}/${name}`;
   mkdirSync(dir, { recursive: true });
@@ -195,7 +207,7 @@ for (const [name, device] of Object.entries(VIEWPORTS)) {
   let n = 0;
   await flow(page, async (label) => {
     await settled(page);
-    await page.screenshot({ path: `${dir}/${String(++n).padStart(2, '0')}-${label}.png` });
+    await shoot(page, `${dir}/${String(++n).padStart(2, '0')}-${label}.png`);
   });
   await stills.close();
 
