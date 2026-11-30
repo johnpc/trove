@@ -4,6 +4,7 @@ import type { MessageRow } from './types';
 /** The provider-side bookkeeping fields a sync writes on a Message. */
 export type RemotePatch = Partial<{
   remoteArchived: boolean;
+  read: boolean;
   remoteRead: boolean;
   remoteFolder: string | null;
   folder: string | null;

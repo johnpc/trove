@@ -62,6 +62,7 @@ export function makeStore(client: Client): Store {
     },
     markRemote: (ids, remoteArchived) => patchEach(client, ids, { remoteArchived }),
     markRemoteRead: (ids, remoteRead) => patchEach(client, ids, { remoteRead }),
+    setRead: (ids, read) => patchEach(client, ids, { read, remoteRead: read }),
     markRemoteFolder: (ids, remoteFolder) => patchEach(client, ids, { remoteFolder }),
     unfile: (ids) => patchEach(client, ids, { folder: null, remoteFolder: null }),
     replaceFolders: (mailbox, folders) => replaceFolders(client, mailbox, folders),

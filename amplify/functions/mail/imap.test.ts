@@ -202,3 +202,22 @@ describe('imapProvider · folders', () => {
     expect(s.log).toContain('move 7 -> INBOX');
   });
 });
+
+describe('imapProvider · inbox read states', () => {
+  it('maps every INBOX message by Message-ID to its \\Seen flag', async () => {
+    const s = fakeSession({
+      inbox: [
+        { uid: 3, flags: new Set(['\\Seen']), envelope: { messageId: '<a@x>' } },
+        { uid: 4, flags: new Set(), envelope: { messageId: '<b@x>' } },
+        { uid: 5, flags: new Set() },
+      ],
+    });
+    const states = await imapProvider(() => s).inboxReadStates();
+    expect([...states]).toEqual([
+      ['<a@x>', true],
+      ['<b@x>', false],
+      ['uid:5', false],
+    ]);
+    expect(s.log).toContain('fetch INBOX 1:*');
+  });
+});

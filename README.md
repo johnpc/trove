@@ -40,7 +40,7 @@ Mail from people you've emailed arrives already kept — the badge says so, one 
 | Search (sender, address, subject, preview)        | ✅     |
 | HTML mail, sanitized, remote images held back     | ✅     |
 | Folders: move messages, browse what is filed      | ✅     |
-| Mark unread; read state pushed to the provider    | ✅     |
+| Mark unread; read state synced both ways          | ✅     |
 | Unread counts per mailbox in the sidebar          | ✅     |
 | Light / dark / system appearance                  | ✅     |
 | Email + password sign-in, sign-up, password reset | ✅     |

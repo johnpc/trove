@@ -65,7 +65,8 @@ echo "https://files.jpc.io/d/${HASH}-${FILENAME}"   # PERMANENT — the 307 on c
    screen never reads itself. **Seen is client-side and per session** (`src/state/seen.ts`,
    `seenSession.ts`: an in-memory set, no network, empty again when the app is killed). Seen rows
    condense and gray out with a Keep pill. **Read** is a different fact: the provider's read state,
-   kept by sync and set when a message is opened.
+   synced both ways (`pushRead.ts` sends ours first, then `pullRead.ts` takes theirs for inbox rows
+   with nothing of ours pending) and set when a message is opened.
 2. **Kept** is the explicit "don't archive this" mark: swipe a row right, tap its bookmark, or Keep in
    the detail view. Kept rows carry a purple badge and stay in the inbox; the sweep never takes them.
 3. Mail from a **KnownSender** (anyone the user has written to) is kept **at ingest**. The badge says

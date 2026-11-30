@@ -1,6 +1,6 @@
 import { withSession, type ImapFetched, type ImapSession } from './imapSession';
 import { parseRaw } from './parseRaw';
-import { ARCHIVE_FOLDERS, foldersOnce, SENT_FOLDERS } from './imapFolders';
+import { ARCHIVE_FOLDERS, foldersOnce, inboxReadOnce, SENT_FOLDERS } from './imapFolders';
 import type { IncomingMessage, MailProvider, PullResult } from './types';
 
 export { SENT_FOLDERS } from './imapFolders';
@@ -91,6 +91,7 @@ export function imapProvider(open: () => ImapSession): MailProvider {
         else await c.messageFlagsRemove(uids, ['\\Seen'], { uid: true });
       }),
     folders: () => withSession(open, foldersOnce),
+    inboxReadStates: () => withSession(open, inboxReadOnce),
     move: (ids, from, to) =>
       withSession(open, (c) => moveAll(c, from ?? 'INBOX', to ?? 'INBOX', ids)),
   };

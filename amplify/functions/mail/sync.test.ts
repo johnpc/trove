@@ -38,6 +38,7 @@ function fakeStore(
     markRemoteFolder: async (ids, folder) =>
       void calls.push(`remoteFolder ${ids.join(',')}=${folder ?? 'inbox'}`),
     unfile: async (ids) => void calls.push(`unfile ${ids.join(',')}`),
+    setRead: async (ids, read) => void calls.push(`setRead ${ids.join(',')}=${read}`),
     replaceFolders: async (_mb, folders) =>
       void calls.push(`folders ${folders.map((f) => f.id).join(',')}`),
     deleteMessages: async (ids) => void calls.push(`delete ${ids.join(',')}`),
@@ -61,6 +62,7 @@ const provider = (over: Partial<MailProvider> = {}): MailProvider => ({
   markRead: vi.fn(async () => {}),
   folders: async () => [{ id: 'Receipts', name: 'Receipts' }],
   move: vi.fn(async () => {}),
+  inboxReadStates: async () => new Map(),
   ...over,
 });
 
@@ -242,6 +244,47 @@ describe('pushDecisions · read state', () => {
     await syncMailbox(mailbox, p, store);
     expect(store.calls).toContain('create big html=false');
     expect(store.calls).toContain('mailbox READY cursor=h3');
+  });
+});
+
+describe('pushDecisions · read state from the provider', () => {
+  const base = { archivedAt: null, remoteArchived: false, folder: null, remoteFolder: null };
+  it('takes what the provider shows where nothing of ours is pending; our pending change wins', async () => {
+    const rows: MessageRow[] = [
+      { ...base, id: '1', externalId: 'a', read: false, remoteRead: false }, // read in Gmail since
+      { ...base, id: '2', externalId: 'b', read: true, remoteRead: true }, // marked unread in Gmail
+      { ...base, id: '3', externalId: 'c', read: false, remoteRead: true }, // we marked unread: ours
+      { ...base, id: '4', externalId: 'd', read: true, remoteRead: true }, // agrees
+      { ...base, id: '5', externalId: 'e', read: false, remoteRead: false, archivedAt: 't' },
+      { ...base, id: '6', externalId: 'f', read: false, remoteRead: false, folder: 'Receipts' },
+      { ...base, id: '7', externalId: 'g', read: false, remoteRead: false }, // not in inbox there
+    ];
+    const store = fakeStore(rows);
+    const p = provider({
+      inboxReadStates: async () =>
+        new Map([
+          ['a', true],
+          ['b', false],
+          ['c', true],
+          ['d', true],
+          ['e', true],
+          ['f', true],
+        ]),
+    });
+    await pushDecisions(mailbox, p, store);
+    expect(store.calls.filter((c) => c.startsWith('setRead'))).toEqual([
+      'setRead 1=true',
+      'setRead 2=false',
+    ]);
+    // Row 3's own "mark unread" was pushed, not overwritten.
+    expect(p.markRead).toHaveBeenCalledWith(['c'], false, { archived: false, folder: null });
+  });
+
+  it('asks the provider nothing when no inbox row is listening', async () => {
+    const spy = vi.fn(async () => new Map<string, boolean>());
+    const store = fakeStore([{ ...base, id: '1', externalId: 'a', read: true, remoteRead: false }]);
+    await pushDecisions(mailbox, provider({ inboxReadStates: spy }), store);
+    expect(spy).not.toHaveBeenCalled();
   });
 });
 

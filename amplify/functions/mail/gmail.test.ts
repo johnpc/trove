@@ -167,3 +167,23 @@ describe('gmailProvider · folders', () => {
     );
   });
 });
+
+describe('gmailProvider · inbox read states', () => {
+  it('reads two id lists, paging, and reports read = in INBOX but not UNREAD', async () => {
+    const { f, calls } = fakeFetch({
+      '/messages?labelIds=INBOX&labelIds=UNREAD': { messages: [{ id: 'b' }] },
+      '/messages?labelIds=INBOX&maxResults=500&pageToken=p2': { messages: [{ id: 'c' }] },
+      '/messages?labelIds=INBOX&maxResults=500': {
+        messages: [{ id: 'a' }, { id: 'b' }],
+        nextPageToken: 'p2',
+      },
+    });
+    const states = await gmailProvider('tok', f).inboxReadStates();
+    expect([...states]).toEqual([
+      ['a', true],
+      ['b', false],
+      ['c', true],
+    ]);
+    expect(calls.filter((x) => x.url.includes('/messages?')).length).toBe(3);
+  });
+});

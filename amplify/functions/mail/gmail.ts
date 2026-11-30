@@ -1,12 +1,13 @@
 import { parseAddressList } from './address';
 import { header, toIncoming } from './gmailMessage';
+import { inboxReadOnce, labelsOnce } from './gmailLabels';
 import { json, type GmailMessage, type HistoryResponse, type ListResponse } from './gmailTypes';
-import type { Folder, IncomingMessage, MailProvider, PullResult } from './types';
+import type { IncomingMessage, MailProvider, PullResult } from './types';
 
 const API = 'https://gmail.googleapis.com/gmail/v1/users/me';
 const FIRST_PULL = 50;
 
-type Call = <T>(path: string, init?: RequestInit) => Promise<T>;
+export type Call = <T>(path: string, init?: RequestInit) => Promise<T>;
 
 /** One authenticated Gmail REST call. */
 function caller(accessToken: string, fetchImpl: typeof fetch): Call {
@@ -14,7 +15,7 @@ function caller(accessToken: string, fetchImpl: typeof fetch): Call {
   return (path, init) => fetchImpl(`${API}${path}`, { ...init, headers }).then((r) => json(r));
 }
 
-const idsOf = (list: ListResponse) => (list.messages ?? []).map((x) => x.id);
+export const idsOf = (list: ListResponse) => (list.messages ?? []).map((x) => x.id);
 
 const recentInbox = async (call: Call) =>
   idsOf(await call<ListResponse>(`/messages?labelIds=INBOX&maxResults=${FIRST_PULL}`));
@@ -69,14 +70,6 @@ async function modify(call: Call, ids: string[], add: string[], remove: string[]
   }
 }
 
-/** The user's own labels, in Gmail's order; system labels are not folders. */
-async function labelsOnce(call: Call): Promise<Folder[]> {
-  const res = await call<{ labels?: { id: string; name: string; type?: string }[] }>('/labels');
-  return (res.labels ?? [])
-    .filter((l) => l.type === 'user')
-    .map((l) => ({ id: l.id, name: l.name }));
-}
-
 /** Gmail as a MailProvider, over one access token. */
 export function gmailProvider(accessToken: string, fetchImpl: typeof fetch = fetch): MailProvider {
   const call = caller(accessToken, fetchImpl);
@@ -87,6 +80,7 @@ export function gmailProvider(accessToken: string, fetchImpl: typeof fetch = fet
     restore: (ids) => modify(call, ids, ['INBOX'], []),
     markRead: (ids, read) => modify(call, ids, read ? [] : ['UNREAD'], read ? ['UNREAD'] : []),
     folders: () => labelsOnce(call),
+    inboxReadStates: () => inboxReadOnce(call),
     move: (ids, from, to) => modify(call, ids, [to ?? 'INBOX'], [from ?? 'INBOX']),
   };
 }

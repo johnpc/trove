@@ -23,6 +23,7 @@ export interface GmailMessage {
 }
 export interface ListResponse {
   messages?: { id: string }[];
+  nextPageToken?: string;
 }
 export interface HistoryResponse {
   history?: { messagesAdded?: { message: { id: string; labelIds?: string[] } }[] }[];

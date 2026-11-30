@@ -48,6 +48,8 @@ export interface MailProvider {
   folders(): Promise<Folder[]>;
   /** Move messages between folders; null is the inbox. */
   move(externalIds: string[], from: string | null, to: string | null): Promise<void>;
+  /** Read state of everything in the provider's inbox right now, by external id. */
+  inboxReadStates(): Promise<Map<string, boolean>>;
 }
 
 /** The Mailbox row fields the sync reads and writes. */
@@ -72,28 +74,4 @@ export interface MessageRow {
   remoteFolder?: string | null;
 }
 
-/** Persistence the sync needs; the data client implements it, tests fake it. */
-export interface Store {
-  listMessages(mailboxId: string): Promise<MessageRow[]>;
-  existingExternalIds(mailboxId: string): Promise<Set<string>>;
-  knownSenderAddresses(owner: string): Promise<Set<string>>;
-  createMessage(mailbox: MailboxRow, m: IncomingMessage, kept: boolean): Promise<void>;
-  upsertKnownSender(owner: string, address: string, name: string | null): Promise<void>;
-  markRemote(messageIds: string[], remoteArchived: boolean): Promise<void>;
-  markRemoteRead(messageIds: string[], remoteRead: boolean): Promise<void>;
-  markRemoteFolder(messageIds: string[], remoteFolder: string | null): Promise<void>;
-  /** Back to the inbox, locally: the folder the user chose no longer exists. */
-  unfile(messageIds: string[]): Promise<void>;
-  /** The mailbox's Folder rows become exactly `folders` (create, rename, drop). */
-  replaceFolders(mailbox: MailboxRow, folders: Folder[]): Promise<void>;
-  deleteMessages(messageIds: string[]): Promise<void>;
-  updateMailbox(
-    id: string,
-    patch: {
-      syncCursor?: string;
-      lastSyncedAt?: string;
-      syncStatus: 'SYNCING' | 'READY' | 'ERROR';
-      syncError?: string | null;
-    },
-  ): Promise<void>;
-}
+export type { Store } from './storeTypes';

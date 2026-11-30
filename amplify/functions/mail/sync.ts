@@ -1,5 +1,6 @@
 import { pushFolder } from './pushFolder';
 import { pullNew } from './pullNew';
+import { pullRead } from './pullRead';
 import { pushRead } from './pushRead';
 import type { MailProvider, MailboxRow, Store } from './types';
 
@@ -82,4 +83,6 @@ export async function pushDecisions(mailbox: MailboxRow, provider: MailProvider,
     );
   }
   await pushFolder(rows, provider, store);
+  // Ours pushed; now what the provider knows that we do not.
+  await pullRead(rows, provider, store);
 }
