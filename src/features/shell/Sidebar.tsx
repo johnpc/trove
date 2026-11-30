@@ -47,12 +47,16 @@ function link(item: SidebarItem) {
       aria-current={item.active ? 'page' : undefined}
       data-testid={item.testId}
     >
-      {item.kind === 'inbox' && <LogoMark size={20} />}
-      {item.kind === 'mailbox' && (
-        <span className="sidebar__dot" style={{ background: item.color }} aria-hidden="true" />
-      )}
-      {ICONS[item.kind] && <IonIcon icon={ICONS[item.kind] ?? undefined} aria-hidden="true" />}
-      <span className="sidebar__label">{item.label}</span>
+      {/* ion-router-link slots children into an inline anchor: the row layout
+          needs a wrapper we own, like the tab bar's. */}
+      <span className="sidebar__inner">
+        {item.kind === 'inbox' && <LogoMark size={20} />}
+        {item.kind === 'mailbox' && (
+          <span className="sidebar__dot" style={{ background: item.color }} aria-hidden="true" />
+        )}
+        {ICONS[item.kind] && <IonIcon icon={ICONS[item.kind] ?? undefined} aria-hidden="true" />}
+        <span className="sidebar__label">{item.label}</span>
+      </span>
     </IonRouterLink>
   );
 }

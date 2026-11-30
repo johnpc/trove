@@ -96,16 +96,19 @@
     color: var(--tv-text-muted);
   }
   .sidebar__item {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    min-height: 40px;
-    padding: 0 10px;
+    display: block;
     border-radius: var(--tv-radius-sm);
     color: var(--tv-text);
     font-size: 0.95rem;
     font-weight: 500;
     text-decoration: none;
+  }
+  .sidebar__inner {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 40px;
+    padding: 0 10px;
   }
   .sidebar__item ion-icon {
     font-size: 1.25rem;
@@ -123,6 +126,7 @@
     color: var(--tv-accent-strong);
   }
   .sidebar__dot {
+    display: inline-block;
     width: 10px;
     height: 10px;
     border-radius: 50%;
