@@ -21,19 +21,28 @@
   box-shadow: var(--tv-shadow-hover);
   font-size: 14px;
 }
-/* An opaque plate from the pill's top edge up past the toast, fading out above:
-   without it, crisp row text shows through the gap between toast and pill, and
-   beside it. Full-bleed, like the pill's own scrim. */
-.tv-toast::before {
+/* Two full-bleed plates in page colour, one above the toast and one filling the
+   12px gap down to the pill: without them, crisp row text shows beside and
+   between the two floating bars. They sit OUTSIDE the toast's own box, so its
+   card keeps its surface, border and shadow. */
+.tv-toast::before,
+.tv-toast::after {
   content: '';
   position: absolute;
   left: -100vw;
   right: -100vw;
-  top: -40px;
-  bottom: -12px;
-  background: linear-gradient(to top, var(--tv-bg) 0, var(--tv-bg) 68%, transparent);
   pointer-events: none;
   z-index: -1;
+}
+.tv-toast::before {
+  bottom: 100%;
+  height: 56px;
+  background: linear-gradient(to top, var(--tv-bg) 0 28px, transparent 56px);
+}
+.tv-toast::after {
+  top: 100%;
+  height: 12px; /* exactly the gap to the pill's top edge */
+  background: var(--tv-bg);
 }
 .tv-toast__msg {
   flex: 1;
