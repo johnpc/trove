@@ -23,6 +23,11 @@
 }
 .row--seen .row__item .row__label {
   margin: 6px 0;
+  /* Room for the Keep pill, so the timestamp never runs into it. */
+  padding-inline-end: 10px;
+}
+.row--seen .row__item .row__label .row__time {
+  font-size: 0.72rem;
 }
 .row--seen .row__item .row__label .row__from,
 .row--seen .row__item .row__label .row__subject {
