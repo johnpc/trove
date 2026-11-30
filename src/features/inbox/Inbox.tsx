@@ -38,8 +38,7 @@ export function Inbox({ mode = 'inbox' }: { mode?: InboxMode }) {
   const rows = listTargets(wide, composing, open);
   const copy = useListCopy(mode);
   useDocumentTitle(copy.title);
-  const empty = inbox.status === 'empty';
-  const cls = inboxClasses(mode, wide, empty);
+  const cls = inboxClasses(mode, wide);
   if (composing.pageFor) return <Navigate to={composing.pageFor} replace />;
 
   return (
@@ -68,7 +67,7 @@ export function Inbox({ mode = 'inbox' }: { mode?: InboxMode }) {
             }
           />
           {wide && composing.open && <ComposePane />}
-          {wide && !composing.open && !empty && (
+          {wide && !composing.open && (
             <ReadingPane
               id={open.selected}
               status={status}

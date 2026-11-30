@@ -40,9 +40,12 @@ export function RowLabel(props: Props) {
         {m.subject}
       </h3>
       {!seen && <p className="row__snippet tv-muted">{m.snippet}</p>}
-      {kept && (
+      {/* Out of the inbox there is no sweep to be left alone by: the filled
+          bookmark says what Restore would bring back; the words would contradict
+          the only definition of Kept the reader has. */}
+      {kept && !archived && (
         <span className="row__badge" data-testid="row-kept-badge">
-          {known && !archived ? 'Kept · you’ve emailed them' : 'Kept'}
+          {known ? 'Kept · you’ve emailed them' : 'Kept'}
         </span>
       )}
     </IonLabel>

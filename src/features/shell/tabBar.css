@@ -206,8 +206,10 @@
     height: 10px;
     border-radius: 50%;
     margin: 0 5px;
-    background: var(--tv-accent);
-    color: var(--tv-accent-contrast);
+    /* A data colour pulled 35% toward the theme's text: lighter on a dark rail,
+       deeper on a light one, so a navy mailbox is a visible mark in both. */
+    background: color-mix(in srgb, var(--tv-mailbox, var(--tv-accent)) 65%, var(--tv-text));
+    color: color-mix(in srgb, var(--tv-mailbox, var(--tv-accent)) 65%, var(--tv-text));
     font-size: 0; /* the initial shows only on the compact rail */
     font-weight: 700;
     flex-shrink: 0;

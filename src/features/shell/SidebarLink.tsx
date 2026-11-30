@@ -1,4 +1,5 @@
 import { IonIcon, IonRouterLink } from '@ionic/react';
+import type { CSSProperties } from 'react';
 import { archiveOutline, folderOutline, personOutline } from 'ionicons/icons';
 import { LogoMark } from './LogoMark';
 import type { SidebarItem } from './sidebarItems';
@@ -39,7 +40,9 @@ export function link(item: SidebarItem) {
         {item.kind === 'mailbox' && (
           <span
             className="sidebar__dot"
-            style={{ background: item.color, color: item.color }}
+            /* The colour is data, free-form; the stylesheet mixes it toward
+               the theme's text so a navy mailbox is still a mark in dark mode. */
+            style={{ '--tv-mailbox': item.color } as CSSProperties}
             aria-hidden="true"
           >
             {item.label.charAt(0).toUpperCase()}

@@ -25,7 +25,13 @@ export function ReadingPane({ id, status, onArchived, onRestore }: Props) {
         <EmptyState
           icon={mailOpenOutline}
           title="Nothing open"
-          message="Pick a message to read it here. ↑↓ to move, e to archive, k to keep."
+          message={
+            <>
+              Pick a message to read it here.
+              {/* Shortcuts are for screens with a keyboard; a tablet has a thumb. */}
+              <span className="inbox__pane-keys"> ↑↓ to move, e to archive, k to keep.</span>
+            </>
+          }
           testId="pane-empty"
         />
       )}

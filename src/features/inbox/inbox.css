@@ -49,12 +49,6 @@
     grid-template-columns: var(--tv-list) minmax(0, 1fr);
     height: 100%;
   }
-  /* Nothing in the list: one column, one empty state centred across the whole
-     content area — not a 440px column beside 760px of blank paper. */
-  .inbox-page--wide .inbox__layout--empty {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
   .inbox-page--wide .inbox__list {
     max-width: none;
     margin: 0;
@@ -147,9 +141,11 @@
     width: calc(var(--tv-rail) + var(--tv-list));
     padding-inline: calc(var(--tv-rail) + var(--tv-gutter)) var(--tv-gutter);
   }
-  /* An empty list spans the width, so its search does too: one layout. */
-  .inbox-page--wide.inbox-page--empty .inbox__search {
-    width: auto;
-    max-width: calc(var(--tv-rail) + var(--tv-column));
+}
+
+/* Keyboard shortcuts are advertised only where a keyboard is the norm. */
+@media (hover: none) {
+  .inbox__pane-keys {
+    display: none;
   }
 }

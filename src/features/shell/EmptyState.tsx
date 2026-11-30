@@ -12,7 +12,7 @@ export function EmptyState({
 }: {
   icon: string;
   title: string;
-  message?: string;
+  message?: ReactNode;
   children?: ReactNode;
   testId?: string;
 }) {
