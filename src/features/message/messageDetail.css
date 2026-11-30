@@ -80,8 +80,15 @@
   }
   .mail__actions ion-button {
     min-width: 0;
-    --padding-start: 10px;
-    --padding-end: 10px;
+    --padding-start: 12px;
+    --padding-end: 12px;
+  }
+  /* Keep / Archive read as words here; their icons would crowd the pill. */
+  .mail__actions ion-button:not(.mail__rf) ion-icon {
+    display: none;
+  }
+  .mail__rf {
+    flex: 0 0 40px;
   }
   .mail__rf {
     --padding-start: 8px;
