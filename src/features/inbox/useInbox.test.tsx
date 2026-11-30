@@ -99,4 +99,11 @@ describe('useInbox', () => {
     expect(result.current.messages).toEqual([other]);
     expect(result.current.pending).toEqual([]);
   });
+
+  it('a search narrows the list and the sweep alike', () => {
+    const { result } = renderHook(() => useInbox('inbox', null, 'nothing-matches'));
+    expect(result.current.messages).toEqual([]);
+    expect(result.current.pending).toEqual([]);
+    expect(result.current.status).toBe('empty');
+  });
 });

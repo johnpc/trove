@@ -11,6 +11,7 @@ import { SweepFab } from './SweepFab';
 import { useInbox, type InboxMode } from './useInbox';
 import { useKnownAddresses } from './knownSendersApi';
 import { useMailboxFilter } from './useMailboxFilter';
+import { useSearchParam } from './searchParam';
 import { usePane } from './usePane';
 import { useSeenObserver } from './useSeenObserver';
 import './inbox.css';
@@ -29,7 +30,8 @@ const COPY = {
  * its own page; wide screens open it in a reading pane beside the list. */
 export function Inbox({ mode = 'inbox' }: { mode?: InboxMode }) {
   const filter = useMailboxFilter();
-  const inbox = useInbox(mode, filter.selected);
+  const search = useSearchParam('q');
+  const inbox = useInbox(mode, filter.selected, search.value ?? '');
   const mailboxes = useMailboxes();
   const known = useKnownAddresses();
   const observe = useSeenObserver(inbox.markSeen);
@@ -46,6 +48,7 @@ export function Inbox({ mode = 'inbox' }: { mode?: InboxMode }) {
         title={copy.title}
         mailboxes={mailboxes.data ?? []}
         filter={filter}
+        search={search}
       />
       <IonContent scrollY={!wide}>
         <div className="inbox__layout">
@@ -56,7 +59,11 @@ export function Inbox({ mode = 'inbox' }: { mode?: InboxMode }) {
             observe={observe}
             hrefFor={wide ? open.hrefFor : (id) => `/mail/${id}`}
             selected={wide ? open.selected : null}
-            empty={{ title: copy.empty, hint: copy.hint }}
+            empty={
+              search.value
+                ? { title: 'Nothing matches', hint: `No mail here mentions “${search.value}”.` }
+                : { title: copy.empty, hint: copy.hint }
+            }
           />
           {wide && (
             <ReadingPane

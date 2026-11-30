@@ -11,6 +11,7 @@ import {
   sweepLabel,
   sweepTargets,
   withoutIds,
+  matching,
 } from './triage';
 
 describe('triage', () => {
@@ -65,5 +66,23 @@ describe('restoredLabel', () => {
   it('names the count and that the rows are unread again', () => {
     expect(restoredLabel(1)).toBe('Restored 1 email');
     expect(restoredLabel(3)).toBe('Restored 3 emails');
+  });
+
+  it('matching narrows by every typed word across sender, address, subject and preview', () => {
+    const mom = makeMessage({
+      fromName: 'Mom',
+      subject: 'Thanksgiving photos',
+      snippet: 'the dog',
+    });
+    const jira = makeMessage({
+      fromName: 'Jira',
+      fromAddress: 'bot@atlassian.net',
+      subject: 'Sync',
+    });
+    expect(matching([mom, jira], '')).toEqual([mom, jira]);
+    expect(matching([mom, jira], 'mom')).toEqual([mom]);
+    expect(matching([mom, jira], 'photos dog')).toEqual([mom]);
+    expect(matching([mom, jira], 'atlassian')).toEqual([jira]);
+    expect(matching([mom, jira], 'nothing here')).toEqual([]);
   });
 });

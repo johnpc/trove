@@ -47,6 +47,16 @@ Feature: Inbox and multiswipe
     When I go back to the inbox
     Then a message from "Jira" titled "Sync worker" is listed
 
+  Scenario: Searching narrows the list to what mentions the words
+    Given I am signed in
+    When I search for "Mom"
+    Then the inbox lists 1 messages
+    And a message from "Mom" titled "Thanksgiving photos" is listed
+    When I search for "nothing-like-this"
+    Then the inbox shows "Nothing matches"
+    When I clear the search
+    Then the inbox lists 14 messages
+
   Scenario: The inbox can be narrowed to one mailbox
     Given I am signed in
     When I pick the "Work" mailbox chip

@@ -140,3 +140,15 @@ Then('every listed message belongs to the {string} mailbox', async ({ page }, la
     visible(page).getByTestId('mailbox-chips').getByRole('button', { name: label }),
   ).toHaveAttribute('aria-pressed', 'true');
 });
+
+When('I search for {string}', async ({ page }, words) => {
+  await visible(page).getByTestId('inbox-search').locator('input').fill(words);
+});
+
+When('I clear the search', async ({ page }) => {
+  await visible(page).getByTestId('inbox-search').locator('input').fill('');
+});
+
+Then('the inbox shows {string}', async ({ page }, title) => {
+  await expect(visible(page).getByTestId('load-empty')).toContainText(title);
+});

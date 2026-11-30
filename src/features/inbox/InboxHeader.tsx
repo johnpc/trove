@@ -4,6 +4,7 @@ import {
   IonButtons,
   IonHeader,
   IonIcon,
+  IonSearchbar,
   IonTitle,
   IonToolbar,
 } from '@ionic/react';
@@ -17,11 +18,12 @@ interface Props {
   title: string;
   mailboxes: MailboxRecord[];
   filter: { selected: string | null; select: (id: string | null) => void };
+  search: { value: string | null; set: (q: string | null) => void };
 }
 
 /** The list screen's header: title, the way into (or back out of) the Archive,
  * and the mailbox chips. The chosen mailbox follows into the Archive view. */
-export function InboxHeader({ mode, title, mailboxes, filter }: Props) {
+export function InboxHeader({ mode, title, mailboxes, filter, search }: Props) {
   const archiveHref = filter.selected ? `/archive?mailbox=${filter.selected}` : '/archive';
   return (
     <IonHeader>
@@ -43,6 +45,14 @@ export function InboxHeader({ mode, title, mailboxes, filter }: Props) {
           </IonButtons>
         )}
       </IonToolbar>
+      <IonSearchbar
+        className="inbox__search"
+        placeholder={mode === 'archive' ? 'Search the archive' : 'Search mail'}
+        value={search.value ?? ''}
+        debounce={150}
+        onIonInput={(e) => search.set(e.detail.value?.trim() || null)}
+        data-testid="inbox-search"
+      />
       <MailboxChips mailboxes={mailboxes} selected={filter.selected} onSelect={filter.select} />
     </IonHeader>
   );

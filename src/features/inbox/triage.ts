@@ -9,6 +9,16 @@ export type InboxMessage = MessageRecord;
 export const sweepTargets = (list: InboxMessage[], seen: ReadonlySet<string>): InboxMessage[] =>
   list.filter((m) => isSwept(m, seen.has(m.id)));
 
+/** Rows whose sender, address, subject or preview contain the words typed. */
+export const matching = (list: InboxMessage[], query: string): InboxMessage[] => {
+  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+  if (words.length === 0) return list;
+  return list.filter((m) => {
+    const hay = `${m.fromName} ${m.fromAddress} ${m.subject} ${m.snippet}`.toLowerCase();
+    return words.every((w) => hay.includes(w));
+  });
+};
+
 /** One mailbox's messages, or everything when no mailbox is chosen. */
 export const inMailbox = (list: InboxMessage[], mailboxId: string | null): InboxMessage[] =>
   mailboxId ? list.filter((m) => m.mailboxId === mailboxId) : list;

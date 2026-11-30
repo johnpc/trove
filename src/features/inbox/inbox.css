@@ -91,3 +91,33 @@
     min-height: 60vh;
   }
 }
+
+/* Search sits under the title, in the list's column, as compact as the chips. */
+.inbox__search {
+  --background: var(--tv-surface);
+  --border-radius: 999px;
+  --box-shadow: inset 0 0 0 1px var(--tv-border);
+  --color: var(--tv-text);
+  --placeholder-color: var(--tv-text-muted);
+  --icon-color: var(--tv-text-muted);
+  max-width: var(--tv-column);
+  margin: 0 auto;
+  padding: 4px var(--tv-gutter) 4px;
+  box-sizing: border-box;
+  min-height: 48px;
+}
+@media (min-width: 768px) {
+  .inbox__search {
+    max-width: calc(var(--tv-column) + var(--tv-rail));
+    padding-inline-start: calc(var(--tv-rail) + var(--tv-gutter));
+  }
+}
+@media (min-width: 1024px) {
+  .inbox-page--wide .inbox__search {
+    /* Over the list column only. */
+    max-width: none;
+    margin: 0;
+    width: calc(var(--tv-rail) + var(--tv-list));
+    padding-inline: calc(var(--tv-rail) + var(--tv-gutter)) var(--tv-gutter);
+  }
+}
