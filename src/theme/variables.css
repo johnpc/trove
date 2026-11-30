@@ -52,8 +52,8 @@
   --ion-color-primary-contrast-rgb: 255, 255, 255;
   --ion-color-primary-shade: #7f5aa0;
   --ion-color-primary-tint: #9b75bc;
-  --ion-color-danger: #c84a5a; /* a quieter red for "Sign out" */
-  --ion-color-danger-rgb: 200, 74, 90;
+  --ion-color-danger: var(--tv-danger); /* "Sign out": one AA red per theme */
+  --ion-color-danger-rgb: 192, 64, 79;
 }
 
 /* Ionic's dark palette (ion-palette-dark) sets its own surfaces with higher

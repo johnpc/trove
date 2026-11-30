@@ -62,7 +62,7 @@ export function Inbox({ mode = 'inbox' }: { mode?: InboxMode }) {
                   message={m}
                   status={mode === 'archive' ? 'archived' : inbox.statusOf(m)}
                   known={known.has(m.fromAddress.toLowerCase())}
-                  showKept={mode === 'inbox'}
+                  showKept={mode !== 'kept'}
                   observe={observe}
                   onToggleKept={inbox.toggleKept}
                   onArchive={inbox.archive}
