@@ -17,6 +17,8 @@ export async function syncMailbox(
     await store.replaceFolders(mailbox, await provider.folders());
     await dropDuplicates(mailbox, store);
     const cursor = await pullNew(mailbox, provider, store, known);
+    // What was pulled is in; a failed push below must not make us pull it again.
+    await store.updateMailbox(mailbox.id, { syncCursor: cursor, syncStatus: 'SYNCING' });
     await pushDecisions(mailbox, provider, store);
     await store.updateMailbox(mailbox.id, {
       syncCursor: cursor,

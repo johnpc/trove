@@ -53,6 +53,7 @@ function nuke(variables: JsonObject, owner: string, store: Store): GraphqlReply 
       r.owner === owner &&
       r.mailboxId === mailboxId &&
       !r.archivedAt &&
+      !r.folder &&
       r.kept !== true &&
       Date.parse(String(r.receivedAt)) < cutoff,
   );

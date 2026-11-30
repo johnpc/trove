@@ -16,12 +16,41 @@ function foldersOf(client: Client, mailboxId: string): Promise<FolderRow[]> {
   );
 }
 
-/** Rows the provider no longer lists go; renamed ones follow. */
-async function reconcileExisting(client: Client, have: FolderRow[], want: Map<string, string>) {
+/** A folder that vanished at the provider (deleted, or renamed — IMAP ids are
+ * paths) must not strand the mail filed under it where no list can show it:
+ * those rows return to the inbox here, and nothing is pushed for them. */
+async function unfile(client: Client, mailboxId: string, folder: string) {
+  const rows = await allPages(
+    () =>
+      client.models.Message.listMessageByMailboxId(
+        { mailboxId },
+        { ...PAGE, filter: { folder: { eq: folder } } },
+      ),
+    (nextToken) =>
+      client.models.Message.listMessageByMailboxId(
+        { mailboxId },
+        { ...PAGE, nextToken, filter: { folder: { eq: folder } } },
+      ),
+  );
+  for (const r of rows)
+    fail(
+      (await client.models.Message.update({ id: r.id, folder: null, remoteFolder: null })).errors,
+    );
+}
+
+/** Rows the provider no longer lists go (and their mail comes home); renamed ones follow. */
+async function reconcileExisting(
+  client: Client,
+  mailboxId: string,
+  have: FolderRow[],
+  want: Map<string, string>,
+) {
   for (const row of have) {
     const name = want.get(row.externalId);
-    if (name === undefined) fail((await client.models.Folder.delete({ id: row.id })).errors);
-    else if (name !== row.name)
+    if (name === undefined) {
+      await unfile(client, mailboxId, row.externalId);
+      fail((await client.models.Folder.delete({ id: row.id })).errors);
+    } else if (name !== row.name)
       fail((await client.models.Folder.update({ id: row.id, name })).errors);
     want.delete(row.externalId);
   }
@@ -31,7 +60,7 @@ async function reconcileExisting(client: Client, have: FolderRow[], want: Map<st
  * appear, renamed ones follow, deleted ones go. Ids are the provider's. */
 export async function replaceFolders(client: Client, mailbox: MailboxRow, folders: Folder[]) {
   const want = new Map(folders.map((f) => [f.id, f.name]));
-  await reconcileExisting(client, await foldersOf(client, mailbox.id), want);
+  await reconcileExisting(client, mailbox.id, await foldersOf(client, mailbox.id), want);
   for (const [externalId, name] of want) {
     const input = { mailboxId: mailbox.id, owner: mailbox.owner, externalId, name };
     fail((await client.models.Folder.create(input)).errors);

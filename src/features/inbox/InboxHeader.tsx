@@ -36,7 +36,7 @@ export function InboxHeader({ mode, title, mailboxes, filter, search }: Props) {
       <IonToolbar>
         {mode !== 'inbox' && (
           <IonButtons slot="start">
-            <IonBackButton defaultHref="/inbox" text="Inbox" />
+            <IonBackButton defaultHref="/inbox" text={mode === 'folder' ? 'Back' : 'Inbox'} />
           </IonButtons>
         )}
         <IonTitle data-testid="screen-title">{title}</IonTitle>

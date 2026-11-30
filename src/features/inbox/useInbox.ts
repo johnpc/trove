@@ -15,8 +15,9 @@ export type InboxMode = 'inbox' | 'archive' | 'folder';
 
 /** The folder a `/folder/:mailboxId/:folderId` page shows; empty elsewhere. */
 export function useFolderRoute() {
+  // react-router hands params back decoded already.
   const { mailboxId = '', folderId = '' } = useParams<{ mailboxId: string; folderId: string }>();
-  return { mailboxId, folderId: decodeURIComponent(folderId) };
+  return { mailboxId, folderId };
 }
 
 /** Inbox screen orchestration: the list (inbox, a folder, or the archive),

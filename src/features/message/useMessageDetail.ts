@@ -1,12 +1,22 @@
-import { useCallback } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
+import { listPathFor } from './listPath';
 import { useMessageView } from './useMessageView';
 
-/** The message page (`/mail/:id`): the shared message view, and archive
- * returns to the inbox with the Undo toast still up. */
+/** The message page (`/mail/:id`): the shared message view, and archive / move
+ * return to the list the message came from (inbox, its folder, or the
+ * Archive) with the Undo toast still up. */
 export function useMessageDetail() {
   const { id = '' } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const back = useCallback(() => navigate('/inbox', { replace: true }), [navigate]);
-  return useMessageView(id, back);
+  // Where to return is remembered from the message as it was before the action
+  // (a moved message's new folder is not where it came from).
+  const home = useRef('/inbox');
+  const back = useCallback(() => navigate(home.current, { replace: true }), [navigate]);
+  const view = useMessageView(id, back);
+  const path = view.message ? listPathFor(view.message) : null;
+  useEffect(() => {
+    if (path) home.current = path;
+  }, [path]);
+  return view;
 }

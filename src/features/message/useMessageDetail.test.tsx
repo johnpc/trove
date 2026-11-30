@@ -27,4 +27,17 @@ describe('useMessageDetail', () => {
     act(() => result.current.archive());
     expect(navigate).toHaveBeenCalledWith('/inbox', { replace: true });
   });
+
+  it('returns to the folder (or the Archive) a message was opened from', () => {
+    view.useMessageView.mockImplementationOnce((_id, onArchived) => ({
+      message: makeMessage({ mailboxId: 'mb', folder: 'Travel/2026' }),
+      status: 'ready' as const,
+      refetch: vi.fn(),
+      keep: vi.fn(),
+      archive: onArchived,
+    }));
+    const { result } = renderHook(() => useMessageDetail());
+    act(() => result.current.archive());
+    expect(navigate).toHaveBeenLastCalledWith('/folder/mb/Travel%2F2026', { replace: true });
+  });
 });

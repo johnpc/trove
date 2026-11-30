@@ -14,17 +14,9 @@ import { TabBar } from '../shell/TabBar';
 import { useWideLayout } from '../shell/useWideLayout';
 import { useDocumentTitle } from '../shell/useDocumentTitle';
 import { MessageActions, MessageArticle } from './MessageView';
+import { listPathFor } from './listPath';
 import { useMessageDetail } from './useMessageDetail';
 import './messageDetail.css';
-
-/** The list a message belongs to: the Archive, its folder, or the inbox. */
-const listPathFor = (
-  m: { archivedAt?: string | null; folder?: string | null; mailboxId: string } | null,
-) => {
-  if (m?.archivedAt) return '/archive';
-  if (m?.folder) return `/folder/${m.mailboxId}/${encodeURIComponent(m.folder)}`;
-  return '/inbox';
-};
 
 /** A single email on its own page (phones). A wide screen reads it in the
  * inbox's pane instead, so a deep link lands there. */

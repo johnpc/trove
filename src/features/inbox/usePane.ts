@@ -5,6 +5,12 @@ import type { InboxMode, useInbox } from './useInbox';
 import { useInboxKeys } from './useInboxKeys';
 import { useSelectedMessage } from './useSelectedMessage';
 
+/** Rows outside the inbox wear the list's status; inbox rows their own. */
+const STATUS_OF: Partial<Record<InboxMode, MessageStatus>> = {
+  archive: 'archived',
+  folder: 'filed',
+};
+
 /** The wide layout's open message: which row it is, its triage state for the
  * pane's status line, the keyboard, and closing the pane when the message
  * leaves this list. Only the page for the CURRENT route may react — Ionic
@@ -38,6 +44,6 @@ export function usePane(mode: InboxMode, inbox: ReturnType<typeof useInbox>, wid
   }, [active, open, settled, openRow]);
 
   let status: MessageStatus | null = null;
-  if (openRow) status = archiveMode ? 'archived' : inbox.statusOf(openRow);
+  if (openRow) status = STATUS_OF[mode] ?? inbox.statusOf(openRow);
   return { open, advance: keys.advance, status };
 }

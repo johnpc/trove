@@ -1,11 +1,16 @@
 /** The "nuke": archive every inbox row of one mailbox received before a cutoff. */
 import { allPages, fail } from './data';
+import type { NukeClient } from './nukeClient';
+
+export type { NukeClient } from './nukeClient';
 
 export interface NukeCandidate {
   id: string;
   receivedAt: string;
   archivedAt: string | null;
   kept: boolean | null;
+  /** Filed under a folder: out of the inbox, never the clean-up's business. */
+  folder?: string | null;
 }
 
 /** Rows still in the inbox, not kept, that arrived strictly before the cutoff.
@@ -14,29 +19,9 @@ export interface NukeCandidate {
 export function nukeTargets<T extends NukeCandidate>(rows: T[], beforeIso: string): T[] {
   const cutoff = Date.parse(beforeIso);
   if (Number.isNaN(cutoff)) throw new Error(`Bad cutoff: ${beforeIso}`);
-  return rows.filter((r) => !r.archivedAt && !r.kept && Date.parse(r.receivedAt) < cutoff);
-}
-
-type Reply<T> = Promise<{ data: T; errors?: readonly { message: string }[] }>;
-type Page<T> = Promise<{
-  data: T[];
-  nextToken?: string | null;
-  errors?: readonly { message: string }[];
-}>;
-type RawRow = { id: string; receivedAt: string; archivedAt?: string | null; kept?: boolean | null };
-
-/** The slice of the data client the nuke needs; tests fake it. */
-export interface NukeClient {
-  models: {
-    Mailbox: { get(input: { id: string }): Reply<{ owner?: string | null } | null> };
-    Message: {
-      listMessageByMailboxId(
-        key: { mailboxId: string },
-        opts: { limit: number; nextToken?: string },
-      ): Page<RawRow>;
-      update(input: { id: string; archivedAt: string }): Reply<object | null>;
-    };
-  };
+  return rows.filter(
+    (r) => !r.archivedAt && !r.folder && !r.kept && Date.parse(r.receivedAt) < cutoff,
+  );
 }
 
 const PAGE = { limit: 500 } as const;
@@ -65,6 +50,7 @@ export async function runNuke(
       receivedAt: r.receivedAt,
       archivedAt: r.archivedAt ?? null,
       kept: r.kept ?? null,
+      folder: r.folder ?? null,
     })),
     before,
   );

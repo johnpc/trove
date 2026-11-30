@@ -5,8 +5,17 @@ import { FOLDERS_KEY, folderKey } from './cacheKeys';
 import { listWhere } from './inboxApi';
 
 export async function listFolders(): Promise<FolderRecord[]> {
-  const rows = unwrap(await dataClient.models.Folder.list({ limit: 500 }));
-  return [...rows].sort((a, b) => a.name.localeCompare(b.name));
+  const rows: FolderRecord[] = [];
+  let nextToken: string | null | undefined;
+  do {
+    const res = await dataClient.models.Folder.list({
+      limit: 500,
+      nextToken: nextToken ?? undefined,
+    });
+    rows.push(...unwrap(res));
+    nextToken = res.nextToken;
+  } while (nextToken);
+  return rows.sort((a, b) => a.name.localeCompare(b.name));
 }
 
 /** Every folder of every mailbox, alphabetical; the sync keeps them current. */

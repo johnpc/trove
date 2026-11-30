@@ -1,6 +1,7 @@
 import { allPages, fail, type Client } from './data';
 import { replaceFolders } from './storeFolders';
-import type { IncomingMessage, MailboxRow, MessageRow, Store } from './types';
+import { patchEach, toRow } from './storeRows';
+import type { IncomingMessage, MailboxRow, Store } from './types';
 
 export type { Client } from './data';
 
@@ -21,26 +22,6 @@ function knownSendersOf(client: Client, owner: string) {
     (nextToken) => client.models.KnownSender.list({ filter, ...PAGE, nextToken }),
   );
 }
-
-const toRow = (m: {
-  id: string;
-  externalId?: string | null;
-  archivedAt?: string | null;
-  remoteArchived?: boolean | null;
-  read?: boolean | null;
-  remoteRead?: boolean | null;
-  folder?: string | null;
-  remoteFolder?: string | null;
-}): MessageRow => ({
-  id: m.id,
-  externalId: m.externalId ?? null,
-  archivedAt: m.archivedAt ?? null,
-  remoteArchived: m.remoteArchived ?? null,
-  read: m.read ?? null,
-  remoteRead: m.remoteRead ?? null,
-  folder: m.folder ?? null,
-  remoteFolder: m.remoteFolder ?? null,
-});
 
 /** The Store the sync needs, on top of the data client. Rows written for a
  * user carry that user's `owner` so the owner rule scopes client reads. */
@@ -79,18 +60,10 @@ export function makeStore(client: Client): Store {
     async deleteMessages(messageIds) {
       for (const id of messageIds) fail((await client.models.Message.delete({ id })).errors);
     },
-    async markRemote(messageIds, remoteArchived) {
-      for (const id of messageIds)
-        fail((await client.models.Message.update({ id, remoteArchived })).errors);
-    },
-    async markRemoteRead(messageIds, remoteRead) {
-      for (const id of messageIds)
-        fail((await client.models.Message.update({ id, remoteRead })).errors);
-    },
-    async markRemoteFolder(messageIds, remoteFolder) {
-      for (const id of messageIds)
-        fail((await client.models.Message.update({ id, remoteFolder })).errors);
-    },
+    markRemote: (ids, remoteArchived) => patchEach(client, ids, { remoteArchived }),
+    markRemoteRead: (ids, remoteRead) => patchEach(client, ids, { remoteRead }),
+    markRemoteFolder: (ids, remoteFolder) => patchEach(client, ids, { remoteFolder }),
+    unfile: (ids) => patchEach(client, ids, { folder: null, remoteFolder: null }),
     replaceFolders: (mailbox, folders) => replaceFolders(client, mailbox, folders),
     async updateMailbox(id, patch) {
       fail((await client.models.Mailbox.update({ id, ...patch })).errors);

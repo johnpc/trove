@@ -79,6 +79,8 @@ export interface Store {
   markRemote(messageIds: string[], remoteArchived: boolean): Promise<void>;
   markRemoteRead(messageIds: string[], remoteRead: boolean): Promise<void>;
   markRemoteFolder(messageIds: string[], remoteFolder: string | null): Promise<void>;
+  /** Back to the inbox, locally: the folder the user chose no longer exists. */
+  unfile(messageIds: string[]): Promise<void>;
   /** The mailbox's Folder rows become exactly `folders` (create, rename, drop). */
   replaceFolders(mailbox: MailboxRow, folders: Folder[]): Promise<void>;
   deleteMessages(messageIds: string[]): Promise<void>;

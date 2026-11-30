@@ -31,7 +31,7 @@ describe('Sidebar', () => {
     expect(screen.getByTestId('side-you')).toHaveTextContent('You');
     expect(screen.getByTestId('side-inbox')).toHaveTextContent('1');
     // The mailbox's folders follow it, linking to the folder view.
-    const folder = screen.getByTestId('side-folder-Label_1') as HTMLElement & {
+    const folder = screen.getByTestId('side-folder-a-Label_1') as HTMLElement & {
       routerLink?: string;
     };
     expect(folder).toHaveTextContent('Receipts');

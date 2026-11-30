@@ -18,6 +18,9 @@ describe('nukeTargets', () => {
       row('kept', '2026-11-01T10:00:00Z', null, true),
     ];
     expect(nukeTargets(rows, '2026-11-23T00:00:00Z').map((r) => r.id)).toEqual(['old']);
+    // Filed mail is out of the inbox already; the clean-up leaves it in its folder.
+    const filed = { ...rows[0], id: 'filed', folder: 'Receipts' };
+    expect(nukeTargets([...rows, filed], '2026-11-23T00:00:00Z').map((r) => r.id)).toEqual(['old']);
   });
 
   it('rejects an unparseable cutoff instead of archiving nothing silently', () => {

@@ -47,8 +47,10 @@ describe('sidebarItems', () => {
       ['folder', 'Receipts'],
     ]);
     expect(g.mailboxes.find((i) => i.label === '2026')?.to).toBe('/folder/a/Travel%2F2026');
+    // The folder lights up, and so does the mailbox it belongs to (the rail's only cue).
     expect(g.mailboxes.filter((i) => i.active).map((i) => i.testId)).toEqual([
-      'side-folder-Label_1',
+      'side-mailbox-b',
+      'side-folder-b-Label_1',
     ]);
   });
 

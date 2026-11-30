@@ -35,6 +35,7 @@ function fakeStore(
     markRemoteRead: async (ids, read) => void calls.push(`remoteRead ${ids.join(',')}=${read}`),
     markRemoteFolder: async (ids, folder) =>
       void calls.push(`remoteFolder ${ids.join(',')}=${folder ?? 'inbox'}`),
+    unfile: async (ids) => void calls.push(`unfile ${ids.join(',')}`),
     replaceFolders: async (_mb, folders) =>
       void calls.push(`folders ${folders.map((f) => f.id).join(',')}`),
     deleteMessages: async (ids) => void calls.push(`delete ${ids.join(',')}`),
@@ -71,6 +72,7 @@ describe('syncMailbox', () => {
       'folders Receipts',
       'create a kept=true',
       'create b kept=false',
+      'mailbox SYNCING cursor=h2',
       'mailbox READY cursor=h2',
     ]);
   });
@@ -259,6 +261,23 @@ describe('pushDecisions · folders', () => {
     expect(p.move).toHaveBeenCalledWith(['c'], 'Travel', null);
     expect(store.calls).toContain('remoteFolder 1,2=Receipts');
     expect(store.calls).toContain('remoteFolder 3=inbox');
+  });
+
+  it('a move the provider refuses sends the rows home instead of failing the sync', async () => {
+    const rows: MessageRow[] = [
+      { ...base, id: '1', externalId: 'a', folder: 'Gone', remoteFolder: null },
+      { ...base, id: '2', externalId: 'b', folder: null, remoteFolder: 'Travel' },
+    ];
+    const store = fakeStore(rows);
+    const p = provider({
+      move: vi.fn(async (_ids, _from, to) => {
+        if (to === 'Gone') throw new Error('Gmail 400: label not found');
+      }),
+    });
+    await pushDecisions(mailbox, p, store);
+    expect(store.calls).toContain('unfile 1');
+    expect(store.calls).toContain('remoteFolder 2=inbox');
+    expect(store.calls).not.toContain('remoteFolder 1=Gone');
   });
 
   it('a sync refreshes the mailbox folders from the provider', async () => {

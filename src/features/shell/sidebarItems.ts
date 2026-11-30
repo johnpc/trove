@@ -28,7 +28,7 @@ function folderItem(f: Pick<FolderRecord, 'mailboxId' | 'externalId' | 'name'>, 
     kind: 'folder' as const,
     label: f.name,
     to,
-    testId: `side-folder-${f.externalId}`,
+    testId: `side-folder-${f.mailboxId}-${f.externalId}`,
     active: pathname === to,
   };
 }
@@ -70,7 +70,10 @@ export function sidebarItems(
         label: mb.displayName,
         to: `${listPath}?mailbox=${mb.id}`,
         testId: `side-mailbox-${mb.id}`,
-        active: (onList || onArchive) && chosen === mb.id,
+        // Lit while narrowed to it, and while one of its folders is open (the
+        // compact rail shows no folder items, so this is the orientation there).
+        active:
+          ((onList || onArchive) && chosen === mb.id) || pathname.startsWith(`/folder/${mb.id}/`),
         color: mb.color ?? undefined,
         count: unread.byMailbox[mb.id] ?? 0,
       },

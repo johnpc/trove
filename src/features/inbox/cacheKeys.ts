@@ -4,5 +4,7 @@ export const INBOX_KEY = ['inbox'] as const;
 export const ARCHIVE_KEY = ['archive'] as const;
 export const messageKey = (id: string) => ['message', id] as const;
 export const FOLDERS_KEY = ['folders'] as const;
+/** Prefix of every folder list, for patches that must reach them all. */
+export const FOLDER_LISTS = ['folder'] as const;
 export const folderKey = (mailboxId: string, folderId: string) =>
-  ['folder', mailboxId, folderId] as const;
+  [...FOLDER_LISTS, mailboxId, folderId] as const;

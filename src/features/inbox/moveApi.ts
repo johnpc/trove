@@ -2,7 +2,7 @@
  * inbox list and both folder lists, rolled back together on failure. */
 import { useMutation, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { triagePatch, triageTransition } from '../../state/message';
-import { INBOX_KEY, folderKey } from './cacheKeys';
+import { INBOX_KEY, folderKey, messageKey } from './cacheKeys';
 import { patchMessage } from './inboxApi';
 import { sortByReceived, withoutIds, type InboxMessage } from './triage';
 
@@ -25,10 +25,31 @@ function applyMove(qc: QueryClient, { rows, to }: MoveInput) {
     qc.setQueryData<InboxMessage[]>(listKeyFor(r, r.folder ?? null), (list) =>
       list ? withoutIds(list, ids) : list,
     );
-  for (const r of moved)
+  for (const r of moved) {
     qc.setQueryData<InboxMessage[]>(listKeyFor(r, to), (list) =>
       list ? sortByReceived([...withoutIds(list, ids), r]) : list,
     );
+    // The message page's own query (how a filed message is read) follows too.
+    qc.setQueryData<InboxMessage | null>(messageKey(r.id), (m) => (m ? r : m));
+  }
+}
+
+type Key = readonly string[];
+type Cached = InboxMessage[] | InboxMessage | null | undefined;
+
+/** Every cache a move touches: the lists it leaves and joins, and each row's own query. */
+function keysTouched({ rows, to }: MoveInput): Key[] {
+  const seen = new Set<string>();
+  return rows
+    .flatMap((r) => [listKeyFor(r, r.folder ?? null), listKeyFor(r, to), messageKey(r.id)])
+    .filter((k) => !seen.has(k.join('/')) && seen.add(k.join('/')));
+}
+
+/** Cancel in-flight reads of those caches (a cancel reverts to pre-fetch state,
+ * so it must settle before any patch) and remember what they held. */
+async function snapshot(qc: QueryClient, keys: Key[]): Promise<[Key, Cached][]> {
+  await Promise.all(keys.map((queryKey) => qc.cancelQueries({ queryKey })));
+  return keys.map((k) => [k, qc.getQueryData<Cached>(k)]);
 }
 
 export function useMoveMessages() {
@@ -39,15 +60,7 @@ export function useMoveMessages() {
       await Promise.all(rows.map((r) => patchMessage(r.id, patch)));
     },
     onMutate: async (input) => {
-      const keys = new Set<string>();
-      const touched = input.rows.flatMap((r) => [
-        listKeyFor(r, r.folder ?? null),
-        listKeyFor(r, input.to),
-      ]);
-      await Promise.all(touched.map((queryKey) => qc.cancelQueries({ queryKey })));
-      const prev = touched
-        .filter((k) => !keys.has(k.join('/')) && keys.add(k.join('/')))
-        .map((k) => [k, qc.getQueryData<InboxMessage[]>(k)] as const);
+      const prev = await snapshot(qc, keysTouched(input));
       applyMove(qc, input);
       return { prev };
     },
