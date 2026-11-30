@@ -35,8 +35,8 @@ export function draftFor(
   search: string,
   quoted: InboxMessage | undefined,
   defaultMailboxId: string,
-  /** Our own address on the quoted message's mailbox: never a reply-all recipient. */
-  self = '',
+  /** Every address we own: never a reply-all recipient. */
+  selves: readonly string[] = [],
 ): Draft {
   const q = new URLSearchParams(search);
   const mode = q.get('mode');
@@ -53,19 +53,23 @@ export function draftFor(
     references: null,
   };
   if (!quoted || kind === 'new') return base;
-  return { ...base, ...quoting(kind, quoted, self) };
+  return { ...base, ...quoting(kind, quoted, selves) };
 }
 
 /** What a reply or forward fills in from the message it answers. A forward
  * leaves To empty and threads nothing: it starts a new conversation; a
  * reply-all keeps everyone else who was on the thread in Cc. */
-function quoting(kind: ComposeKind, quoted: InboxMessage, self: string): Partial<Draft> {
+function quoting(
+  kind: ComposeKind,
+  quoted: InboxMessage,
+  selves: readonly string[],
+): Partial<Draft> {
   const subject = prefixed(kind, quoted.subject);
   const body = quoteOf(quoted);
   if (kind === 'forward') return { to: '', subject, body };
   return {
     to: quoted.fromAddress,
-    cc: kind === 'replyAll' ? othersOn(quoted, self).join(', ') : '',
+    cc: kind === 'replyAll' ? othersOn(quoted, selves).join(', ') : '',
     subject,
     body,
     inReplyTo: quoted.messageId ?? null,

@@ -16,7 +16,7 @@ Feature: Writing mail
   Scenario: Reply all answers the sender and keeps everyone else on the thread in Cc
     Given I am signed in
     When I open the message titled "Q1 roadmap review — can you take the first 20 minutes?"
-    Then the message was sent to "John" and copied to "Dana Kim, Sam Okafor"
+    Then the message was sent to "me" and copied to "Dana Kim, Sam Okafor"
     When I start a reply to all
     Then the draft is addressed to "priya@acme-widgets.demo" with the subject "Re: Q1 roadmap review — can you take the first 20 minutes?"
     And the draft copies "Dana Kim <dana.kim@acme-widgets.demo>, Sam Okafor <sam.okafor@gmail.demo>"

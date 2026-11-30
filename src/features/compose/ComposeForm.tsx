@@ -1,4 +1,5 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { AddressField } from './AddressField';
 import type { MailboxRecord } from '../../lib/dataClient';
 import { AuthField } from '../auth/AuthField';
 import type { Draft } from './composeDraft';
@@ -20,6 +21,8 @@ export function ComposeForm({ draft, mailboxes, set, problem, error }: Props) {
   const body = useRef<HTMLTextAreaElement>(null);
   const to = useRef<HTMLDivElement>(null);
   const needsRecipient = draft.to.trim() === '';
+  // Cc stays folded until it has something to say or the writer asks for it.
+  const [showCc, setShowCc] = useState(draft.cc.trim() !== '');
   useEffect(() => {
     if (needsRecipient) to.current?.querySelector('input')?.focus();
     else {
@@ -36,24 +39,20 @@ export function ComposeForm({ draft, mailboxes, set, problem, error }: Props) {
         value={draft.mailboxId}
         onChange={(id) => set('mailboxId', id)}
       />
-      <div ref={to}>
-        <AuthField
-          label="To"
-          type="text"
-          inputMode="email"
-          autoComplete="off"
-          value={draft.to}
-          onChange={(v) => set('to', v)}
-        />
+      <div ref={to} className="compose__to">
+        <AddressField label="To" value={draft.to} onChange={(v) => set('to', v)} />
+        {!showCc && (
+          <button
+            type="button"
+            className="compose__cc-toggle"
+            onClick={() => setShowCc(true)}
+            data-testid="compose-show-cc"
+          >
+            Cc
+          </button>
+        )}
       </div>
-      <AuthField
-        label="Cc"
-        type="text"
-        inputMode="email"
-        autoComplete="off"
-        value={draft.cc}
-        onChange={(v) => set('cc', v)}
-      />
+      {showCc && <AddressField label="Cc" value={draft.cc} onChange={(v) => set('cc', v)} />}
       <AuthField
         label="Subject"
         type="text"

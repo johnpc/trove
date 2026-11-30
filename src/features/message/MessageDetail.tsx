@@ -32,6 +32,8 @@ export function MessageDetail() {
     toggleRead,
     folders,
     moveTo,
+    selves,
+    canReplyAll,
   } = useMessageDetail();
   useDocumentTitle(m?.subject);
   if (wide) {
@@ -52,7 +54,7 @@ export function MessageDetail() {
       </IonHeader>
       <IonContent>
         <LoadState status={status} onRetry={() => void refetch()} emptyTitle="This email is gone">
-          {m && <MessageArticle m={m} />}
+          {m && <MessageArticle m={m} selves={selves} />}
         </LoadState>
       </IonContent>
       <div className="mail__rail">
@@ -68,6 +70,7 @@ export function MessageDetail() {
               onToggleRead={toggleRead}
               folders={folders}
               onMove={moveTo}
+              canReplyAll={canReplyAll}
             />
           </IonToolbar>
         </IonFooter>

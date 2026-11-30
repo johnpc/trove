@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { makeMessage } from '../../test/fixtures';
+import { namesOn } from './addressLine';
 import { composeHref, draftFor, othersOn, prefixed, quoteOf } from './composeDraft';
 import { draftProblem } from './draftProblem';
 
@@ -47,15 +48,28 @@ describe('composeDraft', () => {
       to: 'Me <me@trove.demo>, Ann <ann@c.org>',
       cc: 'bob@d.com, Mom <mom@family.demo>',
     });
-    const d = draftFor('?mode=replyAll&quote=m1', thread, 'x', 'me@trove.demo');
+    const d = draftFor('?mode=replyAll&quote=m1', thread, 'x', ['me@trove.demo']);
     expect(d.kind).toBe('replyAll');
     expect(d.to).toBe('mom@family.demo');
     expect(d.cc).toBe('Ann <ann@c.org>, bob@d.com');
     expect(d.subject).toBe('Re: Thanksgiving photos');
     expect(d.inReplyTo).toBe('<abc@mail>');
-    expect(othersOn(thread, '')).toHaveLength(3);
+    expect(othersOn(thread, [])).toHaveLength(3);
+    // Every address we own is ours, and a person listed twice is one recipient.
+    const twice = makeMessage({
+      ...m,
+      to: 'Ann <ann@c.org>, Me <me@trove.demo>',
+      cc: 'ann@c.org, Bob <bob@d.io>, Doe, John <jd@x.io>, other@trove.demo',
+    });
+    expect(othersOn(twice, ['me@trove.demo', 'other@trove.demo'])).toEqual([
+      'Ann <ann@c.org>',
+      'Bob <bob@d.io>',
+      'Doe, John <jd@x.io>',
+    ]);
+    expect(namesOn(twice.cc ?? '', ['other@trove.demo'])).toBe('ann@c.org, Bob, Doe John, me');
+    expect(namesOn('"Doe, John" <jd@x.io>, Me <me@trove.demo>')).toBe('Doe John, Me');
     // A plain reply leaves Cc empty even when the thread had others.
-    expect(draftFor('?mode=reply&quote=m1', thread, 'x', 'me@trove.demo').cc).toBe('');
+    expect(draftFor('?mode=reply&quote=m1', thread, 'x', ['me@trove.demo']).cc).toBe('');
   });
 
   it('forwards with an empty To; a missing quote or no mode means a new message', () => {

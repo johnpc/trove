@@ -1,7 +1,9 @@
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 import type { FolderRecord } from '../../lib/dataClient';
 import { loadStatus } from '../../state/load';
+import { othersOn } from '../compose/addressLine';
 import { foldersOf, useFolders } from '../inbox/folderApi';
+import { useMailboxes } from '../settings/mailboxApi';
 import { useMove } from '../inbox/useMove';
 import { useTriageActions } from '../inbox/useTriageActions';
 import { useMessage } from './messageApi';
@@ -11,8 +13,12 @@ import { useMessage } from './messageApi';
  * hands control back through `onArchived` so the host decides where to go. */
 export function useMessageView(id: string, onArchived: () => void) {
   const { message, isLoading, isError, refetch } = useMessage(id);
+  const mailboxes = useMailboxes();
   const { markSeen, markRead, toggleRead, toggleKept, archiveMany } = useTriageActions();
   const folders = foldersOf(useFolders().data, message?.mailboxId ?? '');
+  /** Every address we own: "me" on the recipients line, never a reply-all recipient. */
+  const selves = useMemo(() => (mailboxes.data ?? []).map((m) => m.address), [mailboxes.data]);
+  const canReplyAll = !!message && othersOn(message, selves).length > 0;
   const move = useMove();
 
   // Once per open: a later "mark unread" must not be undone by this effect.
@@ -49,5 +55,16 @@ export function useMessageView(id: string, onArchived: () => void) {
   );
 
   const status = loadStatus({ isLoading, isError, isEmpty: !message });
-  return { message, status, refetch, keep, archive, toggleRead: flipRead, folders, moveTo };
+  return {
+    message,
+    status,
+    refetch,
+    keep,
+    archive,
+    toggleRead: flipRead,
+    folders,
+    moveTo,
+    selves,
+    canReplyAll,
+  };
 }

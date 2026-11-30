@@ -87,6 +87,15 @@ describe('useCompose', () => {
     expect(navigate).toHaveBeenCalledWith('/inbox', { replace: true });
   });
 
+  it('leaving from the pane drops the draft params and keeps the inbox (and its filter)', async () => {
+    const { result } = renderHook(() => useCompose(), {
+      wrapper: wrap('/inbox?mailbox=mb-a&compose=1&mode=reply&quote=q1'),
+    });
+    await waitFor(() => expect(result.current.draft).not.toBeNull());
+    act(() => result.current.leave());
+    expect(navigate).toHaveBeenCalledWith('/inbox?mailbox=mb-a', { replace: true });
+  });
+
   it('quotes a message that is not in the inbox cache by fetching it', async () => {
     models.Message.get.mockResolvedValue({ data: makeMessage({ id: 'far', subject: 'Old one' }) });
     const { result } = renderHook(() => useCompose(), {

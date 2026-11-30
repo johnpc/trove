@@ -12,6 +12,8 @@ const view = vi.hoisted(() => ({
   toggleRead: vi.fn(),
   folders: [{ id: 'f1', mailboxId: 'mb1', externalId: 'Receipts', name: 'Receipts' }],
   moveTo: vi.fn(),
+  selves: [],
+  canReplyAll: false,
 }));
 vi.mock('../message/useMessageView', () => ({ useMessageView: () => view }));
 import { ReadingPane } from './ReadingPane';

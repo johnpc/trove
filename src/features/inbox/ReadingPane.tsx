@@ -50,6 +50,8 @@ function OpenMessage({ id, status, onArchived, onRestore }: Props & { id: string
     toggleRead,
     folders,
     moveTo,
+    selves,
+    canReplyAll,
   } = useMessageView(id, onArchived);
   const line = status ? STATE_LINE[status] : '';
   return (
@@ -65,6 +67,7 @@ function OpenMessage({ id, status, onArchived, onRestore }: Props & { id: string
               onToggleRead={toggleRead}
               folders={folders}
               onMove={moveTo}
+              canReplyAll={canReplyAll}
             />
             {line && (
               <p className="inbox__pane-state tv-muted" data-testid="pane-state">
@@ -72,7 +75,7 @@ function OpenMessage({ id, status, onArchived, onRestore }: Props & { id: string
               </p>
             )}
           </div>
-          <MessageArticle m={m} />
+          <MessageArticle m={m} selves={selves} />
         </>
       )}
     </LoadState>

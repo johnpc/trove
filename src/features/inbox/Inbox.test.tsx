@@ -48,6 +48,9 @@ vi.mock('../shell/useWideLayout', () => ({
   useWideLayout: () => wide.value,
   useRailLayout: () => false,
 }));
+vi.mock('../compose/ComposePane', () => ({
+  ComposePane: () => <div data-testid="compose-pane">draft</div>,
+}));
 vi.mock('./ReadingPane', () => ({
   ReadingPane: ({ id, status }: { id: string | null; status: string | null }) => (
     <div data-testid="reading-pane">
@@ -100,6 +103,20 @@ describe('Inbox', () => {
       routerLink?: string;
     };
     expect(item.routerLink).toBe(`/inbox?mailbox=a&m=${m.id}`);
+    wide.value = false;
+  });
+
+  it('wide screens compose in the pane when the URL says so, list still beside it', () => {
+    wide.value = true;
+    inbox.messages = [makeMessage()];
+    render(
+      <MemoryRouter initialEntries={['/inbox?compose=1&mode=new']}>
+        <Inbox />
+      </MemoryRouter>,
+    );
+    expect(screen.getByTestId('compose-pane')).toBeInTheDocument();
+    expect(screen.queryByTestId('reading-pane')).toBeNull();
+    expect(screen.getByTestId('message-row')).toBeInTheDocument();
     wide.value = false;
   });
 

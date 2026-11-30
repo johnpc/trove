@@ -33,6 +33,10 @@ export interface SendDeps {
   noteRecipient(owner: string, address: string, name: string | null): Promise<void>;
 }
 
+/** Each address once (a Cc repeated, or in To as well, would be delivered twice). */
+const dedupe = <T extends { address: string }>(list: T[]) =>
+  list.filter((a, i) => list.findIndex((b) => b.address === a.address) === i);
+
 /** Send from the caller's mailbox, then note the recipients as people they have
  * written to, so their replies are kept by default. */
 export async function runSend(
@@ -44,8 +48,10 @@ export async function runSend(
   const mb = await client.models.Mailbox.get({ id: args.mailboxId });
   fail(mb.errors);
   if (!mb.data || mb.data.owner !== owner) throw new Error('Mailbox not found');
-  const to = recipientsOf(args.to);
-  const cc = recipientsOf(args.cc ?? '', true);
+  const to = dedupe(recipientsOf(args.to));
+  const cc = dedupe(recipientsOf(args.cc ?? '', true)).filter(
+    (c) => !to.some((t) => t.address === c.address),
+  );
   const msg = {
     from: { name: mb.data.displayName, address: mb.data.address },
     to,

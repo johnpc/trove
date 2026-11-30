@@ -17,6 +17,8 @@ const detail = vi.hoisted(() => ({
   toggleRead: vi.fn(),
   folders: [{ id: 'f1', mailboxId: 'mb1', externalId: 'Receipts', name: 'Receipts' }],
   moveTo: vi.fn(),
+  selves: ['me@trove.demo'],
+  canReplyAll: false,
 }));
 vi.mock('./useMessageDetail', () => ({ useMessageDetail: () => detail }));
 const wide = vi.hoisted(() => ({ value: false }));
@@ -63,14 +65,16 @@ describe('MessageDetail', () => {
     expect(link('detail-forward')).toBe('/compose?mode=forward&quote=m7');
   });
 
-  it('shows who else got the message, and offers Reply all when there are others', () => {
+  it('shows who else got the message ("me" for our own address), and offers Reply all when told', () => {
     detail.message = makeMessage({
       id: 'm8',
       to: 'Me <me@trove.demo>',
       cc: 'Ann <ann@c.org>, bob@d.com',
     });
+    detail.canReplyAll = true;
     renderDetail();
-    expect(screen.getByTestId('message-recipients')).toHaveTextContent('To Me · Cc Ann, bob@d.com');
+    detail.canReplyAll = false;
+    expect(screen.getByTestId('message-recipients')).toHaveTextContent('To me · Cc Ann, bob@d.com');
     const link = (id: string) =>
       (screen.getByTestId(id) as HTMLElement & { routerLink?: string }).routerLink;
     expect(link('detail-reply-all')).toBe('/compose?mode=replyAll&quote=m8');

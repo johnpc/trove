@@ -34,3 +34,56 @@
   font-size: 0.9rem;
   text-align: left;
 }
+
+/* The pane's own header: Cancel · title · Send, sticky like the message bar. */
+.compose-pane__bar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px var(--tv-pane-gutter, 20px);
+  background: var(--tv-bg);
+  border-bottom: 1px solid var(--tv-border);
+}
+.compose-pane__title {
+  flex: 1;
+  margin: 0;
+  text-align: center;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--tv-text);
+}
+.compose-pane .compose {
+  margin: 0;
+  max-width: 72ch;
+  padding: 12px var(--tv-pane-gutter, 20px) 48px;
+}
+
+/* To / Cc grow with their lists; the Cc toggle sits at the end of the To row. */
+.compose__to {
+  position: relative;
+}
+.compose__address-input {
+  resize: none;
+  field-sizing: content;
+  min-height: 44px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.compose__cc-toggle {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  min-height: 28px;
+  padding: 0 10px;
+  border: none;
+  border-radius: 999px;
+  background: var(--tv-accent-soft);
+  color: var(--tv-accent-strong);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}

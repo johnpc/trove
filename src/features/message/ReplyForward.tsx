@@ -5,13 +5,22 @@ import {
   mailOutline,
   returnUpBackOutline,
 } from 'ionicons/icons';
-import { composeHref, othersOn } from '../compose/composeDraft';
+import { composeHref } from '../compose/composeDraft';
 import type { InboxMessage } from '../inbox/triage';
 
 /** Reply and Forward lead to the compose screen with the message quoted; Mark
  * unread hands the message back to the provider as new. On narrow phones the
  * labels hide (CSS) and the icons carry the meaning. */
-export function ReplyForward({ m, onToggleRead }: { m: InboxMessage; onToggleRead?: () => void }) {
+export function ReplyForward({
+  m,
+  onToggleRead,
+  canReplyAll = false,
+}: {
+  m: InboxMessage;
+  onToggleRead?: () => void;
+  /** Others were on the thread (decided with every address we own in hand). */
+  canReplyAll?: boolean;
+}) {
   return (
     <>
       <IonButton
@@ -26,7 +35,7 @@ export function ReplyForward({ m, onToggleRead }: { m: InboxMessage; onToggleRea
         <IonIcon slot="start" icon={returnUpBackOutline} />
         <span className="mail__rf-label">Reply</span>
       </IonButton>
-      {othersOn(m, '').length > 1 && (
+      {canReplyAll && (
         <IonButton
           className="mail__rf"
           fill="clear"
@@ -37,7 +46,10 @@ export function ReplyForward({ m, onToggleRead }: { m: InboxMessage; onToggleRea
           data-testid="detail-reply-all"
         >
           <IonIcon slot="start" icon={returnUpBackOutline} />
-          <IonIcon className="mail__rf-double" icon={returnUpBackOutline} aria-hidden="true" />
+          {/* "all" rides along even when the label hides: this is not Reply. */}
+          <span className="mail__rf-all" aria-hidden="true">
+            all
+          </span>
           <span className="mail__rf-label">Reply all</span>
         </IonButton>
       )}

@@ -147,7 +147,9 @@ Phones (<768px): one column, a bottom tab bar (Mail, You), a message opens on it
 as the filter, You) replaces the tab bar — a compact icon rail (`--tv-rail` 72px) until 1200px, then
 labels (240px). From 1024px (`useWideLayout`) the inbox splits into the **list column** (`--tv-list`,
 400px, 440px from 1200px) and a **reading pane**; a row opens as `?m=<id>` beside the list
-(`useSelectedMessage`), so the list never leaves. Between 768 and 1023 the list is one column and a
+(`useSelectedMessage`), so the list never leaves; **writing** happens there too (`/compose` redirects
+to `/inbox?compose=1&…`, `ComposePane` takes the pane, the keyboard sleeps while a draft is open).
+Between 768 and 1023 the list is one column and a
 message opens on its own page, like a phone, because a 340px pane is not a reading column. The sweep pill and the toast belong to the list column. The same
 `MessageArticle` / `MessageActions` render on the page and in the pane; `useMessageView` is the one
 hook behind both; `usePane` owns selection, the keyboard (↑/↓ e k Esc) and auto-close, and only the

@@ -77,6 +77,23 @@ describe('runSend', () => {
     expect(noteRecipient).toHaveBeenCalledWith('me', 'ann@c.org', 'Ann');
   });
 
+  it('delivers each address once: a Cc repeated or already in To is dropped', async () => {
+    const sendFn = vi.fn<MailSender['send']>(async () => undefined);
+    const noteRecipient = vi.fn(async () => undefined);
+    const dup = {
+      ...args,
+      to: 'ann@c.org, Ann <ann@c.org>',
+      cc: 'ann@c.org, Bob <bob@d.io>, bob@d.io',
+    };
+    await runSend(client('me'), 'me', dup, {
+      sender: async () => ({ send: sendFn }),
+      noteRecipient,
+    });
+    const [msg] = sendFn.mock.calls[0];
+    expect(msg.to.map((p) => p.address)).toEqual(['ann@c.org']);
+    expect(msg.cc.map((p) => p.address)).toEqual(['bob@d.io']);
+  });
+
   it('refuses a mailbox the caller does not own and never sends', async () => {
     const send = vi.fn(async () => undefined);
     const sender = vi.fn(async () => ({ send }));

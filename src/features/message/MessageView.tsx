@@ -14,6 +14,7 @@ interface ActionProps {
   /** Folders of the message's mailbox, and where to file it. */
   folders?: FolderRecord[];
   onMove?: (to: FolderRecord | null) => void;
+  canReplyAll?: boolean;
 }
 
 /** Keep and Archive: the two decisions on a message; Move files it instead. An
@@ -61,12 +62,13 @@ function Secondary({
   onToggleRead,
   folders,
   onMove,
-}: Pick<ActionProps, 'm' | 'onToggleRead' | 'folders' | 'onMove'>) {
+  canReplyAll,
+}: Pick<ActionProps, 'm' | 'onToggleRead' | 'folders' | 'onMove' | 'canReplyAll'>) {
   return (
     <>
       {/* Phones: the secondaries take their own row under Keep / Archive. */}
       <span className="mail__break" aria-hidden="true" />
-      <ReplyForward m={m} onToggleRead={onToggleRead} />
+      <ReplyForward m={m} onToggleRead={onToggleRead} canReplyAll={canReplyAll} />
       {onMove && !m.archivedAt && <MoveMenu m={m} folders={folders ?? []} onMove={onMove} />}
     </>
   );

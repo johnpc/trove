@@ -1,5 +1,4 @@
 import {
-  IonAlert,
   IonButton,
   IonButtons,
   IonContent,
@@ -8,11 +7,14 @@ import {
   IonTitle,
   IonToolbar,
 } from '@ionic/react';
-import { useState } from 'react';
+import { Navigate, useLocation } from 'react-router-dom';
 import { Sidebar } from '../shell/Sidebar';
+import { useWideLayout } from '../shell/useWideLayout';
+import { composeInPane } from './composeInPane';
 import { LoadState } from '../shell/LoadState';
 import { useDocumentTitle } from '../shell/useDocumentTitle';
 import { TITLE } from './composeDraft';
+import { CancelButton } from './CancelButton';
 import { ComposeForm } from './ComposeForm';
 import { useCompose } from './useCompose';
 import '../auth/auth.css';
@@ -22,8 +24,12 @@ import './compose.css';
  * mailboxes; the quoted original sits under the cursor like any mail client. */
 export function Compose() {
   const c = useCompose();
+  const wide = useWideLayout();
+  const { search } = useLocation();
   const title = TITLE[c.draft?.kind ?? 'new'];
   useDocumentTitle(title);
+  // Wide screens write in the reading pane, beside the list, like a mail client.
+  if (wide) return <Navigate to={composeInPane(search)} replace />;
   return (
     <IonPage>
       <Sidebar />
@@ -59,29 +65,5 @@ export function Compose() {
         </LoadState>
       </IonContent>
     </IonPage>
-  );
-}
-
-/** Cancel leaves at once when nothing was typed; otherwise it asks first — a
- * draft is the one thing here that cannot be undone. */
-function CancelButton({ dirty, onLeave }: { dirty: boolean; onLeave: () => void }) {
-  const [asking, setAsking] = useState(false);
-  return (
-    <>
-      <IonButton onClick={() => (dirty ? setAsking(true) : onLeave())} data-testid="compose-cancel">
-        Cancel
-      </IonButton>
-      <IonAlert
-        isOpen={asking}
-        header="Discard this message?"
-        message="What you typed will be lost."
-        buttons={[
-          { text: 'Keep writing', role: 'cancel' },
-          { text: 'Discard', role: 'destructive', handler: onLeave },
-        ]}
-        onDidDismiss={() => setAsking(false)}
-        data-testid="compose-discard"
-      />
-    </>
   );
 }

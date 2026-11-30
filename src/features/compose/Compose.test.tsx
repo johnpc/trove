@@ -1,5 +1,9 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
+
+function Probe() {
+  return <div data-testid="probe">{useLocation().search}</div>;
+}
 import { describe, it, expect, vi } from 'vitest';
 import type { Draft } from './composeDraft';
 
@@ -8,6 +12,7 @@ const compose = vi.hoisted(() => ({
     kind: 'reply',
     mailboxId: 'a',
     to: 'mom@family.demo',
+    cc: '',
     subject: 'Re: Photos',
     body: '',
     inReplyTo: null,
@@ -29,6 +34,11 @@ const compose = vi.hoisted(() => ({
 }));
 vi.mock('./useCompose', () => ({ useCompose: () => compose }));
 vi.mock('../shell/Sidebar', () => ({ Sidebar: () => null }));
+const wide = vi.hoisted(() => ({ value: false }));
+vi.mock('../shell/useWideLayout', () => ({
+  useWideLayout: () => wide.value,
+  useRailLayout: () => false,
+}));
 import { Compose } from './Compose';
 
 const mount = () =>
@@ -43,6 +53,10 @@ describe('Compose', () => {
     mount();
     expect(screen.getByTestId('screen-title')).toHaveTextContent('Reply');
     expect(screen.getByLabelText('To')).toHaveValue('mom@family.demo');
+    // Cc is folded until asked for (or seeded).
+    expect(screen.queryByLabelText('Cc')).toBeNull();
+    fireEvent.click(screen.getByTestId('compose-show-cc'));
+    expect(screen.getByLabelText('Cc')).toBeInTheDocument();
     expect(screen.getByLabelText('Subject')).toHaveValue('Re: Photos');
     expect(screen.getByTestId('compose-mailbox')).toBeInTheDocument();
     fireEvent.change(screen.getByTestId('compose-body'), { target: { value: 'Hi' } });
@@ -101,5 +115,20 @@ describe('Compose', () => {
     expect(alert.isOpen).toBe(true);
     alert.buttons.find((b) => b.text === 'Discard')?.handler?.();
     expect(compose.leave).toHaveBeenCalledTimes(2);
+  });
+
+  it('on a wide screen the page hands the draft to the inbox pane, params intact', () => {
+    wide.value = true;
+    compose.status = 'ready';
+    render(
+      <MemoryRouter initialEntries={['/compose?mode=reply&quote=m7']}>
+        <Routes>
+          <Route path="/compose" element={<Compose />} />
+          <Route path="/inbox" element={<Probe />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+    expect(screen.getByTestId('probe')).toHaveTextContent('?mode=reply&quote=m7&compose=1');
+    wide.value = false;
   });
 });

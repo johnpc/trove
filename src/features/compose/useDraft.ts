@@ -11,12 +11,12 @@ export function useDraft(
   quoted: InboxMessage | undefined,
   done: boolean,
   defaultMailboxId: string,
-  self = '',
+  selves: readonly string[] = [],
 ) {
   const [edits, setEdits] = useState<Partial<Draft>>({});
   const seed = useMemo<Draft | null>(
-    () => (done ? draftFor(search, quoted, defaultMailboxId, self) : null),
-    [done, search, quoted, defaultMailboxId, self],
+    () => (done ? draftFor(search, quoted, defaultMailboxId, selves) : null),
+    [done, search, quoted, defaultMailboxId, selves],
   );
   const draft = useMemo<Draft | null>(() => (seed ? { ...seed, ...edits } : null), [seed, edits]);
   const set = useCallback(

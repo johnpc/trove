@@ -29,6 +29,9 @@ vi.mock('../inbox/folderApi', async (orig) => ({
   useFolders: () => folders,
 }));
 vi.mock('../inbox/useMove', () => ({ useMove: () => move }));
+vi.mock('../settings/mailboxApi', () => ({
+  useMailboxes: () => ({ data: [{ id: 'mb1', address: 'me@trove.demo' }], isLoading: false }),
+}));
 
 import { useMessageView } from './useMessageView';
 
@@ -47,6 +50,15 @@ describe('useMessageView', () => {
     act(() => result.current.archive());
     expect(actions.archiveMany).toHaveBeenCalledWith([m]);
     expect(done).toHaveBeenCalled();
+  });
+
+  it('knows every address we own, and whether anyone else was on the thread', () => {
+    state.message = makeMessage({ to: 'Me <me@trove.demo>', cc: 'me@trove.demo' });
+    expect(renderHook(() => useMessageView('m', vi.fn())).result.current.canReplyAll).toBe(false);
+    state.message = makeMessage({ to: 'Me <me@trove.demo>, Ann <ann@c.org>' });
+    const { result } = renderHook(() => useMessageView('m', vi.fn()));
+    expect(result.current.canReplyAll).toBe(true);
+    expect(result.current.selves).toEqual(['me@trove.demo']);
   });
 
   it('offers only the message mailbox folders, and moving hands back like an archive', () => {

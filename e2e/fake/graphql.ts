@@ -70,6 +70,11 @@ function send(variables: JsonObject, owner: string, store: Store): GraphqlReply 
   const to = str(variables.to);
   if (!to.includes('@'))
     return { data: null, errors: [{ message: 'Add at least one recipient.' }] };
+  const odd = str(variables.cc)
+    .split(',')
+    .map((p) => (p.match(/<([^>]+)>/)?.[1] ?? p).trim())
+    .find((a) => a && !a.includes('@'));
+  if (odd) return { data: null, errors: [{ message: `That address does not look right: ${odd}` }] };
   for (const part of `${to},${str(variables.cc)}`.split(',')) {
     if (!part.includes('@')) continue;
     const address = (part.match(/<([^>]+)>/)?.[1] ?? part).trim().toLowerCase();

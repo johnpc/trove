@@ -4,7 +4,13 @@ import type { InboxMessage } from '../inbox/triage';
 import { HtmlBody } from './HtmlBody';
 
 /** The message itself: subject, sender, time, body. */
-export function MessageArticle({ m }: { m: InboxMessage }) {
+export function MessageArticle({
+  m,
+  selves = [],
+}: {
+  m: InboxMessage;
+  selves?: readonly string[];
+}) {
   return (
     <article className="mail" data-testid="message-detail">
       <h1 className="mail__subject tv-heading" data-testid="message-subject">
@@ -19,9 +25,9 @@ export function MessageArticle({ m }: { m: InboxMessage }) {
       </time>
       {(m.to || m.cc) && (
         <p className="mail__recipients tv-muted" data-testid="message-recipients">
-          {m.to && <span>To {namesOn(m.to)}</span>}
+          {m.to && <span>To {namesOn(m.to, selves)}</span>}
           {m.to && m.cc && <span> · </span>}
-          {m.cc && <span>Cc {namesOn(m.cc)}</span>}
+          {m.cc && <span>Cc {namesOn(m.cc, selves)}</span>}
         </p>
       )}
       {m.bodyHtml ? (
