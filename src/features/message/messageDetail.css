@@ -15,6 +15,10 @@
 .mail__from {
   font-weight: 600;
 }
+.mail__recipients {
+  margin: 2px 0 0;
+  font-size: 0.85rem;
+}
 .mail__time {
   display: block;
   font-size: 0.8rem;
@@ -69,6 +73,12 @@
 }
 
 /* Reply / Forward never take a second line: on narrow phones they are icons. */
+.mail__rf-double {
+  /* A second arrow tucked behind the first: "reply to everyone". */
+  margin-inline-start: -14px;
+  margin-inline-end: 6px;
+  opacity: 0.55;
+}
 .mail__actions .mail__rf {
   /* Out-ranks `.mail__actions ion-button { flex: 1 }`: the secondaries keep
      their natural width so six actions share one line. */

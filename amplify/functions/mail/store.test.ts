@@ -100,6 +100,8 @@ describe('makeStore', () => {
       messageId: null,
       bodyHtml: null,
       references: null,
+      to: null,
+      cc: null,
       threadId: null,
     };
     await store.createMessage(mailbox, m, true);

@@ -1,0 +1,37 @@
+import { namesOn } from '../compose/addressLine';
+import { formatFull } from '../inbox/triage';
+import type { InboxMessage } from '../inbox/triage';
+import { HtmlBody } from './HtmlBody';
+
+/** The message itself: subject, sender, time, body. */
+export function MessageArticle({ m }: { m: InboxMessage }) {
+  return (
+    <article className="mail" data-testid="message-detail">
+      <h1 className="mail__subject tv-heading" data-testid="message-subject">
+        {m.subject}
+      </h1>
+      <p className="mail__meta">
+        <span className="mail__from">{m.fromName}</span>
+        <span className="tv-muted"> · {m.fromAddress}</span>
+      </p>
+      <time className="mail__time tv-muted" dateTime={m.receivedAt}>
+        {formatFull(m.receivedAt)}
+      </time>
+      {(m.to || m.cc) && (
+        <p className="mail__recipients tv-muted" data-testid="message-recipients">
+          {m.to && <span>To {namesOn(m.to)}</span>}
+          {m.to && m.cc && <span> · </span>}
+          {m.cc && <span>Cc {namesOn(m.cc)}</span>}
+        </p>
+      )}
+      {m.bodyHtml ? (
+        // Keyed: the "Show images" choice belongs to ONE message, never the next.
+        <HtmlBody key={m.id} html={m.bodyHtml} />
+      ) : (
+        <pre className="mail__body" data-testid="message-body">
+          {m.body}
+        </pre>
+      )}
+    </article>
+  );
+}

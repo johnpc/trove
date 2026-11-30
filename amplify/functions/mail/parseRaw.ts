@@ -2,6 +2,13 @@ import { simpleParser } from 'mailparser';
 import { htmlToText, keepHtml, snippetOf } from './address';
 import type { IncomingMessage } from './types';
 
+type AddressObject = { text: string } | { text: string }[] | undefined;
+/** mailparser gives one object per header line; a comma-joined text line is what we keep. */
+const addressLine = (a: AddressObject): string | null => {
+  const parts = (Array.isArray(a) ? a : a ? [a] : []).map((x) => x.text).filter(Boolean);
+  return parts.length ? parts.join(', ') : null;
+};
+
 /** A raw RFC 822 message → the provider-neutral shape. */
 export async function parseRaw(
   uid: number,
@@ -28,5 +35,7 @@ export async function parseRaw(
       : (mail.references ?? null),
     receivedAt: (mail.date ?? new Date()).toISOString(),
     read: Boolean(flags?.has('\\Seen')),
+    to: addressLine(mail.to),
+    cc: addressLine(mail.cc),
   };
 }

@@ -36,7 +36,7 @@ Mail from people you've emailed arrives already kept — the badge says so, one 
 | Default-keep for people you've written to         | ✅     |
 | Mailbox clean-up (archive everything older than…) | ✅     |
 | Desktop layout: sidebar, list, reading pane       | ✅     |
-| Compose, reply, forward (Gmail API / SMTP)        | ✅     |
+| Compose, reply, reply all, Cc, forward            | ✅     |
 | Search (sender, address, subject, preview)        | ✅     |
 | HTML mail, sanitized, remote images held back     | ✅     |
 | Folders: move messages, browse what is filed      | ✅     |

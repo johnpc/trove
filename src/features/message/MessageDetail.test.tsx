@@ -58,7 +58,22 @@ describe('MessageDetail', () => {
     const link = (id: string) =>
       (screen.getByTestId(id) as HTMLElement & { routerLink?: string }).routerLink;
     expect(link('detail-reply')).toBe('/compose?mode=reply&quote=m7');
+    // Reply all appears only when others were on the thread.
+    expect(screen.queryByTestId('detail-reply-all')).toBeNull();
     expect(link('detail-forward')).toBe('/compose?mode=forward&quote=m7');
+  });
+
+  it('shows who else got the message, and offers Reply all when there are others', () => {
+    detail.message = makeMessage({
+      id: 'm8',
+      to: 'Me <me@trove.demo>',
+      cc: 'Ann <ann@c.org>, bob@d.com',
+    });
+    renderDetail();
+    expect(screen.getByTestId('message-recipients')).toHaveTextContent('To Me · Cc Ann, bob@d.com');
+    const link = (id: string) =>
+      (screen.getByTestId(id) as HTMLElement & { routerLink?: string }).routerLink;
+    expect(link('detail-reply-all')).toBe('/compose?mode=replyAll&quote=m8');
   });
 
   it('labels a kept message as Kept', () => {

@@ -70,7 +70,8 @@ function send(variables: JsonObject, owner: string, store: Store): GraphqlReply 
   const to = str(variables.to);
   if (!to.includes('@'))
     return { data: null, errors: [{ message: 'Add at least one recipient.' }] };
-  for (const part of to.split(',')) {
+  for (const part of `${to},${str(variables.cc)}`.split(',')) {
+    if (!part.includes('@')) continue;
     const address = (part.match(/<([^>]+)>/)?.[1] ?? part).trim().toLowerCase();
     if (!store.KnownSender.some((k) => k.owner === owner && k.address === address))
       store.KnownSender.push({

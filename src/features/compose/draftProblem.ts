@@ -43,7 +43,7 @@ export function draftProblem(d: Draft): string | null {
   if (!d.mailboxId) return 'Choose a mailbox to send from.';
   const addresses = addressesOf(d.to);
   if (addresses.length === 0) return 'Add at least one recipient.';
-  const bad = addresses.find((a) => !ADDRESS.test(a));
+  const bad = [...addresses, ...addressesOf(d.cc)].find((a) => !ADDRESS.test(a));
   if (bad) return `That address does not look right: ${bad}`;
   if (!d.subject.trim() && !d.body.trim()) return 'Write a subject or a message.';
   return null;

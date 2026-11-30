@@ -13,6 +13,16 @@ Feature: Writing mail
     Then a toast says "Sent"
     And the message detail shows "fridge" in the body
 
+  Scenario: Reply all answers the sender and keeps everyone else on the thread in Cc
+    Given I am signed in
+    When I open the message titled "Q1 roadmap review — can you take the first 20 minutes?"
+    Then the message was sent to "John" and copied to "Dana Kim, Sam Okafor"
+    When I start a reply to all
+    Then the draft is addressed to "priya@acme-widgets.demo" with the subject "Re: Q1 roadmap review — can you take the first 20 minutes?"
+    And the draft copies "Dana Kim <dana.kim@acme-widgets.demo>, Sam Okafor <sam.okafor@gmail.demo>"
+    When I write "Thursday 10 works." and send
+    Then a toast says "Sent"
+
   Scenario: Forwarding carries the message but asks who it goes to
     Given I am signed in
     When I open the message titled "Thanksgiving photos"

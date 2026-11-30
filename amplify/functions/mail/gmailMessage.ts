@@ -52,6 +52,8 @@ export function toIncoming(m: GmailMessage): IncomingMessage {
     bodyHtml: keepHtml(htmlOf(m.payload)),
     receivedAt: new Date(Number(m.internalDate ?? Date.now())).toISOString(),
     read: !(m.labelIds ?? []).includes('UNREAD'),
+    to: header(m, 'To') || null,
+    cc: header(m, 'Cc') || null,
     messageId: header(m, 'Message-ID') || null,
     threadId: m.threadId ?? null,
     references: header(m, 'References') || null,

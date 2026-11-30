@@ -80,6 +80,7 @@ echo "https://files.jpc.io/d/${HASH}-${FILENAME}"   # PERMANENT — the 307 on c
    The screen runs on the `nuke` machine (`src/state/nuke.ts`): pick → confirm → run → done.
 
 6. **Writing mail**: Reply / Forward on every message and New message in the sidebar or header
+   (plus **Reply all** when others were on the To/Cc lines — they land in Cc, never ourselves)
    open `/compose` (`src/features/compose`), which quotes the original from the inbox cache and
    sends through `sendMail` (Lambda `mail-send`: Gmail API `messages.send` with the `gmail.send`
    scope, SMTP via nodemailer for IMAP accounts, demo mailboxes send nowhere). Recipients become

@@ -6,6 +6,9 @@ export interface MessageFixture {
   subject: string;
   snippet: string;
   body: string;
+  /** Who else it was sent to, for reply-all (the demo account is john@…). */
+  to?: string;
+  cc?: string;
   /** The sender's HTML part, when they sent one (marketing mail, newsletters). */
   bodyHtml?: string;
   receivedAt: string;
@@ -17,6 +20,8 @@ export const MESSAGES: MessageFixture[] = [
     fromName: 'Priya Natarajan',
     fromAddress: 'priya@acme-widgets.demo',
     subject: 'Q1 roadmap review — can you take the first 20 minutes?',
+    to: 'John <john@acme-widgets.demo>',
+    cc: 'Dana Kim <dana.kim@acme-widgets.demo>, Sam Okafor <sam.okafor@gmail.demo>',
     snippet: 'I want you to walk the group through the sync-engine plan before I cover staffing.',
     body: 'Hi John,\n\nI want you to walk the group through the sync-engine plan before I cover staffing. Twenty minutes, slides optional. Thursday 10am still work?\n\nPriya',
     receivedAt: '2026-11-29T15:42:00Z',

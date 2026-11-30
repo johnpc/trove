@@ -13,6 +13,7 @@ export function useSendMail() {
         await dataClient.mutations.sendMail({
           mailboxId: d.mailboxId,
           to: d.to,
+          cc: d.cc || undefined,
           subject: d.subject,
           body: d.body,
           inReplyTo: d.inReplyTo ?? undefined,
@@ -23,7 +24,7 @@ export function useSendMail() {
       return d;
     },
     onSuccess: (d) => {
-      const addresses = d.to
+      const addresses = `${d.to},${d.cc}`
         .split(',')
         .map((p) => (p.match(/<([^>]+)>/)?.[1] ?? p).trim().toLowerCase())
         .filter((a) => a.includes('@'));

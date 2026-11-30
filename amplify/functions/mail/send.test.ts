@@ -20,6 +20,7 @@ describe('send helpers', () => {
         {
           from: { name: 'Jöhn', address: 'john@trove.demo' },
           to: [{ name: null, address: 'a@b.com' }],
+          cc: [{ name: 'Cy', address: 'cy@d.com' }],
           subject: 'Re: Thanksgiving 🎉',
           body: 'line 1\nline 2',
           inReplyTo: '<x@y>',
@@ -65,12 +66,14 @@ describe('runSend', () => {
     expect(msg).toEqual({
       from: { name: 'Personal', address: 'me@x.io' },
       to: [{ name: 'Ann', address: 'ann@c.org' }],
+      cc: [],
       subject: 'Hi',
       body: 'Hello',
       inReplyTo: null,
       references: null,
     });
     expect(raw.toString()).toMatch(/^Subject: Hi$/m);
+    expect(msg.cc).toEqual([]);
     expect(noteRecipient).toHaveBeenCalledWith('me', 'ann@c.org', 'Ann');
   });
 

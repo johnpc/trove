@@ -15,6 +15,9 @@ export interface IncomingMessage {
   receivedAt: string;
   /** The provider's read state. */
   read: boolean;
+  /** The To / Cc lines as received, for reply-all. */
+  to: string | null;
+  cc: string | null;
   /** RFC 5322 Message-ID, for replies to thread on. */
   messageId: string | null;
   /** Gmail's thread, for replies to join. */

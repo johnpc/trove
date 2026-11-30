@@ -58,6 +58,10 @@ const schema = a
         subject: a.string().required(),
         snippet: a.string().required(),
         body: a.string().required(),
+        // The To and Cc lines as received ("Ann <ann@x.io>, bob@y.io"), so a
+        // reply-all knows who else was on the thread.
+        to: a.string(),
+        cc: a.string(),
         // The sender's own HTML, when they sent any. Rendered sanitized, with
         // remote images held back until the reader asks for them.
         bodyHtml: a.string(),
@@ -166,6 +170,7 @@ const schema = a
       .arguments({
         mailboxId: a.id().required(),
         to: a.string().required(),
+        cc: a.string(),
         subject: a.string().required(),
         body: a.string().required(),
         inReplyTo: a.string(),

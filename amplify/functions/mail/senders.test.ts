@@ -18,6 +18,7 @@ const msg = {
   body: 'Hello',
   inReplyTo: null,
   references: null,
+  cc: [],
 };
 const raw = Buffer.from('Subject: Hi\r\n\r\nHello');
 

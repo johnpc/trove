@@ -84,3 +84,7 @@ When('I open the folder {string}', async ({ page }, name) => {
 When('I send the message from {string} back to the inbox', async ({ page }, from) => {
   await row(page, from).first().getByTestId('row-restore').click();
 });
+
+Then('the message was sent to {string} and copied to {string}', async ({ page }, to, cc) => {
+  await expect(visible(page).getByTestId('message-recipients')).toHaveText(`To ${to} · Cc ${cc}`);
+});

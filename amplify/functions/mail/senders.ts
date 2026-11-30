@@ -47,7 +47,7 @@ function smtpSender(
       // recipients and refuse with EENVELOPE; hand it the envelope explicitly.
       await transport.sendMail({
         raw,
-        envelope: { from: msg.from.address, to: msg.to.map((t) => t.address) },
+        envelope: { from: msg.from.address, to: [...msg.to, ...msg.cc].map((t) => t.address) },
       });
       await withSession(open, async (c) => {
         const sent = await firstExisting(c, SENT_FOLDERS);

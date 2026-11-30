@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { makeMessage } from '../../test/fixtures';
-import { composeHref, draftFor, prefixed, quoteOf } from './composeDraft';
+import { composeHref, draftFor, othersOn, prefixed, quoteOf } from './composeDraft';
 import { draftProblem } from './draftProblem';
 
 describe('composeDraft', () => {
@@ -41,6 +41,23 @@ describe('composeDraft', () => {
     expect(quoteOf(m)).toMatch(/^\n\nOn .*2026.*wrote:/);
   });
 
+  it('reply-all keeps everyone else on the thread in Cc, never the sender twice nor ourselves', () => {
+    const thread = makeMessage({
+      ...m,
+      to: 'Me <me@trove.demo>, Ann <ann@c.org>',
+      cc: 'bob@d.com, Mom <mom@family.demo>',
+    });
+    const d = draftFor('?mode=replyAll&quote=m1', thread, 'x', 'me@trove.demo');
+    expect(d.kind).toBe('replyAll');
+    expect(d.to).toBe('mom@family.demo');
+    expect(d.cc).toBe('Ann <ann@c.org>, bob@d.com');
+    expect(d.subject).toBe('Re: Thanksgiving photos');
+    expect(d.inReplyTo).toBe('<abc@mail>');
+    expect(othersOn(thread, '')).toHaveLength(3);
+    // A plain reply leaves Cc empty even when the thread had others.
+    expect(draftFor('?mode=reply&quote=m1', thread, 'x', 'me@trove.demo').cc).toBe('');
+  });
+
   it('forwards with an empty To; a missing quote or no mode means a new message', () => {
     expect(draftFor('?mode=forward&quote=m1', m, 'x')).toMatchObject({
       kind: 'forward',
@@ -55,6 +72,7 @@ describe('composeDraft', () => {
       to: '',
       subject: '',
       body: '',
+      cc: '',
       inReplyTo: null,
       threadId: null,
       references: null,
@@ -74,6 +92,8 @@ describe('composeDraft', () => {
     expect(draftProblem({ ...ok, to: '' })).toMatch(/recipient/);
     expect(draftProblem({ ...ok, to: 'nobody' })).toMatch(/does not look right: nobody/);
     expect(draftProblem({ ...ok, to: 'Ann <ann@c.org>, foo@' })).toMatch(/foo@/);
+    expect(draftProblem({ ...ok, cc: 'nope' })).toMatch(/does not look right: nope/);
+    expect(draftProblem({ ...ok, cc: 'Cy <cy@d.com>' })).toBeNull();
     expect(draftProblem({ ...ok, subject: ' ', body: '' })).toMatch(/subject or a message/);
     expect(draftProblem({ ...ok, subject: '', body: 'hi' })).toBeNull();
   });

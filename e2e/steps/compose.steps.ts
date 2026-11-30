@@ -9,6 +9,15 @@ When('I start a reply', async ({ page }) => {
   await expect(visible(page).getByTestId('screen-title')).toHaveText('Reply');
 });
 
+When('I start a reply to all', async ({ page }) => {
+  await visible(page).getByTestId('detail-reply-all').click();
+  await expect(visible(page).getByTestId('screen-title')).toHaveText('Reply all');
+});
+
+Then('the draft copies {string}', async ({ page }, cc) => {
+  await expect(visible(page).getByLabel('Cc', { exact: true })).toHaveValue(cc);
+});
+
 When('I start a forward', async ({ page }) => {
   await visible(page).getByTestId('detail-forward').click();
   await expect(visible(page).getByTestId('screen-title')).toHaveText('Forward');

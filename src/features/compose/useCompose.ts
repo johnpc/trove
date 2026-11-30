@@ -20,7 +20,8 @@ export function useCompose() {
   const send = useSendMail();
   const { error, busy, run } = useAsyncForm('Could not send that message.');
   const { quoted, done, failed, refetch } = useQuoted(new URLSearchParams(search).get('quote'));
-  const { draft, set } = useDraft(search, quoted, done, mailboxes.data?.[0]?.id ?? '');
+  const self = mailboxes.data?.find((m) => m.id === quoted?.mailboxId)?.address ?? '';
+  const { draft, set } = useDraft(search, quoted, done, mailboxes.data?.[0]?.id ?? '', self);
   const problem = draft ? draftProblem(draft) : 'Loading…';
 
   const submit = useCallback(

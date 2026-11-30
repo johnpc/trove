@@ -47,6 +47,14 @@ export function ComposeForm({ draft, mailboxes, set, problem, error }: Props) {
         />
       </div>
       <AuthField
+        label="Cc"
+        type="text"
+        inputMode="email"
+        autoComplete="off"
+        value={draft.cc}
+        onChange={(v) => set('cc', v)}
+      />
+      <AuthField
         label="Subject"
         type="text"
         autoComplete="off"

@@ -5,6 +5,7 @@ import { parseAddressList } from './address';
 export interface Outgoing {
   from: { name: string; address: string };
   to: { name: string | null; address: string }[];
+  cc: { name: string | null; address: string }[];
   subject: string;
   /** Plain text. */
   body: string;
@@ -23,10 +24,11 @@ export interface MailSender {
 const ADDRESS = /^[^\s@<>",;:\\]+@[^\s@<>",;:\\]+\.[A-Za-z0-9-]{2,}$/;
 
 /** Recipients from a typed "To" line: "a@b.com, Ann <ann@c.org>". At least
- * one, each a real-looking address (headers are built from them). */
-export function recipientsOf(to: string): Outgoing['to'] {
+ * one (unless `optional`, for Cc), each a real-looking address (headers are
+ * built from them). */
+export function recipientsOf(to: string, optional = false): Outgoing['to'] {
   const list = parseAddressList(to);
-  if (list.length === 0) throw new Error('Add at least one recipient.');
+  if (list.length === 0 && !optional) throw new Error('Add at least one recipient.');
   for (const a of list)
     if (!ADDRESS.test(a.address)) throw new Error(`That address does not look right: ${a.address}`);
   // The parser invents a name from a bare address; an outgoing header should not.
@@ -42,6 +44,7 @@ export function toMime(msg: Outgoing, date: Date = new Date()): Promise<Buffer> 
   return new MailComposer({
     from: msg.from,
     to: msg.to.map((p) => ({ name: p.name ?? '', address: p.address })),
+    cc: msg.cc.map((p) => ({ name: p.name ?? '', address: p.address })),
     subject: msg.subject,
     text: msg.body,
     date,

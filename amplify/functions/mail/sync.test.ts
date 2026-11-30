@@ -15,6 +15,8 @@ const incoming = (externalId: string, fromAddress: string) => ({
   messageId: null,
   bodyHtml: null,
   references: null,
+  to: null,
+  cc: null,
   threadId: null,
 });
 

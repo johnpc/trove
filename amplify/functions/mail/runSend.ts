@@ -6,6 +6,7 @@ type Reply<T> = Promise<{ data: T; errors?: readonly { message: string }[] }>;
 export interface SendArgs {
   mailboxId: string;
   to: string;
+  cc?: string | null;
   subject: string;
   body: string;
   inReplyTo?: string | null;
@@ -44,9 +45,11 @@ export async function runSend(
   fail(mb.errors);
   if (!mb.data || mb.data.owner !== owner) throw new Error('Mailbox not found');
   const to = recipientsOf(args.to);
+  const cc = recipientsOf(args.cc ?? '', true);
   const msg = {
     from: { name: mb.data.displayName, address: mb.data.address },
     to,
+    cc,
     subject: args.subject,
     body: args.body,
     inReplyTo: args.inReplyTo ?? null,
@@ -54,7 +57,7 @@ export async function runSend(
   };
   const sender = await deps.sender();
   await sender.send(msg, await toMime(msg));
-  for (const r of to) await deps.noteRecipient(owner, r.address, r.name);
+  for (const r of [...to, ...cc]) await deps.noteRecipient(owner, r.address, r.name);
   return true;
 }
 

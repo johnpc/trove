@@ -16,6 +16,7 @@ const draft: Draft = {
   mailboxId: 'mb',
   to: 'Ann <ann@c.org>, bob@d.com',
   subject: 'Hi',
+  cc: 'Cy <cy@d.com>',
   references: null,
   body: 'Hello',
   inReplyTo: '<x@y>',
@@ -35,14 +36,17 @@ describe('useSendMail', () => {
     expect(mutations.sendMail).toHaveBeenCalledWith({
       mailboxId: 'mb',
       to: draft.to,
+      cc: 'Cy <cy@d.com>',
       subject: 'Hi',
       body: 'Hello',
       inReplyTo: '<x@y>',
       threadId: 't1',
     });
+    // Cc recipients become known senders too: their replies are kept by default.
     expect([...(qc.getQueryData(KNOWN_SENDERS_KEY) as Set<string>)].sort()).toEqual([
       'ann@c.org',
       'bob@d.com',
+      'cy@d.com',
       'mom@family.demo',
     ]);
   });

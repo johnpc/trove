@@ -5,7 +5,7 @@ import {
   mailOutline,
   returnUpBackOutline,
 } from 'ionicons/icons';
-import { composeHref } from '../compose/composeDraft';
+import { composeHref, othersOn } from '../compose/composeDraft';
 import type { InboxMessage } from '../inbox/triage';
 
 /** Reply and Forward lead to the compose screen with the message quoted; Mark
@@ -26,6 +26,21 @@ export function ReplyForward({ m, onToggleRead }: { m: InboxMessage; onToggleRea
         <IonIcon slot="start" icon={returnUpBackOutline} />
         <span className="mail__rf-label">Reply</span>
       </IonButton>
+      {othersOn(m, '').length > 1 && (
+        <IonButton
+          className="mail__rf"
+          fill="clear"
+          color="primary"
+          routerLink={composeHref('replyAll', m)}
+          aria-label="Reply all"
+          title="Reply all"
+          data-testid="detail-reply-all"
+        >
+          <IonIcon slot="start" icon={returnUpBackOutline} />
+          <IonIcon className="mail__rf-double" icon={returnUpBackOutline} aria-hidden="true" />
+          <span className="mail__rf-label">Reply all</span>
+        </IonButton>
+      )}
       <IonButton
         className="mail__rf"
         fill="clear"
