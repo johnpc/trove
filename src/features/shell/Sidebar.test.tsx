@@ -5,6 +5,11 @@ import { describe, it, expect, vi } from 'vitest';
 vi.mock('../inbox/inboxApi', () => ({
   useInboxMessages: () => ({ data: [{ mailboxId: 'a', read: false }] }),
 }));
+vi.mock('../inbox/folderApi', () => ({
+  useFolders: () => ({
+    data: [{ id: 'f1', mailboxId: 'a', externalId: 'Label_1', name: 'Receipts' }],
+  }),
+}));
 vi.mock('../settings/mailboxApi', () => ({
   useMailboxes: () => ({ data: [{ id: 'a', displayName: 'Personal', color: '#123456' }] }),
 }));
@@ -25,6 +30,12 @@ describe('Sidebar', () => {
     expect(screen.getByTestId('side-archive')).toHaveTextContent('Archive');
     expect(screen.getByTestId('side-you')).toHaveTextContent('You');
     expect(screen.getByTestId('side-inbox')).toHaveTextContent('1');
+    // The mailbox's folders follow it, linking to the folder view.
+    const folder = screen.getByTestId('side-folder-Label_1') as HTMLElement & {
+      routerLink?: string;
+    };
+    expect(folder).toHaveTextContent('Receipts');
+    expect(folder.routerLink).toBe('/folder/a/Label_1');
   });
 
   it('renders nothing on narrow screens', () => {

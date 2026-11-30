@@ -18,7 +18,8 @@ export function usePane(mode: InboxMode, inbox: ReturnType<typeof useInbox>, wid
   // a mode check alone would let two pages answer one keypress.
   const [mounted] = useState(pathname);
   const active = wide && pathname === mounted;
-  const archiveMode = mode === 'archive';
+  // Archived and filed rows are out of the inbox: `e` brings one back, keep is moot.
+  const archiveMode = mode !== 'inbox';
 
   const keys = useInboxKeys({
     enabled: active,

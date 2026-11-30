@@ -1,7 +1,8 @@
-import type { MailboxRecord } from '../../lib/dataClient';
+import type { FolderRecord, MailboxRecord } from '../../lib/dataClient';
+import type { UnreadCounts } from './unreadCounts';
 
 export interface SidebarItem {
-  kind: 'inbox' | 'archive' | 'mailbox' | 'you';
+  kind: 'inbox' | 'archive' | 'mailbox' | 'folder' | 'you';
   label: string;
   to: string;
   testId: string;
@@ -20,9 +21,16 @@ const isList = (pathname: string) =>
 /** The sidebar's links and which one is current, from the route alone. A
  * mailbox link keeps the message list and narrows it (`?mailbox=`); "Inbox"
  * is current only with no mailbox chosen, so exactly one item lights up. */
-export interface UnreadCounts {
-  total: number;
-  byMailbox: Record<string, number>;
+/** The sidebar link for one folder: `/folder/<mailbox>/<id>`, lit while open. */
+function folderItem(f: Pick<FolderRecord, 'mailboxId' | 'externalId' | 'name'>, pathname: string) {
+  const to = `/folder/${f.mailboxId}/${encodeURIComponent(f.externalId)}`;
+  return {
+    kind: 'folder' as const,
+    label: f.name,
+    to,
+    testId: `side-folder-${f.externalId}`,
+    active: pathname === to,
+  };
 }
 
 export function sidebarItems(
@@ -30,6 +38,7 @@ export function sidebarItems(
   pathname: string,
   search: string,
   unread: UnreadCounts = { total: 0, byMailbox: {} },
+  folders: Pick<FolderRecord, 'mailboxId' | 'externalId' | 'name'>[] = [],
 ): { main: SidebarItem[]; mailboxes: SidebarItem[]; end: SidebarItem[] } {
   const chosen = new URLSearchParams(search).get('mailbox');
   const onList = isList(pathname);
@@ -54,15 +63,19 @@ export function sidebarItems(
         active: onArchive && !chosen,
       },
     ],
-    mailboxes: mailboxes.map((mb) => ({
-      kind: 'mailbox',
-      label: mb.displayName,
-      to: `${listPath}?mailbox=${mb.id}`,
-      testId: `side-mailbox-${mb.id}`,
-      active: (onList || onArchive) && chosen === mb.id,
-      color: mb.color ?? undefined,
-      count: unread.byMailbox[mb.id] ?? 0,
-    })),
+    // Each mailbox, then its folders right under it.
+    mailboxes: mailboxes.flatMap((mb) => [
+      {
+        kind: 'mailbox' as const,
+        label: mb.displayName,
+        to: `${listPath}?mailbox=${mb.id}`,
+        testId: `side-mailbox-${mb.id}`,
+        active: (onList || onArchive) && chosen === mb.id,
+        color: mb.color ?? undefined,
+        count: unread.byMailbox[mb.id] ?? 0,
+      },
+      ...folders.filter((f) => f.mailboxId === mb.id).map((f) => folderItem(f, pathname)),
+    ]),
     end: [
       {
         kind: 'you',
@@ -73,16 +86,4 @@ export function sidebarItems(
       },
     ],
   };
-}
-
-/** Unread per mailbox from the inbox list (what the cyan bar marks). */
-export function unreadCounts(list: { mailboxId: string; read?: boolean | null }[]): UnreadCounts {
-  const byMailbox: Record<string, number> = {};
-  let total = 0;
-  for (const m of list) {
-    if (m.read) continue;
-    total += 1;
-    byMailbox[m.mailboxId] = (byMailbox[m.mailboxId] ?? 0) + 1;
-  }
-  return { total, byMailbox };
 }

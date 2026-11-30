@@ -15,6 +15,7 @@ export interface Row {
 
 export interface Store {
   Mailbox: Row[];
+  Folder: Row[];
   KnownSender: Row[];
   Message: Row[];
 }
@@ -41,6 +42,14 @@ export function createStore(owner: string): Store {
   const known = new Set(KNOWN_SENDERS.map((s) => s.address.toLowerCase()));
   return {
     Mailbox: mailboxes,
+    Folder: MAILBOXES.flatMap((m, i) =>
+      m.folders.map((name, j) => ({
+        ...meta('Folder', `folder-${pad(i)}-${pad(j)}`),
+        mailboxId: mailboxes[i].id,
+        externalId: name,
+        name,
+      })),
+    ),
     KnownSender: KNOWN_SENDERS.map((s, i) => ({
       ...meta('KnownSender', `sender-${pad(i)}`),
       address: s.address,
@@ -61,6 +70,7 @@ export function createStore(owner: string): Store {
       remoteRead: false,
       kept: known.has(m.fromAddress.toLowerCase()),
       archivedAt: null,
+      folder: null,
     })),
   };
 }

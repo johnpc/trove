@@ -27,6 +27,19 @@ vi.mock('./archiveApi', () => ({
   useRestoreFromArchive: () => restoreOne,
 }));
 vi.mock('./useTriageActions', () => ({ useTriageActions: () => actions }));
+const folderQuery = vi.hoisted(() => ({
+  data: undefined as InboxMessage[] | undefined,
+  isLoading: false,
+  isError: false,
+  refetch: vi.fn(),
+}));
+vi.mock('./folderApi', () => ({ useFolderMessages: () => folderQuery }));
+const move = vi.hoisted(() => vi.fn());
+vi.mock('./useMove', () => ({ useMove: () => move }));
+vi.mock('react-router-dom', async (orig) => ({
+  ...(await orig<typeof import('react-router-dom')>()),
+  useParams: () => ({ mailboxId: 'mb1', folderId: 'Receipts' }),
+}));
 const seenSet = vi.hoisted(() => ({ ids: new Set<string>() }));
 vi.mock('./seenSession', () => ({ useSeen: () => seenSet.ids }));
 
@@ -90,6 +103,20 @@ describe('useInbox', () => {
     expect(actions.markSeen).not.toHaveBeenCalled();
     act(() => result.current.restore(gone.id));
     expect(restoreOne.mutate).toHaveBeenCalledWith(gone);
+  });
+
+  it('folder mode lists what is filed there; "restore" sends a row back to the inbox', () => {
+    const filed = makeMessage({ folder: 'Receipts' });
+    folderQuery.data = [filed];
+    const { result } = renderHook(() => useInbox('folder'));
+    expect(result.current.messages).toEqual([filed]);
+    expect(result.current.pending).toEqual([]);
+    expect(result.current.statusOf(filed)).toBe('filed');
+    act(() => result.current.markSeen(filed.id));
+    expect(actions.markSeen).not.toHaveBeenCalled();
+    act(() => result.current.restore(filed.id));
+    expect(move).toHaveBeenCalledWith([filed], null);
+    expect(restoreOne.mutate).not.toHaveBeenCalled();
   });
 
   it('filters to one mailbox when asked', () => {

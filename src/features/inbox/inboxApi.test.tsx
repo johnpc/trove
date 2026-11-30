@@ -27,8 +27,10 @@ describe('inboxApi', () => {
     const out = await listInbox();
     expect(out.map((m) => m.id)).toEqual([recent.id, old.id]);
     expect(models.Message.list).toHaveBeenCalledTimes(2);
+    // The inbox proper: nothing archived, nothing filed in a folder.
     expect(models.Message.list.mock.calls[0][0].filter).toEqual({
       archivedAt: { attributeExists: false },
+      folder: { attributeExists: false },
     });
     expect(models.Message.list.mock.calls[1][0].nextToken).toBe('t2');
   });

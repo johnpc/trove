@@ -7,6 +7,7 @@ import { MESSAGES, type MessageFixture } from './fixtures/messages';
 /** Wipe every model the signed-in user owns (children first). */
 export async function clearAll(): Promise<void> {
   await clearOneModel(client.models.Message);
+  await clearOneModel(client.models.Folder);
   await clearOneModel(client.models.KnownSender);
   await clearOneModel(client.models.Mailbox);
 }
@@ -26,6 +27,8 @@ export async function seedMailboxes(): Promise<Map<string, string>> {
     );
     if (!data) throw new Error(`Mailbox ${m.key} failed: ${errors?.[0]?.message}`);
     ids.set(m.key, data.id);
+    for (const name of m.folders)
+      await client.models.Folder.create({ mailboxId: data.id, externalId: name, name }, USER);
   }
   return ids;
 }

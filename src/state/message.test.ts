@@ -36,4 +36,21 @@ describe('message machine', () => {
   it('UNREAD puts the provider flag back', () => {
     expect(triagePatch({ type: 'UNREAD' })).toEqual({ read: false });
   });
+
+  it('MOVE files a message (never archived at the same time); back with null; filed outranks kept', () => {
+    expect(triagePatch({ type: 'MOVE', folder: 'Receipts' })).toEqual({
+      folder: 'Receipts',
+      archivedAt: null,
+    });
+    expect(triagePatch({ type: 'MOVE', folder: null })).toEqual({ folder: null, archivedAt: null });
+    const filed = triageTransition(makeMessage({ kept: true }), {
+      type: 'MOVE',
+      folder: 'Receipts',
+    });
+    expect(messageStatus(filed, true)).toBe('filed');
+    expect(isSwept(filed, true)).toBe(false);
+    expect(messageStatus(triageTransition(filed, { type: 'MOVE', folder: null }), true)).toBe(
+      'kept',
+    );
+  });
 });

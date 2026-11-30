@@ -18,6 +18,7 @@ const STATE_LINE: Record<MessageStatus, string> = {
   fresh: '',
   seen: 'Seen · the next sweep archives this unless you keep it.',
   kept: 'Kept · the sweep leaves this alone.',
+  filed: 'Filed in a folder · the sweep never sees it.',
   archived: 'In the Archive.',
 };
 
@@ -47,6 +48,8 @@ function OpenMessage({ id, status, onArchived, onRestore }: Props & { id: string
     keep,
     archive,
     toggleRead,
+    folders,
+    moveTo,
   } = useMessageView(id, onArchived);
   const line = status ? STATE_LINE[status] : '';
   return (
@@ -60,6 +63,8 @@ function OpenMessage({ id, status, onArchived, onRestore }: Props & { id: string
               onArchive={archive}
               onRestore={() => onRestore(id)}
               onToggleRead={toggleRead}
+              folders={folders}
+              onMove={moveTo}
             />
             {line && (
               <p className="inbox__pane-state tv-muted" data-testid="pane-state">

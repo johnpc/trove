@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
   mailboxCreate: vi.fn(),
+  folderCreate: vi.fn(),
   senderCreate: vi.fn(),
   messageCreate: vi.fn(),
   clearOneModel: vi.fn(),
@@ -12,6 +13,7 @@ vi.mock('./seedClient', () => ({
   client: {
     models: {
       Mailbox: { create: mocks.mailboxCreate, tag: 'mailbox' },
+      Folder: { create: mocks.folderCreate, tag: 'folder' },
       KnownSender: { create: mocks.senderCreate, tag: 'sender' },
       Message: { create: mocks.messageCreate, tag: 'message' },
     },
@@ -30,6 +32,7 @@ describe('seedInbox', () => {
       data: { id: `mb-${input.displayName.toLowerCase()}` },
     }));
     mocks.senderCreate.mockResolvedValue({ data: { id: 's' } });
+    mocks.folderCreate.mockResolvedValue({ data: { id: 'f' } });
     mocks.messageCreate.mockResolvedValue({ data: { id: 'm' } });
     mocks.clearOneModel.mockResolvedValue(0);
   });
@@ -37,7 +40,7 @@ describe('seedInbox', () => {
   it('clears children before parents', async () => {
     await clearAll();
     const order = mocks.clearOneModel.mock.calls.map((c) => c[0].tag);
-    expect(order).toEqual(['message', 'sender', 'mailbox']);
+    expect(order).toEqual(['message', 'folder', 'sender', 'mailbox']);
   });
 
   it('defaultKept is true only for known senders (case-insensitive)', () => {
@@ -53,6 +56,12 @@ describe('seedInbox', () => {
     expect(ids.get('personal')).toBe('mb-personal');
     expect(ids.get('work')).toBe('mb-work');
     expect(mocks.mailboxCreate).toHaveBeenCalledTimes(MAILBOXES.length);
+    // Each demo mailbox gets its folders, owned by the user like the mailbox.
+    expect(mocks.folderCreate).toHaveBeenCalledTimes(MAILBOXES.flatMap((m) => m.folders).length);
+    expect(mocks.folderCreate).toHaveBeenCalledWith(
+      { mailboxId: 'mb-personal', externalId: 'Receipts', name: 'Receipts' },
+      { authMode: 'userPool' },
+    );
   });
 
   it('seedMailboxes throws when a create fails', async () => {

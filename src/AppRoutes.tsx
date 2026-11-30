@@ -1,4 +1,5 @@
 import { IonRouterOutlet } from '@ionic/react';
+import type { JSX } from 'react';
 import { Route } from 'react-router-dom';
 import { AuthCallback } from './features/auth/AuthCallback';
 import { Compose } from './features/compose/Compose';
@@ -15,6 +16,19 @@ import { Settings } from './features/settings/Settings';
 import { NotFound } from './features/shell/NotFound';
 import { Welcome } from './features/welcome/Welcome';
 
+const PRIVATE: [string, JSX.Element][] = [
+  ['/', <Inbox />],
+  ['/inbox', <Inbox />],
+  ['/archive', <Inbox mode="archive" />],
+  ['/folder/:mailboxId/:folderId', <Inbox mode="folder" />],
+  ['/compose', <Compose />],
+  ['/mailboxes/:id', <MailboxPage />],
+  ['/mail/:id', <MessageDetail />],
+  ['/settings', <Settings />],
+  ['/connect/imap', <ConnectImap />],
+  ['/auth/gmail/callback', <GmailCallback />],
+];
+
 /** App routes. Inbox is home; everything that reads mail sits behind RequireAuth. */
 export function AppRoutes() {
   return (
@@ -25,74 +39,11 @@ export function AppRoutes() {
       <Route path="/reset" element={<ResetPassword />} />
       <Route path="/auth/callback" element={<AuthCallback />} />
       {/* The inbox is home: the root renders it directly (no redirect hop —
-          Ionic's outlet drops a navigation that lands mid-redirect). */}
-      {['/', '/inbox'].map((path) => (
-        <Route
-          key={path}
-          path={path}
-          element={
-            <RequireAuth>
-              <Inbox />
-            </RequireAuth>
-          }
-        />
+          Ionic's outlet drops a navigation that lands mid-redirect). Everything
+          that reads mail sits behind RequireAuth. */}
+      {PRIVATE.map(([path, element]) => (
+        <Route key={path} path={path} element={<RequireAuth>{element}</RequireAuth>} />
       ))}
-      <Route
-        path="/archive"
-        element={
-          <RequireAuth>
-            <Inbox mode="archive" />
-          </RequireAuth>
-        }
-      />
-      <Route
-        path="/compose"
-        element={
-          <RequireAuth>
-            <Compose />
-          </RequireAuth>
-        }
-      />
-      <Route
-        path="/mailboxes/:id"
-        element={
-          <RequireAuth>
-            <MailboxPage />
-          </RequireAuth>
-        }
-      />
-      <Route
-        path="/mail/:id"
-        element={
-          <RequireAuth>
-            <MessageDetail />
-          </RequireAuth>
-        }
-      />
-      <Route
-        path="/settings"
-        element={
-          <RequireAuth>
-            <Settings />
-          </RequireAuth>
-        }
-      />
-      <Route
-        path="/connect/imap"
-        element={
-          <RequireAuth>
-            <ConnectImap />
-          </RequireAuth>
-        }
-      />
-      <Route
-        path="/auth/gmail/callback"
-        element={
-          <RequireAuth>
-            <GmailCallback />
-          </RequireAuth>
-        }
-      />
       <Route path="*" element={<NotFound />} />
     </IonRouterOutlet>
   );

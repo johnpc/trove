@@ -11,6 +11,12 @@ const mailboxes = vi.hoisted(() => ({
   refetch: vi.fn(),
 }));
 vi.mock('../settings/mailboxApi', () => ({ useMailboxes: () => mailboxes }));
+vi.mock('../inbox/folderApi', async (orig) => ({
+  ...(await orig<typeof import('../inbox/folderApi')>()),
+  useFolders: () => ({
+    data: [{ id: 'f1', mailboxId: 'mb', externalId: 'Receipts', name: 'Receipts' }],
+  }),
+}));
 vi.mock('./useGmailConnect', () => ({
   useGmailConnect: () => ({ start: vi.fn(), busy: false, error: null }),
 }));
@@ -71,6 +77,9 @@ describe('MailboxPage', () => {
     expect(screen.getByTestId('mailbox-sync-error')).toHaveTextContent('Password rejected');
     expect(screen.getByTestId('mailbox-reconnect')).toHaveTextContent('Reconnect');
     expect(screen.getByTestId('nuke-panel')).toBeInTheDocument();
+    const folder = screen.getByTestId('folder-row') as HTMLElement & { routerLink?: string };
+    expect(folder).toHaveTextContent('Receipts');
+    expect(folder.routerLink).toBe('/folder/mb/Receipts');
   });
 
   it('says so when the mailbox is gone, and shows loading / error states', () => {

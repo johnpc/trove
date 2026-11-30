@@ -17,6 +17,18 @@ const actions = vi.hoisted(() => ({
 }));
 vi.mock('./messageApi', () => ({ useMessage: () => state }));
 vi.mock('../inbox/useTriageActions', () => ({ useTriageActions: () => actions }));
+const folders = vi.hoisted(() => ({
+  data: [
+    { id: 'f1', mailboxId: 'mb1', externalId: 'Receipts', name: 'Receipts' },
+    { id: 'f2', mailboxId: 'other', externalId: 'Elsewhere', name: 'Elsewhere' },
+  ],
+}));
+const move = vi.hoisted(() => vi.fn());
+vi.mock('../inbox/folderApi', async (orig) => ({
+  ...(await orig<typeof import('../inbox/folderApi')>()),
+  useFolders: () => folders,
+}));
+vi.mock('../inbox/useMove', () => ({ useMove: () => move }));
 
 import { useMessageView } from './useMessageView';
 
@@ -34,6 +46,17 @@ describe('useMessageView', () => {
     expect(actions.toggleKept).toHaveBeenCalledWith(m);
     act(() => result.current.archive());
     expect(actions.archiveMany).toHaveBeenCalledWith([m]);
+    expect(done).toHaveBeenCalled();
+  });
+
+  it('offers only the message mailbox folders, and moving hands back like an archive', () => {
+    const m = makeMessage({ mailboxId: 'mb1' });
+    state.message = m;
+    const done = vi.fn();
+    const { result } = renderHook(() => useMessageView(m.id, done));
+    expect(result.current.folders.map((f) => f.name)).toEqual(['Receipts']);
+    act(() => result.current.moveTo(result.current.folders[0]));
+    expect(move).toHaveBeenCalledWith([m], folders.data[0]);
     expect(done).toHaveBeenCalled();
   });
 

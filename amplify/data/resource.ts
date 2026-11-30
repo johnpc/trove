@@ -99,7 +99,7 @@ const schema = a
         name: a.string().required(),
       })
       .secondaryIndexes((index) => [index('mailboxId')])
-      .authorization((allow) => [allow.owner().to(['read'])]),
+      .authorization((allow) => [allow.owner()]),
 
     KnownSender: a
       .model({

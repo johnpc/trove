@@ -91,6 +91,14 @@ echo "https://files.jpc.io/d/${HASH}-${FILENAME}"   # PERMANENT — the 307 on c
    `target=_blank rel=noopener`), then holds **remote images** back — loading one tells the sender
    the mail was opened — behind a "Show images" button. Plain-text mail keeps the `<pre>` body.
 
+8. **Folders**: every synced mailbox lists its folders (Gmail: user labels; IMAP: the user's
+   own folders) as `Folder` rows, refreshed each sync. **Move** on a message (page or pane) files
+   it under one (`Message.folder` = the provider's id, `MOVE` event) — it leaves the inbox, is
+   never swept, and the sync moves it at the provider once (`remoteFolder`, `pushFolder.ts`).
+   `/folder/:mailboxId/:folderId` lists what is filed there with "To inbox" on each row; the full
+   sidebar (≥1200) lists folders under their mailbox, the mailbox page lists them everywhere else.
+   Only inbox mail is pulled; what arrives straight into a provider folder is not synced yet.
+
 The lifecycle is the `message` machine (`src/state/message.ts`); list helpers live in
 `src/features/inbox/triage.ts`. Nothing in a component decides.
 

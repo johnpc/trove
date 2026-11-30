@@ -7,17 +7,19 @@ export function StartOptions({
   kept,
   onRestore,
   onToggleKept,
+  restoreLabel = 'Restore',
 }: {
   archived: boolean;
   kept: boolean;
   onRestore: () => void;
   onToggleKept: () => void;
+  restoreLabel?: string;
 }) {
   return (
     <IonItemOptions side="start">
       {archived ? (
         <IonItemOption onClick={onRestore} data-testid="row-restore-option">
-          Restore
+          {restoreLabel}
         </IonItemOption>
       ) : (
         <IonItemOption onClick={onToggleKept} data-testid="row-keep-option">

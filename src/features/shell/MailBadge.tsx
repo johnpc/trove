@@ -1,7 +1,7 @@
 import { QueryClientContext } from '@tanstack/react-query';
 import { useContext } from 'react';
 import { useInboxMessages } from '../inbox/inboxApi';
-import { unreadCounts } from './sidebarItems';
+import { unreadCounts } from './unreadCounts';
 
 /** Unread count on the phone's Mail tab. Rendered only under a QueryClient
  * (the tab bar also appears in screens tested without one). */

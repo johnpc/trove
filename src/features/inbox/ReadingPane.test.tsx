@@ -9,6 +9,9 @@ const view = vi.hoisted(() => ({
   refetch: vi.fn(),
   keep: vi.fn(),
   archive: vi.fn(),
+  toggleRead: vi.fn(),
+  folders: [{ id: 'f1', mailboxId: 'mb1', externalId: 'Receipts', name: 'Receipts' }],
+  moveTo: vi.fn(),
 }));
 vi.mock('../message/useMessageView', () => ({ useMessageView: () => view }));
 import { ReadingPane } from './ReadingPane';
@@ -41,6 +44,14 @@ describe('ReadingPane', () => {
     expect(screen.queryByTestId('detail-archive')).toBeNull();
     fireEvent.click(screen.getByTestId('detail-restore'));
     expect(props.onRestore).toHaveBeenCalledWith('m1');
+  });
+
+  it('a filed message says so and offers Move but not Archive', () => {
+    view.message = makeMessage({ folder: 'Receipts' });
+    render(<ReadingPane id="m3" status="filed" {...props} />);
+    expect(screen.getByTestId('pane-state')).toHaveTextContent('Filed in a folder');
+    expect(screen.queryByTestId('detail-archive')).toBeNull();
+    expect(screen.getByTestId('detail-move')).toBeInTheDocument();
   });
 
   it('a fresh message has no state line', () => {

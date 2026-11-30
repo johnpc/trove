@@ -21,6 +21,12 @@ interface Props {
   search: { value: string | null; set: (q: string | null) => void };
 }
 
+const SEARCH: Record<InboxMode, string> = {
+  inbox: 'Search mail',
+  archive: 'Search the archive',
+  folder: 'Search this folder',
+};
+
 /** The list screen's header: title, the way into (or back out of) the Archive,
  * and the mailbox chips. The chosen mailbox follows into the Archive view. */
 export function InboxHeader({ mode, title, mailboxes, filter, search }: Props) {
@@ -28,7 +34,7 @@ export function InboxHeader({ mode, title, mailboxes, filter, search }: Props) {
   return (
     <IonHeader>
       <IonToolbar>
-        {mode === 'archive' && (
+        {mode !== 'inbox' && (
           <IonButtons slot="start">
             <IonBackButton defaultHref="/inbox" text="Inbox" />
           </IonButtons>
@@ -47,13 +53,15 @@ export function InboxHeader({ mode, title, mailboxes, filter, search }: Props) {
       </IonToolbar>
       <IonSearchbar
         className="inbox__search"
-        placeholder={mode === 'archive' ? 'Search the archive' : 'Search mail'}
+        placeholder={SEARCH[mode]}
         value={search.value ?? ''}
         debounce={150}
         onIonInput={(e) => search.set(e.detail.value?.trim() || null)}
         data-testid="inbox-search"
       />
-      <MailboxChips mailboxes={mailboxes} selected={filter.selected} onSelect={filter.select} />
+      {mode !== 'folder' && (
+        <MailboxChips mailboxes={mailboxes} selected={filter.selected} onSelect={filter.select} />
+      )}
     </IonHeader>
   );
 }

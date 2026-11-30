@@ -2,7 +2,9 @@ import { IonButton, IonIcon } from '@ionic/react';
 import { archiveOutline, arrowUndoOutline, bookmark, bookmarkOutline } from 'ionicons/icons';
 import { formatFull } from '../inbox/triage';
 import type { InboxMessage } from '../inbox/triage';
+import type { FolderRecord } from '../../lib/dataClient';
 import { HtmlBody } from './HtmlBody';
+import { MoveMenu } from './MoveMenu';
 import { ReplyForward } from './ReplyForward';
 
 /** The message itself: subject, sender, time, body. */
@@ -31,21 +33,21 @@ export function MessageArticle({ m }: { m: InboxMessage }) {
   );
 }
 
-/** Keep and Archive: the only two decisions on a message. An archived message
- * offers Restore instead of Archive. */
-export function MessageActions({
-  m,
-  onKeep,
-  onArchive,
-  onRestore,
-  onToggleRead,
-}: {
+interface ActionProps {
   m: InboxMessage;
   onKeep: () => void;
   onArchive: () => void;
   onRestore?: () => void;
   onToggleRead?: () => void;
-}) {
+  /** Folders of the message's mailbox, and where to file it. */
+  folders?: FolderRecord[];
+  onMove?: (to: FolderRecord | null) => void;
+}
+
+/** Keep and Archive: the two decisions on a message; Move files it instead. An
+ * archived message offers Restore; a filed one offers Move (back to the inbox,
+ * or elsewhere) but not Archive — the folder is where it lives now. */
+export function MessageActions({ m, onKeep, onArchive, onRestore, ...rest }: ActionProps) {
   if (m.archivedAt && onRestore) {
     return (
       <div className="mail__actions">
@@ -53,7 +55,7 @@ export function MessageActions({
           <IonIcon slot="start" icon={arrowUndoOutline} />
           Restore
         </IonButton>
-        <ReplyForward m={m} onToggleRead={onToggleRead} />
+        <Secondary m={m} {...rest} />
       </div>
     );
   }
@@ -69,11 +71,27 @@ export function MessageActions({
         <IonIcon slot="start" icon={m.kept ? bookmark : bookmarkOutline} />
         {m.kept ? 'Kept' : 'Keep'}
       </IonButton>
-      <IonButton fill="outline" color="medium" onClick={onArchive} data-testid="detail-archive">
-        <IonIcon slot="start" icon={archiveOutline} />
-        Archive
-      </IonButton>
-      <ReplyForward m={m} onToggleRead={onToggleRead} />
+      {!m.folder && (
+        <IonButton fill="outline" color="medium" onClick={onArchive} data-testid="detail-archive">
+          <IonIcon slot="start" icon={archiveOutline} />
+          Archive
+        </IonButton>
+      )}
+      <Secondary m={m} {...rest} />
     </div>
+  );
+}
+
+function Secondary({
+  m,
+  onToggleRead,
+  folders,
+  onMove,
+}: Pick<ActionProps, 'm' | 'onToggleRead' | 'folders' | 'onMove'>) {
+  return (
+    <>
+      <ReplyForward m={m} onToggleRead={onToggleRead} />
+      {onMove && !m.archivedAt && <MoveMenu m={m} folders={folders ?? []} onMove={onMove} />}
+    </>
   );
 }

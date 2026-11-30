@@ -8,7 +8,8 @@ import { InboxHeader } from './InboxHeader';
 import { InboxList } from './InboxList';
 import { ReadingPane } from './ReadingPane';
 import { SweepFab } from './SweepFab';
-import { useInbox, type InboxMode } from './useInbox';
+import { useFolders } from './folderApi';
+import { useFolderRoute, useInbox, type InboxMode } from './useInbox';
 import { useKnownAddresses } from './knownSendersApi';
 import { useMailboxFilter } from './useMailboxFilter';
 import { useSearchParam } from './searchParam';
@@ -22,6 +23,11 @@ const COPY = {
     title: 'Archive',
     empty: 'Nothing archived',
     hint: 'Swept messages land here. Restore brings one back.',
+  },
+  folder: {
+    title: 'Folder',
+    empty: 'Nothing filed here',
+    hint: 'Move a message here from its page, or with the Move action.',
   },
 } as const;
 
@@ -37,7 +43,15 @@ export function Inbox({ mode = 'inbox' }: { mode?: InboxMode }) {
   const observe = useSeenObserver(inbox.markSeen);
   const wide = useWideLayout();
   const { open, advance, status } = usePane(mode, inbox, wide);
-  const copy = COPY[mode];
+  const route = useFolderRoute();
+  const folders = useFolders();
+  const folderName = folders.data?.find(
+    (f) => f.mailboxId === route.mailboxId && f.externalId === route.folderId,
+  )?.name;
+  const copy = {
+    ...COPY[mode],
+    title: mode === 'folder' ? (folderName ?? 'Folder') : COPY[mode].title,
+  };
   useDocumentTitle(copy.title);
 
   return (
@@ -54,7 +68,7 @@ export function Inbox({ mode = 'inbox' }: { mode?: InboxMode }) {
         <div className="inbox__layout">
           <InboxList
             inbox={inbox}
-            archiveMode={mode === 'archive'}
+            mode={mode}
             known={known}
             observe={observe}
             hrefFor={wide ? open.hrefFor : (id) => `/mail/${id}`}

@@ -1,10 +1,12 @@
-import { IonButton, IonIcon, IonRouterLink } from '@ionic/react';
-import { archiveOutline, createOutline, personOutline } from 'ionicons/icons';
+import { IonButton, IonIcon } from '@ionic/react';
+import { createOutline } from 'ionicons/icons';
 import { useLocation } from 'react-router-dom';
+import { useFolders } from '../inbox/folderApi';
 import { useInboxMessages } from '../inbox/inboxApi';
 import { useMailboxes } from '../settings/mailboxApi';
-import { LogoMark } from './LogoMark';
-import { sidebarItems, unreadCounts, type SidebarItem } from './sidebarItems';
+import { link } from './SidebarLink';
+import { sidebarItems } from './sidebarItems';
+import { unreadCounts } from './unreadCounts';
 import { useRailLayout } from './useWideLayout';
 
 /** Wide-screen navigation: the mail client's left column. Inbox, Archive, each
@@ -18,11 +20,13 @@ function SidebarBody() {
   const { pathname, search } = useLocation();
   const mailboxes = useMailboxes();
   const inbox = useInboxMessages();
+  const folders = useFolders();
   const groups = sidebarItems(
     mailboxes.data ?? [],
     pathname,
     search,
     unreadCounts(inbox.data ?? []),
+    folders.data ?? [],
   );
   return (
     <aside className="sidebar" aria-label="Primary" data-testid="sidebar">
@@ -49,39 +53,5 @@ function SidebarBody() {
       )}
       <nav className="sidebar__group sidebar__group--end">{groups.end.map(link)}</nav>
     </aside>
-  );
-}
-
-const ICONS = { inbox: null, archive: archiveOutline, mailbox: null, you: personOutline } as const;
-
-function link(item: SidebarItem) {
-  return (
-    <IonRouterLink
-      key={item.testId}
-      routerLink={item.to}
-      routerDirection="none"
-      className={item.active ? 'sidebar__item sidebar__item--active' : 'sidebar__item'}
-      aria-current={item.active ? 'page' : undefined}
-      title={item.label}
-      data-testid={item.testId}
-    >
-      {/* ion-router-link slots children into an inline anchor: the row layout
-          needs a wrapper we own, like the tab bar's. */}
-      <span className="sidebar__inner">
-        {item.kind === 'inbox' && <LogoMark size={20} />}
-        {item.kind === 'mailbox' && (
-          <span className="sidebar__dot" style={{ background: item.color }} aria-hidden="true">
-            {item.label.charAt(0).toUpperCase()}
-          </span>
-        )}
-        {ICONS[item.kind] && <IonIcon icon={ICONS[item.kind] ?? undefined} aria-hidden="true" />}
-        <span className="sidebar__label">{item.label}</span>
-        {!!item.count && (
-          <span className="sidebar__count" aria-label={`${item.count} unread`}>
-            {item.count}
-          </span>
-        )}
-      </span>
-    </IonRouterLink>
   );
 }

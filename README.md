@@ -39,6 +39,7 @@ Mail from people you've emailed arrives already kept — the badge says so, one 
 | Compose, reply, forward (Gmail API / SMTP)        | ✅     |
 | Search (sender, address, subject, preview)        | ✅     |
 | HTML mail, sanitized, remote images held back     | ✅     |
+| Folders: move messages, browse what is filed      | ✅     |
 | Mark unread; read state pushed to the provider    | ✅     |
 | Unread counts per mailbox in the sidebar          | ✅     |
 | Light / dark / system appearance                  | ✅     |

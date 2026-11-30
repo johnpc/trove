@@ -14,6 +14,9 @@ const detail = vi.hoisted(() => ({
   refetch: vi.fn(),
   keep: vi.fn(),
   archive: vi.fn(),
+  toggleRead: vi.fn(),
+  folders: [{ id: 'f1', mailboxId: 'mb1', externalId: 'Receipts', name: 'Receipts' }],
+  moveTo: vi.fn(),
 }));
 vi.mock('./useMessageDetail', () => ({ useMessageDetail: () => detail }));
 const wide = vi.hoisted(() => ({ value: false }));

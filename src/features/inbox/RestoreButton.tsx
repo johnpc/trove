@@ -2,9 +2,17 @@ import { IonIcon } from '@ionic/react';
 import { arrowUndoOutline } from 'ionicons/icons';
 import type { MouseEvent } from 'react';
 
-/** The Archive view's one action: put a message back in the inbox. Stops the
- * click from opening the message underneath it. */
-export function RestoreButton({ subject, onRestore }: { subject: string; onRestore: () => void }) {
+/** The one action on a row that is out of the inbox (archived or filed): put
+ * it back. Stops the click from opening the message underneath it. */
+export function RestoreButton({
+  subject,
+  onRestore,
+  label = 'Restore',
+}: {
+  subject: string;
+  onRestore: () => void;
+  label?: string;
+}) {
   const onClick = (e: MouseEvent<HTMLButtonElement>) => {
     e.preventDefault();
     e.stopPropagation();
@@ -15,12 +23,12 @@ export function RestoreButton({ subject, onRestore }: { subject: string; onResto
       type="button"
       slot="end"
       className="row__keep row__keep--pill"
-      aria-label={`Restore ${subject}`}
+      aria-label={`${label}: ${subject}`}
       data-testid="row-restore"
       onClick={onClick}
     >
       <IonIcon icon={arrowUndoOutline} aria-hidden="true" />
-      <span className="row__keep-label">Restore</span>
+      <span className="row__keep-label">{label}</span>
     </button>
   );
 }

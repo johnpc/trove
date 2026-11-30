@@ -136,6 +136,13 @@ async function flow(page, shot) {
   await vis().getByTestId('nuke-preset-day').click();
   await page.waitForTimeout(300);
   await shot('mailbox-cleanup');
+  // The mailbox's folders, and one folder's list (empty until something is filed).
+  await vis().getByTestId('folder-row').first().click();
+  await vis().getByTestId('screen-title').filter({ hasText: 'Receipts' }).waitFor();
+  await page.waitForTimeout(400);
+  await shot('folder-receipts');
+  await page.goBack();
+  await vis().getByTestId('nuke-panel').waitFor();
   await page.goBack();
   await page.waitForURL(/\/settings$/);
   await vis().getByTestId('mailbox-row').first().waitFor();

@@ -68,3 +68,19 @@ Then("the body loads the sender's image", async ({ page }) => {
 Then('the body says nothing about hidden images', async ({ page }) => {
   await expect(visible(page).getByTestId('message-images-blocked')).toHaveCount(0);
 });
+
+When('I move it to the folder {string}', async ({ page }, name) => {
+  await visible(page).getByTestId('detail-move').click();
+  await page.locator('ion-action-sheet').getByRole('button', { name, exact: true }).click();
+  await expect(page.locator('ion-action-sheet')).toHaveCount(0);
+});
+
+When('I open the folder {string}', async ({ page }, name) => {
+  await visible(page).locator('ion-item.hydrated').first().waitFor();
+  await visible(page).getByTestId('folder-row').filter({ hasText: name }).click();
+  await expect(visible(page).getByTestId('screen-title')).toHaveText(name);
+});
+
+When('I send the message from {string} back to the inbox', async ({ page }, from) => {
+  await row(page, from).first().getByTestId('row-restore').click();
+});

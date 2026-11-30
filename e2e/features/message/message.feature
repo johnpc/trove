@@ -27,6 +27,22 @@ Feature: Reading a message
     Then the body loads the sender's image
     And the body says nothing about hidden images
 
+  Scenario: A message can be filed in a folder and brought back to the inbox
+    Given I am signed in
+    When I open the message titled "Your November statement is ready"
+    And I move it to the folder "Receipts"
+    Then a toast says "Moved 1 email to Receipts"
+    And no message titled "Your November statement is ready" is listed
+    When I open the You tab
+    And I open the mailbox "Personal"
+    And I open the folder "Receipts"
+    Then a message titled "Your November statement is ready" is listed
+    When I send the message from "City Power & Light" back to the inbox
+    Then a toast says "Moved 1 email to Inbox"
+    And no message from "City Power & Light" is listed
+    When I open the inbox from the tab bar
+    Then a message titled "Your November statement is ready" is listed
+
   Scenario: Archiving from the detail screen returns to the inbox with Undo
     Given I am signed in
     When I open the message titled "Your November statement is ready"

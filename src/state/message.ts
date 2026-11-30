@@ -5,7 +5,7 @@
  * cache and the API write with one patch. */
 import type { MessageRecord } from '../lib/dataClient';
 
-export type MessageStatus = 'fresh' | 'seen' | 'kept' | 'archived';
+export type MessageStatus = 'fresh' | 'seen' | 'kept' | 'filed' | 'archived';
 
 export type TriageEvent =
   | { type: 'KEEP' }
@@ -13,18 +13,22 @@ export type TriageEvent =
   | { type: 'READ' }
   | { type: 'UNREAD' }
   | { type: 'ARCHIVE'; at: string }
-  | { type: 'RESTORE' };
+  | { type: 'RESTORE' }
+  /** File under a folder (a Folder.externalId), or back to the inbox with null. */
+  | { type: 'MOVE'; folder: string | null };
 
 /** Fields a triage event writes — the same object feeds the cache and the API. */
 export interface TriagePatch {
   kept?: boolean;
   read?: boolean;
   archivedAt?: string | null;
+  folder?: string | null;
 }
 
-/** One status per message: archived > kept > seen (this session) > fresh. */
+/** One status per message: archived > filed > kept > seen (this session) > fresh. */
 export function messageStatus(m: MessageRecord, seen: boolean): MessageStatus {
   if (m.archivedAt) return 'archived';
+  if (m.folder) return 'filed';
   if (m.kept) return 'kept';
   if (seen) return 'seen';
   return 'fresh';
@@ -44,6 +48,9 @@ export function triagePatch(event: TriageEvent): TriagePatch {
       return { archivedAt: event.at };
     case 'RESTORE':
       return { archivedAt: null };
+    case 'MOVE':
+      // A filed message is not archived: the folder is where it lives now.
+      return { folder: event.folder, archivedAt: null };
   }
 }
 

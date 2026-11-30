@@ -15,6 +15,7 @@ import { LoadState } from '../shell/LoadState';
 import { Sidebar } from '../shell/Sidebar';
 import { TabBar } from '../shell/TabBar';
 import { useDocumentTitle } from '../shell/useDocumentTitle';
+import { FolderList } from './FolderList';
 import { MailboxFacts } from './MailboxFacts';
 import { NukePanel } from './NukePanel';
 import { useNuke } from './useNuke';
@@ -57,6 +58,7 @@ export function MailboxPage() {
             <div className="settings mailbox" data-testid="mailbox-page">
               <IonListHeader>Mailbox</IonListHeader>
               <MailboxFacts mb={mb} />
+              <FolderList mailboxId={mb.id} />
               <IonListHeader>Clean up</IonListHeader>
               <NukePanel nuke={nuke} />
             </div>

@@ -26,11 +26,19 @@ const inbox = vi.hoisted(() => ({
   archive: vi.fn(),
   sweep: vi.fn(),
 }));
-vi.mock('./useInbox', () => ({ useInbox: () => inbox }));
+vi.mock('./useInbox', () => ({
+  useInbox: () => inbox,
+  useFolderRoute: () => ({ mailboxId: '', folderId: '' }),
+}));
 vi.mock('./knownSendersApi', () => ({
   useKnownAddresses: () => new Set(['priya@acme-widgets.demo']),
 }));
 vi.mock('./useSeenObserver', () => ({ useSeenObserver: () => vi.fn() }));
+vi.mock('./folderApi', () => ({
+  useFolders: () => ({
+    data: [{ id: 'f1', mailboxId: 'mb1', externalId: 'Receipts', name: 'Receipts' }],
+  }),
+}));
 const mailboxes = vi.hoisted(() => ({ data: [] as { id: string; displayName: string }[] }));
 vi.mock('../settings/mailboxApi', () => ({ useMailboxes: () => mailboxes }));
 const filter = vi.hoisted(() => ({ selected: null as string | null, select: vi.fn() }));

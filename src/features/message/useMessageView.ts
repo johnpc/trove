@@ -1,5 +1,8 @@
 import { useCallback, useEffect, useRef } from 'react';
+import type { FolderRecord } from '../../lib/dataClient';
 import { loadStatus } from '../../state/load';
+import { foldersOf, useFolders } from '../inbox/folderApi';
+import { useMove } from '../inbox/useMove';
 import { useTriageActions } from '../inbox/useTriageActions';
 import { useMessage } from './messageApi';
 
@@ -9,6 +12,8 @@ import { useMessage } from './messageApi';
 export function useMessageView(id: string, onArchived: () => void) {
   const { message, isLoading, isError, refetch } = useMessage(id);
   const { markSeen, markRead, toggleRead, toggleKept, archiveMany } = useTriageActions();
+  const folders = foldersOf(useFolders().data, message?.mailboxId ?? '');
+  const move = useMove();
 
   // Once per open: a later "mark unread" must not be undone by this effect.
   const opened = useRef<string | null>(null);
@@ -33,6 +38,16 @@ export function useMessageView(id: string, onArchived: () => void) {
     if (message) toggleRead(message);
   }, [message, toggleRead]);
 
+  /** File it (or send it back to the inbox); it leaves this list like an archive. */
+  const moveTo = useCallback(
+    (to: FolderRecord | null) => {
+      if (!message) return;
+      move([message], to);
+      onArchived();
+    },
+    [message, move, onArchived],
+  );
+
   const status = loadStatus({ isLoading, isError, isEmpty: !message });
-  return { message, status, refetch, keep, archive, toggleRead: flipRead };
+  return { message, status, refetch, keep, archive, toggleRead: flipRead, folders, moveTo };
 }

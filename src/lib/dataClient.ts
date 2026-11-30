@@ -23,3 +23,4 @@ export function unwrap<T>(result: { data: T; errors?: readonly { message: string
 
 export type MailboxRecord = Schema['Mailbox']['type'];
 export type MessageRecord = Schema['Message']['type'];
+export type FolderRecord = Schema['Folder']['type'];

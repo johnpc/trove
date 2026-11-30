@@ -11,9 +11,14 @@ import { INBOX_KEY } from './cacheKeys';
 
 export { INBOX_KEY } from './cacheKeys';
 
-export async function listWhere(filter: {
-  archivedAt: { attributeExists: boolean };
-}): Promise<InboxMessage[]> {
+/** The only filter shapes the client issues; the fake backend mirrors them. */
+export interface ListFilter {
+  archivedAt?: { attributeExists: boolean };
+  folder?: { attributeExists: boolean } | { eq: string };
+  mailboxId?: { eq: string };
+}
+
+export async function listWhere(filter: ListFilter): Promise<InboxMessage[]> {
   const out: InboxMessage[] = [];
   let nextToken: string | null | undefined;
   do {
@@ -28,8 +33,9 @@ export async function listWhere(filter: {
   return sortByReceived(out);
 }
 
-/** Every non-archived message the user owns, newest first (all pages). */
-export const listInbox = () => listWhere({ archivedAt: { attributeExists: false } });
+/** Every message in the inbox proper (not archived, not filed), newest first. */
+export const listInbox = () =>
+  listWhere({ archivedAt: { attributeExists: false }, folder: { attributeExists: false } });
 
 export async function patchMessage(id: string, patch: TriagePatch): Promise<void> {
   unwrap(await dataClient.models.Message.update({ id, ...patch }));

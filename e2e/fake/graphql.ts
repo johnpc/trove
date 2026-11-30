@@ -5,7 +5,7 @@ import { obj, str, type JsonObject } from './json';
 import type { Row, Store } from './store';
 
 type Model = keyof Store;
-const MODELS: Model[] = ['Message', 'Mailbox', 'KnownSender'];
+const MODELS: Model[] = ['Message', 'Mailbox', 'Folder', 'KnownSender'];
 
 export interface GraphqlReply {
   data: JsonObject | null;
@@ -15,11 +15,12 @@ export interface GraphqlReply {
 const PLURAL: Record<Model, string> = {
   Message: 'Messages',
   Mailbox: 'Mailboxes',
+  Folder: 'Folders',
   KnownSender: 'KnownSenders',
 };
 
 const operation = (query: string): { kind: 'list' | 'get' | 'update'; model: Model } | null => {
-  const m = query.match(/\b(list|get|update)(Message|Mailbox|KnownSender)(?:e?s)?\b/);
+  const m = query.match(/\b(list|get|update)(Message|Mailbox|Folder|KnownSender)(?:e?s)?\b/);
   if (!m) return null;
   return { kind: m[1] as 'list' | 'get' | 'update', model: m[2] as Model };
 };
@@ -27,14 +28,17 @@ const operation = (query: string): { kind: 'list' | 'get' | 'update'; model: Mod
 const fieldName = (kind: string, model: Model) =>
   kind === 'list' ? `${kind}${PLURAL[model]}` : `${kind}${model}`;
 
-/** Only the filter shape the client uses: `{ archivedAt: { attributeExists } }`. */
+/** The filter shapes the client uses (inboxApi `ListFilter`): per field,
+ * `{ attributeExists }` and/or `{ eq }`, all of which must hold. */
 function passesFilter(row: Row, filter: JsonObject): boolean {
-  const archived = obj(filter.archivedAt);
-  if ('attributeExists' in archived) {
-    const exists = row.archivedAt !== null && row.archivedAt !== undefined;
-    return exists === archived.attributeExists;
-  }
-  return true;
+  return Object.entries(filter).every(([field, cond]) => {
+    const c = obj(cond);
+    const value = row[field];
+    const exists = value !== null && value !== undefined;
+    if ('attributeExists' in c && exists !== c.attributeExists) return false;
+    if ('eq' in c && value !== c.eq) return false;
+    return true;
+  });
 }
 
 /** nukeMailbox(mailboxId, before): archive the caller's unkept inbox rows in

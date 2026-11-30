@@ -1,10 +1,11 @@
-import { IonItem, IonItemSliding, IonLabel } from '@ionic/react';
+import { IonItem, IonItemSliding } from '@ionic/react';
 import type { MessageStatus } from '../../state/message';
 import { HoverArchive } from './HoverArchive';
 import { KeepButton } from './KeepButton';
 import { RestoreButton } from './RestoreButton';
+import { RowLabel } from './RowLabel';
 import { EndOptions, StartOptions } from './RowOptions';
-import { formatReceived, initialOf, type InboxMessage } from './triage';
+import { initialOf, type InboxMessage } from './triage';
 import './messageRow.css';
 
 interface Props {
@@ -40,8 +41,9 @@ export function MessageRow({
   onRestore,
 }: Props) {
   const seen = status === 'seen';
-  const archived = status === 'archived';
-  // An archived row keeps its own flag, so Restore's outcome is legible.
+  // Archived and filed rows are out of the inbox: one action brings them back.
+  const archived = status === 'archived' || status === 'filed';
+  // Such a row keeps its own flag, so the outcome of bringing it back is legible.
   const kept = status === 'kept' || (archived && m.kept === true);
 
   return (
@@ -54,6 +56,7 @@ export function MessageRow({
     >
       <StartOptions
         archived={archived}
+        restoreLabel={status === 'filed' ? 'To inbox' : 'Restore'}
         kept={kept}
         onRestore={() => onRestore?.(m.id)}
         onToggleKept={() => onToggleKept(m.id)}
@@ -62,27 +65,13 @@ export function MessageRow({
         <div className="row__avatar" aria-hidden="true">
           {initialOf(m.fromName)}
         </div>
-        <IonLabel className="row__label">
-          <div className="row__top">
-            <span className="row__from" data-testid="row-from">
-              {m.fromName}
-            </span>
-            <time className="row__time tv-muted" dateTime={m.receivedAt}>
-              {formatReceived(m.receivedAt)}
-            </time>
-          </div>
-          <h3 className="row__subject" data-testid="row-subject">
-            {m.subject}
-          </h3>
-          {!seen && <p className="row__snippet tv-muted">{m.snippet}</p>}
-          {kept && (
-            <span className="row__badge" data-testid="row-kept-badge">
-              {known && !archived ? 'Kept · you’ve emailed them' : 'Kept'}
-            </span>
-          )}
-        </IonLabel>
+        <RowLabel m={m} seen={seen} kept={kept} archived={archived} known={known} />
         {archived ? (
-          <RestoreButton subject={m.subject} onRestore={() => onRestore?.(m.id)} />
+          <RestoreButton
+            subject={m.subject}
+            label={status === 'filed' ? 'To inbox' : 'Restore'}
+            onRestore={() => onRestore?.(m.id)}
+          />
         ) : (
           <KeepButton
             kept={kept}

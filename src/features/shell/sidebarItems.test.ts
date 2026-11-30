@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { sidebarItems, unreadCounts } from './sidebarItems';
+import { sidebarItems } from './sidebarItems';
+import { unreadCounts } from './unreadCounts';
 
 const boxes = [
   { id: 'a', displayName: 'Personal', color: '#123' },
@@ -31,6 +32,24 @@ describe('sidebarItems', () => {
     ]);
     expect(sidebarItems(boxes, '/archive', '').mailboxes[0].to).toBe('/archive?mailbox=a');
     expect(sidebarItems(boxes, '/settings', '').mailboxes[0].to).toBe('/inbox?mailbox=a');
+  });
+
+  it('lists each mailbox folder right under its mailbox and lights it on its own route', () => {
+    const folders = [
+      { mailboxId: 'b', externalId: 'Label_1', name: 'Receipts' },
+      { mailboxId: 'a', externalId: 'Travel/2026', name: '2026' },
+    ];
+    const g = sidebarItems(boxes, '/folder/b/Label_1', '', undefined, folders);
+    expect(g.mailboxes.map((i) => [i.kind, i.label])).toEqual([
+      ['mailbox', 'Personal'],
+      ['folder', '2026'],
+      ['mailbox', 'Work'],
+      ['folder', 'Receipts'],
+    ]);
+    expect(g.mailboxes.find((i) => i.label === '2026')?.to).toBe('/folder/a/Travel%2F2026');
+    expect(g.mailboxes.filter((i) => i.active).map((i) => i.testId)).toEqual([
+      'side-folder-Label_1',
+    ]);
   });
 
   it('counts unread per mailbox and shows them on Inbox and each mailbox', () => {

@@ -1,11 +1,11 @@
 import { IonList } from '@ionic/react';
 import { LoadState } from '../shell/LoadState';
 import { MessageRow } from './MessageRow';
-import type { useInbox } from './useInbox';
+import type { InboxMode, useInbox } from './useInbox';
 
 interface Props {
   inbox: ReturnType<typeof useInbox>;
-  archiveMode: boolean;
+  mode: InboxMode;
   known: Set<string>;
   observe: (el: HTMLElement | null) => void;
   hrefFor: (id: string) => string;
@@ -14,9 +14,10 @@ interface Props {
 }
 
 /** The message list column, in every mode and at every width. */
-export function InboxList({ inbox, archiveMode, known, observe, hrefFor, selected, empty }: Props) {
+export function InboxList({ inbox, mode, known, observe, hrefFor, selected, empty }: Props) {
+  // Only the inbox has a sweep pill under the list; the other lists end with the toast slot.
   return (
-    <div className={archiveMode ? 'inbox__list inbox__list--archive' : 'inbox__list'}>
+    <div className={mode === 'inbox' ? 'inbox__list' : 'inbox__list inbox__list--archive'}>
       <LoadState
         status={inbox.status}
         onRetry={() => void inbox.refetch()}
@@ -28,7 +29,7 @@ export function InboxList({ inbox, archiveMode, known, observe, hrefFor, selecte
             <MessageRow
               key={m.id}
               message={m}
-              status={archiveMode ? 'archived' : inbox.statusOf(m)}
+              status={mode === 'archive' ? 'archived' : inbox.statusOf(m)}
               known={known.has(m.fromAddress.toLowerCase())}
               href={hrefFor(m.id)}
               selected={m.id === selected}
