@@ -60,13 +60,17 @@ echo "https://files.jpc.io/d/${HASH}-${FILENAME}"   # PERMANENT — the 307 on c
 ## The triage model (the product, in four rules)
 
 1. A message becomes **seen** once its row has sat ≥60% on screen for 1.2 s (`useSeenObserver`), or
-   when it is opened. Seen rows dim and sink into the page.
+   when it is opened — but only after the person has interacted with the screen (scroll, touch,
+   pointer or key; `usePresence`), and never while the row is under the sweep pill. An untouched
+   screen never reads itself. Seen rows dim and sink into the page.
 2. **Kept** is the explicit "don't archive this" mark: swipe a row right, tap its bookmark, or Keep in
    the detail view. Kept rows carry a purple badge and live on the **Trove** tab.
 3. Mail from a **KnownSender** (anyone the user has written to) is kept **at ingest**. The badge says
    "Kept · you've emailed them" so the rule is legible; one tap un-keeps it.
 4. The **sweep handle** archives every `seen && !kept && !archivedAt` row at once. Every archive —
-   sweep, row swipe, or detail — shows a 10 s **Undo** toast that restores exactly those rows.
+   sweep, row swipe, or detail — shows a 10 s **Undo** toast that restores exactly those rows **as
+   unread**, so the next sweep cannot take them again by habit. The restore write waits for the
+   archive it reverses so the two can never land out of order.
 
 The lifecycle is the `message` machine (`src/state/message.ts`); list helpers live in
 `src/features/inbox/triage.ts`. Nothing in a component decides.
@@ -95,6 +99,16 @@ Features live under `src/features/<feature>/`; tests are colocated. Conventions:
 
 Every data screen renders through `LoadState` (loading / retryable error / empty / ready). Every
 fetch hook returns `isError` + `refetch`.
+
+## UX evidence
+
+`npm run tour` (`e2e/tour.mjs`) drives the real app against the fake backend through every screen
+at phone, tablet and desktop sizes, light and dark, and writes stills + a video per viewport to
+`review-evidence/`. Run it on the Mac mini (`~/repo/trove`) after any visible change and hand the
+folder to a fresh reviewer; two rounds of that found the swipe-back gesture collision, the
+router wedge on the first-visit path, the phone row clipping and the drag-label occlusion. Stills
+and video come from separate browser contexts (a recording context leaves a stale strip in
+screenshots), and each still waits for Ionic's page transition to finish.
 
 ## Design
 

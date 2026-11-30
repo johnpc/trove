@@ -49,8 +49,8 @@
 .sweep::before {
   content: '';
   position: absolute;
-  left: -8vw;
-  right: -8vw;
+  left: calc(50% - 50vw);
+  right: calc(50% - 50vw);
   top: -24px;
   bottom: -16px;
   background: linear-gradient(to top, var(--tv-bg) 30%, transparent);
