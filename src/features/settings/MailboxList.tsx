@@ -1,7 +1,7 @@
 import { IonItem, IonLabel, IonList, IonNote } from '@ionic/react';
 import type { MailboxRecord } from '../../lib/dataClient';
 import { loadStatus } from '../../state/load';
-import { startGmailConnect } from '../mailboxes/gmailConnect';
+import { useGmailConnect } from '../mailboxes/useGmailConnect';
 import { LoadState } from '../shell/LoadState';
 import { mailboxTag } from './mailboxTag';
 
@@ -14,6 +14,7 @@ interface Props {
 
 /** The connected accounts, plus the doors to add Gmail or an IMAP account. */
 export function MailboxList({ mailboxes, isLoading, isError, onRetry }: Props) {
+  const gmail = useGmailConnect();
   return (
     <LoadState
       // Never "empty": the connect rows must show even before the first mailbox.
@@ -40,8 +41,14 @@ export function MailboxList({ mailboxes, isLoading, isError, onRetry }: Props) {
             <IonNote slot="end">{mailboxTag(mb)}</IonNote>
           </IonItem>
         ))}
-        <IonItem button detail onClick={startGmailConnect} data-testid="mailbox-connect-gmail">
-          <IonLabel>Connect Gmail</IonLabel>
+        <IonItem
+          button
+          detail
+          disabled={gmail.busy}
+          onClick={() => void gmail.start()}
+          data-testid="mailbox-connect-gmail"
+        >
+          <IonLabel>{gmail.busy ? 'Connecting Gmail…' : 'Connect Gmail'}</IonLabel>
         </IonItem>
         <IonItem button detail routerLink="/connect/imap" data-testid="mailbox-connect-imap">
           <IonLabel>Connect iCloud or IMAP</IonLabel>

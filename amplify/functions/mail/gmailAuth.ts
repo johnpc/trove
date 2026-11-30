@@ -17,9 +17,10 @@ export async function exchangeCode(
     code,
     client_id: app.clientId,
     client_secret: app.clientSecret,
-    redirect_uri: redirectUri,
     grant_type: 'authorization_code',
   });
+  // A server auth code from the native Google sheet carries no redirect URI.
+  if (redirectUri) body.set('redirect_uri', redirectUri);
   return json<TokenResponse>(await fetch(TOKEN_URL, { method: 'POST', body }));
 }
 

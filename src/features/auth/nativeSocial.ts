@@ -9,16 +9,40 @@ import type { SocialIdentity } from './socialIdentity';
 /** True inside the iOS/Android shells, where the OS sign-in sheets exist. */
 export const isNativeShell = (): boolean => Capacitor.isNativePlatform();
 
-let initialized: Promise<void> | null = null;
-const init = () =>
-  (initialized ??= SocialLogin.initialize({
-    apple: {},
-    google: {
-      iOSClientId: GOOGLE_IOS_CLIENT_ID,
-      webClientId: GOOGLE_WEB_CLIENT_ID,
-      mode: 'online',
-    },
-  }));
+type GoogleMode = 'online' | 'offline';
+let initialized: { mode: GoogleMode; done: Promise<void> } | null = null;
+/** The plugin is configured once per Google mode: `online` yields identity
+ * tokens for sign-in, `offline` yields a server auth code for Gmail access. */
+const init = (mode: GoogleMode = 'online') => {
+  if (initialized?.mode !== mode) {
+    initialized = {
+      mode,
+      done: SocialLogin.initialize({
+        apple: {},
+        google: {
+          iOSClientId: GOOGLE_IOS_CLIENT_ID,
+          webClientId: GOOGLE_WEB_CLIENT_ID,
+          iOSServerClientId: GOOGLE_WEB_CLIENT_ID,
+          mode,
+        },
+      }),
+    };
+  }
+  return initialized.done;
+};
+
+/** The Gmail consent inside the shell: Google's native sheet, offline mode, so
+ * the backend can trade the returned server auth code for a refresh token. */
+export async function nativeGmailAuthCode(scopes: string[]): Promise<string> {
+  await init('offline');
+  const res = await SocialLogin.login({
+    provider: 'google',
+    options: { scopes, forceRefreshToken: true },
+  });
+  const result = res.result as { serverAuthCode?: string | null };
+  if (!result.serverAuthCode) throw new Error('Google did not return an authorization code.');
+  return result.serverAuthCode;
+}
 
 /** Shows the OS sheet for the provider and returns the identity it vouches for. */
 export async function nativeIdentity(provider: SocialProvider): Promise<SocialIdentity> {

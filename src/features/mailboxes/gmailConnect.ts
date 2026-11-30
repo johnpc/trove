@@ -1,7 +1,9 @@
 import { GOOGLE_WEB_CLIENT_ID } from '../../lib/socialConfig';
+import { isNativeShell, nativeGmailAuthCode } from '../auth/nativeSocial';
 
 const STATE_KEY = 'trove.gmail.state';
 const GMAIL_SCOPE = 'openid email https://www.googleapis.com/auth/gmail.modify';
+const GMAIL_SCOPES = ['https://www.googleapis.com/auth/gmail.modify', 'email'];
 
 export const gmailCallbackUrl = (origin: string) => `${origin}/auth/gmail/callback`;
 
@@ -21,10 +23,15 @@ export function gmailConnectUrl(origin: string, state: string): string {
   return `https://accounts.google.com/o/oauth2/v2/auth?${q}`;
 }
 
-export function startGmailConnect(): void {
+/** Web: leave for Google's consent page (the code comes back to /auth/gmail/callback).
+ * Shell: Google's native sheet hands over a server auth code right here, which
+ * the caller sends to the backend with an empty redirect URI. */
+export async function startGmailConnect(): Promise<string | null> {
+  if (isNativeShell()) return nativeGmailAuthCode(GMAIL_SCOPES);
   const state = crypto.getRandomValues(new Uint32Array(4)).join('-');
   sessionStorage.setItem(STATE_KEY, state);
   window.location.assign(gmailConnectUrl(window.location.origin, state));
+  return null;
 }
 
 /** The code from the callback query string, only with the state we issued. */

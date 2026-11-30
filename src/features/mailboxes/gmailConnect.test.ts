@@ -1,4 +1,10 @@
 import { describe, it, expect, vi } from 'vitest';
+
+const native = vi.hoisted(() => ({
+  isNativeShell: vi.fn(() => false),
+  nativeGmailAuthCode: vi.fn(async () => 'srv-code'),
+}));
+vi.mock('../auth/nativeSocial', () => native);
 import {
   consumeGmailCallback,
   gmailCallbackUrl,
@@ -34,12 +40,21 @@ describe('gmail connect', () => {
     s.setItem('trove.gmail.state', 'abc');
     expect(consumeGmailCallback('?state=abc&error=access_denied', s)).toBeNull();
   });
-  it('startGmailConnect stores the state and leaves for Google', () => {
+  it('startGmailConnect on the web stores the state and leaves for Google', async () => {
     const assign = vi.fn();
     vi.stubGlobal('location', { ...window.location, origin: 'https://trove.jpc.io', assign });
-    startGmailConnect();
+    expect(await startGmailConnect()).toBeNull();
     expect(sessionStorage.getItem('trove.gmail.state')).toBeTruthy();
     expect(assign.mock.calls[0][0]).toContain('accounts.google.com');
     vi.unstubAllGlobals();
+  });
+  it('startGmailConnect in the shell returns the native server auth code', async () => {
+    native.isNativeShell.mockReturnValue(true);
+    expect(await startGmailConnect()).toBe('srv-code');
+    expect(native.nativeGmailAuthCode).toHaveBeenCalledWith([
+      'https://www.googleapis.com/auth/gmail.modify',
+      'email',
+    ]);
+    native.isNativeShell.mockReturnValue(false);
   });
 });

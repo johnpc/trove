@@ -18,6 +18,9 @@ vi.mock('../theme/useTheme', () => ({
   useTheme: () => ({ preference: 'system', setPreference: vi.fn() }),
 }));
 
+vi.mock('../mailboxes/useGmailConnect', () => ({
+  useGmailConnect: () => ({ start: vi.fn(), busy: false }),
+}));
 import { Settings } from './Settings';
 
 const mailbox = (over: Partial<MailboxRecord>) =>
