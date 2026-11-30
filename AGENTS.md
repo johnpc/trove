@@ -60,7 +60,10 @@ echo "https://files.jpc.io/d/${HASH}-${FILENAME}"   # PERMANENT — the 307 on c
 ## The triage model (the product, in four rules)
 
 1. A message becomes **seen** once its row has sat ≥60% on screen for 1.2 s (`useSeenObserver`), or
-   when it is opened — but only after the person has interacted with the screen (scroll, touch,
+   when it is opened — **the tap is the open** (`useInbox.open`), not a render of the message view:
+   a quick open-and-back gives that view no render while it is the current route, which is how a
+   message used to come back unread (CI caught it; `ionViewWillEnter` and `location.key` both failed
+   to fix it). The message view marks once per mount as well, for a link, a reload or a deep link — but only after the person has interacted with the screen (scroll, touch,
    pointer or key; `usePresence`), and never while the row is under the sweep pill. An untouched
    screen never reads itself. **Seen is client-side and per session** (`src/state/seen.ts`,
    `seenSession.ts`: an in-memory set, no network, empty again when the app is killed). Seen rows
@@ -137,7 +140,11 @@ Features live under `src/features/<feature>/`; tests are colocated. Conventions:
 - **`useX.ts`** — hooks hold all logic/orchestration; client state via Context + Hook + Provider.
 - **`xApi.ts`** — all server state through react-query wrapping the Amplify client. No fetches in
   components. **Writes are optimistic cache updates with row-scoped rollback (`src/lib/listMutation.ts`), never
-  `invalidateQueries` refetches** — the read path reconciles on focus/reconnect. One exception,
+  `invalidateQueries` refetches** — the read path reconciles on focus/reconnect, and every read passes
+  through the **pending-write ledger** (`writeLedger.ts`) first: the inbox polls every minute and
+  refetches on every new observer, so a read that started before our write landed could answer with
+  the old row and undo a decision already on screen. Our value stands until the server's agrees.
+  One exception,
   and only this one: the mailbox clean-up (`nukeApi.ts`) archives server-side in chunks, so a
   **failure** can be partial in a way the client cannot compute — its `onError` refetches both
   lists rather than guessing. Its success path is still a plain optimistic move.
