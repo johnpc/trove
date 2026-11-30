@@ -54,18 +54,13 @@
   .inbox-page--wide .inbox__layout--empty {
     grid-template-columns: minmax(0, 1fr);
   }
-  .inbox-page--wide .inbox__layout--empty .inbox__list {
-    border-right: none;
-  }
+
   .inbox-page--wide .inbox__list {
     max-width: none;
     margin: 0;
     padding-inline: 0;
     height: 100%;
     overflow-y: auto;
-    /* The list/pane divider is structure (two regions, both on paper): the
-       quiet decorative hairline vanished in dark. */
-    border-right: 1px solid var(--tv-border-strong);
     background: var(--tv-surface);
   }
   .inbox-page--wide .inbox__list ion-list {
@@ -75,6 +70,10 @@
   .inbox__pane {
     height: 100%;
     overflow-y: auto;
+    /* The list/pane divider is structure (two regions, both on paper), and it
+       lives on the PANE: the list's bottom is under the sweep's fade, which
+       dissolved a border drawn there along with the rows. */
+    border-left: 1px solid var(--tv-border-strong);
     /* A reading pane is a document: on paper, like the list beside it, not on
        the page colour, where the actions and the body floated unanchored. */
     background: var(--tv-surface);

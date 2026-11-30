@@ -248,18 +248,22 @@ ion-header ion-toolbar:first-of-type {
     right: calc(50% - var(--tv-list) / 2);
   }
   body:has(
-      ion-router-outlet > .ion-page:not(.ion-page-hidden):not(.ion-page-invisible) .inbox__layout
+      ion-router-outlet
+        > .ion-page:not(.ion-page-hidden):not(.ion-page-invisible)
+        .inbox__layout:not(.inbox__layout--empty)
     )
     .tv-toast-layer {
-    /* The list column, minus its 1px divider: the band must not paint over
-       the one line that separates list from pane. */
-    right: calc(100% - var(--tv-rail) - var(--tv-list) + 1px);
+    right: calc(100% - var(--tv-rail) - var(--tv-list));
   }
   body:has(
-      ion-router-outlet > .ion-page:not(.ion-page-hidden):not(.ion-page-invisible) .inbox__layout
+      ion-router-outlet
+        > .ion-page:not(.ion-page-hidden):not(.ion-page-invisible)
+        .inbox__layout:not(.inbox__layout--empty)
     )
     body:has(
-      ion-router-outlet > .ion-page:not(.ion-page-hidden):not(.ion-page-invisible) .inbox__layout
+      ion-router-outlet
+        > .ion-page:not(.ion-page-hidden):not(.ion-page-invisible)
+        .inbox__layout:not(.inbox__layout--empty)
     )
     .tv-toast {
     width: calc(var(--tv-list) - 32px);

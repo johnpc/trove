@@ -1,7 +1,8 @@
-/* The layer fills the band between the toast's fade and the pill's top edge in
-   the ROW surface (page colour cut a lavender band across the white list), so
-   no row is half-legible beside or under the toast. It does not take pointer
-   events; the toast inside it does. */
+/* The toast floats over the rows on its shadow, the way every mail client's
+   Undo does. It used to sit on a solid band meant to keep rows from being half
+   covered — but no one colour matches every surface it crosses (white rows on
+   a phone, a card on lavender on a tablet), so the band itself was the defect,
+   twice over. The layer takes no pointer events; the toast inside it does. */
 .tv-toast-layer {
   position: fixed;
   left: 0;
@@ -12,18 +13,7 @@
   display: flex;
   justify-content: center;
   padding-bottom: 12px;
-  background: var(--tv-surface);
   pointer-events: none;
-}
-.tv-toast-layer::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 100%;
-  /* Taller than a row, like the pill's own scrim. */
-  height: 104px;
-  background: linear-gradient(to top, var(--tv-surface) 0 32px, transparent 104px);
 }
 /* Screens without a sweep pill (Archive, detail, settings): the toast takes
    the pill's own slot instead of floating above an empty one. Ionic keeps the

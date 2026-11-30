@@ -20,6 +20,9 @@
 }
 .compose__text {
   resize: none;
+  /* Grows with the quote (where the browser can): a fixed box cut the last
+     quoted line mid-glyph. The page scrolls, not the field. */
+  field-sizing: content;
   min-height: 12rem;
   line-height: 1.5;
   font: inherit;

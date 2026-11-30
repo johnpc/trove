@@ -117,9 +117,9 @@
   font-size: 1.25rem;
 }
 .mail__actions--stackable .mail__rf-label {
-  font-size: 0.62rem;
+  /* 12px: the iOS floor is 11pt, and the toast beside these is 14px. */
+  font-size: 0.75rem;
   font-weight: 600;
-  letter-spacing: 0.01em;
   white-space: nowrap;
 }
 /* Two rows, on purpose, where five stacked buttons will not sit beside the two
@@ -151,9 +151,11 @@
     flex-basis: 100%;
     height: 0;
   }
+  /* Grouped at the left under the pills, natural width: spread edge to edge
+     across a 1000px pane they read as a phone's tab bar. */
   .inbox__pane .mail__actions .mail__rf {
-    flex: 1 1 0;
-    max-width: 120px;
+    flex: 0 0 auto;
+    min-width: 64px;
   }
 }
 

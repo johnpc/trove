@@ -83,7 +83,8 @@ export function ReplyForward({
           <span className="mail__rf-stack">
             {/* A closed envelope to mark unread, an open one to mark read. */}
             <IonIcon icon={m.read ? mailOutline : mailOpenOutline} aria-hidden="true" />
-            <span className="mail__rf-label">{m.read ? 'Mark unread' : 'Mark read'}</span>
+            {/* The word under the icon; the full "Mark unread" is the button's name. */}
+            <span className="mail__rf-label">{m.read ? 'Unread' : 'Read'}</span>
           </span>
         </IonButton>
       )}

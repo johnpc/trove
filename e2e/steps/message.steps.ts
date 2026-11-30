@@ -39,7 +39,9 @@ When('I mark it unread', async ({ page }) => {
   await visible(page).getByTestId('detail-toggle-read').click();
   // Ionic moves aria-label onto its inner shadow button and blanks the host, so
   // assert the button's own label text (hidden by CSS on phones, still present).
-  await expect(visible(page).getByTestId('detail-toggle-read')).toContainText('Mark read');
+  await expect(
+    visible(page).getByTestId('detail-toggle-read').locator('.mail__rf-label'),
+  ).toHaveText('Read');
 });
 
 Then('the message from {string} is unread', async ({ page }, from) => {
