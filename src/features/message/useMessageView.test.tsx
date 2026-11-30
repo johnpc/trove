@@ -84,4 +84,15 @@ describe('useMessageView', () => {
     expect(actions.archiveMany).not.toHaveBeenCalled();
     expect(done).not.toHaveBeenCalled();
   });
+
+  it('marks read again when the page is entered anew, but not twice within one open', () => {
+    const m = makeMessage();
+    state.message = m;
+    const { result, rerender } = renderHook(() => useMessageView(m.id, vi.fn()));
+    expect(actions.markRead).toHaveBeenCalledTimes(1);
+    rerender();
+    expect(actions.markRead).toHaveBeenCalledTimes(1);
+    act(() => result.current.reopen());
+    expect(actions.markRead).toHaveBeenCalledTimes(2);
+  });
 });

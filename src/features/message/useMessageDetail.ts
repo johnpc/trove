@@ -1,3 +1,4 @@
+import { useIonViewWillEnter } from '@ionic/react';
 import { useCallback, useEffect, useRef } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { listPathFor } from './listPath';
@@ -14,6 +15,9 @@ export function useMessageDetail() {
   const home = useRef('/inbox');
   const back = useCallback(() => navigate(home.current, { replace: true }), [navigate]);
   const view = useMessageView(id, back);
+  // Ionic keeps this page mounted when the reader goes back; entering it again
+  // is a new open, so the message counts as read again.
+  useIonViewWillEnter(view.reopen);
   const path = view.message ? listPathFor(view.message) : null;
   useEffect(() => {
     if (path) home.current = path;

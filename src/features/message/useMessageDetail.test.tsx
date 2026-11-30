@@ -10,9 +10,12 @@ const view = vi.hoisted(() => ({
     refetch: vi.fn(),
     keep: vi.fn(),
     archive: onArchived,
+    reopen: vi.fn(),
   })),
 }));
 vi.mock('./useMessageView', () => view);
+// Ionic's page events need a router; the hook under test only passes a callback.
+vi.mock('@ionic/react', () => ({ useIonViewWillEnter: (cb: () => void) => cb() }));
 vi.mock('react-router-dom', () => ({
   useNavigate: () => navigate,
   useParams: () => ({ id: 'm1' }),
@@ -35,6 +38,7 @@ describe('useMessageDetail', () => {
       refetch: vi.fn(),
       keep: vi.fn(),
       archive: onArchived,
+      reopen: vi.fn(),
     }));
     const { result } = renderHook(() => useMessageDetail());
     act(() => result.current.archive());

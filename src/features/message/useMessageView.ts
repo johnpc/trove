@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useReducer, useRef } from 'react';
 import type { FolderRecord } from '../../lib/dataClient';
 import { loadStatus } from '../../state/load';
 import { othersOn } from '../compose/addressLine';
@@ -21,14 +21,19 @@ export function useMessageView(id: string, onArchived: () => void) {
   const canReplyAll = !!message && othersOn(message, selves).length > 0;
   const move = useMove();
 
-  // Once per open: a later "mark unread" must not be undone by this effect.
+  // Once per OPEN, not once per mount: Ionic keeps a page the reader left
+  // mounted, so coming back to it is a new open and must mark it read again —
+  // while a "mark unread" within one open is never undone by this effect.
   const opened = useRef<string | null>(null);
+  const [visit, reopened] = useReducer((n: number) => n + 1, 0);
+  const reopen = useCallback(() => reopened(), [reopened]);
   useEffect(() => {
-    if (!message || opened.current === message.id) return;
-    opened.current = message.id;
+    const open = message && `${message.id}:${visit}`;
+    if (!open || opened.current === open) return;
+    opened.current = open;
     markSeen(message);
     markRead(message);
-  }, [message, markSeen, markRead]);
+  }, [message, visit, markSeen, markRead]);
 
   const keep = useCallback(() => {
     if (message) toggleKept(message);
@@ -66,5 +71,7 @@ export function useMessageView(id: string, onArchived: () => void) {
     moveTo,
     selves,
     canReplyAll,
+    /** The host says when this view is entered again (Ionic page events). */
+    reopen,
   };
 }
