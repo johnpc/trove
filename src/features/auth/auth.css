@@ -2,7 +2,7 @@
   max-width: 420px;
   min-height: 100%;
   margin: 0 auto;
-  padding: 24px 20px;
+  padding: 24px var(--tv-gutter);
   display: flex;
   flex-direction: column;
   justify-content: center;

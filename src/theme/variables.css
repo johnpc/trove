@@ -161,14 +161,16 @@ ion-header ion-toolbar:first-of-type {
     --tv-rail: 88px;
   }
   /* .ion-page contains its fixed children (contain: layout), so the rail sits
-     inside each page at left 0 and the page's own chrome moves right of it. */
-  ion-header ion-toolbar {
+     inside each page at left 0 and the page's own chrome moves right of it.
+     Only pages that render the tab bar: welcome / sign-in have no rail and
+     centre on the whole viewport. */
+  .ion-page:has(> .tab-bar) ion-header ion-toolbar {
     padding-inline-start: var(--tv-rail);
   }
-  ion-content {
+  .ion-page:has(> .tab-bar) ion-content {
     --padding-start: var(--tv-rail);
   }
-  ion-footer ion-toolbar {
+  .ion-page:has(> .tab-bar) ion-footer ion-toolbar {
     padding-inline-start: var(--tv-rail);
   }
   .sweep {

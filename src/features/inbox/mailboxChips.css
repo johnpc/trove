@@ -2,7 +2,7 @@
   display: flex;
   gap: 6px;
   /* Same inset as the row labels, so "All" lines up with the list below. */
-  padding: 6px var(--tv-gutter) 8px;
+  padding: 0 var(--tv-gutter) 2px;
   overflow-x: auto;
   scrollbar-width: none;
   max-width: var(--tv-column);
@@ -10,32 +10,49 @@
   box-sizing: border-box;
 }
 @media (min-width: 768px) {
-  /* The list is a bordered card here: chips start on its edge. */
+  /* The list is a bordered card inset by the gutter here (like the settings
+     cards): chips start on its edge. */
   .mbchips {
-    padding-inline: 0;
+    padding-inline: var(--tv-gutter);
   }
 }
 @media (min-width: 1024px) {
   /* Centre on the page right of the tab rail, like the card does. */
   .mbchips {
     max-width: calc(var(--tv-column) + var(--tv-rail));
-    padding-inline-start: var(--tv-rail);
+    padding-inline-start: calc(var(--tv-rail) + var(--tv-gutter));
   }
 }
 .mbchips::-webkit-scrollbar {
   display: none;
 }
 .mbchip {
-  --background: var(--tv-surface);
-  --color: var(--tv-text-muted);
-  margin: 0;
+  /* The button is the 44 px target; the pill inside is the 32 px visual. */
   flex-shrink: 0;
+  min-height: 44px;
+  padding: 0;
+  background: none;
+  border: none;
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+  font: inherit;
+}
+.mbchip__pill {
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--tv-border);
+  background: var(--tv-surface);
+  color: var(--tv-text-muted);
   font-weight: 600;
   font-size: 0.85rem;
-  border-color: var(--tv-border);
+  white-space: nowrap;
 }
-.mbchip--on {
-  --background: var(--tv-accent);
-  --color: var(--tv-accent-contrast);
+.mbchip--on .mbchip__pill {
+  background: var(--tv-accent);
+  color: var(--tv-accent-contrast);
   border-color: var(--tv-accent);
 }

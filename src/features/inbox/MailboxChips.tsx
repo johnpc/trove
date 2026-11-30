@@ -1,4 +1,3 @@
-import { IonChip, IonLabel } from '@ionic/react';
 import type { MailboxRecord } from '../../lib/dataClient';
 import './mailboxChips.css';
 
@@ -9,22 +8,23 @@ interface Props {
 }
 
 /** One chip per mailbox plus "All"; hidden until there is a choice to make.
- * Selection is a URL search param, so it survives back/forward and sharing. */
+ * Selection is a URL search param, so it survives back/forward and sharing.
+ * Plain buttons: a 44 px target around a 32 px pill, which Ionic's chip cannot do. */
 export function MailboxChips({ mailboxes, selected, onSelect }: Props) {
   if (mailboxes.length < 2) return null;
   const chip = (id: string | null, label: string, testId: string) => {
     const on = selected === id;
     return (
-      <IonChip
+      <button
         key={id ?? 'all'}
+        type="button"
         className={on ? 'mbchip mbchip--on' : 'mbchip'}
-        outline={!on}
         onClick={() => onSelect(id)}
         aria-pressed={on ? 'true' : 'false'}
         data-testid={testId}
       >
-        <IonLabel>{label}</IonLabel>
-      </IonChip>
+        <span className="mbchip__pill">{label}</span>
+      </button>
     );
   };
   return (

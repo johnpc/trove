@@ -26,9 +26,12 @@
   font-size: 0.8rem;
   margin: 32px 0 0;
 }
-/* The theme control is as wide as the cards under it. */
+/* The theme control is as wide as the cards under it, with 44 px targets. */
 .settings ion-segment {
   max-width: none;
+}
+.settings ion-segment-button {
+  min-height: 44px;
 }
 .settings ion-segment-button::part(indicator-background) {
   box-shadow: inset 0 0 0 1px var(--tv-keep);

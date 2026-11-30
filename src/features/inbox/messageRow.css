@@ -91,8 +91,11 @@
   background: var(--tv-keep-soft);
   color: var(--tv-keep);
 }
-.row__label {
+.row__item .row__label {
+  /* Ionic's label and end-slot both add inline margins; the lane already
+     carries the gap, so subject and preview run to the lane. */
   margin: 10px 0;
+  margin-inline-end: 0;
   /* Let the label shrink so its lines ellipsize instead of being hard-cut.
      Ionic's label styles reset h3/p overflow to visible — win that back. */
   min-width: 0;
@@ -161,7 +164,7 @@
   min-height: 44px;
   /* The trailing inset is on the margin, so a bare glyph and a bordered pill
      end on the same x. */
-  margin: 0 10px 0 12px;
+  margin: 0 10px 0 4px; /* + Ionic's own 8px end-slot margin = 12 */
   display: inline-flex;
   align-items: center;
   justify-content: flex-end;

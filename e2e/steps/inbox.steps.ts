@@ -143,7 +143,7 @@ When('I go back to the inbox', async ({ page }) => {
 });
 
 When('I pick the {string} mailbox chip', async ({ page }, label) => {
-  await visible(page).getByTestId('mailbox-chips').locator('ion-chip', { hasText: label }).click();
+  await visible(page).getByTestId('mailbox-chips').getByRole('button', { name: label }).click();
 });
 
 Then('every listed message belongs to the {string} mailbox', async ({ page }, label) => {
@@ -152,6 +152,6 @@ Then('every listed message belongs to the {string} mailbox', async ({ page }, la
   expect(count).toBeGreaterThan(0);
   expect(count).toBeLessThan(14);
   await expect(
-    visible(page).getByTestId('mailbox-chips').locator('ion-chip', { hasText: label }),
+    visible(page).getByTestId('mailbox-chips').getByRole('button', { name: label }),
   ).toHaveAttribute('aria-pressed', 'true');
 });
