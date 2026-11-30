@@ -75,8 +75,9 @@
   flex: 0 0 auto;
   white-space: nowrap;
 }
-/* Narrow reading panes (1024–1199) give the secondaries icons only, like phones. */
-@media (min-width: 1024px) and (max-width: 1199px) {
+/* Reading panes up to 1600px give the secondaries icons only (their names stay
+   for assistive tech and as tooltips): six labelled actions need a wider pane. */
+@media (min-width: 1024px) and (max-width: 1599px) {
   .inbox__pane .mail__rf {
     --padding-start: 8px;
     --padding-end: 8px;

@@ -20,6 +20,7 @@ export function ReplyForward({ m, onToggleRead }: { m: InboxMessage; onToggleRea
         color="primary"
         routerLink={composeHref('reply', m)}
         aria-label="Reply"
+        title="Reply"
         data-testid="detail-reply"
       >
         <IonIcon slot="start" icon={returnUpBackOutline} />
@@ -31,6 +32,7 @@ export function ReplyForward({ m, onToggleRead }: { m: InboxMessage; onToggleRea
         color="primary"
         routerLink={composeHref('forward', m)}
         aria-label="Forward"
+        title="Forward"
         data-testid="detail-forward"
       >
         <IonIcon slot="start" icon={arrowRedoOutline} />
@@ -43,6 +45,7 @@ export function ReplyForward({ m, onToggleRead }: { m: InboxMessage; onToggleRea
           color="primary"
           onClick={onToggleRead}
           aria-label={m.read ? 'Mark unread' : 'Mark read'}
+          title={m.read ? 'Mark unread' : 'Mark read'}
           data-testid="detail-toggle-read"
         >
           {/* A closed envelope to mark unread, an open one to mark read. */}

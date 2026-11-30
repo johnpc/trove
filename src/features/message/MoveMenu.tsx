@@ -25,6 +25,7 @@ export function MoveMenu({ m, folders, onMove }: Props) {
         color="primary"
         onClick={() => setOpen(true)}
         aria-label="Move"
+        title="Move"
         data-testid="detail-move"
       >
         <IonIcon slot="start" icon={folderOutline} />
