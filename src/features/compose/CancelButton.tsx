@@ -7,7 +7,11 @@ export function CancelButton({ dirty, onLeave }: { dirty: boolean; onLeave: () =
   const [asking, setAsking] = useState(false);
   return (
     <>
-      <IonButton onClick={() => (dirty ? setAsking(true) : onLeave())} data-testid="compose-cancel">
+      <IonButton
+        fill="clear"
+        onClick={() => (dirty ? setAsking(true) : onLeave())}
+        data-testid="compose-cancel"
+      >
         Cancel
       </IonButton>
       <IonAlert

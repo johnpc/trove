@@ -75,7 +75,7 @@
 /* Reply / Forward never take a second line: on narrow phones they are icons. */
 .mail__rf-all {
   /* The word that tells Reply all from Reply, kept when the label hides. */
-  margin-inline: -4px 2px;
+  margin-inline: 2px 2px;
   font-size: 0.7rem;
   font-weight: 700;
   letter-spacing: 0.02em;
