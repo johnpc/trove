@@ -18,6 +18,8 @@ export interface IncomingMessage {
   /** The To / Cc lines as received, for reply-all. */
   to: string | null;
   cc: string | null;
+  /** Set when the provider had it filed in a folder, not in the inbox. */
+  folder?: string | null;
   /** RFC 5322 Message-ID, for replies to thread on. */
   messageId: string | null;
   /** Gmail's thread, for replies to join. */
@@ -36,6 +38,8 @@ export interface PullResult {
 export interface MailProvider {
   /** New inbox mail since `cursor` (null = first pull, recent mail only). */
   pullInbox(cursor: string | null): Promise<PullResult>;
+  /** The same for one folder, so mail filed by a rule is not invisible here. */
+  pullFolder(folder: string, cursor: string | null): Promise<PullResult>;
   /** Addresses the user has written to; mail from them is kept by default. */
   sentRecipients(): Promise<{ address: string; name: string | null }[]>;
   /** Mirror an archive / a restore to the provider. */

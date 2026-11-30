@@ -221,3 +221,15 @@ describe('imapProvider · inbox read states', () => {
     expect(s.log).toContain('fetch INBOX 1:*'); // 3 messages: the window covers them all
   });
 });
+
+describe('imapProvider · pulling a folder', () => {
+  it('opens that folder and reads above its own cursor', async () => {
+    const s = fakeSession({
+      inbox: [{ uid: 7, flags: new Set(), source: raw('a@x', 'A <a@x.io>', 'one', 'first') }],
+    });
+    const p = imapProvider(() => s);
+    const out = await p.pullFolder('Receipts', '3');
+    expect(s.log).toContain('open Receipts');
+    expect(out.cursor).toBe('3');
+  });
+});

@@ -1,4 +1,5 @@
 import { pushFolder } from './pushFolder';
+import { pullFolders } from './pullFolders';
 import { pullNew } from './pullNew';
 import { pullRead } from './pullRead';
 import { pushRead } from './pushRead';
@@ -18,6 +19,7 @@ export async function syncMailbox(
     await store.replaceFolders(mailbox, await provider.folders());
     await dropDuplicates(mailbox, store);
     const cursor = await pullNew(mailbox, provider, store, known);
+    await pullFolders(mailbox, provider, store, known);
     // What was pulled is in; a failed push below must not make us pull it again.
     await store.updateMailbox(mailbox.id, { syncCursor: cursor, syncStatus: 'SYNCING' });
     await pushDecisions(mailbox, provider, store);

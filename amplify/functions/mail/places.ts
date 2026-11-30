@@ -11,3 +11,12 @@ export interface Folder {
   id: string;
   name: string;
 }
+
+/** A folder as the sync tracks it: the provider's id, and where its own pull
+ * resumes (mail filed by a provider rule never passes through the inbox). */
+export interface FolderRow {
+  id: string;
+  externalId: string;
+  name: string;
+  syncCursor: string | null;
+}

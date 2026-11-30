@@ -48,6 +48,7 @@ export function createStore(owner: string): Store {
         mailboxId: mailboxes[i].id,
         externalId: name,
         name,
+        syncCursor: null,
       })),
     ),
     KnownSender: KNOWN_SENDERS.map((s, i) => ({

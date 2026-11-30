@@ -1,4 +1,4 @@
-import type { Folder } from './places';
+import type { Folder, FolderRow } from './places';
 import type { IncomingMessage, MailboxRow, MessageRow } from './types';
 
 /** Persistence the sync needs; the data client implements it, tests fake it. */
@@ -13,6 +13,9 @@ export interface Store {
   /** The provider's read state, taken as ours: `read` and `remoteRead` together. */
   setRead(messageIds: string[], read: boolean): Promise<void>;
   markRemoteFolder(messageIds: string[], remoteFolder: string | null): Promise<void>;
+  /** The mailbox's folders as the sync tracks them (with their own cursors). */
+  folderRows(mailboxId: string): Promise<FolderRow[]>;
+  updateFolderCursor(folderId: string, syncCursor: string): Promise<void>;
   /** Back to the inbox, locally: the folder the user chose no longer exists. */
   unfile(messageIds: string[]): Promise<void>;
   /** The mailbox's Folder rows become exactly `folders` (create, rename, drop). */

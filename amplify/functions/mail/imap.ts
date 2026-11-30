@@ -1,11 +1,10 @@
 import { withSession, type ImapFetched, type ImapSession } from './imapSession';
-import { parseRaw } from './parseRaw';
 import { ARCHIVE_FOLDERS, foldersOnce, inboxReadOnce, SENT_FOLDERS } from './imapFolders';
-import type { IncomingMessage, MailProvider, PullResult } from './types';
+import { pullOnce } from './imapPull';
+import type { MailProvider } from './types';
 
 export { SENT_FOLDERS } from './imapFolders';
 
-const FIRST_PULL = 50;
 export async function firstExisting(client: ImapSession, candidates: string[]) {
   const paths = new Set((await client.list()).map((m) => m.path));
   return candidates.find((c) => paths.has(c)) ?? null;
@@ -20,21 +19,6 @@ async function findByMessageId(client: ImapSession, folder: string, ids: string[
     if (found) uids.push(...found);
   }
   return uids;
-}
-
-/** New INBOX mail above the cursor (or the recent tail on a first pull). */
-async function pullOnce(client: ImapSession, cursor: string | null): Promise<PullResult> {
-  const box = await client.mailboxOpen('INBOX');
-  const since = cursor ? Number(cursor) : 0;
-  const firstRange = `${Math.max(1, box.exists - FIRST_PULL + 1)}:*`;
-  const range = since > 0 ? `${since + 1}:*` : firstRange;
-  const query = { uid: true, flags: true, source: true };
-  const fetched = box.exists === 0 ? [] : await client.fetchAll(range, query, { uid: since > 0 });
-  const fresh = fetched.filter((f) => f.uid > since && f.source);
-  const messages: IncomingMessage[] = [];
-  for (const f of fresh) messages.push(await parseRaw(f.uid, f.source as Buffer, f.flags));
-  const top = Math.max(since, ...fetched.map((f) => f.uid));
-  return { messages, cursor: String(top) };
 }
 
 /** Distinct To/Cc recipients across fetched envelopes. */
@@ -69,6 +53,7 @@ async function moveAll(client: ImapSession, from: string, to: string, ids: strin
 export function imapProvider(open: () => ImapSession): MailProvider {
   return {
     pullInbox: (cursor) => withSession(open, (c) => pullOnce(c, cursor)),
+    pullFolder: (folder, cursor) => withSession(open, (c) => pullOnce(c, cursor, folder)),
     sentRecipients: () => withSession(open, sentOnce),
     archive: (ids) =>
       withSession(open, async (c) => {

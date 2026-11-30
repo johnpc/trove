@@ -100,7 +100,9 @@ echo "https://files.jpc.io/d/${HASH}-${FILENAME}"   # PERMANENT — the 307 on c
    never swept, and the sync moves it at the provider once (`remoteFolder`, `pushFolder.ts`).
    `/folder/:mailboxId/:folderId` lists what is filed there with "To inbox" on each row; the full
    sidebar (≥1200) lists folders under their mailbox, the mailbox page lists them everywhere else.
-   Only inbox mail is pulled; what arrives straight into a provider folder is not synced yet.
+   Each folder keeps **its own cursor** (`Folder.syncCursor`) and every sync pulls it as well as the
+   inbox (`pullFolders.ts`), so mail a provider rule files straight into a folder shows up here,
+   already filed.
 
 The lifecycle is the `message` machine (`src/state/message.ts`); list helpers live in
 `src/features/inbox/triage.ts`. Nothing in a component decides.

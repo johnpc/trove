@@ -1,5 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import { dropDuplicates, pushDecisions, syncMailbox } from './sync';
+import type { FolderRow } from './places';
 import type { MailProvider, MailboxRow, MessageRow, Store } from './types';
 
 const mailbox: MailboxRow = { id: 'mb', owner: 'u::u', provider: 'GMAIL', syncCursor: null };
@@ -20,10 +21,13 @@ const incoming = (externalId: string, fromAddress: string) => ({
   threadId: null,
 });
 
+const NO_FOLDERS: FolderRow[] = [];
+
 function fakeStore(
   rows: MessageRow[] = [],
   known: string[] = [],
   existing: string[] = [],
+  folders: FolderRow[] = NO_FOLDERS,
 ): Store & { calls: string[] } {
   const calls: string[] = [];
   return {
@@ -31,7 +35,10 @@ function fakeStore(
     listMessages: async () => rows,
     existingExternalIds: async () => new Set(existing),
     knownSenderAddresses: async () => new Set(known),
-    createMessage: async (_mb, m, kept) => void calls.push(`create ${m.externalId} kept=${kept}`),
+    createMessage: async (_mb, m, kept) =>
+      void calls.push(
+        `create ${m.externalId} kept=${kept}${m.folder ? ` folder=${m.folder}` : ''}`,
+      ),
     upsertKnownSender: async (_o, address) => void calls.push(`known ${address}`),
     markRemote: async (ids, remote) => void calls.push(`remote ${ids.join(',')}=${remote}`),
     markRemoteRead: async (ids, read) => void calls.push(`remoteRead ${ids.join(',')}=${read}`),
@@ -39,6 +46,8 @@ function fakeStore(
       void calls.push(`remoteFolder ${ids.join(',')}=${folder ?? 'inbox'}`),
     unfile: async (ids) => void calls.push(`unfile ${ids.join(',')}`),
     setRead: async (ids, read) => void calls.push(`setRead ${ids.join(',')}=${read}`),
+    folderRows: async () => folders,
+    updateFolderCursor: async (id, cursor) => void calls.push(`folderCursor ${id}=${cursor}`),
     replaceFolders: async (_mb, folders) =>
       void calls.push(`folders ${folders.map((f) => f.id).join(',')}`),
     deleteMessages: async (ids) => void calls.push(`delete ${ids.join(',')}`),
@@ -63,6 +72,7 @@ const provider = (over: Partial<MailProvider> = {}): MailProvider => ({
   folders: async () => [{ id: 'Receipts', name: 'Receipts' }],
   move: vi.fn(async () => {}),
   inboxReadStates: async () => new Map(),
+  pullFolder: async () => ({ messages: [], cursor: 'f1' }),
   ...over,
 });
 
@@ -329,5 +339,37 @@ describe('pushDecisions · folders', () => {
     const store = fakeStore([], [], ['a', 'b', 'c']);
     await syncMailbox(mailbox, provider(), store);
     expect(store.calls).toContain('folders Receipts');
+  });
+});
+
+describe('syncMailbox · mail filed by the provider', () => {
+  it('pulls each folder on its own cursor and stores what it finds already filed', async () => {
+    const store = fakeStore(
+      [],
+      [],
+      [],
+      [
+        { id: 'f-1', externalId: 'Receipts', name: 'Receipts', syncCursor: null },
+        { id: 'f-2', externalId: 'Travel', name: 'Travel', syncCursor: 'u7' },
+      ],
+    );
+    const asked: [string, string | null][] = [];
+    const p = provider({
+      pullInbox: async () => ({ messages: [], cursor: 'h9' }),
+      pullFolder: async (folder, cursor) => {
+        asked.push([folder, cursor]);
+        return folder === 'Receipts'
+          ? { messages: [incoming('r1', 'shop@x.io')], cursor: 'u3' }
+          : { messages: [], cursor: 'u7' };
+      },
+    });
+    await syncMailbox(mailbox, p, store);
+    expect(asked).toEqual([
+      ['Receipts', null],
+      ['Travel', 'u7'],
+    ]);
+    expect(store.calls).toContain('create r1 kept=false folder=Receipts');
+    expect(store.calls).toContain('folderCursor f-1=u3');
+    expect(store.calls).toContain('folderCursor f-2=u7');
   });
 });

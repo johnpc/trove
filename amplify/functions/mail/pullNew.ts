@@ -19,7 +19,12 @@ export async function pullNew(
 
 /** A row the table refuses (too large) is stored again without its HTML and
  * with the text cut, so one oversized message cannot wedge the whole mailbox. */
-async function createOrTrim(store: Store, mailbox: MailboxRow, m: IncomingMessage, kept: boolean) {
+export async function createOrTrim(
+  store: Store,
+  mailbox: MailboxRow,
+  m: IncomingMessage,
+  kept: boolean,
+) {
   try {
     await store.createMessage(mailbox, m, kept);
   } catch {

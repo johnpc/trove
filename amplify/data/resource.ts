@@ -101,6 +101,8 @@ const schema = a
         owner: a.string().authorization((allow) => [allow.owner().to(['read'])]),
         externalId: a.string().required(),
         name: a.string().required(),
+        // Where this folder's own pull resumes (mail can arrive straight here).
+        syncCursor: a.string(),
       })
       .secondaryIndexes((index) => [index('mailboxId')])
       .authorization((allow) => [allow.owner()]),

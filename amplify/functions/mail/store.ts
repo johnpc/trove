@@ -1,5 +1,5 @@
 import { allPages, fail, type Client } from './data';
-import { replaceFolders } from './storeFolders';
+import { folderRows, replaceFolders } from './storeFolders';
 import { patchEach, toRow } from './storeRows';
 import type { IncomingMessage, MailboxRow, Store } from './types';
 
@@ -45,6 +45,8 @@ export function makeStore(client: Client): Store {
         kept,
         remoteArchived: false,
         remoteRead: m.read,
+        // Already where the provider has it: nothing for the sync to push.
+        remoteFolder: m.folder ?? null,
       };
       fail((await client.models.Message.create(input)).errors);
     },
@@ -66,6 +68,10 @@ export function makeStore(client: Client): Store {
     markRemoteFolder: (ids, remoteFolder) => patchEach(client, ids, { remoteFolder }),
     unfile: (ids) => patchEach(client, ids, { folder: null, remoteFolder: null }),
     replaceFolders: (mailbox, folders) => replaceFolders(client, mailbox, folders),
+    folderRows: (mailboxId) => folderRows(client, mailboxId),
+    async updateFolderCursor(id, syncCursor) {
+      fail((await client.models.Folder.update({ id, syncCursor })).errors);
+    },
     async updateMailbox(id, patch) {
       fail((await client.models.Mailbox.update({ id, ...patch })).errors);
     },

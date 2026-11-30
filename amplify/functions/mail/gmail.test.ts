@@ -187,3 +187,20 @@ describe('gmailProvider · inbox read states', () => {
     expect(calls.filter((x) => x.url.includes('/messages?')).length).toBe(3);
   });
 });
+
+describe('gmailProvider · pulling a label', () => {
+  it('first pull lists the label, later pulls ask its history', async () => {
+    const { f, calls } = fakeFetch({
+      '/profile': { historyId: '900' },
+      '/messages?labelIds=Label_7&maxResults=50': { messages: [{ id: 'a' }] },
+      '/messages/a?': msg('a'),
+      '/history?': { history: [{ messagesAdded: [{ message: { id: 'a' } }] }] },
+    });
+    const p = gmailProvider('tok', f);
+    const first = await p.pullFolder('Label_7', null);
+    expect(first.messages.map((m) => m.externalId)).toEqual(['a']);
+    expect(first.cursor).toBe('900');
+    await p.pullFolder('Label_7', '800');
+    expect(calls.some((c) => c.url.includes('labelId=Label_7'))).toBe(true);
+  });
+});

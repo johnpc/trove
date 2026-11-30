@@ -125,9 +125,9 @@ ingest), and pushes the user's decisions back: archived here → out of the prov
   (stable across moves); cursor = highest INBOX UID; archive = move to the first existing `Archive`
   folder; restore = search by Message-ID there and move back.
 - **Folders**: each sync lists the mailbox's folders (Gmail: your own labels; IMAP: your own
-  folders) and moves what you filed in Trove to the matching folder or label. Only the **inbox** is
-  pulled: mail that arrives straight into a provider folder or label is not synced yet, and a folder
-  deleted or renamed at the provider sends what Trove had filed there back to the inbox.
+  folders), moves what you filed in Trove to the matching folder or label, and pulls each folder on
+  its own cursor — so mail a provider rule files straight into a folder appears in Trove too, already
+  filed. A folder deleted or renamed at the provider sends what Trove had filed there back to the inbox.
 - `MailboxSecret` has a member-less group rule, so no signed-in client can read it; the functions get
   schema-level IAM access (`allow.resource`). Providers are modelled as a `MailProvider` port and the
   store as a `Store` port (`amplify/functions/mail/types.ts`), so the sync logic is unit-tested with fakes.

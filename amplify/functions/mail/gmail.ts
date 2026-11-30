@@ -17,27 +17,27 @@ function caller(accessToken: string, fetchImpl: typeof fetch): Call {
 
 export const idsOf = (list: ListResponse) => (list.messages ?? []).map((x) => x.id);
 
-const recentInbox = async (call: Call) =>
-  idsOf(await call<ListResponse>(`/messages?labelIds=INBOX&maxResults=${FIRST_PULL}`));
+const recentIn = async (call: Call, label: string) =>
+  idsOf(await call<ListResponse>(`/messages?labelIds=${label}&maxResults=${FIRST_PULL}`));
 
 /** Message ids added to INBOX since the history cursor; a stale cursor (404)
  * falls back to the recent inbox, which the store dedupes. */
-async function sinceHistory(call: Call, cursor: string) {
+async function sinceHistory(call: Call, cursor: string, label = 'INBOX') {
   try {
-    const path = `/history?startHistoryId=${cursor}&historyTypes=messageAdded&labelId=INBOX&maxResults=200`;
+    const path = `/history?startHistoryId=${cursor}&historyTypes=messageAdded&labelId=${label}&maxResults=200`;
     const h = await call<HistoryResponse>(path);
     const added = (h.history ?? []).flatMap((x) =>
       (x.messagesAdded ?? []).map((a) => a.message.id),
     );
     return [...new Set(added)];
   } catch {
-    return recentInbox(call);
+    return recentIn(call, label);
   }
 }
 
-async function pullOnce(call: Call, cursor: string | null): Promise<PullResult> {
+async function pullOnce(call: Call, cursor: string | null, label = 'INBOX'): Promise<PullResult> {
   const profile = await call<{ historyId: string }>('/profile');
-  const ids = cursor ? await sinceHistory(call, cursor) : await recentInbox(call);
+  const ids = cursor ? await sinceHistory(call, cursor, label) : await recentIn(call, label);
   const messages: IncomingMessage[] = [];
   for (const id of ids)
     messages.push(toIncoming(await call<GmailMessage>(`/messages/${id}?format=full`)));
@@ -75,6 +75,7 @@ export function gmailProvider(accessToken: string, fetchImpl: typeof fetch = fet
   const call = caller(accessToken, fetchImpl);
   return {
     pullInbox: (cursor) => pullOnce(call, cursor),
+    pullFolder: (folder, cursor) => pullOnce(call, cursor, folder),
     sentRecipients: () => sentOnce(call),
     archive: (ids) => modify(call, ids, [], ['INBOX']),
     restore: (ids) => modify(call, ids, ['INBOX'], []),

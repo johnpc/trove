@@ -1,13 +1,8 @@
 import { allPages, fail, type Client } from './data';
-import type { Folder, MailboxRow } from './types';
+import type { Folder, FolderRow } from './places';
+import type { MailboxRow } from './types';
 
 const PAGE = { limit: 500 } as const;
-interface FolderRow {
-  id: string;
-  externalId: string;
-  name: string;
-}
-
 function foldersOf(client: Client, mailboxId: string): Promise<FolderRow[]> {
   return allPages(
     () => client.models.Folder.listFolderByMailboxId({ mailboxId }, PAGE),
@@ -66,3 +61,7 @@ export async function replaceFolders(client: Client, mailbox: MailboxRow, folder
     fail((await client.models.Folder.create(input)).errors);
   }
 }
+
+/** The mailbox's folders as the sync tracks them, cursors included. */
+export const folderRows = (client: Client, mailboxId: string): Promise<FolderRow[]> =>
+  foldersOf(client, mailboxId);
