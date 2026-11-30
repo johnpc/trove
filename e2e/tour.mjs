@@ -68,7 +68,7 @@ async function flow(page, shot) {
   await page.waitForTimeout(400);
   await shot('after-undo');
   await vis().getByTestId('open-archive').click();
-  await vis().getByText('Archive', { exact: true }).waitFor();
+  await vis().getByTestId('screen-title').filter({ hasText: 'Archive' }).waitFor();
   await shot('archive');
   await page.goBack();
   await vis().locator('ion-item.hydrated').first().waitFor();
