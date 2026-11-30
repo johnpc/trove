@@ -68,9 +68,18 @@
 }
 /* Mail the provider still has unread carries a slim cyan bar on the left,
    painted on the item's native box (the host's own shadow never shows). It
-   means one thing — unread at the provider — whatever the row's triage state. */
+   means one thing — unread at the provider — whatever the row's triage state.
+   The bar stops short of each end, so a run of unread rows reads as one bar
+   per row instead of one long rule down the column. */
 .row--unread .row__item::part(native) {
-  box-shadow: inset 4px 0 0 var(--tv-unread);
+  background-image: linear-gradient(
+    to bottom,
+    transparent 0 9px,
+    var(--tv-unread) 9px calc(100% - 9px),
+    transparent calc(100% - 9px) 100%
+  );
+  background-size: 4px 100%;
+  background-repeat: no-repeat;
 }
 /* Unread is also said in weight, never by colour alone. */
 .row--unread .row__item .row__label .row__subject {
@@ -255,8 +264,10 @@
 .row--selected.row--unread .row__item::part(native) {
   box-shadow:
     inset 0 0 0 2px var(--tv-accent),
-    inset 5px 0 0 var(--tv-accent),
-    inset 9px 0 0 var(--tv-unread);
+    inset 5px 0 0 var(--tv-accent);
+  /* The unread bar steps aside for the accent bar rather than stacking a third
+     stripe on it. */
+  background-position: 5px 0;
 }
 
 /* Hover archive (pointer screens only): sits over the timestamp while the row
