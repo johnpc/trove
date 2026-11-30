@@ -11,7 +11,7 @@ describe('fake store', () => {
     expect(s.Message.every((m) => s.Mailbox.some((mb) => mb.id === m.mailboxId))).toBe(true);
     expect(s.Message.filter((m) => m.kept)).toHaveLength(4);
     expect(
-      s.Message.every((m) => m.owner === 'me' && m.archivedAt === null && m.seen === false),
+      s.Message.every((m) => m.owner === 'me' && m.archivedAt === null && m.read === false),
     ).toBe(true);
   });
 });

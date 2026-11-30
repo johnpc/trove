@@ -50,7 +50,7 @@ export async function seedMessages(
     if (!mailboxId) throw new Error(`Unknown mailbox key ${msg.mailbox}`);
     const { mailbox: _mailbox, ...fields } = msg;
     const { data } = await client.models.Message.create(
-      { ...fields, mailboxId, seen: false, kept: defaultKept(msg, knownAddresses) },
+      { ...fields, mailboxId, read: false, kept: defaultKept(msg, knownAddresses) },
       USER,
     );
     if (data) created += 1;

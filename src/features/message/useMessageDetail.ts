@@ -4,17 +4,20 @@ import { loadStatus } from '../../state/load';
 import { useTriageActions } from '../inbox/useTriageActions';
 import { useMessage } from './messageApi';
 
-/** Detail-screen orchestration: load the message, mark it seen on open, and
+/** Detail-screen orchestration: load the message, mark it seen + read on open, and
  * expose Keep / Archive (archive returns to the inbox with an Undo toast). */
 export function useMessageDetail() {
   const { id = '' } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { message, isLoading, isError, refetch } = useMessage(id);
-  const { markSeen, toggleKept, archiveMany } = useTriageActions();
+  const { markSeen, markRead, toggleKept, archiveMany } = useTriageActions();
 
+  // Opening counts as seen (this session) and as read (the provider's state).
   useEffect(() => {
-    if (message && !message.seen) markSeen(message);
-  }, [message, markSeen]);
+    if (!message) return;
+    markSeen(message);
+    markRead(message);
+  }, [message, markSeen, markRead]);
 
   const keep = useCallback(() => {
     if (message) toggleKept(message);

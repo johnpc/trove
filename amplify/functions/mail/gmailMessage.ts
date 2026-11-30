@@ -35,6 +35,6 @@ export function toIncoming(m: GmailMessage): IncomingMessage {
     snippet: m.snippet?.trim() || snippetOf(body),
     body,
     receivedAt: new Date(Number(m.internalDate ?? Date.now())).toISOString(),
-    seen: !(m.labelIds ?? []).includes('UNREAD'),
+    read: !(m.labelIds ?? []).includes('UNREAD'),
   };
 }

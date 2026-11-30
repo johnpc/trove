@@ -13,29 +13,44 @@
     box-shadow: inset 0 0 0 2px var(--tv-border);
   }
 }
-.row--read .row__item {
-  /* Read rows sink into the page: tinted surface + one step of dimming, not two.
-     The subject must stay legible — it is what you scan before a sweep. */
+.row--seen .row__item {
+  /* Seen rows condense and sink into the page: tinted surface, one step of
+     dimming, no preview line. The subject stays legible — you scan it before a
+     sweep — and the Keep pill is the one decision left on the row. */
   --background: var(--tv-surface-read);
   --color: var(--tv-text-read);
+  --min-height: 48px;
 }
-.row--read .row__item .row__label .row__from,
-.row--read .row__item .row__label .row__subject {
+.row--seen .row__item .row__label {
+  margin: 6px 0;
+}
+.row--seen .row__item .row__label .row__from,
+.row--seen .row__item .row__label .row__subject {
   /* Four classes deep on purpose: Ionic's scoped label styles out-rank two. */
   color: var(--tv-text-muted);
   font-weight: 500;
+  font-size: 0.9rem;
 }
-.row--read .row__item .row__label .row__snippet {
-  /* The preview stays the quietest line even when the row is dimmed. */
-  color: var(--tv-text-read);
-}
-.row--read .row__avatar {
+.row--seen .row__avatar {
+  width: 28px;
+  height: 28px;
+  font-size: 0.8rem;
   opacity: 0.75;
   box-shadow: inset 0 0 0 1px var(--tv-border);
 }
-/* Fresh mail carries a slim cyan bar on the left, like a bookmark ribbon. */
-.row--fresh .row__item {
+/* Mail the provider still has unread carries a slim cyan bar on the left. */
+.row--unread.row--fresh .row__item,
+.row--unread.row--kept .row__item {
   box-shadow: inset 4px 0 0 var(--tv-unread);
+}
+.row__avatar,
+.row__label,
+.row__item {
+  transition:
+    opacity 180ms ease,
+    width 180ms ease,
+    height 180ms ease,
+    margin 180ms ease;
 }
 .row__avatar {
   width: 40px;
@@ -125,4 +140,20 @@
 }
 .row__keep--on {
   color: var(--tv-keep-text);
+}
+.row__keep--pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  margin-inline-end: 6px;
+  border-radius: 999px;
+  border: 1px solid var(--tv-keep);
+  color: var(--tv-keep-text);
+  background: var(--tv-surface);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.row__keep--pill ion-icon {
+  font-size: 1rem;
 }

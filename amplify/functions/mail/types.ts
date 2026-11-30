@@ -9,8 +9,8 @@ export interface IncomingMessage {
   snippet: string;
   body: string;
   receivedAt: string;
-  /** Already read at the provider → counts as seen here (sweepable). */
-  seen: boolean;
+  /** The provider's read state. */
+  read: boolean;
 }
 
 export interface PullResult {

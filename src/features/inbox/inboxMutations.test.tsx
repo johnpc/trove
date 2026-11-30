@@ -32,7 +32,7 @@ describe('inbox mutations', () => {
     const qc = makeQueryClient();
     const m = makeMessage();
     const t = renderHook(() => useTriageMessage(), { wrapper: queryWrapper(qc) });
-    act(() => t.result.current.mutate({ id: m.id, event: { type: 'SEEN' } }));
+    act(() => t.result.current.mutate({ id: m.id, event: { type: 'READ' } }));
     await waitFor(() => expect(t.result.current.isSuccess).toBe(true));
     expect(qc.getQueryData(INBOX_KEY)).toEqual([]);
     const a = renderHook(() => useArchiveMessages(), { wrapper: queryWrapper(qc) });
@@ -72,19 +72,12 @@ describe('inbox mutations', () => {
     const after = new Promise<void>((r) => (release = r));
     act(() => result.current.mutate({ rows: [older], after }));
     await waitFor(() =>
-      expect(qc.getQueryData(INBOX_KEY)).toEqual([
-        newer,
-        { ...older, archivedAt: null, seen: false },
-      ]),
+      expect(qc.getQueryData(INBOX_KEY)).toEqual([newer, { ...older, archivedAt: null }]),
     );
     // The row is back on screen at once, but the write waits for the archive it undoes.
     expect(models.Message.update).not.toHaveBeenCalled();
     release();
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
-    expect(models.Message.update).toHaveBeenCalledWith({
-      id: older.id,
-      archivedAt: null,
-      seen: false,
-    });
+    expect(models.Message.update).toHaveBeenCalledWith({ id: older.id, archivedAt: null });
   });
 });

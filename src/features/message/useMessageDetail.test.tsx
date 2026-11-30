@@ -11,6 +11,7 @@ const state = vi.hoisted(() => ({
 }));
 const actions = vi.hoisted(() => ({
   markSeen: vi.fn(),
+  markRead: vi.fn(),
   toggleKept: vi.fn(),
   archiveMany: vi.fn(),
 }));
@@ -27,19 +28,19 @@ import { useMessageDetail } from './useMessageDetail';
 describe('useMessageDetail', () => {
   beforeEach(() => vi.clearAllMocks());
 
-  it('marks an unseen message seen on open, once', () => {
-    const m = makeMessage({ seen: false });
+  it('marks the message seen (session) and read (server) on open', () => {
+    const m = makeMessage({ read: false });
     state.message = m;
     renderHook(() => useMessageDetail());
     expect(actions.markSeen).toHaveBeenCalledWith(m);
+    expect(actions.markRead).toHaveBeenCalledWith(m);
   });
 
   it('keep toggles; archive archives and returns to the inbox', () => {
-    const m = makeMessage({ seen: true });
+    const m = makeMessage({ read: true });
     state.message = m;
     const { result } = renderHook(() => useMessageDetail());
     expect(result.current.status).toBe('ready');
-    expect(actions.markSeen).not.toHaveBeenCalled();
     act(() => result.current.keep());
     expect(actions.toggleKept).toHaveBeenCalledWith(m);
     act(() => result.current.archive());

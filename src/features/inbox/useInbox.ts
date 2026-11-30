@@ -1,7 +1,9 @@
 import { useCallback, useMemo } from 'react';
 import { loadStatus } from '../../state/load';
+import { messageStatus, type MessageStatus } from '../../state/message';
 import { useInboxMessages } from './inboxApi';
-import { keptOnly, sweepTargets } from './triage';
+import { keptOnly, sweepTargets, type InboxMessage } from './triage';
+import { useSeen } from './seenSession';
 import { useTriageActions } from './useTriageActions';
 
 export type InboxMode = 'inbox' | 'kept';
@@ -10,12 +12,18 @@ export type InboxMode = 'inbox' | 'kept';
  * row/FAB actions. Components only render what this returns. */
 export function useInbox(mode: InboxMode = 'inbox') {
   const q = useInboxMessages();
+  const seen = useSeen();
   const { markSeen, toggleKept, archiveMany } = useTriageActions();
   const messages = useMemo(() => {
     const all = q.data ?? [];
     return mode === 'kept' ? keptOnly(all) : all;
   }, [q.data, mode]);
-  const pending = useMemo(() => sweepTargets(messages), [messages]);
+  const pending = useMemo(() => sweepTargets(messages, seen), [messages, seen]);
+  /** The row's status, with this session's seen set folded in. */
+  const statusOf = useCallback(
+    (m: InboxMessage): MessageStatus => messageStatus(m, seen.has(m.id)),
+    [seen],
+  );
   const status = loadStatus({
     isLoading: q.isLoading,
     isError: q.isError,
@@ -54,6 +62,7 @@ export function useInbox(mode: InboxMode = 'inbox') {
     messages,
     pending,
     status,
+    statusOf,
     refetch: q.refetch,
     markSeen: markSeenById,
     toggleKept: toggleKeptById,

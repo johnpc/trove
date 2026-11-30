@@ -264,8 +264,8 @@
               "isRequired": true,
               "attributes": []
             },
-            "seen": {
-              "name": "seen",
+            "read": {
+              "name": "read",
               "isArray": false,
               "type": "Boolean",
               "isRequired": false,

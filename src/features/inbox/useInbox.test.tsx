@@ -16,17 +16,20 @@ const actions = vi.hoisted(() => ({
 }));
 vi.mock('./inboxApi', () => ({ useInboxMessages: () => query }));
 vi.mock('./useTriageActions', () => ({ useTriageActions: () => actions }));
+const seenSet = vi.hoisted(() => ({ ids: new Set<string>() }));
+vi.mock('./seenSession', () => ({ useSeen: () => seenSet.ids }));
 
 import { useInbox } from './useInbox';
 
 describe('useInbox', () => {
-  const seen = makeMessage({ seen: true });
-  const kept = makeMessage({ seen: true, kept: true });
+  const seen = makeMessage();
+  const kept = makeMessage({ kept: true });
   const fresh = makeMessage();
 
   beforeEach(() => {
     vi.clearAllMocks();
     query.data = [seen, kept, fresh];
+    seenSet.ids = new Set([seen.id, kept.id]);
     query.isLoading = false;
   });
 

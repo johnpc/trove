@@ -30,12 +30,12 @@ describe('toIncoming / bodyOf', () => {
       subject: 'Photos',
       snippet: 'Hi there',
       body: 'Hello you',
-      seen: false,
+      read: false,
     });
     expect(m.receivedAt).toBe('2023-11-14T22:13:20.000Z');
     expect(bodyOf({ mimeType: 'text/plain', body: { data: b64('plain') } })).toBe('plain');
     expect(bodyOf(undefined)).toBe('');
-    expect(toIncoming(msg('2', { labelIds: ['INBOX'], snippet: '' })).seen).toBe(true);
+    expect(toIncoming(msg('2', { labelIds: ['INBOX'], snippet: '' })).read).toBe(true);
     expect(toIncoming(msg('3', { payload: { headers: [] } })).subject).toBe('(no subject)');
   });
 });

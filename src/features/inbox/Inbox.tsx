@@ -50,6 +50,7 @@ export function Inbox({ mode = 'inbox' }: { mode?: InboxMode }) {
                 <MessageRow
                   key={m.id}
                   message={m}
+                  status={inbox.statusOf(m)}
                   known={known.has(m.fromAddress.toLowerCase())}
                   showKept={mode === 'inbox'}
                   observe={observe}

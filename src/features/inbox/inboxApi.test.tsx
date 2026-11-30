@@ -39,7 +39,7 @@ describe('inboxApi', () => {
     await patchMessage('m1', { kept: true });
     expect(models.Message.update).toHaveBeenCalledWith({ id: 'm1', kept: true });
     models.Message.update.mockResolvedValue({ data: null, errors: [{ message: 'denied' }] });
-    await expect(patchMessage('m1', { seen: true })).rejects.toThrow('denied');
+    await expect(patchMessage('m1', { read: true })).rejects.toThrow('denied');
   });
 
   it('useInboxMessages exposes the list through react-query', async () => {

@@ -11,7 +11,7 @@ const incoming = (externalId: string, fromAddress: string) => ({
   snippet: 'p',
   body: 'b',
   receivedAt: '2026-01-01T00:00:00Z',
-  seen: false,
+  read: false,
 });
 
 function fakeStore(

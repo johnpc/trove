@@ -16,11 +16,12 @@ import {
 
 describe('triage', () => {
   it('sweeps only seen + unkept + unarchived messages', () => {
-    const seen = makeMessage({ seen: true });
-    const kept = makeMessage({ seen: true, kept: true });
-    const fresh = makeMessage({ seen: false });
-    const gone = makeMessage({ seen: true, archivedAt: '2026-11-29T00:00:00Z' });
-    expect(sweepTargets([seen, kept, fresh, gone])).toEqual([seen]);
+    const seen = makeMessage();
+    const kept = makeMessage({ kept: true });
+    const fresh = makeMessage();
+    const gone = makeMessage({ archivedAt: '2026-11-29T00:00:00Z' });
+    const seenIds = new Set([seen.id, kept.id, gone.id]);
+    expect(sweepTargets([seen, kept, fresh, gone], seenIds)).toEqual([seen]);
     expect(keptOnly([seen, kept, fresh])).toEqual([kept]);
   });
 
@@ -36,10 +37,10 @@ describe('triage', () => {
   it('writes the toast and handle labels with correct plurals', () => {
     expect(archivedLabel(1)).toBe('Archived 1 email');
     expect(archivedLabel(4)).toBe('Archived 4 emails');
-    expect(sweepLabel(0)).toBe('Nothing read yet');
-    expect(sweepLabel(1)).toBe('Swipe to archive 1 read email');
-    expect(sweepLabel(7)).toBe('Swipe to archive 7 read emails');
-    expect(sweepLabel(7, 'Drag')).toBe('Drag to archive 7 read emails');
+    expect(sweepLabel(0)).toBe('Nothing seen yet');
+    expect(sweepLabel(1)).toBe('Swipe to archive 1 seen email');
+    expect(sweepLabel(7)).toBe('Swipe to archive 7 seen emails');
+    expect(sweepLabel(7, 'Drag')).toBe('Drag to archive 7 seen emails');
     expect(releaseLabel(3)).toBe('Release to archive 3');
   });
 
@@ -65,7 +66,7 @@ describe('triage', () => {
 
 describe('restoredLabel', () => {
   it('names the count and that the rows are unread again', () => {
-    expect(restoredLabel(1)).toBe('Restored 1 email as unread');
-    expect(restoredLabel(3)).toBe('Restored 3 emails as unread');
+    expect(restoredLabel(1)).toBe('Restored 1 email');
+    expect(restoredLabel(3)).toBe('Restored 3 emails');
   });
 });

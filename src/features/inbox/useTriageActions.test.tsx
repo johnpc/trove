@@ -10,18 +10,23 @@ vi.mock('./inboxApi', () => ({
 }));
 const showToast = vi.hoisted(() => vi.fn());
 vi.mock('../shell/toastBus', () => ({ showToast }));
+const session = vi.hoisted(() => ({ markSeen: vi.fn(), unsee: vi.fn() }));
+vi.mock('./seenSession', () => session);
 
 import { UNDO_MS, useTriageActions } from './useTriageActions';
 
 describe('useTriageActions', () => {
   beforeEach(() => vi.clearAllMocks());
 
-  it('markSeen only writes when the message is not yet seen', () => {
+  it('markSeen is a session mark with no server write; markRead writes once', () => {
     const { result } = renderHook(() => useTriageActions());
-    const fresh = makeMessage({ seen: false });
-    act(() => result.current.markSeen(fresh));
-    expect(api.patch).toHaveBeenCalledWith({ id: fresh.id, event: { type: 'SEEN' } });
-    act(() => result.current.markSeen(makeMessage({ seen: true })));
+    const m = makeMessage();
+    act(() => result.current.markSeen(m));
+    expect(session.markSeen).toHaveBeenCalledWith(m.id);
+    expect(api.patch).not.toHaveBeenCalled();
+    act(() => result.current.markRead(m));
+    expect(api.patch).toHaveBeenCalledWith({ id: m.id, event: { type: 'READ' } });
+    act(() => result.current.markRead(makeMessage({ read: true })));
     expect(api.patch).toHaveBeenCalledTimes(1);
   });
 
@@ -45,7 +50,8 @@ describe('useTriageActions', () => {
     expect(showToast).toHaveBeenCalledWith('Archived 2 emails', expect.anything(), UNDO_MS);
     showToast.mock.calls[0][1].run();
     expect(api.restore).toHaveBeenCalledWith({ rows, after: expect.any(Promise) });
-    expect(showToast).toHaveBeenLastCalledWith('Restored 2 emails as unread', undefined, 4000);
+    expect(session.unsee).toHaveBeenCalledWith(rows.map((r) => r.id));
+    expect(showToast).toHaveBeenLastCalledWith('Restored 2 emails', undefined, 4000);
     // A failed archive must not block Undo: the gate resolves either way.
     await expect(api.restore.mock.calls[0][0].after).resolves.toBeUndefined();
   });

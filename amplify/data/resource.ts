@@ -12,7 +12,7 @@ import { mailSync } from '../functions/mail-sync/resource';
  *
  * - Mailbox:     one connected account (DEMO today; GMAIL/OUTLOOK/ICLOUD/IMAP
  *                once provider sync lands). Messages belong to a mailbox.
- * - Message:     one email. `seen` flips when the row has been on screen;
+ * - Message:     one email. `read` mirrors the provider's read state;
  *                `kept` is the explicit "don't archive this" mark; `archivedAt`
  *                set = archived (hidden from the inbox, restorable by undo).
  * - KnownSender: an address the user has written to. Mail from a known sender
@@ -57,7 +57,9 @@ const schema = a
         snippet: a.string().required(),
         body: a.string().required(),
         receivedAt: a.datetime().required(),
-        seen: a.boolean().default(false),
+        // The provider's read state (Gmail UNREAD / IMAP \Seen), kept by sync.
+        // "Seen" — glanced at in the list — is client-side and per session.
+        read: a.boolean().default(false),
         kept: a.boolean().default(false),
         archivedAt: a.datetime(),
         // Provider identity of this message and what the provider currently

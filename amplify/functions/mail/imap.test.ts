@@ -58,13 +58,13 @@ describe('parseRaw', () => {
       fromAddress: 'mom@family.demo',
       subject: 'Photos',
       body: 'Finally got them.',
-      seen: true,
+      read: true,
     });
     expect(m.receivedAt).toBe('2023-11-14T22:13:20.000Z');
     const bare = await parseRaw(9, Buffer.from('From: x@y.io\r\n\r\nhi'), undefined);
     expect(bare.externalId).toBe('uid:9');
     expect(bare.subject).toBe('(no subject)');
-    expect(bare.seen).toBe(false);
+    expect(bare.read).toBe(false);
   });
 });
 

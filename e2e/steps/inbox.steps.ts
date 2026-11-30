@@ -66,7 +66,7 @@ Then('an undo toast says {string}', async ({ page }, text) => {
 });
 
 Then('no read-and-unkept rows remain', async ({ page }) => {
-  await expect(visible(page).locator('.row--read')).toHaveCount(0);
+  await expect(visible(page).locator('.row--seen')).toHaveCount(0);
 });
 
 Then('the inbox lists {int} messages', async ({ page }, n) => {
@@ -75,7 +75,7 @@ Then('the inbox lists {int} messages', async ({ page }, n) => {
 
 Then('the sweep handle has nothing to archive', async ({ page }) => {
   // Undo brings mail back UNREAD, so the next sweep cannot take it by habit.
-  await expect(visible(page).getByTestId('sweep-label')).toHaveText('Nothing read yet');
+  await expect(visible(page).getByTestId('sweep-label')).toHaveText('Nothing seen yet');
 });
 
 /** Prove the write reached the server: reload and count again from a cold cache

@@ -1,22 +1,25 @@
 import { useCallback } from 'react';
-import { messageStatus } from '../../state/message';
 import { showToast } from '../shell/toastBus';
 import { useArchiveMessages, useRestoreMessages, useTriageMessage } from './inboxApi';
+import { markSeen as sessionMarkSeen, unsee } from './seenSession';
 import { archivedLabel, restoredLabel, type InboxMessage } from './triage';
 
 /** How long the Undo toast stays up after an archive. */
 export const UNDO_MS = 10_000;
 
-/** The three triage verbs, over message objects, shared by the inbox list and
- * the detail screen. Every write is optimistic; archive offers Undo. */
+/** The triage verbs, over message objects, shared by the inbox list and the
+ * detail screen. Seen is a session-only mark (no network); the rest are
+ * optimistic server writes; archive offers Undo. */
 export function useTriageActions() {
   const triage = useTriageMessage();
   const archive = useArchiveMessages();
   const restore = useRestoreMessages();
 
-  const markSeen = useCallback(
+  const markSeen = useCallback((m: InboxMessage) => sessionMarkSeen(m.id), []);
+
+  const markRead = useCallback(
     (m: InboxMessage) => {
-      if (messageStatus(m) === 'fresh') triage.mutate({ id: m.id, event: { type: 'SEEN' } });
+      if (!m.read) triage.mutate({ id: m.id, event: { type: 'READ' } });
     },
     [triage],
   );
@@ -41,6 +44,8 @@ export function useTriageActions() {
       const undo = {
         label: 'Undo',
         run: () => {
+          // Back as unseen, so the very next sweep cannot take them by habit.
+          unsee(rows.map((r) => r.id));
           restore.mutate({ rows, after: settled });
           showToast(restoredLabel(rows.length), undefined, 4000);
         },
@@ -50,5 +55,5 @@ export function useTriageActions() {
     [archive, restore],
   );
 
-  return { markSeen, toggleKept, archiveMany };
+  return { markSeen, markRead, toggleKept, archiveMany };
 }

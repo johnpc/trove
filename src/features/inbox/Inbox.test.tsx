@@ -9,6 +9,7 @@ const inbox = vi.hoisted(() => ({
   pending: [] as InboxMessage[],
   status: 'ready' as 'loading' | 'error' | 'empty' | 'ready',
   refetch: vi.fn(),
+  statusOf: (m: InboxMessage) => (m.kept ? ('kept' as const) : ('seen' as const)),
   markSeen: vi.fn(),
   toggleKept: vi.fn(),
   archive: vi.fn(),
@@ -37,7 +38,7 @@ describe('Inbox', () => {
   });
 
   it('renders rows, the sweep count, and the Mail tab', () => {
-    const seen = makeMessage({ seen: true });
+    const seen = makeMessage();
     inbox.messages = [seen, makeMessage({ kept: true })];
     inbox.pending = [seen];
     inbox.status = 'ready';

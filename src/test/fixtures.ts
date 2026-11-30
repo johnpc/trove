@@ -14,7 +14,7 @@ export function makeMessage(overrides: Partial<InboxMessage> = {}): InboxMessage
     snippet: 'A short preview of the message.',
     body: 'The whole message.',
     receivedAt: `2026-11-2${(seq % 9) + 1}T10:00:00.000Z`,
-    seen: false,
+    read: false,
     kept: false,
     archivedAt: null,
     owner: 'owner',

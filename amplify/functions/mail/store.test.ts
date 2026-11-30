@@ -69,7 +69,7 @@ describe('makeStore', () => {
       snippet: 'p',
       body: 'b',
       receivedAt: 't',
-      seen: true,
+      read: true,
     };
     await store.createMessage(mailbox, m, true);
     await store.upsertKnownSender('u::u', 'a@x.io', null);

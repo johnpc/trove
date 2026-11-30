@@ -17,12 +17,12 @@ Live at **[trove.jpc.io](https://trove.jpc.io)**.
 
 ## Multiswipe
 
-| Gesture                                  | What happens                                                           |
-| ---------------------------------------- | ---------------------------------------------------------------------- |
-| Read a message (or let it sit on screen) | It's marked **seen** and quietly dims.                                 |
-| Swipe a row right · tap its bookmark     | **Keep** it. Kept mail is never swept and lives on the Trove tab.      |
-| Swipe a row left                         | Archive just that one.                                                 |
-| **Drag the handle at the bottom**        | Archive **everything seen and not kept**, at once. 10 seconds of Undo. |
+| Gesture                                  | What happens                                                                        |
+| ---------------------------------------- | ----------------------------------------------------------------------------------- |
+| Let a message sit on screen (or open it) | It's marked **seen** — this session only — and condenses, gray, with a Keep button. |
+| Swipe a row right · tap its bookmark     | **Keep** it. Kept mail is never swept and lives on the Trove tab.                   |
+| Swipe a row left                         | Archive just that one.                                                              |
+| **Drag the handle at the bottom**        | Archive **everything seen and not kept**, at once. 10 seconds of Undo.              |
 
 Mail from people you've emailed arrives already kept — the badge says so, one tap un-keeps it.
 
@@ -51,7 +51,9 @@ Mail from people you've emailed arrives already kept — the badge says so, one 
 - **Backend:** AWS Amplify Gen2 — Cognito (auth), AppSync + DynamoDB (data). Every model is owner-scoped;
   there is no guest read path. Sessions use a 10-year refresh token so you sign in once per device.
 - **Seen** means a row sat ≥60% on screen for 1.2 s, or you opened it. **Kept** is explicit. The sweep
-  archives `seen && !kept`. Known senders are marked kept when mail is ingested.
+  archives `seen && !kept`. **Seen** is client-side and per session (`src/state/seen.ts`): an
+  in-memory set, no network, empty again when the app is killed. **Read** is the provider's state,
+  kept by sync and set when a message is opened. Known senders are marked kept when mail is ingested.
 - **Today the mailbox is a seeded demo.** Provider sync lands as Lambdas that write straight to
   DynamoDB; the app you see does not change.
 

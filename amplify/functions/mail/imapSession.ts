@@ -70,7 +70,7 @@ export async function parseRaw(
     snippet: snippetOf(body),
     body,
     receivedAt: (mail.date ?? new Date()).toISOString(),
-    seen: Boolean(flags?.has('\\Seen')),
+    read: Boolean(flags?.has('\\Seen')),
   };
 }
 

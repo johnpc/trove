@@ -62,14 +62,17 @@ echo "https://files.jpc.io/d/${HASH}-${FILENAME}"   # PERMANENT — the 307 on c
 1. A message becomes **seen** once its row has sat ≥60% on screen for 1.2 s (`useSeenObserver`), or
    when it is opened — but only after the person has interacted with the screen (scroll, touch,
    pointer or key; `usePresence`), and never while the row is under the sweep pill. An untouched
-   screen never reads itself. Seen rows dim and sink into the page.
+   screen never reads itself. **Seen is client-side and per session** (`src/state/seen.ts`,
+   `seenSession.ts`: an in-memory set, no network, empty again when the app is killed). Seen rows
+   condense and gray out with a Keep pill. **Read** is a different fact: the provider's read state,
+   kept by sync and set when a message is opened.
 2. **Kept** is the explicit "don't archive this" mark: swipe a row right, tap its bookmark, or Keep in
    the detail view. Kept rows carry a purple badge and live on the **Trove** tab.
 3. Mail from a **KnownSender** (anyone the user has written to) is kept **at ingest**. The badge says
    "Kept · you've emailed them" so the rule is legible; one tap un-keeps it.
 4. The **sweep handle** archives every `seen && !kept && !archivedAt` row at once. Every archive —
    sweep, row swipe, or detail — shows a 10 s **Undo** toast that restores exactly those rows **as
-   unread**, so the next sweep cannot take them again by habit. The restore write waits for the
+   unseen**, so the next sweep cannot take them again by habit. The restore write waits for the
    archive it reverses so the two can never land out of order.
 
 The lifecycle is the `message` machine (`src/state/message.ts`); list helpers live in

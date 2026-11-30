@@ -5,12 +5,13 @@ import { isSwept, messageStatus } from '../../state/message';
 
 export type InboxMessage = MessageRecord;
 
-/** What one swipe archives: every read-and-unkept message. */
-export const sweepTargets = (list: InboxMessage[]): InboxMessage[] => list.filter(isSwept);
+/** What one swipe archives: every seen-and-unkept message. */
+export const sweepTargets = (list: InboxMessage[], seen: ReadonlySet<string>): InboxMessage[] =>
+  list.filter((m) => isSwept(m, seen.has(m.id)));
 
 /** The trove: everything explicitly kept. */
 export const keptOnly = (list: InboxMessage[]): InboxMessage[] =>
-  list.filter((m) => messageStatus(m) === 'kept');
+  list.filter((m) => messageStatus(m, false) === 'kept');
 
 /** Newest first. */
 export const sortByReceived = (list: InboxMessage[]): InboxMessage[] =>
@@ -23,19 +24,19 @@ export const withoutIds = (list: InboxMessage[], ids: Set<string>): InboxMessage
 export const archivedLabel = (count: number): string =>
   count === 1 ? 'Archived 1 email' : `Archived ${count} emails`;
 
-/** Toast copy after Undo: the rows are back, and unread, so a sweep won't retake them. */
+/** Toast copy after Undo: the rows are back and unseen, so a sweep won't retake them. */
 export const restoredLabel = (count: number): string =>
-  count === 1 ? 'Restored 1 email as unread' : `Restored ${count} emails as unread`;
+  count === 1 ? 'Restored 1 email' : `Restored ${count} emails`;
 
 /** Label while the handle is being dragged: what letting go will do. */
 export const releaseLabel = (count: number): string => `Release to archive ${count}`;
 
 /** Label on the sweep handle's track. Touch users swipe; mouse users drag. */
 export const sweepLabel = (count: number, verb: 'Swipe' | 'Drag' = 'Swipe'): string => {
-  if (count === 0) return 'Nothing read yet';
+  if (count === 0) return 'Nothing seen yet';
   return count === 1
-    ? `${verb} to archive 1 read email`
-    : `${verb} to archive ${count} read emails`;
+    ? `${verb} to archive 1 seen email`
+    : `${verb} to archive ${count} seen emails`;
 };
 
 const sameDay = (a: Date, b: Date) =>
