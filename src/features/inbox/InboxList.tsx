@@ -16,7 +16,7 @@ interface Props {
 /** The message list column, in every mode and at every width. */
 export function InboxList({ inbox, archiveMode, known, observe, hrefFor, selected, empty }: Props) {
   return (
-    <div className="inbox__list">
+    <div className={archiveMode ? 'inbox__list inbox__list--archive' : 'inbox__list'}>
       <LoadState
         status={inbox.status}
         onRetry={() => void inbox.refetch()}

@@ -1,6 +1,7 @@
 import { act, renderHook } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { makeMessage } from '../../test/fixtures';
+import { queryWrapper } from '../../test/queryWrapper';
 
 const api = vi.hoisted(() => ({ patch: vi.fn(), archive: vi.fn(), restore: vi.fn() }));
 vi.mock('./inboxApi', () => ({
@@ -19,7 +20,7 @@ describe('useTriageActions', () => {
   beforeEach(() => vi.clearAllMocks());
 
   it('markSeen is a session mark with no server write; markRead writes once', () => {
-    const { result } = renderHook(() => useTriageActions());
+    const { result } = renderHook(() => useTriageActions(), { wrapper: queryWrapper() });
     const m = makeMessage();
     act(() => result.current.markSeen(m));
     expect(session.markSeen).toHaveBeenCalledWith(m.id);
@@ -31,7 +32,7 @@ describe('useTriageActions', () => {
   });
 
   it('toggleKept sends UNKEEP for kept rows and KEEP otherwise', () => {
-    const { result } = renderHook(() => useTriageActions());
+    const { result } = renderHook(() => useTriageActions(), { wrapper: queryWrapper() });
     const m = makeMessage({ kept: true });
     act(() => result.current.toggleKept(m));
     expect(api.patch).toHaveBeenCalledWith({ id: m.id, event: { type: 'UNKEEP' } });
@@ -42,7 +43,7 @@ describe('useTriageActions', () => {
 
   it('archiveMany archives, toasts with Undo, and Undo restores after the archive settles', async () => {
     api.archive.mockRejectedValue(new Error('late failure'));
-    const { result } = renderHook(() => useTriageActions());
+    const { result } = renderHook(() => useTriageActions(), { wrapper: queryWrapper() });
     const rows = [makeMessage(), makeMessage()];
     const now = new Date('2026-11-29T12:00:00Z');
     act(() => result.current.archiveMany(rows, now));
@@ -58,7 +59,7 @@ describe('useTriageActions', () => {
 
   it('archiveMany ignores an empty selection', () => {
     api.archive.mockResolvedValue(undefined);
-    const { result } = renderHook(() => useTriageActions());
+    const { result } = renderHook(() => useTriageActions(), { wrapper: queryWrapper() });
     act(() => result.current.archiveMany([]));
     expect(api.archive).not.toHaveBeenCalled();
     expect(showToast).not.toHaveBeenCalled();

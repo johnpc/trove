@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import type { MessageStatus } from '../../state/message';
 import type { InboxMode, useInbox } from './useInbox';
@@ -13,16 +13,21 @@ import { useSelectedMessage } from './useSelectedMessage';
 export function usePane(mode: InboxMode, inbox: ReturnType<typeof useInbox>, wide: boolean) {
   const open = useSelectedMessage();
   const { pathname } = useLocation();
-  const current = mode === 'archive' ? pathname === '/archive' : pathname !== '/archive';
-  const active = wide && current;
+  // This instance was mounted for one path ('/', '/inbox' or '/archive'); it is
+  // current only while that is still the path. Two routes render the inbox, so
+  // a mode check alone would let two pages answer one keypress.
+  const [mounted] = useState(pathname);
+  const active = wide && pathname === mounted;
+  const archiveMode = mode === 'archive';
 
   const keys = useInboxKeys({
     enabled: active,
     messages: inbox.messages,
     selected: open.selected,
     select: open.select,
-    archive: inbox.archive,
-    keep: inbox.toggleKept,
+    // In the Archive, `e` brings a message back; keep is not a decision there.
+    archive: archiveMode ? inbox.restore : inbox.archive,
+    keep: archiveMode ? () => undefined : inbox.toggleKept,
   });
 
   const openRow = inbox.messages.find((m) => m.id === open.selected);
@@ -32,6 +37,6 @@ export function usePane(mode: InboxMode, inbox: ReturnType<typeof useInbox>, wid
   }, [active, open, settled, openRow]);
 
   let status: MessageStatus | null = null;
-  if (openRow) status = mode === 'archive' ? 'archived' : inbox.statusOf(openRow);
+  if (openRow) status = archiveMode ? 'archived' : inbox.statusOf(openRow);
   return { open, advance: keys.advance, status };
 }

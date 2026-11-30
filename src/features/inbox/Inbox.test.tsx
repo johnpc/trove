@@ -1,8 +1,14 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
+import { MemoryRouter, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 
 function Probe() {
-  return <div data-testid="probe">{useLocation().search}</div>;
+  const navigate = useNavigate();
+  return (
+    <>
+      <div data-testid="probe">{useLocation().search}</div>
+      <button onClick={() => navigate('/inbox?m=m1')}>go</button>
+    </>
+  );
 }
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { makeMessage } from '../../test/fixtures';
@@ -86,18 +92,19 @@ describe('Inbox', () => {
     wide.value = false;
   });
 
-  it('a hidden Archive page never closes the inbox selection', () => {
+  it('a page mounted for another route (the hidden Archive) never closes the selection', () => {
     wide.value = true;
     inbox.messages = []; // the archive list does not hold the open inbox message
     inbox.status = 'empty';
     render(
-      <MemoryRouter initialEntries={['/inbox?m=m1']}>
+      <MemoryRouter initialEntries={['/archive']}>
         <Routes>
           <Route path="*" element={<Inbox mode="archive" />} />
         </Routes>
         <Probe />
       </MemoryRouter>,
     );
+    fireEvent.click(screen.getByText('go')); // the user opens /inbox?m=m1; this page stays mounted
     expect(screen.getByTestId('probe')).toHaveTextContent('?m=m1');
     wide.value = false;
   });

@@ -98,6 +98,10 @@ html.md.ion-palette-dark {
     --tv-text: #f1eef6;
     --tv-text-muted: #a9a5b8;
     --tv-text-read: #9e9ab0; /* 5.1:1 on the dark read tint */
+    --ion-color-primary-contrast: var(--tv-accent-contrast);
+    --ion-color-primary-contrast-rgb: 21, 18, 28;
+    --ion-color-primary-shade: #9f7ec2;
+    --ion-color-primary-tint: #bc9ae0;
     --tv-skeleton-base: #28233a;
     --tv-skeleton-sheen: #332d47;
     --tv-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 4px 16px rgba(0, 0, 0, 0.35);
@@ -122,6 +126,10 @@ html.md.ion-palette-dark {
   --tv-text: #f1eef6;
   --tv-text-muted: #a9a5b8;
   --tv-text-read: #9e9ab0; /* 5.1:1 on the dark read tint */
+  --ion-color-primary-contrast: var(--tv-accent-contrast);
+  --ion-color-primary-contrast-rgb: 21, 18, 28;
+  --ion-color-primary-shade: #9f7ec2;
+  --ion-color-primary-tint: #bc9ae0;
   --tv-skeleton-base: #28233a;
   --tv-skeleton-sheen: #332d47;
   --tv-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 4px 16px rgba(0, 0, 0, 0.35);
@@ -193,10 +201,20 @@ ion-header ion-toolbar:first-of-type {
   }
   .tv-toast-layer {
     left: var(--tv-rail);
-    right: calc(100% - var(--tv-rail) - var(--tv-list));
     bottom: 84px; /* the pill's top edge on desktop */
   }
-  .tv-toast {
+  /* Over a list + pane page the toast belongs to the list column; elsewhere
+     (settings, clean-up) it spans the content. */
+  body:has(
+      ion-router-outlet > .ion-page:not(.ion-page-hidden):not(.ion-page-invisible) .inbox__layout
+    )
+    .tv-toast-layer {
+    right: calc(100% - var(--tv-rail) - var(--tv-list));
+  }
+  body:has(
+      ion-router-outlet > .ion-page:not(.ion-page-hidden):not(.ion-page-invisible) .inbox__layout
+    )
+    .tv-toast {
     width: calc(var(--tv-list) - 32px);
   }
   /* The sidebar carries the mailbox filter and the way into the Archive. */

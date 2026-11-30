@@ -7,6 +7,10 @@
   box-sizing: border-box;
   padding-bottom: calc(168px + env(safe-area-inset-bottom, 0px));
 }
+.inbox__list--archive {
+  /* No sweep pill here: only the toast's slot. */
+  padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+}
 .inbox__list ion-list {
   padding: 0;
   background: transparent;

@@ -23,7 +23,9 @@ type InboxKey = 'down' | 'up' | 'close' | 'archive' | 'keep';
 /** The action a keydown means, or null: nothing in fields, nothing with modifiers. */
 function keyAction(e: KeyboardEvent): InboxKey | null {
   const t = e.target as HTMLElement | null;
-  if (t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) return null;
+  // Shadow DOM retargets to the Ionic host (ION-INPUT), so match by ancestry.
+  if (t?.closest?.('input,textarea,select,ion-input,ion-textarea,ion-searchbar,[contenteditable]'))
+    return null;
   if (e.metaKey || e.ctrlKey || e.altKey) return null;
   const table: Record<string, InboxKey> = {
     ArrowDown: 'down',

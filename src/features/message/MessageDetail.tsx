@@ -24,7 +24,11 @@ export function MessageDetail() {
   const { id = '' } = useParams<{ id: string }>();
   const { message: m, status, refetch, keep, archive } = useMessageDetail();
   useDocumentTitle(m?.subject);
-  if (wide) return <Navigate to={`/inbox?m=${id}`} replace />;
+  if (wide) {
+    // Which list holds it decides the pane; wait for the message to know.
+    if (status === 'loading') return null;
+    return <Navigate to={`${m?.archivedAt ? '/archive' : '/inbox'}?m=${id}`} replace />;
+  }
 
   return (
     <IonPage>

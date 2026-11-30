@@ -17,6 +17,7 @@ const USER = { email: 'e2e@trove.fake', password: 'Trove-fake-password-1!' };
 const VIEWPORTS = {
   'iphone-15': { ...devices['iPhone 15'] },
   'ipad-mini': { ...devices['iPad Mini'] },
+  'ipad-landscape': { ...devices['iPad Mini landscape'] },
   desktop: { viewport: { width: 1440, height: 900 } },
 };
 
