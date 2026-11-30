@@ -1,4 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
+import type { ImapSession } from './imapSession';
 
 const nodemailer = vi.hoisted(() => ({
   sendMail: vi.fn(async () => ({})),
@@ -17,30 +18,48 @@ const msg = {
   body: 'Hello',
   inReplyTo: null,
 };
+const raw = Buffer.from('Subject: Hi\r\n\r\nHello');
 
 describe('senderFor', () => {
   it('a demo mailbox (no secret) sends nowhere', async () => {
-    await expect((await senderFor(null, google)).send(msg)).resolves.toBeUndefined();
+    await expect((await senderFor(null, google)).send(msg, raw)).resolves.toBeUndefined();
   });
 
-  it('Gmail posts the raw message with a refreshed token; 403 means the scope is missing', async () => {
+  it('Gmail posts the raw message into the thread; 403/401 ask for a reconnect; 400 is rejected', async () => {
     const fetchImpl = vi.fn<typeof fetch>(async () => new Response('{}', { status: 200 }));
     const refresh = vi.fn(async () => 'tok');
-    const s = await senderFor(
-      { mailboxId: 'mb', owner: 'me', provider: 'GMAIL', refreshToken: 'rt' },
-      google,
-      { refresh, fetchImpl },
-    );
-    await s.send(msg);
+    const secret = { mailboxId: 'mb', owner: 'me', provider: 'GMAIL' as const, refreshToken: 'rt' };
+    const s = await senderFor(secret, google, 't1', { refresh, fetchImpl });
+    await s.send(msg, raw);
     const [url, init] = fetchImpl.mock.calls[0];
     expect(String(url)).toMatch(/messages\/send$/);
     expect((init?.headers as Record<string, string>).Authorization).toBe('Bearer tok');
-    expect(JSON.parse(String(init?.body)).raw).toMatch(/^[A-Za-z0-9_-]+$/);
+    expect(JSON.parse(String(init?.body))).toEqual({
+      raw: expect.stringMatching(/^[A-Za-z0-9_-]+$/),
+      threadId: 't1',
+    });
     fetchImpl.mockResolvedValueOnce(new Response('', { status: 403 }));
-    await expect(s.send(msg)).rejects.toThrow(/permission to send/);
+    await expect(s.send(msg, raw)).rejects.toThrow(/Reconnect this mailbox/);
+    fetchImpl.mockResolvedValueOnce(new Response('{"error":{}}', { status: 400 }));
+    await expect(s.send(msg, raw)).rejects.toThrow(/rejected this message/);
+    const dead = vi.fn(async () => {
+      throw new Error('invalid_grant');
+    });
+    await expect(senderFor(secret, google, null, { refresh: dead })).rejects.toThrow(/Reconnect/);
   });
 
-  it('IMAP accounts send over SMTP with the paired host and the app password', async () => {
+  it('IMAP accounts send over SMTP with the paired host, then file a Sent copy', async () => {
+    const append = vi.fn(async () => ({}));
+    const session: ImapSession = {
+      connect: async () => undefined,
+      logout: async () => undefined,
+      mailboxOpen: async () => ({ exists: 0 }),
+      list: async () => [{ path: 'INBOX' }, { path: 'Sent Messages' }],
+      fetchAll: async () => [],
+      search: async () => [],
+      messageMove: async () => ({}),
+      append,
+    };
     const s = await senderFor(
       {
         mailboxId: 'mb',
@@ -51,8 +70,10 @@ describe('senderFor', () => {
         imapPassword: 'pw',
       },
       google,
+      null,
+      { openImap: () => session },
     );
-    await s.send({ ...msg, inReplyTo: '<x@y>' });
+    await s.send(msg, raw);
     expect(nodemailer.createTransport).toHaveBeenCalledWith(
       expect.objectContaining({
         host: 'smtp.mail.me.com',
@@ -60,13 +81,8 @@ describe('senderFor', () => {
         auth: { user: 'u@icloud.com', pass: 'pw' },
       }),
     );
-    expect(nodemailer.sendMail).toHaveBeenCalledWith(
-      expect.objectContaining({
-        subject: 'Hi',
-        inReplyTo: '<x@y>',
-        to: [{ name: '', address: 'a@b.com' }],
-      }),
-    );
+    expect(nodemailer.sendMail).toHaveBeenCalledWith({ raw });
+    expect(append).toHaveBeenCalledWith('Sent Messages', raw, ['\\Seen']);
   });
 
   it('refuses incomplete credentials', async () => {

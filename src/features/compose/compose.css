@@ -7,17 +7,30 @@
   gap: 4px;
 }
 .compose__from {
-  --padding-start: 0;
+  /* Dressed like the text fields beside it. */
+  --padding-start: 12px;
+  --padding-end: 12px;
+  --placeholder-color: var(--tv-text-muted);
   min-height: 44px;
   font: inherit;
+  color: var(--tv-text);
+  background: var(--tv-surface);
+  border: 1px solid var(--tv-border);
+  border-radius: var(--tv-radius-sm);
 }
 .compose__text {
-  resize: vertical;
+  resize: none;
   min-height: 12rem;
   line-height: 1.5;
   font: inherit;
 }
-.compose .auth__error {
-  /* The lead error style is centred for the auth forms; a draft's is a note. */
+@media (hover: hover) {
+  .compose__text {
+    resize: vertical; /* a grip only where there is a pointer to drag it */
+  }
+}
+.compose__note {
+  margin: 4px 0 0;
+  font-size: 0.9rem;
   text-align: left;
 }

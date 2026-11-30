@@ -299,6 +299,20 @@
               "isRequired": false,
               "attributes": []
             },
+            "messageId": {
+              "name": "messageId",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false,
+              "attributes": []
+            },
+            "threadId": {
+              "name": "threadId",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false,
+              "attributes": []
+            },
             "createdAt": {
               "name": "createdAt",
               "isArray": false,
@@ -743,6 +757,12 @@
             },
             "inReplyTo": {
               "name": "inReplyTo",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false
+            },
+            "threadId": {
+              "name": "threadId",
               "isArray": false,
               "type": "String",
               "isRequired": false

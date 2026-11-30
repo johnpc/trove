@@ -18,6 +18,7 @@ const draft: Draft = {
   subject: 'Hi',
   body: 'Hello',
   inReplyTo: '<x@y>',
+  threadId: 't1',
 };
 
 describe('useSendMail', () => {
@@ -36,6 +37,7 @@ describe('useSendMail', () => {
       subject: 'Hi',
       body: 'Hello',
       inReplyTo: '<x@y>',
+      threadId: 't1',
     });
     expect([...(qc.getQueryData(KNOWN_SENDERS_KEY) as Set<string>)].sort()).toEqual([
       'ann@c.org',
@@ -47,10 +49,10 @@ describe('useSendMail', () => {
   it('surfaces a GraphQL error', async () => {
     mutations.sendMail.mockResolvedValue({ data: null, errors: [{ message: 'denied' }] });
     const { result } = renderHook(() => useSendMail(), { wrapper: queryWrapper() });
-    act(() => result.current.mutate({ ...draft, inReplyTo: null }));
+    act(() => result.current.mutate({ ...draft, inReplyTo: null, threadId: null }));
     await waitFor(() => expect(result.current.isError).toBe(true));
     expect(mutations.sendMail).toHaveBeenCalledWith(
-      expect.objectContaining({ inReplyTo: undefined }),
+      expect.objectContaining({ inReplyTo: undefined, threadId: undefined }),
     );
   });
 });

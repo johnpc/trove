@@ -8,11 +8,11 @@ import {
   IonTitle,
   IonToolbar,
 } from '@ionic/react';
-import { AuthField } from '../auth/AuthField';
 import { Sidebar } from '../shell/Sidebar';
+import { LoadState } from '../shell/LoadState';
 import { useDocumentTitle } from '../shell/useDocumentTitle';
 import { TITLE } from './composeDraft';
-import { FromPicker } from './FromPicker';
+import { ComposeForm } from './ComposeForm';
 import { useCompose } from './useCompose';
 import '../auth/auth.css';
 import './compose.css';
@@ -21,7 +21,7 @@ import './compose.css';
  * mailboxes; the quoted original sits under the cursor like any mail client. */
 export function Compose() {
   const c = useCompose();
-  const title = TITLE[c.draft.kind];
+  const title = TITLE[c.draft?.kind ?? 'new'];
   useDocumentTitle(title);
   return (
     <IonPage>
@@ -45,47 +45,17 @@ export function Compose() {
         </IonToolbar>
       </IonHeader>
       <IonContent>
-        <form className="compose" onSubmit={(e) => e.preventDefault()}>
-          <FromPicker
-            mailboxes={c.mailboxes}
-            value={c.draft.mailboxId}
-            onChange={(id) => c.set('mailboxId', id)}
-          />
-          <AuthField
-            label="To"
-            type="text"
-            inputMode="email"
-            autoComplete="off"
-            value={c.draft.to}
-            onChange={(v) => c.set('to', v)}
-          />
-          <AuthField
-            label="Subject"
-            type="text"
-            autoComplete="off"
-            value={c.draft.subject}
-            onChange={(v) => c.set('subject', v)}
-          />
-          <label className="auth__field compose__body">
-            <span className="auth__label">Message</span>
-            <textarea
-              className="auth__input compose__text"
-              value={c.draft.body}
-              onChange={(e) => c.set('body', e.target.value)}
-              rows={12}
-              data-testid="compose-body"
+        <LoadState status={c.draft ? 'ready' : 'loading'} emptyTitle="">
+          {c.draft && (
+            <ComposeForm
+              draft={c.draft}
+              mailboxes={c.mailboxes}
+              set={c.set}
+              problem={c.problem}
+              error={c.error}
             />
-          </label>
-          {(c.error || c.problem) && (
-            <p
-              className="auth__error"
-              role={c.error ? 'alert' : undefined}
-              data-testid="compose-problem"
-            >
-              {c.error ?? c.problem}
-            </p>
           )}
-        </form>
+        </LoadState>
       </IonContent>
     </IonPage>
   );

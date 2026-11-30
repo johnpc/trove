@@ -6,6 +6,7 @@ import { bodyOf, toIncoming } from './gmailMessage';
 const b64 = (s: string) => Buffer.from(s).toString('base64url');
 const msg = (id: string, over: object = {}) => ({
   id,
+  threadId: `t-${id}`,
   snippet: 'Hi there',
   labelIds: ['INBOX', 'UNREAD'],
   internalDate: '1700000000000',
@@ -14,6 +15,7 @@ const msg = (id: string, over: object = {}) => ({
     headers: [
       { name: 'From', value: 'Mom <mom@family.demo>' },
       { name: 'Subject', value: 'Photos' },
+      { name: 'Message-ID', value: '<g1@mail>' },
     ],
     parts: [{ mimeType: 'text/html', body: { data: b64('<p>Hello <b>you</b></p>') } }],
   },
@@ -23,6 +25,8 @@ const msg = (id: string, over: object = {}) => ({
 describe('toIncoming / bodyOf', () => {
   it('maps headers, prefers text/plain, falls back to html text, and reads UNREAD as unseen', () => {
     const m = toIncoming(msg('1'));
+    expect(m.threadId).toBe('t-1');
+    expect(m.messageId).toBe('<g1@mail>');
     expect(m).toMatchObject({
       externalId: '1',
       fromName: 'Mom',
@@ -31,6 +35,8 @@ describe('toIncoming / bodyOf', () => {
       snippet: 'Hi there',
       body: 'Hello you',
       read: false,
+      messageId: '<g1@mail>',
+      threadId: 't-1',
     });
     expect(m.receivedAt).toBe('2023-11-14T22:13:20.000Z');
     expect(bodyOf({ mimeType: 'text/plain', body: { data: b64('plain') } })).toBe('plain');

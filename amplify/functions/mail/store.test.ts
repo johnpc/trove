@@ -70,6 +70,8 @@ describe('makeStore', () => {
       body: 'b',
       receivedAt: 't',
       read: true,
+      messageId: null,
+      threadId: null,
     };
     await store.createMessage(mailbox, m, true);
     await store.upsertKnownSender('u::u', 'a@x.io', null);

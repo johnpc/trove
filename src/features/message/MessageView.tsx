@@ -43,7 +43,7 @@ export function MessageActions({
       <div className="mail__actions">
         <IonButton fill="outline" color="primary" onClick={onRestore} data-testid="detail-restore">
           <IonIcon slot="start" icon={arrowUndoOutline} />
-          Restore to inbox
+          Restore
         </IonButton>
         <ReplyForward m={m} />
       </div>

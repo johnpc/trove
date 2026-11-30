@@ -191,6 +191,11 @@ ion-header ion-toolbar:first-of-type {
     width: min(92vw - var(--tv-rail), 520px);
     bottom: 20px;
   }
+  /* The sidebar carries New message and the Archive: the header need not. */
+  .ion-page:has(.sidebar) [data-testid='open-archive'],
+  .ion-page:has(.sidebar) [data-testid='open-compose'] {
+    display: none;
+  }
   .tv-toast-layer {
     left: var(--tv-rail);
     bottom: 84px; /* the pill's top edge */
@@ -225,8 +230,6 @@ ion-header ion-toolbar:first-of-type {
     width: calc(var(--tv-list) - 32px);
   }
   .inbox-page--wide .mbchips,
-  .inbox-page--wide [data-testid='open-archive'],
-  .inbox-page--wide [data-testid='open-compose'],
   .inbox-page--wide.can-go-back ion-header ion-back-button {
     /* Ionic's own `.can-go-back > ion-header ion-back-button` rule is what we out-rank. */
     display: none;

@@ -3,7 +3,7 @@ import { dataClient, unwrap } from '../../lib/dataClient';
 import { INBOX_KEY, listInbox } from '../inbox/inboxApi';
 import type { InboxMessage } from '../inbox/triage';
 
-const messageKey = (id: string) => ['message', id] as const;
+export const messageKey = (id: string) => ['message', id] as const;
 
 export async function getMessage(id: string): Promise<InboxMessage | null> {
   return unwrap(await dataClient.models.Message.get({ id }));

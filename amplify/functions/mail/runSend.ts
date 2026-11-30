@@ -1,6 +1,6 @@
 /** The sendMail job: owner check, provider send, recipients remembered. */
 import { fail } from './data';
-import { recipientsOf, type MailSender } from './send';
+import { recipientsOf, toMime, type MailSender } from './send';
 
 type Reply<T> = Promise<{ data: T; errors?: readonly { message: string }[] }>;
 export interface SendArgs {
@@ -9,6 +9,8 @@ export interface SendArgs {
   subject: string;
   body: string;
   inReplyTo?: string | null;
+  /** Gmail: the thread the reply joins. */
+  threadId?: string | null;
 }
 /** The slice of the data client sending needs; tests fake it. */
 export interface SendClient {
@@ -39,13 +41,27 @@ export async function runSend(
   fail(mb.errors);
   if (!mb.data || mb.data.owner !== owner) throw new Error('Mailbox not found');
   const to = recipientsOf(args.to);
-  await deps.sender.send({
+  const msg = {
     from: { name: mb.data.displayName, address: mb.data.address },
     to,
     subject: args.subject,
     body: args.body,
     inReplyTo: args.inReplyTo ?? null,
-  });
+  };
+  await deps.sender.send(msg, await toMime(msg));
   for (const r of to) await deps.noteRecipient(owner, r.address, r.name);
   return true;
+}
+
+/** Remember new recipients once each; people already known stay as they are. */
+export function rememberRecipients(
+  known: Set<string>,
+  upsert: (owner: string, address: string, name: string | null) => Promise<void>,
+): SendDeps['noteRecipient'] {
+  return async (owner, address, name) => {
+    const key = address.toLowerCase();
+    if (known.has(key)) return;
+    known.add(key);
+    await upsert(owner, address, name);
+  };
 }

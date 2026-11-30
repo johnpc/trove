@@ -1,48 +1,40 @@
-import { useCallback, useState } from 'react';
-import { useQueryClient } from '@tanstack/react-query';
+import { useCallback } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useAsyncForm } from '../auth/useAsyncForm';
-import { INBOX_KEY } from '../inbox/inboxApi';
-import type { InboxMessage } from '../inbox/triage';
 import { useMailboxes } from '../settings/mailboxApi';
 import { showToast } from '../shell/toastBus';
-import { draftFor, draftProblem, type Draft } from './composeDraft';
+import { draftProblem } from './composeDraft';
 import { useSendMail } from './composeApi';
+import { useDraft } from './useDraft';
+import { useQuoted } from './useQuoted';
 
-/** The compose screen: a draft seeded from the URL (reply / forward quote the
- * message from the inbox cache), the mailbox to send from, and one send. */
+const DEMO_SENT = 'Sent · demo mailbox, nothing left Trove';
+
+/** The compose screen: the draft, the mailbox to send from, and one send that
+ * toasts and goes back (or home, when the screen was opened directly). */
 export function useCompose() {
-  const { search } = useLocation();
+  const { search, key: historyKey } = useLocation();
   const navigate = useNavigate();
-  const qc = useQueryClient();
   const mailboxes = useMailboxes();
   const send = useSendMail();
   const { error, busy, run } = useAsyncForm('Could not send that message.');
+  const { quoted, done } = useQuoted(new URLSearchParams(search).get('quote'));
+  const { draft, set } = useDraft(search, quoted, done, mailboxes.data?.[0]?.id ?? '');
+  const problem = draft ? draftProblem(draft) : 'Loading…';
 
-  const [draft, setDraft] = useState<Draft>(() => {
-    const quoteId = new URLSearchParams(search).get('quote');
-    const quoted = qc.getQueryData<InboxMessage[]>(INBOX_KEY)?.find((m) => m.id === quoteId);
-    return draftFor(search, quoted, mailboxes.data?.[0]?.id ?? '');
-  });
-  // The mailbox list may land after the first render: fill the blank once.
-  const mailboxId = draft.mailboxId || (mailboxes.data?.[0]?.id ?? '');
-  const current: Draft = { ...draft, mailboxId };
-
-  const set = useCallback(
-    <K extends keyof Draft>(key: K, value: Draft[K]) => setDraft((d) => ({ ...d, [key]: value })),
-    [],
-  );
-  const problem = draftProblem(current);
   const submit = useCallback(
     () =>
       run(async () => {
-        if (problem) throw new Error(problem);
-        await send.mutateAsync(current);
-        showToast('Sent', undefined, 4000);
-        navigate(-1);
+        if (!draft || problem) throw new Error(problem ?? 'Loading…');
+        await send.mutateAsync(draft);
+        const from = mailboxes.data?.find((m) => m.id === draft.mailboxId);
+        showToast(from?.provider === 'DEMO' ? DEMO_SENT : 'Sent', undefined, 4000);
+        // A compose opened directly (new tab, reload) has nothing behind it.
+        if (historyKey === 'default') navigate('/inbox', { replace: true });
+        else navigate(-1);
       }),
-    [run, problem, send, current, navigate],
+    [run, problem, send, draft, mailboxes.data, navigate, historyKey],
   );
 
-  return { draft: current, set, mailboxes: mailboxes.data ?? [], problem, error, busy, submit };
+  return { draft, set, mailboxes: mailboxes.data ?? [], problem, error, busy, submit };
 }

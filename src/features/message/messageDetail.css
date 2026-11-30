@@ -67,3 +67,25 @@
     padding-inline-start: var(--tv-rail);
   }
 }
+
+/* Reply / Forward never take a second line: on narrow phones they are icons. */
+.mail__rf {
+  flex: 0 0 auto;
+}
+@media (max-width: 479px) {
+  .mail__rf {
+    --padding-start: 8px;
+    --padding-end: 8px;
+    min-width: 44px;
+  }
+  .mail__rf ion-icon {
+    margin: 0;
+  }
+  .mail__rf-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+  }
+}

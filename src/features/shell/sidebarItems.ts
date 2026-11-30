@@ -9,7 +9,11 @@ export interface SidebarItem {
   color?: string;
 }
 
-const isList = (pathname: string) => pathname === '/' || pathname === '/inbox';
+const isList = (pathname: string) =>
+  pathname === '/' ||
+  pathname === '/inbox' ||
+  pathname.startsWith('/mail/') ||
+  pathname === '/compose';
 
 /** The sidebar's links and which one is current, from the route alone. A
  * mailbox link keeps the message list and narrows it (`?mailbox=`); "Inbox"

@@ -75,7 +75,6 @@
   }
   .inbox__pane-actions ion-button {
     flex: 0 0 auto;
-    min-width: 140px;
   }
   .inbox__pane-state {
     margin: 0;

@@ -19,7 +19,8 @@ describe('sidebarItems', () => {
     expect(on('/archive', '?mailbox=a')).toEqual(['side-mailbox-a']);
     expect(on('/settings')).toEqual(['side-you']);
     expect(on('/mailboxes/a')).toEqual(['side-you']);
-    expect(on('/mail/m1')).toEqual([]);
+    expect(on('/mail/m1')).toEqual(['side-inbox']);
+    expect(on('/compose')).toEqual(['side-inbox']);
   });
 
   it('links mailboxes to the narrowed list with their colour; the Archive stays the Archive', () => {

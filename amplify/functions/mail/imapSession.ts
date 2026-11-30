@@ -30,6 +30,8 @@ export interface ImapSession {
     destination: string,
     options?: { uid?: boolean },
   ): Promise<object | false>;
+  /** File a raw message in a folder (the Sent copy of what SMTP delivered). */
+  append(path: string, content: Buffer, flags?: string[]): Promise<object | false>;
 }
 export interface ImapFetched {
   uid: number;
@@ -64,6 +66,8 @@ export async function parseRaw(
   const address = (from?.address ?? '').toLowerCase();
   return {
     externalId: mail.messageId ?? `uid:${uid}`,
+    messageId: mail.messageId ?? null,
+    threadId: null,
     fromName: from?.name || address.split('@')[0] || 'Unknown',
     fromAddress: address,
     subject: mail.subject || '(no subject)',

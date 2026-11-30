@@ -15,6 +15,7 @@ export interface GmailPart {
 }
 export interface GmailMessage {
   id: string;
+  threadId?: string;
   snippet?: string;
   labelIds?: string[];
   internalDate?: string;

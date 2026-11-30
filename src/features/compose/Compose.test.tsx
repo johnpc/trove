@@ -11,7 +11,8 @@ const compose = vi.hoisted(() => ({
     subject: 'Re: Photos',
     body: '',
     inReplyTo: null,
-  } as Draft,
+    threadId: null,
+  } as Draft | null,
   set: vi.fn(),
   mailboxes: [
     { id: 'a', displayName: 'Personal', address: 'a@b.c' },
@@ -57,5 +58,14 @@ describe('Compose', () => {
     mount();
     expect(screen.getByRole('alert')).toHaveTextContent('Could not send.');
     expect(screen.getAllByTestId('compose-send')[1]).toHaveTextContent('Sending…');
+  });
+
+  it('shows a loading state until the quoted message is known', () => {
+    compose.draft = null;
+    compose.error = null;
+    compose.problem = 'Loading…';
+    mount();
+    expect(screen.getAllByTestId('load-loading').length).toBeGreaterThan(0);
+    expect(screen.queryByTestId('compose-body')).toBeNull();
   });
 });

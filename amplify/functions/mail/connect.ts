@@ -7,7 +7,38 @@ import type { MailboxRow } from './types';
 const errorsOf = (r: { errors?: readonly { message: string }[] }) =>
   r.errors?.map((e) => e.message).join('; ');
 
-/** Creates the Mailbox + its secret for a user and runs the first pull. */
+/** The user's existing mailbox for this address, if they are reconnecting. */
+async function existingMailbox(client: Client, owner: string, address: string) {
+  const found = await client.models.Mailbox.list({
+    filter: { owner: { eq: owner }, address: { eq: address } },
+    limit: 10,
+  });
+  return found.data[0] ?? null;
+}
+
+/** New credentials for a reconnected mailbox replace the stored ones. */
+async function upsertSecret(
+  client: Client,
+  priorMailboxId: string | null,
+  input: SecretInput & { mailboxId: string; owner: string; provider: 'GMAIL' | 'IMAP' },
+) {
+  const prior = priorMailboxId
+    ? (
+        await client.models.MailboxSecret.listMailboxSecretByMailboxId({
+          mailboxId: priorMailboxId,
+        })
+      ).data[0]
+    : null;
+  const sec = prior
+    ? await client.models.MailboxSecret.update({ id: prior.id, ...input })
+    : await client.models.MailboxSecret.create(input);
+  if (!sec.data) throw new Error(errorsOf(sec) || 'secret create failed');
+  return sec.data;
+}
+
+/** Creates the Mailbox + its secret for a user and runs the first pull. An
+ * address already connected is RECONNECTED instead: same mailbox, same mail,
+ * new credentials (and, for Gmail, new scopes). */
 export async function connectMailbox(
   client: Client,
   owner: string,
@@ -15,26 +46,28 @@ export async function connectMailbox(
   secret: SecretInput,
   google: GoogleApp,
 ) {
-  const created = await client.models.Mailbox.create({
-    ...mailbox,
-    owner,
-    syncStatus: 'CONNECTING',
-  });
+  const prior = await existingMailbox(client, owner, mailbox.address);
+  const created = prior
+    ? await client.models.Mailbox.update({
+        id: prior.id,
+        syncStatus: 'CONNECTING',
+        syncError: null,
+      })
+    : await client.models.Mailbox.create({ ...mailbox, owner, syncStatus: 'CONNECTING' });
   if (!created.data) throw new Error(errorsOf(created) || 'mailbox create failed');
-  const sec = await client.models.MailboxSecret.create({
+  const sec = await upsertSecret(client, prior?.id ?? null, {
     mailboxId: created.data.id,
     owner,
     provider: mailbox.provider,
     ...secret,
   });
-  if (!sec.data) throw new Error(errorsOf(sec) || 'secret create failed');
   const row: MailboxRow = {
     id: created.data.id,
     owner,
     provider: mailbox.provider,
-    syncCursor: null,
+    syncCursor: prior?.syncCursor ?? null,
   };
-  await syncMailbox(row, await providerFor(sec.data, google), makeStore(client));
+  await syncMailbox(row, await providerFor(sec, google), makeStore(client));
   const fresh = await client.models.Mailbox.get({ id: created.data.id });
   return fresh.data ?? created.data;
 }

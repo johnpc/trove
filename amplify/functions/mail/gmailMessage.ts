@@ -36,5 +36,7 @@ export function toIncoming(m: GmailMessage): IncomingMessage {
     body,
     receivedAt: new Date(Number(m.internalDate ?? Date.now())).toISOString(),
     read: !(m.labelIds ?? []).includes('UNREAD'),
+    messageId: header(m, 'Message-ID') || null,
+    threadId: m.threadId ?? null,
   };
 }

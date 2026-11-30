@@ -10,7 +10,9 @@ describe('composeDraft', () => {
     fromAddress: 'mom@family.demo',
     subject: 'Thanksgiving photos',
     body: 'line 1\nline 2',
-    externalId: '<abc@mail>',
+    externalId: 'gmail-id-1',
+    messageId: '<abc@mail>',
+    threadId: 't-9',
     receivedAt: '2026-11-29T09:05:00Z',
   });
 
@@ -29,9 +31,10 @@ describe('composeDraft', () => {
       to: 'mom@family.demo',
       subject: 'Re: Thanksgiving photos',
       inReplyTo: '<abc@mail>',
+      threadId: 't-9',
     });
     expect(d.body).toContain('Mom <mom@family.demo> wrote:\n> line 1\n> line 2');
-    expect(quoteOf(m)).toMatch(/^\n\nOn .*wrote:/);
+    expect(quoteOf(m)).toMatch(/^\n\nOn .*2026.*wrote:/);
   });
 
   it('forwards with an empty To; a missing quote or no mode means a new message', () => {
@@ -40,6 +43,7 @@ describe('composeDraft', () => {
       to: '',
       subject: 'Fwd: Thanksgiving photos',
       inReplyTo: null,
+      threadId: null,
     });
     expect(draftFor('?mode=reply&quote=gone', undefined, 'x')).toEqual({
       kind: 'new',
@@ -48,6 +52,7 @@ describe('composeDraft', () => {
       subject: '',
       body: '',
       inReplyTo: null,
+      threadId: null,
     });
     expect(draftFor('?mailbox=mb-b&to=a@b.com&subject=Yo', undefined, 'x')).toMatchObject({
       mailboxId: 'mb-b',
@@ -61,7 +66,9 @@ describe('composeDraft', () => {
     const ok = draftFor('?to=a@b.com&subject=Hi', undefined, 'mb');
     expect(draftProblem(ok)).toBeNull();
     expect(draftProblem({ ...ok, mailboxId: '' })).toMatch(/mailbox/);
-    expect(draftProblem({ ...ok, to: 'nobody' })).toMatch(/recipient/);
+    expect(draftProblem({ ...ok, to: '' })).toMatch(/recipient/);
+    expect(draftProblem({ ...ok, to: 'nobody' })).toMatch(/does not look right: nobody/);
+    expect(draftProblem({ ...ok, to: 'Ann <ann@c.org>, foo@' })).toMatch(/foo@/);
     expect(draftProblem({ ...ok, subject: ' ', body: '' })).toMatch(/subject or a message/);
     expect(draftProblem({ ...ok, subject: '', body: 'hi' })).toBeNull();
   });

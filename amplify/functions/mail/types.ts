@@ -11,6 +11,10 @@ export interface IncomingMessage {
   receivedAt: string;
   /** The provider's read state. */
   read: boolean;
+  /** RFC 5322 Message-ID, for replies to thread on. */
+  messageId: string | null;
+  /** Gmail's thread, for replies to join. */
+  threadId: string | null;
 }
 
 export interface PullResult {

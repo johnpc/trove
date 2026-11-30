@@ -8,11 +8,12 @@ import { makeQueryClient } from '../../test/queryWrapper';
 import { INBOX_KEY } from '../inbox/inboxApi';
 
 const mutations = vi.hoisted(() => ({ sendMail: vi.fn() }));
+const models = vi.hoisted(() => ({ Message: { get: vi.fn() } }));
 const toast = vi.hoisted(() => ({ showToast: vi.fn() }));
 const navigate = vi.hoisted(() => vi.fn());
 vi.mock('../../lib/dataClient', async (orig) => ({
   ...(await orig<typeof import('../../lib/dataClient')>()),
-  dataClient: { mutations },
+  dataClient: { mutations, models },
 }));
 vi.mock('../shell/toastBus', () => toast);
 vi.mock('../settings/mailboxApi', () => ({
@@ -46,6 +47,7 @@ describe('useCompose', () => {
     const { result } = renderHook(() => useCompose(), {
       wrapper: wrap('/compose?mode=reply&quote=q1'),
     });
+    await waitFor(() => expect(result.current.draft).not.toBeNull());
     expect(result.current.draft).toMatchObject({
       kind: 'reply',
       to: 'mom@family.demo',
@@ -53,22 +55,33 @@ describe('useCompose', () => {
       mailboxId: quoted.mailboxId,
     });
     expect(result.current.problem).toBeNull();
-    act(() => result.current.set('body', 'Lovely!' + result.current.draft.body));
+    act(() => result.current.set('body', 'Lovely!' + (result.current.draft?.body ?? '')));
     await act(() => result.current.submit());
     await waitFor(() => expect(toast.showToast).toHaveBeenCalledWith('Sent', undefined, 4000));
     expect(mutations.sendMail).toHaveBeenCalledWith(
       expect.objectContaining({ to: 'mom@family.demo' }),
     );
-    expect(navigate).toHaveBeenCalledWith(-1);
+    // A compose opened directly (the router's first entry) has nothing behind it.
+    expect(navigate).toHaveBeenCalledWith('/inbox', { replace: true });
   });
 
   it('a new message starts blank in the first mailbox and refuses to send without a recipient', async () => {
     const { result } = renderHook(() => useCompose(), { wrapper: wrap('/compose') });
+    await waitFor(() => expect(result.current.draft).not.toBeNull());
     expect(result.current.draft).toMatchObject({ kind: 'new', mailboxId: 'mb-a', to: '' });
     expect(result.current.problem).toMatch(/recipient/);
     await act(() => result.current.submit());
     expect(mutations.sendMail).not.toHaveBeenCalled();
     expect(result.current.error).toMatch(/recipient/);
+  });
+
+  it('quotes a message that is not in the inbox cache by fetching it', async () => {
+    models.Message.get.mockResolvedValue({ data: makeMessage({ id: 'far', subject: 'Old one' }) });
+    const { result } = renderHook(() => useCompose(), {
+      wrapper: wrap('/compose?mode=forward&quote=far'),
+    });
+    expect(result.current.draft).toBeNull();
+    await waitFor(() => expect(result.current.draft?.subject).toBe('Fwd: Old one'));
   });
 
   it('reports a failed send', async () => {
@@ -79,6 +92,7 @@ describe('useCompose', () => {
     const { result } = renderHook(() => useCompose(), {
       wrapper: wrap('/compose?to=a@b.com&subject=Hi'),
     });
+    await waitFor(() => expect(result.current.draft).not.toBeNull());
     await act(() => result.current.submit());
     await waitFor(() => expect(result.current.error).toMatch(/Gmail needs permission/));
     expect(navigate).not.toHaveBeenCalled();

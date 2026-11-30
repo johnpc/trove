@@ -36,27 +36,44 @@ const imapSecret: SecretRow = {
   imapPassword: 'app-pw',
 };
 
-function fakeClient(secrets: SecretRow[], mailboxes: Record<string, object | null>) {
+function fakeClient(
+  secrets: SecretRow[],
+  mailboxes: Record<string, object | null>,
+  existing: { id: string; syncCursor?: string | null }[] = [],
+) {
   const calls: string[] = [];
   const client = {
     models: {
       MailboxSecret: {
         list: async () => ({ data: secrets }),
+        listMailboxSecretByMailboxId: async () => ({
+          data: secrets.map((s) => ({ ...s, id: 'sec' })),
+        }),
         create: async (input: object) => {
           calls.push('secret.create');
           return { data: { ...input, id: 'sec' } };
         },
+        update: async (input: object) => {
+          calls.push('secret.update');
+          return { data: { ...input } };
+        },
       },
       Mailbox: {
         get: async ({ id }: { id: string }) => ({ data: mailboxes[id] ?? null }),
+        list: async () => ({ data: existing }),
         create: async (input: object) => {
           calls.push('mailbox.create');
           return { data: { ...input, id: 'mb-new' } };
         },
+        update: async (input: { id: string }) => {
+          calls.push('mailbox.update');
+          return { data: { ...input } };
+        },
       },
     },
   };
-  return { client: client as Client, calls };
+  // A fake of the generated client: only the calls under test exist on it.
+  return { client: client as never as Client, calls };
 }
 
 describe('providerFor / ownerOf', () => {
@@ -146,5 +163,27 @@ describe('connectMailbox', () => {
       { store: true },
     );
     expect(out).toMatchObject({ id: 'mb-new', syncStatus: 'READY' });
+  });
+
+  it('reconnecting an address updates the same mailbox and its secret, keeping the cursor', async () => {
+    const { client, calls } = fakeClient(
+      [gmailSecret],
+      { 'mb-old': { id: 'mb-old', provider: 'GMAIL', syncStatus: 'READY' } },
+      [{ id: 'mb-old', syncCursor: 'h-9' }],
+    );
+    const out = await connectMailbox(
+      client,
+      'u::u',
+      { provider: 'GMAIL', address: 'a@b.c', displayName: 'a' },
+      { refreshToken: 'rt2' },
+      google,
+    );
+    expect(calls).toEqual(['mailbox.update', 'secret.update']);
+    expect(sync.syncMailbox).toHaveBeenCalledWith(
+      { id: 'mb-old', owner: 'u::u', provider: 'GMAIL', syncCursor: 'h-9' },
+      { kind: 'gmail' },
+      { store: true },
+    );
+    expect(out).toMatchObject({ id: 'mb-old' });
   });
 });

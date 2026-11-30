@@ -11,6 +11,9 @@ const mailboxes = vi.hoisted(() => ({
   refetch: vi.fn(),
 }));
 vi.mock('../settings/mailboxApi', () => ({ useMailboxes: () => mailboxes }));
+vi.mock('./useGmailConnect', () => ({
+  useGmailConnect: () => ({ start: vi.fn(), busy: false, error: null }),
+}));
 vi.mock('./useNuke', () => ({
   useNuke: () => ({
     state: { status: 'picking', preset: 'week', date: null },
@@ -66,6 +69,7 @@ describe('MailboxPage', () => {
     expect(screen.getByTestId('mailbox-address')).toHaveTextContent('a@b.com');
     expect(screen.getByText('Last synced')).toBeInTheDocument();
     expect(screen.getByTestId('mailbox-sync-error')).toHaveTextContent('Password rejected');
+    expect(screen.getByTestId('mailbox-reconnect')).toHaveTextContent('Reconnect');
     expect(screen.getByTestId('nuke-panel')).toBeInTheDocument();
   });
 

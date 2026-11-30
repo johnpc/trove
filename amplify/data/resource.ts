@@ -68,6 +68,10 @@ const schema = a
         // reflects, so the sync can push archive/restore without re-reading.
         externalId: a.string(),
         remoteArchived: a.boolean(),
+        // Threading: the RFC 5322 Message-ID (In-Reply-To of a reply) and, for
+        // Gmail, the thread the reply must join.
+        messageId: a.string(),
+        threadId: a.string(),
       })
       .secondaryIndexes((index) => [index('mailboxId'), index('externalId')])
       .authorization((allow) => [allow.owner()]),
@@ -140,6 +144,7 @@ const schema = a
         subject: a.string().required(),
         body: a.string().required(),
         inReplyTo: a.string(),
+        threadId: a.string(),
       })
       .returns(a.boolean())
       .authorization((allow) => [allow.authenticated()])

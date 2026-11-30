@@ -16,6 +16,7 @@ export function useSendMail() {
           subject: d.subject,
           body: d.body,
           inReplyTo: d.inReplyTo ?? undefined,
+          threadId: d.threadId ?? undefined,
         }),
       );
       return d;

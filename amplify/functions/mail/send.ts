@@ -1,4 +1,5 @@
 /** Sending: one outgoing message, provider-neutral. */
+import MailComposer from 'nodemailer/lib/mail-composer';
 import { parseAddressList } from './address';
 
 export interface Outgoing {
@@ -13,13 +14,19 @@ export interface Outgoing {
 
 /** What a provider must offer to send. */
 export interface MailSender {
-  send(msg: Outgoing): Promise<void>;
+  send(msg: Outgoing, raw: Buffer): Promise<void>;
 }
 
-/** Recipients from a typed "To" line: "a@b.com, Ann <ann@c.org>". At least one. */
+/** One address of the `local@domain.tld` shape, nothing more exotic. */
+const ADDRESS = /^[^\s@<>",;:\\]+@[^\s@<>",;:\\]+\.[A-Za-z0-9-]{2,}$/;
+
+/** Recipients from a typed "To" line: "a@b.com, Ann <ann@c.org>". At least
+ * one, each a real-looking address (headers are built from them). */
 export function recipientsOf(to: string): Outgoing['to'] {
   const list = parseAddressList(to);
   if (list.length === 0) throw new Error('Add at least one recipient.');
+  for (const a of list)
+    if (!ADDRESS.test(a.address)) throw new Error(`That address does not look right: ${a.address}`);
   // The parser invents a name from a bare address; an outgoing header should not.
   return list.map((a) => ({
     address: a.address,
@@ -27,34 +34,36 @@ export function recipientsOf(to: string): Outgoing['to'] {
   }));
 }
 
-const q = (s: string) => s.replace(/[\r\n]+/g, ' ').trim();
-const addr = (p: { name: string | null; address: string }) =>
-  p.name ? `${q(p.name)} <${p.address}>` : p.address;
-
-/** The RFC 5322 text of the message, for providers that take raw mail (Gmail). */
-export function toRfc822(msg: Outgoing, date: Date = new Date()): string {
-  const headers = [
-    `From: ${addr(msg.from)}`,
-    `To: ${msg.to.map(addr).join(', ')}`,
-    `Subject: ${q(msg.subject)}`,
-    `Date: ${date.toUTCString()}`,
-    'MIME-Version: 1.0',
-    'Content-Type: text/plain; charset=UTF-8',
-    'Content-Transfer-Encoding: 8bit',
-  ];
-  if (msg.inReplyTo) headers.push(`In-Reply-To: ${msg.inReplyTo}`, `References: ${msg.inReplyTo}`);
-  return `${headers.join('\r\n')}\r\n\r\n${msg.body.replace(/\r?\n/g, '\r\n')}`;
+/** The RFC 5322 message, built by nodemailer so names and subjects are
+ * encoded per RFC 2047 and nothing typed can become a header. */
+export function toMime(msg: Outgoing, date: Date = new Date()): Promise<Buffer> {
+  return new MailComposer({
+    from: msg.from,
+    to: msg.to.map((p) => ({ name: p.name ?? '', address: p.address })),
+    subject: msg.subject,
+    text: msg.body,
+    date,
+    inReplyTo: msg.inReplyTo ?? undefined,
+    references: msg.inReplyTo ?? undefined,
+  })
+    .compile()
+    .build();
 }
 
 /** Gmail's `raw` field: base64url of the message. */
-export const base64url = (s: string) =>
-  Buffer.from(s, 'utf8')
-    .toString('base64')
-    .replace(/\+/g, '-')
-    .replace(/\//g, '_')
-    .replace(/=+$/, '');
+export const base64url = (buf: Buffer) =>
+  buf.toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 
-/** The SMTP host that pairs with an IMAP host, for the providers we preset
- * (imap.mail.me.com → smtp.mail.me.com, imap.fastmail.com → smtp.fastmail.com);
- * anything else is assumed to follow the same convention. */
-export const smtpHostFor = (imapHost: string) => imapHost.replace(/^imap\./i, 'smtp.');
+const SMTP_FOR: Record<string, string> = {
+  'imap.gmail.com': 'smtp.gmail.com',
+  'outlook.office365.com': 'smtp.office365.com',
+  'imap-mail.outlook.com': 'smtp-mail.outlook.com',
+  'imap.mail.yahoo.com': 'smtp.mail.yahoo.com',
+  'imap.mail.me.com': 'smtp.mail.me.com',
+  'imap.fastmail.com': 'smtp.fastmail.com',
+};
+
+/** The SMTP host that pairs with an IMAP host: the known providers by name,
+ * otherwise the usual imap. → smtp. swap. */
+export const smtpHostFor = (imapHost: string) =>
+  SMTP_FOR[imapHost.toLowerCase()] ?? imapHost.replace(/^imap\./i, 'smtp.');

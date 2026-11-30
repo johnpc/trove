@@ -41,6 +41,10 @@ function fakeSession(
       log.push(`move ${uids.join(',')} -> ${dest}`);
       return {};
     },
+    append: async (path) => {
+      log.push(`append ${path}`);
+      return {};
+    },
     ...over,
   };
 }
@@ -59,6 +63,8 @@ describe('parseRaw', () => {
       subject: 'Photos',
       body: 'Finally got them.',
       read: true,
+      messageId: '<a@x>',
+      threadId: null,
     });
     expect(m.receivedAt).toBe('2023-11-14T22:13:20.000Z');
     const bare = await parseRaw(9, Buffer.from('From: x@y.io\r\n\r\nhi'), undefined);

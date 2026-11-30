@@ -2,10 +2,10 @@ import { parseRaw, withSession, type ImapFetched, type ImapSession } from './ima
 import type { IncomingMessage, MailProvider, PullResult } from './types';
 
 const FIRST_PULL = 50;
-const SENT_FOLDERS = ['Sent Messages', 'Sent', 'Sent Items', '[Gmail]/Sent Mail'];
+export const SENT_FOLDERS = ['Sent Messages', 'Sent', 'Sent Items', '[Gmail]/Sent Mail'];
 const ARCHIVE_FOLDERS = ['Archive', 'Archived', 'All Mail', '[Gmail]/All Mail'];
 
-async function firstExisting(client: ImapSession, candidates: string[]) {
+export async function firstExisting(client: ImapSession, candidates: string[]) {
   const paths = new Set((await client.list()).map((m) => m.path));
   return candidates.find((c) => paths.has(c)) ?? null;
 }
