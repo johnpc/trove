@@ -1,5 +1,6 @@
 import { IonItem, IonItemSliding, IonLabel } from '@ionic/react';
 import type { MessageStatus } from '../../state/message';
+import { HoverArchive } from './HoverArchive';
 import { KeepButton } from './KeepButton';
 import { RestoreButton } from './RestoreButton';
 import { EndOptions, StartOptions } from './RowOptions';
@@ -91,6 +92,7 @@ export function MessageRow({
           />
         )}
       </IonItem>
+      {!archived && <HoverArchive subject={m.subject} onArchive={() => onArchive(m.id)} />}
       {!archived && <EndOptions onArchive={() => onArchive(m.id)} />}
     </IonItemSliding>
   );

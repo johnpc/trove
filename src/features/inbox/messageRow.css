@@ -205,3 +205,38 @@
     inset 4px 0 0 var(--tv-unread),
     inset 7px 0 0 var(--tv-accent-soft);
 }
+
+/* Hover archive (pointer screens only): sits over the timestamp while the row
+   is hovered or focused, like Gmail's row actions. Touch screens swipe. */
+.row {
+  position: relative;
+}
+.row__hover {
+  display: none;
+}
+@media (hover: hover) {
+  .row:hover .row__hover,
+  .row:focus-within .row__hover {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    position: absolute;
+    /* The lane (88px) + its margins + Ionic's end-slot margin: the date's column. */
+    right: calc(88px + 10px + 16px + 8px);
+    top: 50%;
+    transform: translateY(-50%);
+    width: 44px;
+    height: 44px;
+    z-index: 2;
+    border: 1px solid var(--tv-border);
+    border-radius: 50%;
+    background: var(--tv-surface);
+    color: var(--tv-accent-strong);
+    font-size: 1.2rem;
+    cursor: pointer;
+  }
+  .row:hover .row__time,
+  .row:focus-within .row__time {
+    visibility: hidden;
+  }
+}

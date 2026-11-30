@@ -49,6 +49,14 @@ describe('MessageRow', () => {
     expect(screen.getByTestId('message-row')).toHaveClass('row--kept');
   });
 
+  it('the hover Archive button archives without opening the row', () => {
+    const p = renderRow();
+    fireEvent.click(screen.getByTestId('row-hover-archive'));
+    expect(p.onArchive).toHaveBeenCalledWith(p.message.id);
+    renderRow({ status: 'archived' });
+    expect(screen.getAllByTestId('row-hover-archive')).toHaveLength(1);
+  });
+
   it('keep button + sliding options call back with the id', () => {
     const m = makeMessage({ kept: true });
     const p = renderRow({ message: m, status: 'kept' });
