@@ -186,7 +186,10 @@ ion-header ion-toolbar:first-of-type {
     left: var(--tv-rail);
     bottom: 84px; /* the pill's top edge on desktop */
   }
-  body:not(:has(.ion-page:not(.ion-page-hidden):not(.ion-page-invisible) .sweep)) .tv-toast-layer {
+  body:not(
+      :has(ion-router-outlet > .ion-page:not(.ion-page-hidden):not(.ion-page-invisible) .sweep)
+    )
+    .tv-toast-layer {
     bottom: 20px; /* the pill's own slot */
   }
 }

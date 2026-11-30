@@ -25,8 +25,10 @@
 }
 /* Screens without a sweep pill (Archive, detail, settings): the toast takes
    the pill's own slot instead of floating above an empty one. Ionic keeps the
-   inbox mounted but hidden, so only a VISIBLE page's pill counts. */
-body:not(:has(.ion-page:not(.ion-page-hidden):not(.ion-page-invisible) .sweep)) .tv-toast-layer {
+   inbox mounted but hidden, so only a VISIBLE page's pill counts — and only
+   real pages (outlet children): ion-app carries the ion-page class too. */
+body:not(:has(ion-router-outlet > .ion-page:not(.ion-page-hidden):not(.ion-page-invisible) .sweep))
+  .tv-toast-layer {
   bottom: calc(72px + env(safe-area-inset-bottom, 0px));
   padding-bottom: 0;
 }
