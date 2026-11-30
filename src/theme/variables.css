@@ -203,8 +203,11 @@ ion-header ion-toolbar:first-of-type {
     display: none;
   }
   .inbox-page--wide ion-title {
+    /* In flow after the start buttons, not Ionic's absolute centre: the
+       Archive view's back button and title would otherwise overprint. */
+    position: static;
     text-align: left;
-    padding-inline-start: var(--tv-gutter);
+    padding-inline: var(--tv-gutter);
   }
   body:not(
       :has(ion-router-outlet > .ion-page:not(.ion-page-hidden):not(.ion-page-invisible) .sweep)
