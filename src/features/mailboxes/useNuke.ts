@@ -1,7 +1,5 @@
-import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useMemo, useReducer } from 'react';
 import { initialNuke, nukeTransition, type NukePreset } from '../../state/nuke';
-import { archiveCacheRemove } from '../inbox/archiveApi';
 import { useInboxMessages, useRestoreMessages } from '../inbox/inboxApi';
 import { unsee } from '../inbox/seenSession';
 import { restoredLabel } from '../inbox/triage';
@@ -16,7 +14,6 @@ const FAILED = 'The clean-up did not finish. The inbox has been refreshed to sho
  * what the chosen cutoff would take from this mailbox, and Undo afterwards. */
 export function useNuke(mailboxId: string) {
   const [state, dispatch] = useReducer(nukeTransition, initialNuke);
-  const qc = useQueryClient();
   const inbox = useInboxMessages();
   const nuke = useNukeMailbox();
   const restore = useRestoreMessages();
@@ -34,7 +31,6 @@ export function useNuke(mailboxId: string) {
         label: 'Undo',
         run: () => {
           unsee(ids);
-          archiveCacheRemove(qc, ids);
           restore.mutate({ rows, after: Promise.resolve() });
           dispatch({ type: 'RESET' });
           showToast(restoredLabel(rows.length), undefined, 4000);
@@ -42,7 +38,7 @@ export function useNuke(mailboxId: string) {
       };
       showToast(nukeDoneLabel(ids.length), rows.length ? undo : undefined, UNDO_MS);
     },
-    [restore, qc],
+    [restore],
   );
 
   const confirm = useCallback(() => {

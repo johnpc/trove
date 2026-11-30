@@ -1,100 +1,45 @@
-import { act, renderHook, waitFor } from '@testing-library/react';
-import { describe, it, expect, vi } from 'vitest';
-import { makeQueryClient, queryWrapper } from '../test/queryWrapper';
-import { useListMutation } from './listMutation';
+import { QueryClient } from '@tanstack/react-query';
+import { describe, it, expect } from 'vitest';
+import { putBack, rowsOf } from './listMutation';
 
 const KEY = ['things'] as const;
+type R = { id: string; n: number };
+const byN = (list: R[]) => [...list].sort((a, b) => a.n - b.n);
 
-describe('useListMutation', () => {
-  it('applies the change to the cache BEFORE the network resolves', async () => {
-    const qc = makeQueryClient();
-    qc.setQueryData(KEY, ['a']);
-    let resolve: () => void = () => {};
-    const mutationFn = vi.fn((_v: string) => new Promise<void>((r) => (resolve = r)));
-    const { result } = renderHook(
-      () => useListMutation<string, string>(KEY, mutationFn, (list, v) => [...(list ?? []), v]),
-      { wrapper: queryWrapper(qc) },
-    );
-    act(() => result.current.mutate('b'));
-    await waitFor(() => expect(qc.getQueryData(KEY)).toEqual(['a', 'b']));
-    await waitFor(() => expect(mutationFn.mock.calls[0]?.[0]).toBe('b'));
-    resolve();
-    await waitFor(() => expect(result.current.isSuccess).toBe(true));
-    expect(qc.getQueryData(KEY)).toEqual(['a', 'b']); // no invalidate-refetch
+describe('row-scoped rollback', () => {
+  it('rowsOf picks exactly the asked rows, absent ids simply absent', () => {
+    expect(
+      rowsOf<R>(
+        [
+          { id: 'a', n: 1 },
+          { id: 'b', n: 2 },
+        ],
+        ['b', 'zzz'],
+      ),
+    ).toEqual([{ id: 'b', n: 2 }]);
+    expect(rowsOf<R>(undefined, ['a'])).toEqual([]);
   });
 
-  it('rolls the cache back when the write fails', async () => {
-    const qc = makeQueryClient();
-    qc.setQueryData(KEY, ['a']);
-    const { result } = renderHook(
-      () =>
-        useListMutation<string, string>(
-          KEY,
-          () => Promise.reject(new Error('nope')),
-          (list, v) => [...(list ?? []), v],
-        ),
-      { wrapper: queryWrapper(qc) },
-    );
-    act(() => result.current.mutate('b'));
-    await waitFor(() => expect(result.current.isError).toBe(true));
-    expect(qc.getQueryData(KEY)).toEqual(['a']);
-  });
-
-  it('a failure with nothing cached leaves the cache untouched', async () => {
-    const qc = makeQueryClient();
-    const { result } = renderHook(
-      () =>
-        useListMutation<string, string>(
-          KEY,
-          () => Promise.reject(new Error('nope')),
-          (list, v) => [...(list ?? []), v],
-        ),
-      { wrapper: queryWrapper(qc) },
-    );
-    act(() => result.current.mutate('b'));
-    await waitFor(() => expect(result.current.isError).toBe(true));
-    expect(qc.getQueryData(KEY)).toEqual(['b']);
-  });
-
-  it('starts from an empty list when nothing is cached yet', async () => {
-    const qc = makeQueryClient();
-    const { result } = renderHook(
-      () =>
-        useListMutation<string, string>(
-          KEY,
-          async () => {},
-          (list, v) => [...(list ?? []), v],
-        ),
-      { wrapper: queryWrapper(qc) },
-    );
-    act(() => result.current.mutate('z'));
-    await waitFor(() => expect(result.current.isSuccess).toBe(true));
-    expect(qc.getQueryData(KEY)).toEqual(['z']);
-  });
-
-  it('survives a list refetch that is in flight when the change is made', async () => {
-    const qc = makeQueryClient();
-    qc.setQueryData(KEY, ['a']);
-    // A slow refetch is running (the sidebar mounting on a tablet, say)…
-    let finish: (v: string[]) => void = () => {};
-    void qc.fetchQuery({
-      queryKey: KEY,
-      queryFn: () => new Promise<string[]>((r) => (finish = r)),
-      staleTime: 0,
-    });
-    const { result } = renderHook(
-      () =>
-        useListMutation<string, string>(
-          KEY,
-          async () => undefined,
-          (list, v) => [...(list ?? []), v],
-        ),
-      { wrapper: queryWrapper(qc) },
-    );
-    act(() => result.current.mutate('b'));
-    await waitFor(() => expect(result.current.isSuccess).toBe(true));
-    // …and its cancellation must not have reverted the optimistic row.
-    expect(qc.getQueryData(KEY)).toEqual(['a', 'b']);
-    finish(['stale']);
+  it('putBack restores the touched rows and leaves every other change alone', () => {
+    const qc = new QueryClient();
+    // Before: a, b, c. The failed write removed a; meanwhile b was changed and d arrived.
+    qc.setQueryData<R[]>(KEY, [
+      { id: 'b', n: 20 },
+      { id: 'c', n: 3 },
+      { id: 'd', n: 4 },
+    ]);
+    putBack<R>(qc, KEY, ['a'], [{ id: 'a', n: 1 }], byN);
+    expect(qc.getQueryData(KEY)).toEqual([
+      { id: 'a', n: 1 },
+      { id: 'c', n: 3 },
+      { id: 'd', n: 4 },
+      { id: 'b', n: 20 },
+    ]);
+    // A row the write had inserted (absent before) is removed again.
+    putBack<R>(qc, KEY, ['d'], [], byN);
+    expect((qc.getQueryData<R[]>(KEY) ?? []).map((r) => r.id)).toEqual(['a', 'c', 'b']);
+    // An unloaded cache stays unloaded.
+    putBack<R>(qc, ['other'], ['a'], [{ id: 'a', n: 1 }]);
+    expect(qc.getQueryData(['other'])).toBeUndefined();
   });
 });

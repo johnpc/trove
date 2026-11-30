@@ -31,7 +31,7 @@ describe('createSeenObserver', () => {
   });
 
   it('rows visible BEFORE the person shows up start dwelling when armed', () => {
-    const onSeen = vi.fn();
+    const onSeen = vi.fn(() => true);
     const s = createSeenObserver(onSeen, 1000);
     const el = row('m1');
     callback([{ target: el, isIntersecting: true }], { unobserve });
@@ -47,7 +47,7 @@ describe('createSeenObserver', () => {
   });
 
   it('once armed, a row that leaves early is not seen; rows without ids are ignored', () => {
-    const onSeen = vi.fn();
+    const onSeen = vi.fn(() => true);
     const s = createSeenObserver(onSeen, 1000);
     s.arm();
     const el = row('m2');
@@ -62,5 +62,29 @@ describe('createSeenObserver', () => {
     expect(onSeen).not.toHaveBeenCalled();
     s.dispose();
     expect(disconnect).toHaveBeenCalled();
+  });
+
+  it('a mark the session refuses leaves the row observed, to dwell again after it leaves and returns', () => {
+    const accept = { now: false };
+    const onSeen = vi.fn(() => accept.now);
+    const onLeft = vi.fn();
+    const s = createSeenObserver(onSeen, 1000, onLeft);
+    s.arm();
+    const el = row('m3');
+    callback([{ target: el, isIntersecting: true }], { unobserve });
+    vi.advanceTimersByTime(1000);
+    expect(onSeen).toHaveBeenCalledTimes(1);
+    expect(unobserve).not.toHaveBeenCalled();
+    // Still on screen: nothing re-arms by itself.
+    vi.advanceTimersByTime(5000);
+    expect(onSeen).toHaveBeenCalledTimes(1);
+    // It leaves (the session is told), comes back, and this time the mark takes.
+    callback([{ target: el, isIntersecting: false }], { unobserve });
+    expect(onLeft).toHaveBeenCalledWith('m3');
+    accept.now = true;
+    callback([{ target: el, isIntersecting: true }], { unobserve });
+    vi.advanceTimersByTime(1000);
+    expect(onSeen).toHaveBeenCalledTimes(2);
+    expect(unobserve).toHaveBeenCalledWith(el);
   });
 });

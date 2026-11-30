@@ -1,7 +1,5 @@
-import { useQueryClient } from '@tanstack/react-query';
 import { useCallback } from 'react';
 import { showToast } from '../shell/toastBus';
-import { archiveCacheAdd, archiveCacheRemove } from './archiveApi';
 import { useArchiveMessages, useRestoreMessages } from './inboxApi';
 import { useTriageMessage } from './triageApi';
 import { markSeen as sessionMarkSeen, unsee } from './seenSession';
@@ -13,8 +11,20 @@ export const UNDO_MS = 10_000;
 /** The triage verbs, over message objects, shared by the inbox list and the
  * detail screen. Seen is a session-only mark (no network); the rest are
  * optimistic server writes; archive offers Undo. */
+/** Archives made within one Undo window, joined; the toast speaks for all of them. */
+let pending: { rows: InboxMessage[]; settled: Promise<void>; at: number } | null = null;
+function joinBatch(rows: InboxMessage[], settled: Promise<void>, at: number) {
+  const fresh = pending && at - pending.at < UNDO_MS ? pending : null;
+  const joined = {
+    rows: [...(fresh?.rows ?? []), ...rows],
+    settled: Promise.all([fresh?.settled, settled]).then(() => undefined),
+    at,
+  };
+  pending = joined;
+  return joined;
+}
+
 export function useTriageActions() {
-  const qc = useQueryClient();
   const triage = useTriageMessage();
   const archive = useArchiveMessages();
   const restore = useRestoreMessages();
@@ -28,9 +38,13 @@ export function useTriageActions() {
     [triage],
   );
 
-  /** "Mark unread" / "Mark read": the provider follows on the next sync. */
+  /** "Mark unread" / "Mark read": the provider follows on the next sync. A
+   * message marked unread is also un-seen: the next sweep must not take it. */
   const toggleRead = useCallback(
-    (m: InboxMessage) => triage.mutate({ id: m.id, event: { type: m.read ? 'UNREAD' : 'READ' } }),
+    (m: InboxMessage) => {
+      if (m.read) unsee([m.id]);
+      triage.mutate({ id: m.id, event: { type: m.read ? 'UNREAD' : 'READ' } });
+    },
     [triage],
   );
 
@@ -46,27 +60,25 @@ export function useTriageActions() {
       // settle (success or failure) before writing, or a late archive could
       // land after the restore and the row would vanish on the next load.
       const at = now.toISOString();
-      const settled = archive.mutateAsync({ ids: rows.map((r) => r.id), at }).then(
+      const settled = archive.mutateAsync({ rows, at }).then(
         () => undefined,
         () => undefined,
       );
-      archiveCacheAdd(qc, rows, at);
+      // A second archive inside the Undo window joins the first: one toast,
+      // one Undo, every row it covers — a swipe never silently loses the sweep's way back.
+      const batch = joinBatch(rows, settled, now.getTime());
       const undo = {
         label: 'Undo',
         run: () => {
           // Back as unseen, so the very next sweep cannot take them by habit.
-          unsee(rows.map((r) => r.id));
-          archiveCacheRemove(
-            qc,
-            rows.map((r) => r.id),
-          );
-          restore.mutate({ rows, after: settled });
-          showToast(restoredLabel(rows.length), undefined, 4000);
+          unsee(batch.rows.map((r) => r.id));
+          restore.mutate({ rows: batch.rows, after: batch.settled });
+          showToast(restoredLabel(batch.rows.length), undefined, 4000);
         },
       };
-      showToast(archivedLabel(rows.length), undo, UNDO_MS);
+      showToast(archivedLabel(batch.rows.length), undo, UNDO_MS);
     },
-    [archive, restore, qc],
+    [archive, restore],
   );
 
   return { markSeen, markRead, toggleRead, toggleKept, archiveMany };

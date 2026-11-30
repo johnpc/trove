@@ -25,7 +25,7 @@ describe('SweepFab', () => {
     expect(result.current.has('m-1')).toBe(false);
     fireEvent.pointerUp(handle);
     expect(screen.getByTestId('sweep-count')).toHaveTextContent('5');
-    act(() => markSeen('m-1'));
+    // The mark made under the thumb was deferred, not lost: it lands on release.
     expect(result.current.has('m-1')).toBe(true);
     resetSeen();
   });

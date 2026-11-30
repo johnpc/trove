@@ -129,7 +129,7 @@ Features live under `src/features/<feature>/`; tests are colocated. Conventions:
 
 - **`useX.ts`** — hooks hold all logic/orchestration; client state via Context + Hook + Provider.
 - **`xApi.ts`** — all server state through react-query wrapping the Amplify client. No fetches in
-  components. **Writes are optimistic cache updates with rollback (`src/lib/listMutation.ts`), never
+  components. **Writes are optimistic cache updates with row-scoped rollback (`src/lib/listMutation.ts`), never
   `invalidateQueries` refetches** — the read path reconciles on focus/reconnect.
 - **`X.tsx`** — components only render.
 - **`x.ts`** — pure helpers for non-trivial logic (unit-testable, keeps files short).

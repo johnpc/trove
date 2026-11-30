@@ -1,29 +1,34 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import type { QueryClient } from '@tanstack/react-query';
 
-/**
- * Optimistic mutation over a react-query LIST cache: apply the change at press
- * time, roll back on error, and NEVER invalidate-refetch on success (the read
- * path reconciles via focus/reconnect refetch). Routing every list write
- * through this keeps taps instant and immune to DynamoDB's eventual reads.
- */
-export function useListMutation<V, T>(
+/** Row-scoped rollback for optimistic list writes. A snapshot restore would also
+ * undo every other optimistic change made while a write was in flight (a sweep
+ * of twelve rows reappearing because one unrelated swipe failed twenty seconds
+ * later); these put back exactly the rows a write touched and nothing else. */
+
+/** A row with an id: what every list in Trove holds. */
+interface Row {
+  id: string;
+}
+
+/** The rows with these ids as they stand now (absent ids are simply absent). */
+export function rowsOf<T extends Row>(list: T[] | undefined, ids: string[]): T[] {
+  const want = new Set(ids);
+  return (list ?? []).filter((r) => want.has(r.id));
+}
+
+/** Restore exactly `ids`: rows that existed come back as they were, rows that
+ * did not are removed; everything else in the list is left alone. */
+export function putBack<T extends Row>(
+  qc: QueryClient,
   key: readonly string[],
-  mutationFn: (v: V) => Promise<void>,
-  apply: (list: T[] | undefined, v: V) => T[],
+  ids: string[],
+  before: T[],
+  order: (list: T[]) => T[] = (list) => list,
 ) {
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn,
-    onMutate: async (v: V) => {
-      // Cancel FIRST and let it settle: cancelling an in-flight fetch reverts the
-      // query to its pre-fetch state, which would wipe a patch written before it.
-      await qc.cancelQueries({ queryKey: key });
-      const prev = qc.getQueryData<T[]>(key);
-      qc.setQueryData<T[]>(key, (list) => apply(list, v));
-      return { prev };
-    },
-    onError: (_e, _v, ctx) => {
-      if (ctx?.prev) qc.setQueryData(key, ctx.prev);
-    },
+  qc.setQueryData<T[]>(key, (list) => {
+    if (!list) return list;
+    const drop = new Set(ids);
+    const kept = list.filter((r) => !drop.has(r.id));
+    return order([...kept, ...before]);
   });
 }

@@ -1,25 +1,7 @@
-import {
-  dwellTransition,
-  initialDwell,
-  PILL_COVER_PX,
-  type DwellEvent,
-  type DwellState,
-} from '../../state/dwell';
+import { dwellTransition, initialDwell, PILL_COVER_PX, type DwellEvent } from '../../state/dwell';
+import type { Ledger, Tracked } from './seenLedger';
 
 const VISIBLE_RATIO = 0.6;
-
-/** Per-row bookkeeping: where it is in the dwell machine, and its pending timer. */
-interface Tracked {
-  state: DwellState;
-  timer?: ReturnType<typeof setTimeout>;
-}
-
-interface Ledger {
-  rows: Map<Element, Tracked>;
-  onScreen: Set<Element>;
-  dwellMs: number;
-  onSeen: (id: string) => void;
-}
 
 type Step = (el: Element, event: DwellEvent, obs: IntersectionObserver) => void;
 
@@ -34,11 +16,17 @@ function makeStep(ledger: Ledger): Step {
       tracked.timer = setTimeout(() => step(el, { type: 'TIMEOUT' }, obs), ledger.dwellMs);
     }
     ledger.rows.set(el, tracked);
+    const id = (el as HTMLElement).dataset.messageId;
+    if (event.type === 'LEAVE' && id) ledger.onLeft(id);
     if (next.status === 'seen' && row.state.status !== 'seen') {
+      if (id && !ledger.onSeen(id)) {
+        // Not now: back to unseen, still observed — it can dwell again once it
+        // has left and returned.
+        ledger.rows.set(el, { state: initialDwell });
+        return;
+      }
       obs.unobserve(el);
       ledger.onScreen.delete(el);
-      const id = (el as HTMLElement).dataset.messageId;
-      if (id) ledger.onSeen(id);
     }
   };
   return step;
@@ -57,8 +45,12 @@ export interface SeenObserver {
  * interacted) rows are only remembered as visible, never dwelling. Rows under
  * the sweep pill are not "on screen" (rootMargin).
  */
-export function createSeenObserver(onSeen: (id: string) => void, dwellMs: number): SeenObserver {
-  const ledger: Ledger = { rows: new Map(), onScreen: new Set(), dwellMs, onSeen };
+export function createSeenObserver(
+  onSeen: (id: string) => boolean,
+  dwellMs: number,
+  onLeft: (id: string) => void = () => undefined,
+): SeenObserver {
+  const ledger: Ledger = { rows: new Map(), onScreen: new Set(), dwellMs, onSeen, onLeft };
   const step = makeStep(ledger);
   let armed = false;
 

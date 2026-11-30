@@ -31,6 +31,16 @@ describe('useTriageActions', () => {
     expect(api.patch).toHaveBeenCalledTimes(1);
   });
 
+  it('toggleRead un-sees a message being marked unread, so the next sweep leaves it', () => {
+    const { result } = renderHook(() => useTriageActions(), { wrapper: queryWrapper() });
+    const read = makeMessage({ read: true });
+    act(() => result.current.toggleRead(read));
+    expect(session.unsee).toHaveBeenCalledWith([read.id]);
+    expect(api.patch).toHaveBeenCalledWith({ id: read.id, event: { type: 'UNREAD' } });
+    act(() => result.current.toggleRead(makeMessage({ read: false })));
+    expect(session.unsee).toHaveBeenCalledTimes(1);
+  });
+
   it('toggleKept sends UNKEEP for kept rows and KEEP otherwise', () => {
     const { result } = renderHook(() => useTriageActions(), { wrapper: queryWrapper() });
     const m = makeMessage({ kept: true });
@@ -47,7 +57,7 @@ describe('useTriageActions', () => {
     const rows = [makeMessage(), makeMessage()];
     const now = new Date('2026-11-29T12:00:00Z');
     act(() => result.current.archiveMany(rows, now));
-    expect(api.archive).toHaveBeenCalledWith({ ids: rows.map((r) => r.id), at: now.toISOString() });
+    expect(api.archive).toHaveBeenCalledWith({ rows, at: now.toISOString() });
     expect(showToast).toHaveBeenCalledWith('Archived 2 emails', expect.anything(), UNDO_MS);
     showToast.mock.calls[0][1].run();
     expect(api.restore).toHaveBeenCalledWith({ rows, after: expect.any(Promise) });
@@ -55,6 +65,25 @@ describe('useTriageActions', () => {
     expect(showToast).toHaveBeenLastCalledWith('Restored 2 emails', undefined, 4000);
     // A failed archive must not block Undo: the gate resolves either way.
     await expect(api.restore.mock.calls[0][0].after).resolves.toBeUndefined();
+  });
+
+  it('a second archive inside the Undo window joins the first: one Undo brings both back', () => {
+    api.archive.mockResolvedValue(undefined);
+    const { result } = renderHook(() => useTriageActions(), { wrapper: queryWrapper() });
+    const first = [makeMessage()];
+    const second = [makeMessage(), makeMessage()];
+    const t0 = new Date('2026-12-01T12:00:00Z');
+    act(() => result.current.archiveMany(first, t0));
+    act(() => result.current.archiveMany(second, new Date(t0.getTime() + 3000)));
+    expect(showToast).toHaveBeenLastCalledWith('Archived 3 emails', expect.anything(), UNDO_MS);
+    showToast.mock.calls.at(-1)?.[1].run();
+    expect(api.restore).toHaveBeenCalledWith({
+      rows: [...first, ...second],
+      after: expect.any(Promise),
+    });
+    // Past the window, a new archive starts a batch of its own.
+    act(() => result.current.archiveMany(first, new Date(t0.getTime() + 60_000)));
+    expect(showToast).toHaveBeenLastCalledWith('Archived 1 email', expect.anything(), UNDO_MS);
   });
 
   it('archiveMany ignores an empty selection', () => {

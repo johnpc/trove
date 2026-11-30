@@ -1,6 +1,7 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { makeMessage } from '../../test/fixtures';
+import type { InboxMessage } from './triage';
 import { makeQueryClient, queryWrapper } from '../../test/queryWrapper';
 
 const models = vi.hoisted(() => ({ Message: { list: vi.fn(), update: vi.fn() } }));
@@ -58,9 +59,9 @@ describe('inbox mutations', () => {
     // A cache that was never loaded stays unloaded: nothing to patch, nothing invented.
     expect(qc.getQueryData(INBOX_KEY)).toBeUndefined();
     const a = renderHook(() => useArchiveMessages(), { wrapper: queryWrapper(qc) });
-    act(() => a.result.current.mutate({ ids: [m.id], at: 'now' }));
+    act(() => a.result.current.mutate({ rows: [m], at: 'now' }));
     await waitFor(() => expect(a.result.current.isSuccess).toBe(true));
-    expect(qc.getQueryData(INBOX_KEY)).toEqual([]);
+    expect(qc.getQueryData(INBOX_KEY)).toBeUndefined();
     const r = renderHook(() => useRestoreMessages(), { wrapper: queryWrapper(makeQueryClient()) });
     act(() => r.result.current.mutate({ rows: [m] }));
     await waitFor(() => expect(r.result.current.isSuccess).toBe(true));
@@ -71,7 +72,7 @@ describe('inbox mutations', () => {
     const [a, b, c] = [makeMessage(), makeMessage(), makeMessage()];
     qc.setQueryData(INBOX_KEY, [a, b, c]);
     const { result } = renderHook(() => useArchiveMessages(), { wrapper: queryWrapper(qc) });
-    act(() => result.current.mutate({ ids: [a.id, c.id], at: '2026-11-29T00:00:00Z' }));
+    act(() => result.current.mutate({ rows: [a, c], at: '2026-11-29T00:00:00Z' }));
     await waitFor(() => expect(qc.getQueryData(INBOX_KEY)).toEqual([b]));
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
     expect(models.Message.update).toHaveBeenCalledTimes(2);
@@ -101,5 +102,38 @@ describe('inbox mutations', () => {
     release();
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
     expect(models.Message.update).toHaveBeenCalledWith({ id: older.id, archivedAt: null });
+  });
+
+  it('archive moves rows into the archive list too, and a failure puts back only those rows', async () => {
+    const qc = makeQueryClient();
+    const [a, b] = [makeMessage(), makeMessage()];
+    qc.setQueryData(INBOX_KEY, [a, b]);
+    qc.setQueryData(ARCHIVE_KEY, []);
+    // The write stays in flight until we say so, like a slow connection.
+    let fail: () => void = () => {};
+    models.Message.update.mockImplementation(
+      () => new Promise((_r, reject) => (fail = () => reject(new Error('nope')))),
+    );
+    const { result } = renderHook(() => useArchiveMessages(), { wrapper: queryWrapper(qc) });
+    act(() => result.current.mutate({ rows: [a], at: 't' }));
+    await waitFor(() => expect(qc.getQueryData(INBOX_KEY)).toEqual([b]));
+    expect(qc.getQueryData(ARCHIVE_KEY)).toEqual([{ ...a, archivedAt: 't' }]);
+    // Meanwhile another optimistic change lands: b is kept.
+    qc.setQueryData<InboxMessage[]>(INBOX_KEY, (l) => l?.map((m) => ({ ...m, kept: true })));
+    fail();
+    await waitFor(() => expect(result.current.isError).toBe(true));
+    // a is back where it was; b's keep survives; the archive no longer holds a.
+    expect(qc.getQueryData(INBOX_KEY)).toEqual(expect.arrayContaining([a, { ...b, kept: true }]));
+    expect(qc.getQueryData(ARCHIVE_KEY)).toEqual([]);
+  });
+
+  it('restore never duplicates a row the poll already brought back', async () => {
+    const qc = makeQueryClient();
+    const m = makeMessage({ archivedAt: 't' });
+    qc.setQueryData(INBOX_KEY, [{ ...m, archivedAt: null }]);
+    const { result } = renderHook(() => useRestoreMessages(), { wrapper: queryWrapper(qc) });
+    act(() => result.current.mutate({ rows: [m] }));
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(qc.getQueryData<InboxMessage[]>(INBOX_KEY)).toHaveLength(1);
   });
 });

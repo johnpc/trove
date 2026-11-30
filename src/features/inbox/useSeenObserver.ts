@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef } from 'react';
 import { SEEN_DWELL_MS } from '../../state/dwell';
 import { createSeenObserver, type SeenObserver } from './seenObserver';
+import { leftScreen, seenAccepts } from './seenSession';
 import { usePresence } from './usePresence';
 
 /**
@@ -37,7 +38,15 @@ export function useSeenObserver(onSeen: (id: string) => void, dwellMs = SEEN_DWE
     (el: HTMLElement | null) => {
       if (!el || typeof IntersectionObserver === 'undefined') return;
       if (!seen.current) {
-        seen.current = createSeenObserver((id) => onSeenRef.current(id), dwellMs);
+        seen.current = createSeenObserver(
+          (id) => {
+            if (!seenAccepts(id)) return false;
+            onSeenRef.current(id);
+            return true;
+          },
+          dwellMs,
+          leftScreen,
+        );
         if (armedEarly.current) seen.current.arm();
       }
       seen.current.observer.observe(el);

@@ -1,6 +1,15 @@
 import { act, renderHook } from '@testing-library/react';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { getSeen, markSeen, resetSeen, unsee, useSeen } from './seenSession';
+import {
+  getSeen,
+  leftScreen,
+  markSeen,
+  pauseSeen,
+  resetSeen,
+  seenAccepts,
+  unsee,
+  useSeen,
+} from './seenSession';
 
 describe('seenSession', () => {
   beforeEach(() => resetSeen());
@@ -20,5 +29,20 @@ describe('seenSession', () => {
     act(() => markSeen('a'));
     act(() => unsee(['zzz']));
     expect(getSeen()).toBe(before);
+  });
+  it('holding the handle defers marks until release; Undo suppresses re-marks until the row leaves', () => {
+    const { result } = renderHook(() => useSeen());
+    act(() => pauseSeen(true));
+    act(() => markSeen('a'));
+    expect(result.current.has('a')).toBe(false);
+    expect(seenAccepts('a')).toBe(false);
+    act(() => pauseSeen(false));
+    expect(result.current.has('a')).toBe(true);
+    act(() => unsee(['a']));
+    expect(seenAccepts('a')).toBe(false);
+    act(() => markSeen('a'));
+    expect(result.current.has('a')).toBe(false);
+    act(() => leftScreen('a'));
+    expect(seenAccepts('a')).toBe(true);
   });
 });
