@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useReducer, type ReactNode } from 'react';
 import { authTransition, initialAuth } from '../../state/auth';
+import type { SocialProvider } from '../../lib/providers';
 import { showToast } from '../shell/toastBus';
 import { AuthContext } from './AuthContext';
 import * as authClient from './authClient';
@@ -40,6 +41,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [refresh],
   );
 
+  // Native sheets resolve signed in; the web redirect resolves by leaving the page.
+  const signInWithProvider = useCallback(
+    async (provider: SocialProvider) => {
+      await authClient.signInWithProvider(provider);
+      await refresh();
+    },
+    [refresh],
+  );
+
   const signOut = useCallback(async () => {
     await authClient.signOut();
     dispatch({ type: 'SIGNED_OUT' });
@@ -51,13 +61,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       signIn,
       signOut,
       refresh,
-      signInWithProvider: authClient.signInWithProvider,
+      signInWithProvider,
       signUp: authClient.signUp,
       confirmSignUp: authClient.confirmSignUp,
       resetPassword: authClient.resetPassword,
       confirmResetPassword: authClient.confirmResetPassword,
     }),
-    [state, signIn, signOut, refresh],
+    [state, signIn, signInWithProvider, signOut, refresh],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

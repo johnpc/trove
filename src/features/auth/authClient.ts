@@ -14,6 +14,8 @@ import {
 } from 'aws-amplify/auth';
 import { Hub } from 'aws-amplify/utils';
 import type { SocialProvider } from '../../lib/providers';
+import { isNativeShell, nativeIdentity } from './nativeSocial';
+import { signInWithIdToken } from './tokenSignIn';
 import type { SignUpResult } from './types';
 
 /** Returns the signed-in user's email, or null if there is no session. */
@@ -57,10 +59,16 @@ export async function confirmResetPassword(
   await amplifyConfirmResetPassword({ username: email, confirmationCode: code, newPassword });
 }
 
-/** Sign in with Apple / Google through Cognito's hosted OAuth endpoint. The
- * browser leaves for the provider and comes back to a callback URL; the SDK
- * finishes the exchange on load and announces it on the Hub (see below). */
+/** Sign in with Apple / Google. In the iOS/Android shells the OS sheet signs the
+ * user in natively and the token opens the Cognito account right here (the
+ * promise resolves signed in). On the web the browser leaves for Cognito's
+ * hosted OAuth endpoint and comes back to a callback URL; the SDK finishes the
+ * exchange on load and announces it on the Hub (see below). */
 export async function signInWithProvider(provider: SocialProvider): Promise<void> {
+  if (isNativeShell()) {
+    await signInWithIdToken(await nativeIdentity(provider));
+    return;
+  }
   await signInWithRedirect({ provider });
 }
 

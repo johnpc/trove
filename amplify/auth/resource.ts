@@ -1,8 +1,13 @@
 import { defineAuth, secret } from '@aws-amplify/backend';
+import { createAuthChallenge } from './create-auth-challenge/resource';
+import { defineAuthChallenge } from './define-auth-challenge/resource';
+import { preSignUp } from './pre-sign-up/resource';
+import { verifyAuthChallenge } from './verify-auth-challenge/resource';
 
 /**
- * Cognito auth: email + password, plus Sign in with Apple and Google through
- * Cognito's hosted OAuth endpoint. Provider credentials live in Amplify secrets
+ * Cognito auth: email + password, plus Sign in with Apple and Google two ways:
+ * the hosted OAuth endpoint on the web, and on iOS the native sheets, whose
+ * identity tokens a custom-auth challenge verifies (see ./social-token). Provider credentials live in Amplify secrets
  * (sandbox: `npx ampx sandbox secret set <NAME>`; hosting: Amplify console →
  * Secrets), never in the repo. A social sign-in lands in the same user pool, so
  * the identity model (owner-scoped Mailboxes/Messages) does not change.
@@ -39,6 +44,14 @@ export const auth = defineAuth({
         'com.johncorser.trove://auth/',
       ],
     },
+  },
+  // Native social sign-in: CUSTOM_AUTH answered with a provider identity token;
+  // preSignUp confirms token-backed sign-ups without an email code.
+  triggers: {
+    defineAuthChallenge,
+    createAuthChallenge,
+    verifyAuthChallengeResponse: verifyAuthChallenge,
+    preSignUp,
   },
   // Operator group: the seed/e2e account lives here. Gates nothing in the UI
   // yet; it is the hook for admin tooling (provider connections, diagnostics).

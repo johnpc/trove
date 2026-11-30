@@ -78,10 +78,22 @@ backend.
 
 ## Sign in with Apple / Google
 
-Cognito's hosted OAuth endpoint fronts both providers (`amplify/auth/resource.ts` →
-`loginWith.externalProviders`). The buttons render only when the deployed outputs list the
-provider (`auth.oauth.identity_providers`), so the fake backend and a sandbox without secrets show
-email/password only — never a button that cannot work.
+Two paths into the same Cognito user pool, chosen at runtime by `Capacitor.isNativePlatform()`:
+
+- **Web**: Cognito's hosted OAuth endpoint fronts both providers (`amplify/auth/resource.ts` →
+  `loginWith.externalProviders`); the browser leaves and comes back to a callback URL.
+- **iOS / Android shells**: the OS sign-in sheet (`@capgo/capacitor-social-login`: Apple's
+  `ASAuthorizationController`, Google's native sheet) returns an identity token. The app opens the
+  account with Cognito **CUSTOM_AUTH** (`src/features/auth/tokenSignIn.ts`): the challenge answer is
+  `{provider, token}`, and the `verify-auth-challenge` Lambda (`amplify/auth/social-token/verify.ts`)
+  checks signature, issuer, audience and that the token's email is the account's email. First-time
+  users are registered with the token in `clientMetadata`; `pre-sign-up` confirms them without an
+  email code. A valid token for one email can never open another account.
+
+The buttons render only when the deployed outputs list the provider (`auth.oauth.identity_providers`),
+so the fake backend and a sandbox without secrets show email/password only — never a button that
+cannot work. iOS needs the `com.apple.developer.applesignin` entitlement and the reversed Google iOS
+client id as a URL scheme (both in `ios/App/App/`).
 
 Secrets (sandbox: `npx ampx sandbox secret set NAME`; hosting: SSM `/amplify/shared/<appId>/NAME`):
 `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `SIWA_CLIENT_ID` (the Services ID
