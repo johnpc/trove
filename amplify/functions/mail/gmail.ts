@@ -8,7 +8,7 @@ const API = 'https://gmail.googleapis.com/gmail/v1/users/me';
 const FIRST_PULL = 50;
 /** A label's first pull takes a smaller bite: each message costs a fetch, and
  * the provider's per-minute budget is shared with the inbox and the read pull. */
-const FIRST_PULL_FOLDER = 15;
+const FIRST_PULL_FOLDER = 10;
 
 export type Call = <T>(path: string, init?: RequestInit) => Promise<T>;
 

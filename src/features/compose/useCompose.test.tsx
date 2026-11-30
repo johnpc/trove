@@ -75,8 +75,11 @@ describe('useCompose', () => {
     expect(result.current.draft).toMatchObject({ kind: 'new', mailboxId: 'mb-a', to: '' });
     expect(result.current.problem).toMatch(/recipient/);
     await act(() => result.current.submit());
+    // Nothing is sent and nothing new is said: the hint beside Send already
+    // names the reason, and Send is disabled while it stands.
     expect(mutations.sendMail).not.toHaveBeenCalled();
-    expect(result.current.error).toMatch(/recipient/);
+    expect(result.current.error).toBeNull();
+    expect(result.current.problem).toMatch(/recipient/);
   });
 
   it('knows when something was typed, and leaves to the inbox from a cold open', async () => {

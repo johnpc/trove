@@ -104,6 +104,12 @@ echo "https://files.jpc.io/d/${HASH}-${FILENAME}"   # PERMANENT — the 307 on c
    inbox (`pullFolders.ts`), so mail a provider rule files straight into a folder shows up here,
    already filed.
 
+Writing has a lifecycle of its own — the `compose` machine (`src/state/compose.ts`): loading while
+the quoted message and the identities resolve, `writing` (with the last send's error, if any),
+`sending`, `sent`, or `unavailable` when the quote cannot be read. Whether anything was _typed_ is
+the draft's own question (`useDraft` compares what it holds to the seed its URL implies), and those
+edits outlive a remount (`draftEdits.ts`) so a tablet rotating past 1024px keeps the draft.
+
 The lifecycle is the `message` machine (`src/state/message.ts`); list helpers live in
 `src/features/inbox/triage.ts`. Nothing in a component decides.
 

@@ -1,5 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import { dropDuplicates, pushDecisions, syncMailbox } from './sync';
+import { RateLimited } from './gmailTypes';
 import type { FolderRow } from './places';
 import type { MailProvider, MailboxRow, MessageRow, Store } from './types';
 
@@ -343,16 +344,29 @@ describe('pushDecisions · folders', () => {
 });
 
 describe('syncMailbox · mail filed by the provider', () => {
-  it('a folder that fails keeps its cursor and lets the rest of the sync finish', async () => {
+  it('a provider out of budget ends the folder pass, leaving the mailbox healthy', async () => {
     const store = fakeStore(
       [],
       [],
       [],
-      [
-        { id: 'f-1', externalId: 'Bad', name: 'Bad', syncCursor: null },
-        { id: 'f-2', externalId: 'Good', name: 'Good', syncCursor: null },
-      ],
+      [{ id: 'f-1', externalId: 'Receipts', name: 'Receipts', syncCursor: null }],
     );
+    const p = provider({
+      pullInbox: async () => ({ messages: [], cursor: 'h9' }),
+      pullFolder: async () => {
+        throw new RateLimited('Gmail 403: Quota exceeded');
+      },
+    });
+    await syncMailbox(mailbox, p, store, () => undefined);
+    expect(store.calls).not.toContain('folderCursor f-1=u3');
+    expect(store.calls).toContain('mailbox READY cursor=h9');
+  });
+
+  it('a folder that fails keeps its cursor, and the next run reaches the one behind it', async () => {
+    const folders = [
+      { id: 'f-1', externalId: 'Bad', name: 'Bad', syncCursor: null },
+      { id: 'f-2', externalId: 'Good', name: 'Good', syncCursor: null },
+    ];
     const p = provider({
       pullInbox: async () => ({ messages: [], cursor: 'h9' }),
       pullFolder: async (folder) => {
@@ -360,10 +374,15 @@ describe('syncMailbox · mail filed by the provider', () => {
         return { messages: [], cursor: 'u2' };
       },
     });
-    await syncMailbox(mailbox, p, store, () => undefined);
-    expect(store.calls).not.toContain('folderCursor f-1=u2');
-    expect(store.calls).toContain('folderCursor f-2=u2');
-    expect(store.calls).toContain('mailbox READY cursor=h9');
+    const first = fakeStore([], [], [], folders);
+    await syncMailbox(mailbox, p, first, () => undefined);
+    expect(first.calls).not.toContain('folderCursor f-1=u2');
+    expect(first.calls).toContain('mailbox READY cursor=h9');
+    // Next tick: Bad is still cursor-less, so a stable order tries it again —
+    // give it a cursor (as a successful run would) and Good comes up.
+    const second = fakeStore([], [], [], [{ ...folders[0], syncCursor: 'u1' }, folders[1]]);
+    await syncMailbox(mailbox, p, second, () => undefined);
+    expect(second.calls).toContain('folderCursor f-2=u2');
   });
 
   it('the inbox cursor is saved before any folder is touched', async () => {
@@ -412,12 +431,10 @@ describe('syncMailbox · mail filed by the provider', () => {
       },
     });
     await syncMailbox(mailbox, p, store);
-    expect(asked).toEqual([
-      ['Receipts', null],
-      ['Travel', 'u7'],
-    ]);
+    // One folder a run, never-pulled first: Travel waits for the next tick.
+    expect(asked).toEqual([['Receipts', null]]);
     expect(store.calls).toContain('create r1 kept=false folder=Receipts');
     expect(store.calls).toContain('folderCursor f-1=u3');
-    expect(store.calls).toContain('folderCursor f-2=u7');
+    expect(store.calls).not.toContain('folderCursor f-2=u7');
   });
 });

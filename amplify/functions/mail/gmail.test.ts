@@ -193,7 +193,7 @@ describe('gmailProvider · pulling a label', () => {
   it('first pull lists the label, later pulls ask its history', async () => {
     const { f, calls } = fakeFetch({
       '/profile': { historyId: '900' },
-      '/messages?labelIds=Label_7&maxResults=15': { messages: [{ id: 'a' }] },
+      '/messages?labelIds=Label_7&maxResults=10': { messages: [{ id: 'a' }] },
       '/messages/a?': msg('a'),
       '/history?': { history: [{ messagesAdded: [{ message: { id: 'a' } }] }] },
     });

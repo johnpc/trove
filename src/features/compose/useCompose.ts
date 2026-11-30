@@ -1,33 +1,53 @@
-import { useCallback, useMemo } from 'react';
-import type { LoadStatus } from '../../state/load';
+import { useCallback, useEffect, useReducer } from 'react';
 import { useLocation } from 'react-router-dom';
-import { useLeave } from './useLeave';
-import { useAsyncForm } from '../auth/useAsyncForm';
-import { useMailboxes } from '../settings/mailboxApi';
-import { showToast } from '../shell/toastBus';
-import { draftProblem } from './draftProblem';
+import {
+  composeTransition,
+  initialCompose,
+  isSending,
+  isWritable,
+  sendError,
+} from '../../state/compose';
+import type { LoadStatus } from '../../state/load';
 import { useSendMail } from './composeApi';
+import { draftProblem } from './draftProblem';
+import { sendDraft } from './sendDraft';
 import { useDraft } from './useDraft';
+import { useIdentities } from './useIdentities';
+import { useLeave } from './useLeave';
 import { useQuoted } from './useQuoted';
 
-const DEMO_SENT = 'Sent · demo mailbox, nothing left Trove';
-
 /** The compose screen: the draft, the mailbox to send from, and one send that
- * toasts and goes back (or home, when the screen was opened directly). */
+ * toasts and leaves. The lifecycle is the `compose` machine; this hook only
+ * dispatches to it and derives the draft's text. */
 export function useCompose() {
   const { search } = useLocation();
-  const mailboxes = useMailboxes();
+  const [state, dispatch] = useReducer(composeTransition, initialCompose);
+  const me = useIdentities();
   const send = useSendMail();
-  const { error, busy, run } = useAsyncForm('Could not send that message.');
-  const { quoted, done, failed, refetch } = useQuoted(new URLSearchParams(search).get('quote'));
-  // Who we are (every connected address) must be known before a reply-all is
-  // seeded, or it would Cc ourselves: the draft waits for the mailbox list.
-  const selves = useMemo(() => (mailboxes.data ?? []).map((m) => m.address), [mailboxes.data]);
-  const ready = done && (mailboxes.isSuccess || mailboxes.isError);
-  const first = mailboxes.data?.[0]?.id ?? '';
-  const { draft, set, dirty, forget } = useDraft(search, quoted, ready, first, selves);
-  const problem = draft ? draftProblem(draft) : 'Loading…';
+  const quote = useQuoted(new URLSearchParams(search).get('quote'));
+  const ready = quote.done && me.known;
+  const { draft, set, dirty, forget } = useDraft(
+    search,
+    quote.quoted,
+    ready,
+    me.first,
+    me.addresses,
+  );
 
+  useEffect(() => {
+    if (quote.failed) dispatch({ type: 'QUOTE_FAILED' });
+    else if (ready) dispatch({ type: 'READY' });
+  }, [quote.failed, ready]);
+
+  const edit = useCallback<typeof set>(
+    (field, value) => {
+      dispatch({ type: 'EDIT' });
+      set(field, value);
+    },
+    [set],
+  );
+
+  const problem = draft ? draftProblem(draft) : 'Loading…';
   const back = useLeave();
   /** Leaving, sent or not, is the end of this draft. */
   const leave = useCallback(() => {
@@ -35,30 +55,30 @@ export function useCompose() {
     back();
   }, [forget, back]);
 
-  const submit = useCallback(
-    () =>
-      run(async () => {
-        if (!draft || problem) throw new Error(problem ?? 'Loading…');
-        await send.mutateAsync(draft);
-        const from = mailboxes.data?.find((m) => m.id === draft.mailboxId);
-        showToast(from?.provider === 'DEMO' ? DEMO_SENT : 'Sent', undefined, 4000);
-        leave();
-      }),
-    [run, problem, send, draft, mailboxes.data, leave],
-  );
+  const submit = useCallback(async () => {
+    if (!draft || problem || !isWritable(state)) return;
+    await sendDraft(draft, {
+      send: (d) => send.mutateAsync(d),
+      // mutateAsync resolves with the draft it sent.
+      mailboxes: me.mailboxes,
+      dispatch,
+      leave,
+    });
+  }, [draft, problem, state, send, me.mailboxes, leave]);
 
-  const status: LoadStatus = failed ? 'error' : draft ? 'ready' : 'loading';
+  const status: LoadStatus =
+    state.status === 'unavailable' ? 'error' : draft && isWritable(state) ? 'ready' : 'loading';
   return {
     draft,
-    set,
+    set: edit,
     dirty,
     leave,
-    mailboxes: mailboxes.data ?? [],
+    mailboxes: me.mailboxes,
     problem,
-    error,
-    busy,
+    error: sendError(state),
+    busy: isSending(state),
     submit,
     status,
-    retry: refetch,
+    retry: quote.refetch,
   };
 }

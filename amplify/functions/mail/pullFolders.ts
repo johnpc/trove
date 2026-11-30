@@ -1,10 +1,12 @@
+import { RateLimited } from './gmailTypes';
 import { createOrTrim } from './pullNew';
 import type { MailProvider, MailboxRow, Store } from './types';
 
-/** How many folders one sync pulls, newest cursor-less first. A mailbox with
- * twenty labels would otherwise spend a whole provider quota on its first run;
- * the rest follow on the next tick, two minutes later. */
-const FOLDERS_PER_SYNC = 3;
+/** How many folders one sync pulls, never-pulled first. A mailbox with twenty
+ * labels would otherwise spend a whole provider quota on its first run (seen
+ * live against a real Gmail account); the rest follow on the next tick, two
+ * minutes later, and a backfill finishes within the hour. */
+const FOLDERS_PER_SYNC = 1;
 
 /** Mail can arrive straight into a folder: a provider rule files it and it
  * never passes through the inbox. Each folder keeps its own cursor, so this
@@ -35,6 +37,9 @@ export async function pullFolders(
       await store.updateFolderCursor(folder.id, cursor);
     } catch (e) {
       log(`folder ${folder.externalId}: ${e instanceof Error ? e.message : String(e)}`);
+      // The provider is out of budget for now: the rest of this run would only
+      // make it worse, and the mailbox stays healthy either way.
+      if (e instanceof RateLimited) return;
     }
   }
 }
