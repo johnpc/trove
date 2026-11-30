@@ -24,6 +24,8 @@ const compose = vi.hoisted(() => ({
   submit: vi.fn(),
   status: 'ready' as 'ready' | 'loading' | 'error' | 'empty',
   retry: vi.fn(),
+  dirty: false,
+  leave: vi.fn(),
 }));
 vi.mock('./useCompose', () => ({ useCompose: () => compose }));
 vi.mock('../shell/Sidebar', () => ({ Sidebar: () => null }));
@@ -79,5 +81,25 @@ describe('Compose', () => {
     expect(screen.queryByTestId('compose-body')).toBeNull();
     fireEvent.click(screen.getByTestId('load-retry'));
     expect(compose.retry).toHaveBeenCalled();
+  });
+
+  it('Cancel leaves at once when nothing was typed, and asks first when something was', () => {
+    compose.status = 'ready';
+    compose.dirty = false;
+    const first = mount();
+    fireEvent.click(screen.getByTestId('compose-cancel'));
+    expect(compose.leave).toHaveBeenCalledTimes(1);
+    first.unmount();
+    compose.dirty = true;
+    mount();
+    fireEvent.click(screen.getByTestId('compose-cancel'));
+    expect(compose.leave).toHaveBeenCalledTimes(1);
+    const alert = screen.getByTestId('compose-discard') as HTMLElement & {
+      isOpen: boolean;
+      buttons: { text: string; handler?: () => void }[];
+    };
+    expect(alert.isOpen).toBe(true);
+    alert.buttons.find((b) => b.text === 'Discard')?.handler?.();
+    expect(compose.leave).toHaveBeenCalledTimes(2);
   });
 });

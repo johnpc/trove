@@ -14,13 +14,16 @@ export function useDraft(
   self = '',
 ) {
   const [edits, setEdits] = useState<Partial<Draft>>({});
-  const draft = useMemo<Draft | null>(
-    () => (done ? { ...draftFor(search, quoted, defaultMailboxId, self), ...edits } : null),
-    [done, search, quoted, defaultMailboxId, self, edits],
+  const seed = useMemo<Draft | null>(
+    () => (done ? draftFor(search, quoted, defaultMailboxId, self) : null),
+    [done, search, quoted, defaultMailboxId, self],
   );
+  const draft = useMemo<Draft | null>(() => (seed ? { ...seed, ...edits } : null), [seed, edits]);
   const set = useCallback(
     <K extends keyof Draft>(key: K, value: Draft[K]) => setEdits((e) => ({ ...e, [key]: value })),
     [],
   );
-  return { draft, set };
+  /** Something typed that the seed did not already say: worth a "discard?" */
+  const dirty = !!seed && (Object.keys(edits) as (keyof Draft)[]).some((k) => edits[k] !== seed[k]);
+  return { draft, set, dirty };
 }

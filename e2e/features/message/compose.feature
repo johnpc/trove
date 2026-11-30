@@ -46,6 +46,21 @@ Feature: Writing mail
     And I go back to the inbox
     Then a message titled "[ACME-2291] Sync worker retries exhausted — reopened" is listed
 
+  Scenario: Cancelling a draft with something typed asks first
+    Given I am signed in
+    When I start a new message
+    And I cancel the draft
+    Then I am on the inbox
+    When I start a new message
+    And I address it to "sam@example.com" with the subject "Climbing"
+    And I cancel the draft
+    Then I am asked whether to discard the message
+    When I keep writing
+    Then the draft is addressed to "sam@example.com" with the subject "Climbing"
+    When I cancel the draft
+    And I discard the message
+    Then I am on the inbox
+
   Scenario: A new message needs a recipient before it can go
     Given I am signed in
     When I start a new message

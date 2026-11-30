@@ -21,8 +21,14 @@ export function useCompose() {
   const { error, busy, run } = useAsyncForm('Could not send that message.');
   const { quoted, done, failed, refetch } = useQuoted(new URLSearchParams(search).get('quote'));
   const self = mailboxes.data?.find((m) => m.id === quoted?.mailboxId)?.address ?? '';
-  const { draft, set } = useDraft(search, quoted, done, mailboxes.data?.[0]?.id ?? '', self);
+  const { draft, set, dirty } = useDraft(search, quoted, done, mailboxes.data?.[0]?.id ?? '', self);
   const problem = draft ? draftProblem(draft) : 'Loading…';
+
+  /** Leave without sending: back where the screen was opened from, or home. */
+  const leave = useCallback(() => {
+    if (historyKey === 'default') navigate('/inbox', { replace: true });
+    else navigate(-1);
+  }, [navigate, historyKey]);
 
   const submit = useCallback(
     () =>
@@ -31,17 +37,17 @@ export function useCompose() {
         await send.mutateAsync(draft);
         const from = mailboxes.data?.find((m) => m.id === draft.mailboxId);
         showToast(from?.provider === 'DEMO' ? DEMO_SENT : 'Sent', undefined, 4000);
-        // A compose opened directly (new tab, reload) has nothing behind it.
-        if (historyKey === 'default') navigate('/inbox', { replace: true });
-        else navigate(-1);
+        leave();
       }),
-    [run, problem, send, draft, mailboxes.data, navigate, historyKey],
+    [run, problem, send, draft, mailboxes.data, leave],
   );
 
   const status: LoadStatus = failed ? 'error' : draft ? 'ready' : 'loading';
   return {
     draft,
     set,
+    dirty,
+    leave,
     mailboxes: mailboxes.data ?? [],
     problem,
     error,

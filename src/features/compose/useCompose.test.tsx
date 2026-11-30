@@ -75,6 +75,18 @@ describe('useCompose', () => {
     expect(result.current.error).toMatch(/recipient/);
   });
 
+  it('knows when something was typed, and leaves to the inbox from a cold open', async () => {
+    const { result } = renderHook(() => useCompose(), { wrapper: wrap('/compose') });
+    await waitFor(() => expect(result.current.draft).not.toBeNull());
+    expect(result.current.dirty).toBe(false);
+    act(() => result.current.set('subject', ''));
+    expect(result.current.dirty).toBe(false); // the seed already said so
+    act(() => result.current.set('subject', 'Hi'));
+    expect(result.current.dirty).toBe(true);
+    act(() => result.current.leave());
+    expect(navigate).toHaveBeenCalledWith('/inbox', { replace: true });
+  });
+
   it('quotes a message that is not in the inbox cache by fetching it', async () => {
     models.Message.get.mockResolvedValue({ data: makeMessage({ id: 'far', subject: 'Old one' }) });
     const { result } = renderHook(() => useCompose(), {

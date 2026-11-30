@@ -63,3 +63,21 @@ When('I write {string} and send', async ({ page }, text) => {
 Then('a toast says {string}', async ({ page }, text) => {
   await expect(page.getByTestId('app-toast')).toContainText(text);
 });
+
+When('I cancel the draft', async ({ page }) => {
+  await visible(page).getByTestId('compose-cancel').click();
+});
+
+Then('I am asked whether to discard the message', async ({ page }) => {
+  await expect(page.locator('ion-alert')).toContainText('Discard this message?');
+});
+
+When('I keep writing', async ({ page }) => {
+  await page.locator('ion-alert').getByRole('button', { name: 'Keep writing' }).click();
+  // A controlled ion-alert stays mounted (hidden) once dismissed.
+  await expect(page.locator('ion-alert')).toBeHidden();
+});
+
+When('I discard the message', async ({ page }) => {
+  await page.locator('ion-alert').getByRole('button', { name: 'Discard' }).click();
+});

@@ -1,5 +1,5 @@
 import {
-  IonBackButton,
+  IonAlert,
   IonButton,
   IonButtons,
   IonContent,
@@ -8,6 +8,7 @@ import {
   IonTitle,
   IonToolbar,
 } from '@ionic/react';
+import { useState } from 'react';
 import { Sidebar } from '../shell/Sidebar';
 import { LoadState } from '../shell/LoadState';
 import { useDocumentTitle } from '../shell/useDocumentTitle';
@@ -29,7 +30,7 @@ export function Compose() {
       <IonHeader>
         <IonToolbar>
           <IonButtons slot="start">
-            <IonBackButton defaultHref="/inbox" text="Cancel" />
+            <CancelButton dirty={c.dirty} onLeave={c.leave} />
           </IonButtons>
           <IonTitle data-testid="screen-title">{title}</IonTitle>
           <IonButtons slot="end">
@@ -58,5 +59,29 @@ export function Compose() {
         </LoadState>
       </IonContent>
     </IonPage>
+  );
+}
+
+/** Cancel leaves at once when nothing was typed; otherwise it asks first — a
+ * draft is the one thing here that cannot be undone. */
+function CancelButton({ dirty, onLeave }: { dirty: boolean; onLeave: () => void }) {
+  const [asking, setAsking] = useState(false);
+  return (
+    <>
+      <IonButton onClick={() => (dirty ? setAsking(true) : onLeave())} data-testid="compose-cancel">
+        Cancel
+      </IonButton>
+      <IonAlert
+        isOpen={asking}
+        header="Discard this message?"
+        message="What you typed will be lost."
+        buttons={[
+          { text: 'Keep writing', role: 'cancel' },
+          { text: 'Discard', role: 'destructive', handler: onLeave },
+        ]}
+        onDidDismiss={() => setAsking(false)}
+        data-testid="compose-discard"
+      />
+    </>
   );
 }

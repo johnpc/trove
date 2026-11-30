@@ -83,7 +83,8 @@ echo "https://files.jpc.io/d/${HASH}-${FILENAME}"   # PERMANENT — the 307 on c
    (plus **Reply all** when others were on the To/Cc lines — they land in Cc, never ourselves)
    open `/compose` (`src/features/compose`), which quotes the original from the inbox cache and
    sends through `sendMail` (Lambda `mail-send`: Gmail API `messages.send` with the `gmail.send`
-   scope, SMTP via nodemailer for IMAP accounts, demo mailboxes send nowhere). Recipients become
+   scope, SMTP via nodemailer for IMAP accounts, demo mailboxes send nowhere). Cancel asks before
+   discarding anything typed (`useDraft.dirty`). Recipients become
    KnownSenders at once, so their replies are kept by default.
 
 7. **Reading HTML mail**: a message the sender wrote in HTML renders through
