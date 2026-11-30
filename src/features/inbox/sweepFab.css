@@ -64,7 +64,10 @@
      in this app a faded row means a READ row. Stops above the tab bar. */
   top: -72px;
   bottom: -16px;
-  background: linear-gradient(to top, var(--tv-bg) 55%, transparent);
+  /* Opaque from the pill's top edge down (80px above this box's bottom), then a
+     short fade: a row must never be half-legible under the pill. Stops are in
+     px, not %, because the box is a different height on desktop. */
+  background: linear-gradient(to top, var(--tv-bg) 0 80px, transparent 152px);
   pointer-events: none;
   z-index: -1;
 }
@@ -117,5 +120,6 @@
   /* No tab bar on desktop: the scrim runs to the bottom edge. */
   .sweep::before {
     bottom: -100px;
+    background: linear-gradient(to top, var(--tv-bg) 0 164px, transparent 236px);
   }
 }
