@@ -167,14 +167,11 @@ ion-header ion-toolbar:first-of-type {
   padding-top: max(var(--ion-safe-area-top, 0px), env(safe-area-inset-top, 0px));
 }
 
-/* Wide screens: pages sit right of the tab rail; floating controls centre on
-   the remaining width. */
+/* Tablets and up: pages sit right of the sidebar (a compact rail on tablets);
+   floating controls centre on the remaining width. */
 @media (min-width: 768px) {
   :root {
     --tv-rail: 72px; /* the compact, icon-only sidebar (tablets) */
-    /* The list column beside the reading pane: under half the screen on a
-       tablet, never wider than the desktop column. */
-    --tv-list: min(440px, 46vw);
   }
   /* .ion-page contains its fixed children (contain: layout), so the rail sits
      inside each page at left 0 and the page's own chrome moves right of it.
@@ -189,22 +186,32 @@ ion-header ion-toolbar:first-of-type {
   .ion-page:has(.tab-bar) ion-footer ion-toolbar {
     padding-inline-start: var(--tv-rail);
   }
-  /* The pill and the toast belong to the list column, not the whole page. */
+  .sweep {
+    left: calc(var(--tv-rail) + (100% - var(--tv-rail)) / 2);
+    width: min(92vw - var(--tv-rail), 520px);
+    bottom: 20px;
+  }
+  .tv-toast-layer {
+    left: var(--tv-rail);
+    bottom: 84px; /* the pill's top edge */
+  }
+}
+
+/* The split: list column + reading pane. The pill and the toast belong to the
+   list column; the sidebar carries the mailbox filter, the way into the
+   Archive and the way back, so the list header sheds them. */
+@media (min-width: 1024px) {
+  :root {
+    --tv-list: 400px;
+  }
   .sweep {
     left: calc(var(--tv-rail) + var(--tv-list) / 2);
     width: calc(var(--tv-list) - 32px);
-    bottom: 20px;
   }
   .sweep::before {
     left: calc(50% - var(--tv-list) / 2);
     right: calc(50% - var(--tv-list) / 2);
   }
-  .tv-toast-layer {
-    left: var(--tv-rail);
-    bottom: 84px; /* the pill's top edge on desktop */
-  }
-  /* Over a list + pane page the toast belongs to the list column; elsewhere
-     (settings, clean-up) it spans the content. */
   body:has(
       ion-router-outlet > .ion-page:not(.ion-page-hidden):not(.ion-page-invisible) .inbox__layout
     )
@@ -217,26 +224,18 @@ ion-header ion-toolbar:first-of-type {
     .tv-toast {
     width: calc(var(--tv-list) - 32px);
   }
-  /* The sidebar carries the mailbox filter and the way into the Archive. */
-  .mbchips,
+  .inbox-page--wide .mbchips,
   .inbox-page--wide [data-testid='open-archive'],
+  .inbox-page--wide [data-testid='open-compose'],
   .inbox-page--wide.can-go-back ion-header ion-back-button {
-    /* The sidebar is the way back and the way to the Archive; Ionic's own
-       `.can-go-back > ion-header ion-back-button` rule is what we out-rank. */
+    /* Ionic's own `.can-go-back > ion-header ion-back-button` rule is what we out-rank. */
     display: none;
   }
   .inbox-page--wide ion-title {
-    /* In flow after the start buttons, not Ionic's absolute centre: the
-       Archive view's back button and title would otherwise overprint. */
+    /* In flow after the start buttons, not Ionic's absolute centre. */
     position: static;
     text-align: left;
     padding-inline: var(--tv-gutter);
-  }
-  body:not(
-      :has(ion-router-outlet > .ion-page:not(.ion-page-hidden):not(.ion-page-invisible) .sweep)
-    )
-    .tv-toast-layer {
-    bottom: 20px; /* the pill's own slot */
   }
 }
 

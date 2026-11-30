@@ -16,8 +16,20 @@
   background: transparent;
 }
 
-/* Wide screens: list column + reading pane, each scrolling on its own. */
+/* Tablets in one column: the list is a bordered card in a reading column. */
 @media (min-width: 768px) {
+  .inbox-page:not(.inbox-page--wide) .inbox__list {
+    padding-inline: var(--tv-gutter);
+  }
+  .inbox-page:not(.inbox-page--wide) .inbox__list ion-list {
+    border-inline: 1px solid var(--tv-border);
+    border-radius: var(--tv-radius);
+    overflow: hidden; /* swipe actions stay inside the rounded card */
+  }
+}
+
+/* Wide screens: list column + reading pane, each scrolling on its own. */
+@media (min-width: 1024px) {
   .inbox-page--wide ion-content::part(scroll) {
     overflow: hidden;
   }

@@ -2,8 +2,12 @@ import { GOOGLE_WEB_CLIENT_ID } from '../../lib/socialConfig';
 import { isNativeShell, nativeGmailAuthCode } from '../auth/nativeSocial';
 
 const STATE_KEY = 'trove.gmail.state';
-const GMAIL_SCOPE = 'openid email https://www.googleapis.com/auth/gmail.modify';
-const GMAIL_SCOPES = ['https://www.googleapis.com/auth/gmail.modify', 'email'];
+const GMAIL_SCOPES = [
+  'https://www.googleapis.com/auth/gmail.modify',
+  'https://www.googleapis.com/auth/gmail.send',
+  'email',
+];
+const GMAIL_SCOPE = `openid ${GMAIL_SCOPES.join(' ')}`;
 
 export const gmailCallbackUrl = (origin: string) => `${origin}/auth/gmail/callback`;
 

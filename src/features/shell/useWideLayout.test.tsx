@@ -1,6 +1,6 @@
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, describe, it, expect, vi } from 'vitest';
-import { useWideLayout, WIDE_QUERY } from './useWideLayout';
+import { RAIL_QUERY, useRailLayout, useWideLayout, WIDE_QUERY } from './useWideLayout';
 
 describe('useWideLayout', () => {
   const original = window.matchMedia;
@@ -40,6 +40,21 @@ describe('useWideLayout', () => {
     expect(result.current).toBe(true);
     unmount();
     expect(listeners.size).toBe(0);
+  });
+
+  it('the rail query is the wider of the two breakpoints to fire', () => {
+    window.matchMedia = vi.fn((q: string) => ({
+      matches: q === RAIL_QUERY,
+      media: q,
+      onchange: null,
+      addListener: () => undefined,
+      removeListener: () => undefined,
+      dispatchEvent: () => true,
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+    }));
+    expect(renderHook(() => useRailLayout()).result.current).toBe(true);
+    expect(renderHook(() => useWideLayout()).result.current).toBe(false);
   });
 
   it('is false where matchMedia does not exist', () => {

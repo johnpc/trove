@@ -3,6 +3,7 @@ import { gmailConnect } from '../functions/gmail-connect/resource';
 import { imapConnect } from '../functions/imap-connect/resource';
 import { mailSync } from '../functions/mail-sync/resource';
 import { nukeMailbox } from '../functions/nuke-mailbox/resource';
+import { mailSend } from '../functions/mail-send/resource';
 
 /**
  * TROVE data schema.
@@ -24,7 +25,7 @@ import { nukeMailbox } from '../functions/nuke-mailbox/resource';
  * The sync functions write rows on the user's behalf over IAM, stamping the
  * user's `owner` so the owner rule still scopes every client read.
  */
-const workers = [gmailConnect, imapConnect, mailSync, nukeMailbox];
+const workers = [gmailConnect, imapConnect, mailSync, nukeMailbox, mailSend];
 const schema = a
   .schema({
     Mailbox: a
@@ -129,6 +130,20 @@ const schema = a
       .returns(a.string().array())
       .authorization((allow) => [allow.authenticated()])
       .handler(a.handler.function(nukeMailbox)),
+
+    /** Send one message from a connected mailbox (reply, forward, or new). */
+    sendMail: a
+      .mutation()
+      .arguments({
+        mailboxId: a.id().required(),
+        to: a.string().required(),
+        subject: a.string().required(),
+        body: a.string().required(),
+        inReplyTo: a.string(),
+      })
+      .returns(a.boolean())
+      .authorization((allow) => [allow.authenticated()])
+      .handler(a.handler.function(mailSend)),
   })
   // The sync workers get IAM access to every model (there is no per-model
   // function grant in Gen2); MailboxSecret has no owner rule, so they are the

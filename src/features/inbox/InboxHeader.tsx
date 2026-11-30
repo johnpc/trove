@@ -7,7 +7,7 @@ import {
   IonTitle,
   IonToolbar,
 } from '@ionic/react';
-import { archiveOutline } from 'ionicons/icons';
+import { archiveOutline, createOutline } from 'ionicons/icons';
 import type { MailboxRecord } from '../../lib/dataClient';
 import { MailboxChips } from './MailboxChips';
 import type { InboxMode } from './useInbox';
@@ -34,6 +34,9 @@ export function InboxHeader({ mode, title, mailboxes, filter }: Props) {
         <IonTitle data-testid="screen-title">{title}</IonTitle>
         {mode === 'inbox' && (
           <IonButtons slot="end">
+            <IonButton routerLink="/compose" aria-label="New message" data-testid="open-compose">
+              <IonIcon slot="icon-only" icon={createOutline} />
+            </IonButton>
             <IonButton routerLink={archiveHref} aria-label="Archive" data-testid="open-archive">
               <IonIcon slot="icon-only" icon={archiveOutline} />
             </IonButton>

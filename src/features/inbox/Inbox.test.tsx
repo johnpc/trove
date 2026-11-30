@@ -36,7 +36,10 @@ vi.mock('../settings/mailboxApi', () => ({ useMailboxes: () => mailboxes }));
 const filter = vi.hoisted(() => ({ selected: null as string | null, select: vi.fn() }));
 vi.mock('./useMailboxFilter', () => ({ useMailboxFilter: () => filter }));
 const wide = vi.hoisted(() => ({ value: false }));
-vi.mock('../shell/useWideLayout', () => ({ useWideLayout: () => wide.value }));
+vi.mock('../shell/useWideLayout', () => ({
+  useWideLayout: () => wide.value,
+  useRailLayout: () => false,
+}));
 vi.mock('./ReadingPane', () => ({
   ReadingPane: ({ id, status }: { id: string | null; status: string | null }) => (
     <div data-testid="reading-pane">

@@ -1,16 +1,16 @@
-import { IonIcon, IonRouterLink } from '@ionic/react';
-import { archiveOutline, personOutline } from 'ionicons/icons';
+import { IonButton, IonIcon, IonRouterLink } from '@ionic/react';
+import { archiveOutline, createOutline, personOutline } from 'ionicons/icons';
 import { useLocation } from 'react-router-dom';
 import { useMailboxes } from '../settings/mailboxApi';
 import { LogoMark } from './LogoMark';
 import { sidebarItems, type SidebarItem } from './sidebarItems';
-import { useWideLayout } from './useWideLayout';
+import { useRailLayout } from './useWideLayout';
 
 /** Wide-screen navigation: the mail client's left column. Inbox, Archive, each
  * mailbox (the same filter the chips offer on phones), and You at the bottom.
  * Mounted only when wide, so phones never pay for its mailbox query. */
 export function Sidebar() {
-  return useWideLayout() ? <SidebarBody /> : null;
+  return useRailLayout() ? <SidebarBody /> : null;
 }
 
 function SidebarBody() {
@@ -23,6 +23,16 @@ function SidebarBody() {
         <img src="/logo.svg" alt="" width="28" height="28" />
         <span className="sidebar__name">Trove</span>
       </div>
+      <IonButton
+        className="sidebar__compose"
+        routerLink="/compose"
+        expand="block"
+        aria-label="New message"
+        data-testid="side-compose"
+      >
+        <IonIcon slot="start" icon={createOutline} aria-hidden="true" />
+        <span className="sidebar__label">New message</span>
+      </IonButton>
       <nav className="sidebar__group">{groups.main.map(link)}</nav>
       {groups.mailboxes.length > 0 && (
         <nav className="sidebar__group" aria-label="Mailboxes">
@@ -45,7 +55,7 @@ function link(item: SidebarItem) {
       routerDirection="none"
       className={item.active ? 'sidebar__item sidebar__item--active' : 'sidebar__item'}
       aria-current={item.active ? 'page' : undefined}
-      aria-label={item.label} /* the compact rail hides the text */
+      title={item.label}
       data-testid={item.testId}
     >
       {/* ion-router-link slots children into an inline anchor: the row layout
@@ -53,7 +63,9 @@ function link(item: SidebarItem) {
       <span className="sidebar__inner">
         {item.kind === 'inbox' && <LogoMark size={20} />}
         {item.kind === 'mailbox' && (
-          <span className="sidebar__dot" style={{ background: item.color }} aria-hidden="true" />
+          <span className="sidebar__dot" style={{ background: item.color }} aria-hidden="true">
+            {item.label.charAt(0).toUpperCase()}
+          </span>
         )}
         {ICONS[item.kind] && <IonIcon icon={ICONS[item.kind] ?? undefined} aria-hidden="true" />}
         <span className="sidebar__label">{item.label}</span>

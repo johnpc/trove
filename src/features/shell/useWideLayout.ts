@@ -1,23 +1,31 @@
 import { useSyncExternalStore } from 'react';
 
-export const WIDE_QUERY = '(min-width: 768px)';
+/** The sidebar replaces the tab bar (a compact rail on tablets). */
+export const RAIL_QUERY = '(min-width: 768px)';
+/** The inbox splits into a list column and a reading pane. */
+export const WIDE_QUERY = '(min-width: 1024px)';
 
-const query = () =>
+const query = (q: string) =>
   typeof window === 'undefined' || typeof window.matchMedia !== 'function'
     ? null
-    : window.matchMedia(WIDE_QUERY);
+    : window.matchMedia(q);
 
-const subscribe = (notify: () => void) => {
-  const q = query();
-  if (!q) return () => undefined;
-  q.addEventListener('change', notify);
-  return () => q.removeEventListener('change', notify);
-};
-const read = () => query()?.matches ?? false;
-
-/** True on screens wide enough for the sidebar + list + reading pane layout
- * (≥768px: iPads get a compact rail, desktops the full sidebar). Mirrors the
- * CSS breakpoint, so markup and layout always agree. */
-export function useWideLayout(): boolean {
-  return useSyncExternalStore(subscribe, read, () => false);
+/** A media query as React state. Mirrors the CSS breakpoints, so markup and
+ * layout always agree. */
+function useMediaQuery(q: string): boolean {
+  return useSyncExternalStore(
+    (notify) => {
+      const mq = query(q);
+      if (!mq) return () => undefined;
+      mq.addEventListener('change', notify);
+      return () => mq.removeEventListener('change', notify);
+    },
+    () => query(q)?.matches ?? false,
+    () => false,
+  );
 }
+
+/** True when the inbox shows list + reading pane (≥1024px). */
+export const useWideLayout = () => useMediaQuery(WIDE_QUERY);
+/** True when the sidebar (or its compact rail) is the navigation (≥768px). */
+export const useRailLayout = () => useMediaQuery(RAIL_QUERY);

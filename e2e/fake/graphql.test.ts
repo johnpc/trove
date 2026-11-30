@@ -103,6 +103,45 @@ describe('fake graphql', () => {
     ).toEqual([{ message: 'Bad cutoff' }]);
   });
 
+  it('sendMail notes the recipients as known senders; a bad address or mailbox is an error', () => {
+    const store = createStore('me');
+    const mailboxId = String(store.Mailbox[0].id);
+    const before = store.KnownSender.length;
+    const ok = handleGraphql(
+      'mutation sendMail { sendMail }',
+      { mailboxId, to: 'Ann <ann@c.org>, bob@d.com', subject: 'Hi', body: 'x' },
+      'me',
+      store,
+    );
+    expect(obj(ok.data ?? {}).sendMail).toBe(true);
+    expect(store.KnownSender.length).toBe(before + 2);
+    expect(store.KnownSender.some((k) => k.address === 'ann@c.org' && k.owner === 'me')).toBe(true);
+    // Twice is still one row per address.
+    handleGraphql(
+      'mutation { sendMail }',
+      { mailboxId, to: 'ann@c.org', subject: '', body: 'y' },
+      'me',
+      store,
+    );
+    expect(store.KnownSender.length).toBe(before + 2);
+    expect(
+      handleGraphql(
+        'mutation { sendMail }',
+        { mailboxId, to: 'nobody', subject: '', body: '' },
+        'me',
+        store,
+      ).errors,
+    ).toEqual([{ message: 'Add at least one recipient.' }]);
+    expect(
+      handleGraphql(
+        'mutation { sendMail }',
+        { mailboxId: 'nope', to: 'a@b.c', subject: '', body: '' },
+        'me',
+        store,
+      ).errors,
+    ).toEqual([{ message: 'Mailbox not found' }]);
+  });
+
   it('reports unknown operations and missing rows', () => {
     const store = createStore('me');
     expect(handleGraphql('query nope { nope }', {}, 'me', store).errors?.[0]?.message).toMatch(

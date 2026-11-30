@@ -1,0 +1,51 @@
+import { expect } from '@playwright/test';
+import { createBdd } from 'playwright-bdd';
+import { visible } from './visible';
+
+const { When, Then } = createBdd();
+
+When('I start a reply', async ({ page }) => {
+  await visible(page).getByTestId('detail-reply').click();
+  await expect(visible(page).getByTestId('screen-title')).toHaveText('Reply');
+});
+
+When('I start a new message', async ({ page }) => {
+  await visible(page)
+    .locator('[data-testid="open-compose"]:visible, [data-testid="side-compose"]:visible')
+    .first()
+    .click();
+  await expect(visible(page).getByTestId('screen-title')).toHaveText('New message');
+});
+
+Then(
+  'the draft is addressed to {string} with the subject {string}',
+  async ({ page }, to, subject) => {
+    await expect(visible(page).getByLabel('To')).toHaveValue(to);
+    await expect(visible(page).getByLabel('Subject')).toHaveValue(subject);
+  },
+);
+
+Then('the draft quotes {string}', async ({ page }, text) => {
+  await expect(visible(page).getByTestId('compose-body')).toHaveValue(new RegExp(`> .*${text}`));
+});
+
+Then('the draft cannot be sent yet because {string}', async ({ page }, why) => {
+  await expect(visible(page).getByTestId('compose-problem')).toHaveText(why);
+  // ion-button is a custom element: Ionic marks disabled with a class, not the attribute.
+  await expect(visible(page).getByTestId('compose-send')).toHaveClass(/button-disabled/);
+});
+
+When('I address it to {string} with the subject {string}', async ({ page }, to, subject) => {
+  await visible(page).getByLabel('To').fill(to);
+  await visible(page).getByLabel('Subject').fill(subject);
+});
+
+When('I write {string} and send', async ({ page }, text) => {
+  const body = visible(page).getByTestId('compose-body');
+  await body.fill(`${text}${await body.inputValue()}`);
+  await visible(page).getByTestId('compose-send').click();
+});
+
+Then('a toast says {string}', async ({ page }, text) => {
+  await expect(page.getByTestId('app-toast')).toContainText(text);
+});

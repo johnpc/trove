@@ -240,4 +240,10 @@
   .row:focus-within .row__time {
     visibility: hidden;
   }
+  .row.item-sliding-active-slide .row__hover {
+    display: none; /* the swipe already shows Archive */
+  }
+  .row__hover:focus-visible {
+    border-radius: 50%;
+  }
 }

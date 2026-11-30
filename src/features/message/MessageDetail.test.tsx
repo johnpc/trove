@@ -17,7 +17,10 @@ const detail = vi.hoisted(() => ({
 }));
 vi.mock('./useMessageDetail', () => ({ useMessageDetail: () => detail }));
 const wide = vi.hoisted(() => ({ value: false }));
-vi.mock('../shell/useWideLayout', () => ({ useWideLayout: () => wide.value }));
+vi.mock('../shell/useWideLayout', () => ({
+  useWideLayout: () => wide.value,
+  useRailLayout: () => false,
+}));
 
 import { MessageDetail } from './MessageDetail';
 
@@ -44,6 +47,15 @@ describe('MessageDetail', () => {
     fireEvent.click(screen.getByTestId('detail-archive'));
     expect(detail.archive).toHaveBeenCalled();
     expect(screen.getByTestId('detail-keep')).toHaveTextContent('Keep');
+  });
+
+  it('offers Reply and Forward into the compose screen', () => {
+    detail.message = makeMessage({ id: 'm7' });
+    renderDetail();
+    const link = (id: string) =>
+      (screen.getByTestId(id) as HTMLElement & { routerLink?: string }).routerLink;
+    expect(link('detail-reply')).toBe('/compose?mode=reply&quote=m7');
+    expect(link('detail-forward')).toBe('/compose?mode=forward&quote=m7');
   });
 
   it('labels a kept message as Kept', () => {

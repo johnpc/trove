@@ -77,7 +77,7 @@ export function MessageRow({
           {!seen && <p className="row__snippet tv-muted">{m.snippet}</p>}
           {kept && (
             <span className="row__badge" data-testid="row-kept-badge">
-              {known ? 'Kept · you’ve emailed them' : 'Kept'}
+              {known && !archived ? 'Kept · you’ve emailed them' : 'Kept'}
             </span>
           )}
         </IonLabel>

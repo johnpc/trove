@@ -79,6 +79,12 @@ echo "https://files.jpc.io/d/${HASH}-${FILENAME}"   # PERMANENT — the 307 on c
    mutation); the sync mirrors each archive to the provider on its next run, exactly like a sweep.
    The screen runs on the `nuke` machine (`src/state/nuke.ts`): pick → confirm → run → done.
 
+6. **Writing mail**: Reply / Forward on every message and New message in the sidebar or header
+   open `/compose` (`src/features/compose`), which quotes the original from the inbox cache and
+   sends through `sendMail` (Lambda `mail-send`: Gmail API `messages.send` with the `gmail.send`
+   scope, SMTP via nodemailer for IMAP accounts, demo mailboxes send nowhere). Recipients become
+   KnownSenders at once, so their replies are kept by default.
+
 The lifecycle is the `message` machine (`src/state/message.ts`); list helpers live in
 `src/features/inbox/triage.ts`. Nothing in a component decides.
 
@@ -120,12 +126,12 @@ screenshots), and each still waits for Ionic's page transition to finish.
 ## Layout
 
 Phones (<768px): one column, a bottom tab bar (Mail, You), a message opens on its own page
-(`/mail/:id`). Wide screens (≥768px, `useWideLayout` mirrors the CSS breakpoint): a **sidebar**
-(Inbox, Archive, every mailbox as the filter, You) replaces the tab bar, and the inbox splits into
-the **list column** (`--tv-list`) and a **reading pane**; a row opens as `?m=<id>` beside the list
-(`useSelectedMessage`), so back/forward walk the selection and the list never leaves. Tablets get a
-compact icon rail (`--tv-rail` 72px) and a 320px list; from 1200px the sidebar shows labels (240px)
-and the list is 440px. The sweep pill and the toast belong to the list column. The same
+(`/mail/:id`). From 768px (`useRailLayout`) a **sidebar** (New message, Inbox, Archive, every mailbox
+as the filter, You) replaces the tab bar — a compact icon rail (`--tv-rail` 72px) until 1200px, then
+labels (240px). From 1024px (`useWideLayout`) the inbox splits into the **list column** (`--tv-list`,
+400px, 440px from 1200px) and a **reading pane**; a row opens as `?m=<id>` beside the list
+(`useSelectedMessage`), so the list never leaves. Between 768 and 1023 the list is one column and a
+message opens on its own page, like a phone, because a 340px pane is not a reading column. The sweep pill and the toast belong to the list column. The same
 `MessageArticle` / `MessageActions` render on the page and in the pane; `useMessageView` is the one
 hook behind both; `usePane` owns selection, the keyboard (↑/↓ e k Esc) and auto-close, and only the
 page whose route is current reacts (Ionic keeps previous pages mounted).

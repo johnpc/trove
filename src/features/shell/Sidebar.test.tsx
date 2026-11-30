@@ -6,7 +6,7 @@ vi.mock('../settings/mailboxApi', () => ({
   useMailboxes: () => ({ data: [{ id: 'a', displayName: 'Personal', color: '#123456' }] }),
 }));
 const wide = vi.hoisted(() => ({ value: true }));
-vi.mock('./useWideLayout', () => ({ useWideLayout: () => wide.value }));
+vi.mock('./useWideLayout', () => ({ useRailLayout: () => wide.value }));
 import { Sidebar } from './Sidebar';
 
 describe('Sidebar', () => {

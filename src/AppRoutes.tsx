@@ -1,6 +1,7 @@
 import { IonRouterOutlet } from '@ionic/react';
 import { Route } from 'react-router-dom';
 import { AuthCallback } from './features/auth/AuthCallback';
+import { Compose } from './features/compose/Compose';
 import { RequireAuth } from './features/auth/RequireAuth';
 import { ResetPassword } from './features/auth/ResetPassword';
 import { SignIn } from './features/auth/SignIn';
@@ -41,6 +42,14 @@ export function AppRoutes() {
         element={
           <RequireAuth>
             <Inbox mode="archive" />
+          </RequireAuth>
+        }
+      />
+      <Route
+        path="/compose"
+        element={
+          <RequireAuth>
+            <Compose />
           </RequireAuth>
         }
       />

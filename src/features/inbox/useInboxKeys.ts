@@ -27,6 +27,7 @@ function keyAction(e: KeyboardEvent): InboxKey | null {
   if (t?.closest?.('input,textarea,select,ion-input,ion-textarea,ion-searchbar,[contenteditable]'))
     return null;
   if (e.metaKey || e.ctrlKey || e.altKey) return null;
+  if (e.repeat && (e.key === 'e' || e.key === 'k')) return null; // holding e is not ten archives
   const table: Record<string, InboxKey> = {
     ArrowDown: 'down',
     ArrowUp: 'up',

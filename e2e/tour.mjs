@@ -103,6 +103,12 @@ async function flow(page, shot) {
   await vis().getByTestId('row-subject').getByText('Thanksgiving photos').first().click();
   await vis().getByTestId('message-detail').waitFor();
   await shot('message-detail');
+  await vis().getByTestId('detail-reply').click();
+  await vis().getByTestId('compose-body').waitFor();
+  await page.waitForTimeout(300);
+  await shot('compose-reply');
+  await page.goBack();
+  await vis().getByTestId('message-detail').waitFor();
   await page.goBack();
   await nav('you').click();
   await page.waitForURL(/\/settings$/);

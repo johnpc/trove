@@ -36,6 +36,7 @@ Mail from people you've emailed arrives already kept — the badge says so, one 
 | Default-keep for people you've written to         | ✅     |
 | Mailbox clean-up (archive everything older than…) | ✅     |
 | Desktop layout: sidebar, list, reading pane       | ✅     |
+| Compose, reply, forward (Gmail API / SMTP)        | ✅     |
 | Light / dark / system appearance                  | ✅     |
 | Email + password sign-in, sign-up, password reset | ✅     |
 | Long-lived sessions (sign in once per device)     | ✅     |

@@ -56,13 +56,49 @@ function nuke(variables: JsonObject, owner: string, store: Store): GraphqlReply 
   return { data: { nukeMailbox: targets.map((r) => String(r.id)) } };
 }
 
+/** sendMail(...): the demo mailboxes send nowhere; the recipients become known
+ * senders, exactly like the Lambda. */
+function send(variables: JsonObject, owner: string, store: Store): GraphqlReply {
+  const mailboxId = str(variables.mailboxId);
+  if (!store.Mailbox.some((m) => m.owner === owner && m.id === mailboxId))
+    return { data: null, errors: [{ message: 'Mailbox not found' }] };
+  const to = str(variables.to);
+  if (!to.includes('@'))
+    return { data: null, errors: [{ message: 'Add at least one recipient.' }] };
+  for (const part of to.split(',')) {
+    const address = (part.match(/<([^>]+)>/)?.[1] ?? part).trim().toLowerCase();
+    if (!store.KnownSender.some((k) => k.owner === owner && k.address === address))
+      store.KnownSender.push({
+        ...store.KnownSender[0],
+        id: `known-${store.KnownSender.length}`,
+        owner,
+        address,
+        name: null,
+      });
+  }
+  return { data: { sendMail: true } };
+}
+
+/** The custom mutations the Lambdas back in production. */
+function customMutation(
+  query: string,
+  variables: JsonObject,
+  owner: string,
+  store: Store,
+): GraphqlReply | null {
+  if (/\bnukeMailbox\b/.test(query)) return nuke(variables, owner, store);
+  if (/\bsendMail\b/.test(query)) return send(variables, owner, store);
+  return null;
+}
+
 export function handleGraphql(
   query: string,
   variables: JsonObject,
   owner: string,
   store: Store,
 ): GraphqlReply {
-  if (/\bnukeMailbox\b/.test(query)) return nuke(variables, owner, store);
+  const custom = customMutation(query, variables, owner, store);
+  if (custom) return custom;
   const op = operation(query);
   if (!op || !MODELS.includes(op.model))
     return { data: null, errors: [{ message: `Unsupported operation` }] };

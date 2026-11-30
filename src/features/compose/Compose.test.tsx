@@ -1,0 +1,61 @@
+import { fireEvent, render, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import { describe, it, expect, vi } from 'vitest';
+import type { Draft } from './composeDraft';
+
+const compose = vi.hoisted(() => ({
+  draft: {
+    kind: 'reply',
+    mailboxId: 'a',
+    to: 'mom@family.demo',
+    subject: 'Re: Photos',
+    body: '',
+    inReplyTo: null,
+  } as Draft,
+  set: vi.fn(),
+  mailboxes: [
+    { id: 'a', displayName: 'Personal', address: 'a@b.c' },
+    { id: 'b', displayName: 'Work', address: 'w@b.c' },
+  ],
+  problem: null as string | null,
+  error: null as string | null,
+  busy: false,
+  submit: vi.fn(),
+}));
+vi.mock('./useCompose', () => ({ useCompose: () => compose }));
+vi.mock('../shell/Sidebar', () => ({ Sidebar: () => null }));
+import { Compose } from './Compose';
+
+const mount = () =>
+  render(
+    <MemoryRouter>
+      <Compose />
+    </MemoryRouter>,
+  );
+
+describe('Compose', () => {
+  it('shows the draft, the From picker when there is a choice, and sends', () => {
+    mount();
+    expect(screen.getByTestId('screen-title')).toHaveTextContent('Reply');
+    expect(screen.getByLabelText('To')).toHaveValue('mom@family.demo');
+    expect(screen.getByLabelText('Subject')).toHaveValue('Re: Photos');
+    expect(screen.getByTestId('compose-mailbox')).toBeInTheDocument();
+    fireEvent.change(screen.getByTestId('compose-body'), { target: { value: 'Hi' } });
+    expect(compose.set).toHaveBeenCalledWith('body', 'Hi');
+    fireEvent.click(screen.getByTestId('compose-send'));
+    expect(compose.submit).toHaveBeenCalled();
+  });
+
+  it('explains what blocks sending, and reports a failure', () => {
+    compose.problem = 'Add at least one recipient.';
+    mount();
+    expect(screen.getByTestId('compose-problem')).toHaveTextContent('Add at least one recipient.');
+    expect(screen.getByTestId('compose-send')).toHaveProperty('disabled', true);
+    compose.problem = null;
+    compose.error = 'Could not send.';
+    compose.busy = true;
+    mount();
+    expect(screen.getByRole('alert')).toHaveTextContent('Could not send.');
+    expect(screen.getAllByTestId('compose-send')[1]).toHaveTextContent('Sending…');
+  });
+});

@@ -53,6 +53,7 @@ describe('gmail connect', () => {
     expect(await startGmailConnect()).toBe('srv-code');
     expect(native.nativeGmailAuthCode).toHaveBeenCalledWith([
       'https://www.googleapis.com/auth/gmail.modify',
+      'https://www.googleapis.com/auth/gmail.send',
       'email',
     ]);
     native.isNativeShell.mockReturnValue(false);

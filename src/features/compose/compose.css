@@ -1,0 +1,23 @@
+.compose {
+  max-width: var(--tv-column);
+  margin: 0 auto;
+  padding: 12px var(--tv-gutter) 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.compose__from {
+  --padding-start: 0;
+  min-height: 44px;
+  font: inherit;
+}
+.compose__text {
+  resize: vertical;
+  min-height: 12rem;
+  line-height: 1.5;
+  font: inherit;
+}
+.compose .auth__error {
+  /* The lead error style is centred for the auth forms; a draft's is a note. */
+  text-align: left;
+}

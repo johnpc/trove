@@ -2,7 +2,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { dataClient, unwrap } from '../../lib/dataClient';
 
-const KNOWN_SENDERS_KEY = ['knownSenders'] as const;
+export const KNOWN_SENDERS_KEY = ['knownSenders'] as const;
 
 export async function listKnownAddresses(): Promise<Set<string>> {
   const out = new Set<string>();

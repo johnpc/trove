@@ -63,7 +63,10 @@ export function Inbox({ mode = 'inbox' }: { mode?: InboxMode }) {
               id={open.selected}
               status={status}
               onArchived={advance}
-              onRestore={inbox.restore}
+              onRestore={(id) => {
+                advance();
+                inbox.restore(id);
+              }}
             />
           )}
         </div>

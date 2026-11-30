@@ -2,6 +2,7 @@ import { IonButton, IonIcon } from '@ionic/react';
 import { archiveOutline, arrowUndoOutline, bookmark, bookmarkOutline } from 'ionicons/icons';
 import { formatFull } from '../inbox/triage';
 import type { InboxMessage } from '../inbox/triage';
+import { ReplyForward } from './ReplyForward';
 
 /** The message itself: subject, sender, time, body. */
 export function MessageArticle({ m }: { m: InboxMessage }) {
@@ -44,6 +45,7 @@ export function MessageActions({
           <IonIcon slot="start" icon={arrowUndoOutline} />
           Restore to inbox
         </IonButton>
+        <ReplyForward m={m} />
       </div>
     );
   }
@@ -63,6 +65,7 @@ export function MessageActions({
         <IonIcon slot="start" icon={archiveOutline} />
         Archive
       </IonButton>
+      <ReplyForward m={m} />
     </div>
   );
 }

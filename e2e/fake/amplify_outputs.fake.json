@@ -710,6 +710,44 @@
               "isRequired": true
             }
           }
+        },
+        "sendMail": {
+          "name": "sendMail",
+          "isArray": false,
+          "type": "Boolean",
+          "isRequired": false,
+          "arguments": {
+            "mailboxId": {
+              "name": "mailboxId",
+              "isArray": false,
+              "type": "ID",
+              "isRequired": true
+            },
+            "to": {
+              "name": "to",
+              "isArray": false,
+              "type": "String",
+              "isRequired": true
+            },
+            "subject": {
+              "name": "subject",
+              "isArray": false,
+              "type": "String",
+              "isRequired": true
+            },
+            "body": {
+              "name": "body",
+              "isArray": false,
+              "type": "String",
+              "isRequired": true
+            },
+            "inReplyTo": {
+              "name": "inReplyTo",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false
+            }
+          }
         }
       }
     }

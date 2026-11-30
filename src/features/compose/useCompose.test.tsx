@@ -1,0 +1,86 @@
+import { act, renderHook, waitFor } from '@testing-library/react';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { MemoryRouter } from 'react-router-dom';
+import type { ReactNode } from 'react';
+import { QueryClientProvider } from '@tanstack/react-query';
+import { makeMessage } from '../../test/fixtures';
+import { makeQueryClient } from '../../test/queryWrapper';
+import { INBOX_KEY } from '../inbox/inboxApi';
+
+const mutations = vi.hoisted(() => ({ sendMail: vi.fn() }));
+const toast = vi.hoisted(() => ({ showToast: vi.fn() }));
+const navigate = vi.hoisted(() => vi.fn());
+vi.mock('../../lib/dataClient', async (orig) => ({
+  ...(await orig<typeof import('../../lib/dataClient')>()),
+  dataClient: { mutations },
+}));
+vi.mock('../shell/toastBus', () => toast);
+vi.mock('../settings/mailboxApi', () => ({
+  useMailboxes: () => ({ data: [{ id: 'mb-a', displayName: 'Personal', address: 'a@b.c' }] }),
+}));
+vi.mock('react-router-dom', async (orig) => ({
+  ...(await orig<typeof import('react-router-dom')>()),
+  useNavigate: () => navigate,
+}));
+import { useCompose } from './useCompose';
+
+const quoted = makeMessage({ id: 'q1', fromAddress: 'mom@family.demo', subject: 'Photos' });
+
+const wrap = (entry: string) => {
+  const qc = makeQueryClient();
+  qc.setQueryData(INBOX_KEY, [quoted]);
+  return function Wrapper({ children }: { children: ReactNode }) {
+    return (
+      <QueryClientProvider client={qc}>
+        <MemoryRouter initialEntries={[entry]}>{children}</MemoryRouter>
+      </QueryClientProvider>
+    );
+  };
+};
+
+describe('useCompose', () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  it('seeds a reply from the quoted message, sends it, toasts and goes back', async () => {
+    mutations.sendMail.mockResolvedValue({ data: true });
+    const { result } = renderHook(() => useCompose(), {
+      wrapper: wrap('/compose?mode=reply&quote=q1'),
+    });
+    expect(result.current.draft).toMatchObject({
+      kind: 'reply',
+      to: 'mom@family.demo',
+      subject: 'Re: Photos',
+      mailboxId: quoted.mailboxId,
+    });
+    expect(result.current.problem).toBeNull();
+    act(() => result.current.set('body', 'Lovely!' + result.current.draft.body));
+    await act(() => result.current.submit());
+    await waitFor(() => expect(toast.showToast).toHaveBeenCalledWith('Sent', undefined, 4000));
+    expect(mutations.sendMail).toHaveBeenCalledWith(
+      expect.objectContaining({ to: 'mom@family.demo' }),
+    );
+    expect(navigate).toHaveBeenCalledWith(-1);
+  });
+
+  it('a new message starts blank in the first mailbox and refuses to send without a recipient', async () => {
+    const { result } = renderHook(() => useCompose(), { wrapper: wrap('/compose') });
+    expect(result.current.draft).toMatchObject({ kind: 'new', mailboxId: 'mb-a', to: '' });
+    expect(result.current.problem).toMatch(/recipient/);
+    await act(() => result.current.submit());
+    expect(mutations.sendMail).not.toHaveBeenCalled();
+    expect(result.current.error).toMatch(/recipient/);
+  });
+
+  it('reports a failed send', async () => {
+    mutations.sendMail.mockResolvedValue({
+      data: null,
+      errors: [{ message: 'Gmail needs permission' }],
+    });
+    const { result } = renderHook(() => useCompose(), {
+      wrapper: wrap('/compose?to=a@b.com&subject=Hi'),
+    });
+    await act(() => result.current.submit());
+    await waitFor(() => expect(result.current.error).toMatch(/Gmail needs permission/));
+    expect(navigate).not.toHaveBeenCalled();
+  });
+});
