@@ -1,0 +1,46 @@
+.mailbox__facts {
+  padding: 12px var(--tv-gutter);
+}
+.mailbox__address {
+  margin: 0 0 2px;
+  font-weight: 600;
+  color: var(--tv-text);
+}
+.nuke {
+  padding: 12px var(--tv-gutter) 16px;
+}
+.nuke__lead {
+  margin: 0 0 10px;
+  color: var(--tv-text);
+}
+.nuke__date {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 12px;
+  color: var(--tv-text-muted);
+}
+.nuke__date input {
+  font: inherit;
+  color: var(--tv-text);
+  background: var(--tv-bg);
+  border: 1px solid var(--tv-border);
+  border-radius: var(--tv-radius-sm);
+  padding: 8px 10px;
+  min-height: 44px;
+}
+.nuke__preview {
+  margin: 12px 0 0;
+  color: var(--tv-text-muted);
+  font-size: 0.92rem;
+}
+.nuke__done {
+  margin: 12px 0 0;
+  color: var(--tv-accent-strong);
+  font-weight: 600;
+}
+.nuke ion-button {
+  --border-radius: 999px;
+  margin: 14px 0 0;
+}

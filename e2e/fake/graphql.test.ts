@@ -73,6 +73,33 @@ describe('fake graphql', () => {
     expect(obj(obj(got.data ?? {}).getMessage).id).toBe(id);
   });
 
+  it('nukeMailbox archives the owner rows of one mailbox before the cutoff and counts them', () => {
+    const store = createStore('me');
+    const mailboxId = String(store.Mailbox[0].id);
+    const before = '2026-11-29T00:00:00Z';
+    const expected = store.Message.filter(
+      (m) => m.mailboxId === mailboxId && String(m.receivedAt) < before,
+    ).length;
+    const reply = handleGraphql(
+      'mutation nukeMailbox($mailboxId: ID!, $before: AWSDateTime!) { nukeMailbox(mailboxId: $mailboxId, before: $before) }',
+      { mailboxId, before },
+      'me',
+      store,
+    );
+    expect(obj(reply.data ?? {}).nukeMailbox).toBe(expected);
+    expect(expected).toBeGreaterThan(0);
+    expect(
+      store.Message.filter((m) => m.mailboxId === mailboxId && !m.archivedAt).every(
+        (m) => String(m.receivedAt) >= before,
+      ),
+    ).toBe(true);
+    // Running it again takes nothing.
+    expect(
+      obj(handleGraphql('mutation { nukeMailbox }', { mailboxId, before }, 'me', store).data ?? {})
+        .nukeMailbox,
+    ).toBe(0);
+  });
+
   it('reports unknown operations and missing rows', () => {
     const store = createStore('me');
     expect(handleGraphql('query nope { nope }', {}, 'me', store).errors?.[0]?.message).toMatch(

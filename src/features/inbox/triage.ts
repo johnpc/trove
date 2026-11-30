@@ -1,17 +1,13 @@
 /** Pure list helpers for the inbox. The per-message lifecycle itself lives in
  * `src/state/message.ts`; these only sort, filter, and label lists of it. */
 import type { MessageRecord } from '../../lib/dataClient';
-import { isSwept, messageStatus } from '../../state/message';
+import { isSwept } from '../../state/message';
 
 export type InboxMessage = MessageRecord;
 
 /** What one swipe archives: every seen-and-unkept message. */
 export const sweepTargets = (list: InboxMessage[], seen: ReadonlySet<string>): InboxMessage[] =>
   list.filter((m) => isSwept(m, seen.has(m.id)));
-
-/** The trove: everything explicitly kept. */
-export const keptOnly = (list: InboxMessage[]): InboxMessage[] =>
-  list.filter((m) => messageStatus(m, false) === 'kept');
 
 /** One mailbox's messages, or everything when no mailbox is chosen. */
 export const inMailbox = (list: InboxMessage[], mailboxId: string | null): InboxMessage[] =>

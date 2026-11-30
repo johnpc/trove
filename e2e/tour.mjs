@@ -95,14 +95,19 @@ async function flow(page, shot) {
   await vis().getByTestId('message-detail').waitFor();
   await shot('message-detail');
   await page.goBack();
-  await vis().getByTestId('tab-kept').click();
-  await page.waitForURL(/\/kept$/);
-  await page.waitForTimeout(400);
-  await shot('trove-tab');
   await vis().getByTestId('tab-you').click();
   await page.waitForURL(/\/settings$/);
   await vis().getByTestId('mailbox-row').first().waitFor();
   await shot('settings-light');
+  // One mailbox and its clean-up: a month back is how most people start.
+  await vis().locator('ion-item.hydrated').first().waitFor();
+  await vis().getByTestId('mailbox-row').first().click();
+  await vis().getByTestId('nuke-panel').waitFor();
+  await vis().getByTestId('nuke-preset-month').click();
+  await page.waitForTimeout(300);
+  await shot('mailbox-cleanup');
+  await page.goBack();
+  await vis().getByTestId('screen-title').filter({ hasText: 'You' }).waitFor();
   await vis().getByTestId('theme-dark').click();
   await page.waitForTimeout(300);
   await shot('settings-dark');

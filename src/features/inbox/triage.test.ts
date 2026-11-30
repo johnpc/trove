@@ -7,7 +7,6 @@ import {
   releaseLabel,
   restoredLabel,
   initialOf,
-  keptOnly,
   sortByReceived,
   sweepLabel,
   sweepTargets,
@@ -22,7 +21,6 @@ describe('triage', () => {
     const gone = makeMessage({ archivedAt: '2026-11-29T00:00:00Z' });
     const seenIds = new Set([seen.id, kept.id, gone.id]);
     expect(sweepTargets([seen, kept, fresh, gone], seenIds)).toEqual([seen]);
-    expect(keptOnly([seen, kept, fresh])).toEqual([kept]);
   });
 
   it('sorts newest first without mutating and removes by id', () => {

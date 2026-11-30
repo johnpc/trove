@@ -31,7 +31,13 @@ export function MailboxList({ mailboxes, isLoading, isError, onRetry }: Props) {
           </IonItem>
         )}
         {(mailboxes ?? []).map((mb) => (
-          <IonItem key={mb.id} data-testid="mailbox-row">
+          <IonItem
+            key={mb.id}
+            button
+            detail
+            routerLink={`/mailboxes/${mb.id}`}
+            data-testid="mailbox-row"
+          >
             <IonLabel>
               <h3>{mb.displayName}</h3>
               <p className="tv-sub">

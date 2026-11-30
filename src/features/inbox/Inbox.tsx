@@ -14,12 +14,6 @@ import './inbox.css';
 
 const COPY = {
   inbox: { title: 'Inbox', tab: 'Mail', empty: 'Inbox clear', hint: 'Nothing left to read. Nice.' },
-  kept: {
-    title: 'Trove',
-    tab: 'Trove',
-    empty: 'Nothing kept yet',
-    hint: 'Swipe a message right to keep it here.',
-  },
   archive: {
     title: 'Archive',
     tab: 'Mail',
@@ -29,7 +23,7 @@ const COPY = {
 } as const;
 
 /** The unified inbox (every mailbox in one list, plus the sweep handle); in
- * `kept` mode the trove; in `archive` mode what the sweep took, with Restore. */
+ * `archive` mode what the sweep took, with Restore. */
 export function Inbox({ mode = 'inbox' }: { mode?: InboxMode }) {
   const filter = useMailboxFilter();
   const inbox = useInbox(mode, filter.selected);
@@ -62,7 +56,6 @@ export function Inbox({ mode = 'inbox' }: { mode?: InboxMode }) {
                   message={m}
                   status={mode === 'archive' ? 'archived' : inbox.statusOf(m)}
                   known={known.has(m.fromAddress.toLowerCase())}
-                  showKept={mode !== 'kept'}
                   observe={observe}
                   onToggleKept={inbox.toggleKept}
                   onArchive={inbox.archive}

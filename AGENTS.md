@@ -8,7 +8,7 @@ but great on every screen and the web.
 Architecture, quality bar, and toolchain descend from **spork** (`~/repo/spork`); when a pattern is
 unclear here, that is the reference implementation. The visual language takes heavy inspiration from
 the 2016 Notion.ai mail app: purple, a smiling-envelope mark that doubles as the Mail tab, and a round
-count badge on the sweep handle.
+count badge on the sweep handle. Tabs: **Mail** and **You** (mailboxes, appearance, account).
 
 ## How we work together (read this first)
 
@@ -67,13 +67,17 @@ echo "https://files.jpc.io/d/${HASH}-${FILENAME}"   # PERMANENT — the 307 on c
    condense and gray out with a Keep pill. **Read** is a different fact: the provider's read state,
    kept by sync and set when a message is opened.
 2. **Kept** is the explicit "don't archive this" mark: swipe a row right, tap its bookmark, or Keep in
-   the detail view. Kept rows carry a purple badge and live on the **Trove** tab.
+   the detail view. Kept rows carry a purple badge and stay in the inbox; the sweep never takes them.
 3. Mail from a **KnownSender** (anyone the user has written to) is kept **at ingest**. The badge says
    "Kept · you've emailed them" so the rule is legible; one tap un-keeps it.
 4. The **sweep handle** archives every `seen && !kept && !archivedAt` row at once. Every archive —
    sweep, row swipe, or detail — shows a 10 s **Undo** toast that restores exactly those rows **as
    unseen**, so the next sweep cannot take them again by habit. The restore write waits for the
    archive it reverses so the two can never land out of order.
+5. A **mailbox clean-up** (You → mailbox → "Archive everything older than…") archives every inbox
+   message of one mailbox received before a cutoff in one server-side job (`nukeMailbox`
+   mutation); the sync mirrors each archive to the provider on its next run, exactly like a sweep.
+   The screen runs on the `nuke` machine (`src/state/nuke.ts`): pick → confirm → run → done.
 
 The lifecycle is the `message` machine (`src/state/message.ts`); list helpers live in
 `src/features/inbox/triage.ts`. Nothing in a component decides.

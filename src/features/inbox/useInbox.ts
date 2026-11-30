@@ -4,11 +4,11 @@ import { messageStatus, type MessageStatus } from '../../state/message';
 import { useArchivedMessages, useRestoreFromArchive } from './archiveApi';
 import { useInboxMessages } from './inboxApi';
 import { useSeen } from './seenSession';
-import { type InboxMessage, inMailbox, keptOnly, restoredLabel, sweepTargets } from './triage';
+import { type InboxMessage, inMailbox, restoredLabel, sweepTargets } from './triage';
 import { useTriageActions } from './useTriageActions';
 import { showToast } from '../shell/toastBus';
 
-export type InboxMode = 'inbox' | 'kept' | 'archive';
+export type InboxMode = 'inbox' | 'archive';
 
 /** Inbox screen orchestration: the list (inbox, trove, or archive), optionally
  * one mailbox of it, what the sweep would archive, and the row/FAB actions.
@@ -21,10 +21,7 @@ export function useInbox(mode: InboxMode = 'inbox', mailboxId: string | null = n
   const { markSeen, toggleKept, archiveMany } = useTriageActions();
   const restoreOne = useRestoreFromArchive();
 
-  const messages = useMemo(() => {
-    const all = inMailbox(q.data ?? [], mailboxId);
-    return mode === 'kept' ? keptOnly(all) : all;
-  }, [q.data, mode, mailboxId]);
+  const messages = useMemo(() => inMailbox(q.data ?? [], mailboxId), [q.data, mailboxId]);
   const pending = useMemo(
     () => (mode === 'inbox' ? sweepTargets(messages, seen) : []),
     [messages, seen, mode],

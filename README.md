@@ -20,7 +20,7 @@ Live at **[trove.jpc.io](https://trove.jpc.io)**.
 | Gesture                                  | What happens                                                                        |
 | ---------------------------------------- | ----------------------------------------------------------------------------------- |
 | Let a message sit on screen (or open it) | It's marked **seen** — this session only — and condenses, gray, with a Keep button. |
-| Swipe a row right · tap its bookmark     | **Keep** it. Kept mail is never swept and lives on the Trove tab.                   |
+| Swipe a row right · tap its bookmark     | **Keep** it. Kept mail is never swept; it stays in the inbox with a purple badge.   |
 | Swipe a row left                         | Archive just that one.                                                              |
 | **Drag the handle at the bottom**        | Archive **everything seen and not kept**, at once. 10 seconds of Undo.              |
 
@@ -34,7 +34,7 @@ Mail from people you've emailed arrives already kept — the badge says so, one 
 | Multiswipe sweep handle with live count + Undo    | ✅     |
 | Keep / archive per row (swipe, tap, detail)       | ✅     |
 | Default-keep for people you've written to         | ✅     |
-| Trove tab (everything you kept)                   | ✅     |
+| Mailbox clean-up (archive everything older than…) | ✅     |
 | Light / dark / system appearance                  | ✅     |
 | Email + password sign-in, sign-up, password reset | ✅     |
 | Long-lived sessions (sign in once per device)     | ✅     |

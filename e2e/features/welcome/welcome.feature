@@ -21,8 +21,7 @@ Feature: Welcome and dead ends
     Then the message detail shows "fridge" in the body
     When I go back
     Then I am on the inbox
-    When I open the Trove tab
-    Then only kept messages are listed, including one from "Mom"
+    And the message from "Mom" shows the kept badge
     When I open the You tab
     And I sign out
     Then they land on the welcome screen

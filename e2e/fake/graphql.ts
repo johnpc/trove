@@ -37,12 +37,30 @@ function passesFilter(row: Row, filter: JsonObject): boolean {
   return true;
 }
 
+/** nukeMailbox(mailboxId, before): archive the caller's inbox rows in that
+ * mailbox received before the cutoff; reply with the count, like the Lambda. */
+function nuke(variables: JsonObject, owner: string, store: Store): GraphqlReply {
+  const mailboxId = str(variables.mailboxId);
+  const cutoff = new Date(str(variables.before)).getTime();
+  const archivedAt = new Date().toISOString();
+  const targets = store.Message.filter(
+    (r) =>
+      r.owner === owner &&
+      r.mailboxId === mailboxId &&
+      !r.archivedAt &&
+      new Date(String(r.receivedAt)).getTime() < cutoff,
+  );
+  for (const r of targets) r.archivedAt = archivedAt;
+  return { data: { nukeMailbox: targets.length } };
+}
+
 export function handleGraphql(
   query: string,
   variables: JsonObject,
   owner: string,
   store: Store,
 ): GraphqlReply {
+  if (/\bnukeMailbox\b/.test(query)) return nuke(variables, owner, store);
   const op = operation(query);
   if (!op || !MODELS.includes(op.model))
     return { data: null, errors: [{ message: `Unsupported operation` }] };

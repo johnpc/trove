@@ -12,8 +12,6 @@ interface Props {
   status: MessageStatus;
   /** Sender is someone the user has written to (explains the default keep). */
   known: boolean;
-  /** Show the "Kept" caption (true in the inbox; redundant on the Trove tab). */
-  showKept?: boolean;
   observe: (el: HTMLElement | null) => void;
   onToggleKept: (id: string) => void;
   onArchive: (id: string) => void;
@@ -29,7 +27,6 @@ export function MessageRow({
   message: m,
   status,
   known,
-  showKept = true,
   observe,
   onToggleKept,
   onArchive,
@@ -71,7 +68,7 @@ export function MessageRow({
             {m.subject}
           </h3>
           {!seen && <p className="row__snippet tv-muted">{m.snippet}</p>}
-          {kept && showKept && (
+          {kept && (
             <span className="row__badge" data-testid="row-kept-badge">
               {known ? 'Kept · you’ve emailed them' : 'Kept'}
             </span>

@@ -28,7 +28,7 @@ vi.mock('./useMailboxFilter', () => ({ useMailboxFilter: () => filter }));
 
 import { Inbox } from './Inbox';
 
-const renderInbox = (mode?: 'inbox' | 'kept' | 'archive') =>
+const renderInbox = (mode?: 'inbox' | 'archive') =>
   render(
     <MemoryRouter>
       <Inbox mode={mode} />
@@ -58,14 +58,6 @@ describe('Inbox', () => {
     inbox.status = 'empty';
     renderInbox();
     expect(screen.getByTestId('load-empty')).toHaveTextContent('Inbox clear');
-  });
-
-  it('kept mode has no sweep handle and its own empty copy', () => {
-    inbox.status = 'empty';
-    renderInbox('kept');
-    expect(screen.queryByTestId('sweep-fab')).toBeNull();
-    expect(screen.getByTestId('load-empty')).toHaveTextContent('Nothing kept yet');
-    expect(screen.getByTestId('tab-kept')).toHaveAttribute('aria-current', 'page');
   });
 
   it('offers a retry on error', () => {

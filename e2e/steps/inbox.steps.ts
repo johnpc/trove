@@ -97,21 +97,6 @@ Then('the message from {string} shows no kept badge', async ({ page }, from) => 
   await expect(row(page, from).first().getByTestId('row-kept-badge')).toHaveCount(0);
 });
 
-When('I open the Trove tab', async ({ page }) => {
-  await visible(page).getByTestId('tab-kept').click();
-  await expect(page).toHaveURL(/\/kept$/);
-});
-
-Then('only kept messages are listed, including one from {string}', async ({ page }, from) => {
-  await expect(row(page, from).first()).toBeVisible();
-  // Everything here is kept by definition, so the rows carry no "Kept" caption and
-  // there is no sweep handle; every row's bookmark is filled.
-  await expect(
-    visible(page).locator('[data-testid="message-row"]:not([data-status="kept"])'),
-  ).toHaveCount(0);
-  await expect(visible(page).getByTestId('sweep-fab')).toHaveCount(0);
-});
-
 When('I archive the message from {string} by swiping it left', async ({ page }, from) => {
   // The sliding option is the real swipe target; dragging the item exposes it.
   const item = row(page, from).first();

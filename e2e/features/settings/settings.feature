@@ -17,6 +17,21 @@ Feature: You — appearance, mailboxes, account
     When I choose the "System" appearance
     Then the page follows the system appearance
 
+  Scenario: A mailbox can archive everything older than a date, and the Archive gives it back
+    Given I am signed in
+    When I open the You tab
+    And I open the mailbox "Personal"
+    And I choose the clean-up preset "Date" with the date "2026-11-29"
+    Then the clean-up offers to archive 4 messages
+    When I confirm the clean-up
+    Then the clean-up reports 4 archived
+    When I open the inbox from the tab bar
+    Then the inbox lists 10 messages
+    When I open the Archive view
+    And I restore every archived message
+    And I go back to the inbox
+    Then the inbox lists 14 messages
+
   Scenario: Signing out returns to the welcome screen
     Given I am signed in
     When I open the You tab

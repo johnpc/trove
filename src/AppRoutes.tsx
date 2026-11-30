@@ -8,6 +8,7 @@ import { SignUp } from './features/auth/SignUp';
 import { Inbox } from './features/inbox/Inbox';
 import { ConnectImap } from './features/mailboxes/ConnectImap';
 import { GmailCallback } from './features/mailboxes/GmailCallback';
+import { MailboxPage } from './features/mailboxes/MailboxPage';
 import { MessageDetail } from './features/message/MessageDetail';
 import { Settings } from './features/settings/Settings';
 import { NotFound } from './features/shell/NotFound';
@@ -44,10 +45,10 @@ export function AppRoutes() {
         }
       />
       <Route
-        path="/kept"
+        path="/mailboxes/:id"
         element={
           <RequireAuth>
-            <Inbox mode="kept" />
+            <MailboxPage />
           </RequireAuth>
         }
       />

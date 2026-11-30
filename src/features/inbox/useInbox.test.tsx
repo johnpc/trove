@@ -51,11 +51,6 @@ describe('useInbox', () => {
     expect(result.current.status).toBe('ready');
   });
 
-  it('kept mode shows only kept rows', () => {
-    const { result } = renderHook(() => useInbox('kept'));
-    expect(result.current.messages).toEqual([kept]);
-  });
-
   it('routes id-based actions to the matching message and ignores unknown ids', () => {
     const { result } = renderHook(() => useInbox());
     act(() => result.current.markSeen(fresh.id));

@@ -2,6 +2,7 @@ import { type ClientSchema, a, defineData } from '@aws-amplify/backend';
 import { gmailConnect } from '../functions/gmail-connect/resource';
 import { imapConnect } from '../functions/imap-connect/resource';
 import { mailSync } from '../functions/mail-sync/resource';
+import { nukeMailbox } from '../functions/nuke-mailbox/resource';
 
 /**
  * TROVE data schema.
@@ -23,7 +24,7 @@ import { mailSync } from '../functions/mail-sync/resource';
  * The sync functions write rows on the user's behalf over IAM, stamping the
  * user's `owner` so the owner rule still scopes every client read.
  */
-const workers = [gmailConnect, imapConnect, mailSync];
+const workers = [gmailConnect, imapConnect, mailSync, nukeMailbox];
 const schema = a
   .schema({
     Mailbox: a
@@ -119,6 +120,15 @@ const schema = a
       .returns(a.ref('Mailbox'))
       .authorization((allow) => [allow.authenticated()])
       .handler(a.handler.function(imapConnect)),
+
+    /** Archive everything in one mailbox's inbox received before a date.
+     * Returns the number of messages archived. */
+    nukeMailbox: a
+      .mutation()
+      .arguments({ mailboxId: a.id().required(), before: a.datetime().required() })
+      .returns(a.integer())
+      .authorization((allow) => [allow.authenticated()])
+      .handler(a.handler.function(nukeMailbox)),
   })
   // The sync workers get IAM access to every model (there is no per-model
   // function grant in Gen2); MailboxSecret has no owner rule, so they are the

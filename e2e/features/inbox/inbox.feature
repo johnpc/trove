@@ -29,12 +29,10 @@ Feature: Inbox and multiswipe
     And the sweep handle has nothing to archive
     And after a reload the inbox lists 14 messages
 
-  Scenario: Keeping a message is one tap, and the Trove tab shows what I kept
+  Scenario: Keeping a message is one tap, and so is letting it go again
     Given I am signed in
     When I tap keep on the message from "Northwind Outfitters"
     Then the message from "Northwind Outfitters" shows the kept badge
-    When I open the Trove tab
-    Then only kept messages are listed, including one from "Northwind Outfitters"
     When I tap keep on the message from "Northwind Outfitters"
     Then the message from "Northwind Outfitters" shows no kept badge
 

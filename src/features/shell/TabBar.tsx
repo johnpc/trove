@@ -1,22 +1,21 @@
 import { IonIcon, IonRouterLink } from '@ionic/react';
-import { bookmark, bookmarkOutline, person, personOutline } from 'ionicons/icons';
+import { person, personOutline } from 'ionicons/icons';
 import { LogoMark } from './LogoMark';
 import './tabBar.css';
 
-export type Tab = 'Mail' | 'Trove' | 'You';
+export type Tab = 'Mail' | 'You';
 
 const TABS: { tab: Tab; to: string; testId: string }[] = [
   { tab: 'Mail', to: '/inbox', testId: 'tab-mail' },
-  { tab: 'Trove', to: '/kept', testId: 'tab-kept' },
   { tab: 'You', to: '/settings', testId: 'tab-you' },
 ];
 
 /** Filled glyph when active, outline otherwise — same rule as the Mail logo. */
-const glyph = (tab: Tab, active: boolean) =>
-  tab === 'Trove' ? (active ? bookmark : bookmarkOutline) : active ? person : personOutline;
+const glyph = (_tab: Tab, active: boolean) => (active ? person : personOutline);
 
-/** Bottom tab bar. Mail wears the logo itself (the smiling envelope), Trove is
- * everything you've kept, You is settings and the account. Tabs switch in place
+/** Bottom tab bar. Mail wears the logo itself (the smiling envelope); You is
+ * mailboxes, settings and the account. Kept mail stays in the inbox with its
+ * badge — a separate tab for it earned nothing. Tabs switch in place
  * (routerDirection="none"): no push animation, like native tabs. */
 export function TabBar({ active }: { active: Tab }) {
   return (

@@ -689,6 +689,26 @@
               "isRequired": true
             }
           }
+        },
+        "nukeMailbox": {
+          "name": "nukeMailbox",
+          "isArray": false,
+          "type": "Int",
+          "isRequired": false,
+          "arguments": {
+            "mailboxId": {
+              "name": "mailboxId",
+              "isArray": false,
+              "type": "ID",
+              "isRequired": true
+            },
+            "before": {
+              "name": "before",
+              "isArray": false,
+              "type": "AWSDateTime",
+              "isRequired": true
+            }
+          }
         }
       }
     }
