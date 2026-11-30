@@ -13,9 +13,6 @@ import './sweepFab.css';
 const HANDLE_WIDTH = 56;
 /** Handle width + breathing room, px. */
 const HANDLE_GAP = HANDLE_WIDTH + 12;
-/** 0→1 over a tenth of the track starting at `from`: the two labels never overlap. */
-const ramp = (progress: number, from: number): number =>
-  Math.min(1, Math.max(0, (progress - from) * 10));
 
 export function SweepFab({ count, onSweep }: { count: number; onSweep: () => void }) {
   const disabled = count === 0;
@@ -27,18 +24,14 @@ export function SweepFab({ count, onSweep }: { count: number; onSweep: () => voi
   const className = ['sweep', disabled && 'sweep--idle', dragging && 'sweep--dragging']
     .filter(Boolean)
     .join(' ');
-  // While dragging the label rides beside the handle: to its right at first,
-  // crossfading to a mirror on its left as the handle passes the middle, so the
-  // copy never jumps sides and never sits under the handle.
+  // While dragging the label rides beside the handle: to its right until the
+  // handle passes the middle, then to its left in the filled track — one copy,
+  // full strength, never under the handle.
   const labelStyle: CSSProperties = !dragging
     ? {}
-    : { left: dx + HANDLE_GAP, right: 16, textAlign: 'left', opacity: 1 - ramp(progress, 0.35) };
-  const mirrorStyle: CSSProperties = {
-    left: 16,
-    right: `calc(100% - ${dx}px + 8px)`,
-    textAlign: 'right',
-    opacity: ramp(progress, 0.5),
-  };
+    : progress < 0.5
+      ? { left: dx + HANDLE_GAP, right: 16, textAlign: 'left' }
+      : { left: 16, right: `calc(100% - ${dx}px + 8px)`, textAlign: 'right' };
 
   return (
     <div className={className} style={style} data-testid="sweep-fab">
@@ -46,9 +39,6 @@ export function SweepFab({ count, onSweep }: { count: number; onSweep: () => voi
         <span className="sweep__fill" style={{ width: dx + HANDLE_WIDTH }} aria-hidden="true" />
         <span className="sweep__label" data-testid="sweep-label" style={labelStyle}>
           {dragging ? releaseLabel(count) : sweepLabel(count, fine ? 'Drag' : 'Swipe')}
-        </span>
-        <span className="sweep__label sweep__label--mirror" style={mirrorStyle} aria-hidden="true">
-          {releaseLabel(count)}
         </span>
         <button
           ref={ownGesture}

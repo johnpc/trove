@@ -16,6 +16,14 @@ describe('Toast', () => {
     expect(screen.queryByTestId('app-toast')).toBeNull();
   });
 
+  it('a toast shown by the action survives the action click', () => {
+    render(<Toast />);
+    const run = vi.fn(() => showToast('Restored 2 emails as unread', undefined, 4000));
+    act(() => showToast('Archived 2 emails', { label: 'Undo', run }));
+    act(() => screen.getByTestId('app-toast-action').click());
+    expect(screen.getByTestId('app-toast')).toHaveTextContent('Restored 2 emails as unread');
+  });
+
   it('runs the action and dismisses; the close button dismisses too', () => {
     render(<Toast />);
     const run = vi.fn();

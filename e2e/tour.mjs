@@ -64,7 +64,8 @@ async function flow(page, shot) {
   await page.getByTestId('app-toast').waitFor();
   await shot('after-sweep-undo-toast');
   await page.getByTestId('app-toast-action').click();
-  await page.waitForTimeout(600);
+  await page.getByTestId('app-toast').getByText('Restored').waitFor();
+  await page.waitForTimeout(400);
   await shot('after-undo');
 
   // ion-item only follows routerLink once hydrated; never click a row before that.

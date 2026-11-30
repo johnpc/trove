@@ -32,8 +32,10 @@ export function Toast() {
           className="tv-toast__action"
           data-testid="app-toast-action"
           onClick={() => {
-            toast.action?.run();
+            // Dismiss first: an action may show its own toast (Undo → "Restored…"),
+            // and a dismiss after it would swallow that.
             dispatch({ type: 'DISMISS' });
+            toast.action?.run();
           }}
         >
           {toast.action.label}

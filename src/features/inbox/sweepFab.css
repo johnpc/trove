@@ -29,7 +29,7 @@
   top: 3px;
   height: 56px;
   border-radius: 999px;
-  background: var(--tv-accent-soft);
+  background: color-mix(in srgb, var(--tv-accent) 16%, transparent);
   pointer-events: none;
 }
 .sweep__label {
@@ -39,16 +39,11 @@
   padding-left: 48px;
   user-select: none;
 }
-.sweep__label--mirror {
-  display: none;
-}
-.sweep--dragging .sweep__label--mirror {
-  display: flex;
-}
 .sweep--dragging .sweep__label {
   /* While dragging the label rides beside the handle (inline left/right from
      the component), never under it; it ellipsizes if the room runs out. */
   color: var(--tv-accent-strong);
+  font-size: 0.95rem;
   position: absolute;
   top: 0;
   bottom: 0;
@@ -65,10 +60,11 @@
   position: absolute;
   left: calc(50% - 50vw);
   right: calc(50% - 50vw);
-  /* Tall enough to also sit behind the Undo toast; stops above the tab bar. */
-  top: -96px;
+  /* A short fade from the pill's top edge; rows above it stay crisp, because
+     in this app a faded row means a READ row. Stops above the tab bar. */
+  top: -40px;
   bottom: -16px;
-  background: linear-gradient(to top, var(--tv-bg) 35%, transparent);
+  background: linear-gradient(to top, var(--tv-bg) 66%, transparent);
   pointer-events: none;
   z-index: -1;
 }

@@ -30,7 +30,8 @@
   color: var(--tv-text-read);
 }
 .row--read .row__avatar {
-  opacity: 0.6;
+  opacity: 0.75;
+  box-shadow: inset 0 0 0 1px var(--tv-border);
 }
 /* Fresh mail carries a slim cyan bar on the left, like a bookmark ribbon. */
 .row--fresh .row__item {

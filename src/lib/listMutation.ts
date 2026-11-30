@@ -15,9 +15,12 @@ export function useListMutation<V, T>(
   return useMutation({
     mutationFn,
     onMutate: async (v: V) => {
-      await qc.cancelQueries({ queryKey: key }); // an in-flight stale read must not stomp us
+      // Abort first (synchronous signal) so an in-flight stale read cannot stomp
+      // us, but write the cache before awaiting so the UI flips this frame.
+      const cancelled = qc.cancelQueries({ queryKey: key });
       const prev = qc.getQueryData<T[]>(key);
       qc.setQueryData<T[]>(key, (list) => apply(list, v));
+      await cancelled;
       return { prev };
     },
     onError: (_e, _v, ctx) => {
