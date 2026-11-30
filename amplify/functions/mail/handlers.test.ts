@@ -17,7 +17,7 @@ vi.mock('./sync', () => sync);
 vi.mock('./store', () => ({ makeStore: () => ({ store: true }) }));
 
 import { connectMailbox } from './connect';
-import { ownerOf, providerFor, syncAll, type SecretRow } from './handlers';
+import { isBusy, ownerOf, providerFor, syncAll, type SecretRow } from './handlers';
 import type { Client } from './store';
 
 const google = { clientId: 'c', clientSecret: 's' };
@@ -77,6 +77,11 @@ describe('providerFor / ownerOf', () => {
       providerFor({ mailboxId: 'x', owner: 'o', provider: 'GMAIL' }, google),
     ).rejects.toThrow('incomplete credentials');
     expect(ownerOf({ sub: 'abc', username: 'abc' })).toBe('abc::abc');
+    const now = Date.parse('2026-01-01T00:10:00Z');
+    expect(isBusy({ syncStatus: 'SYNCING', updatedAt: '2026-01-01T00:09:00Z' }, now)).toBe(true);
+    expect(isBusy({ syncStatus: 'CONNECTING', updatedAt: '2026-01-01T00:09:00Z' }, now)).toBe(true);
+    expect(isBusy({ syncStatus: 'SYNCING', updatedAt: '2026-01-01T00:04:00Z' }, now)).toBe(false);
+    expect(isBusy({ syncStatus: 'READY', updatedAt: '2026-01-01T00:09:59Z' }, now)).toBe(false);
   });
 });
 
@@ -90,12 +95,19 @@ describe('syncAll', () => {
         imapSecret,
         { ...gmailSecret, mailboxId: 'demo' },
         { ...gmailSecret, mailboxId: 'gone' },
+        { ...imapSecret, mailboxId: 'busy' },
       ],
       {
         m1: { id: 'm1', provider: 'GMAIL', syncCursor: '9' },
         m2: { id: 'm2', provider: 'IMAP' },
         demo: { id: 'demo', provider: 'DEMO' },
         gone: null,
+        busy: {
+          id: 'busy',
+          provider: 'IMAP',
+          syncStatus: 'SYNCING',
+          updatedAt: new Date().toISOString(),
+        },
       },
     );
     const log: string[] = [];
@@ -107,7 +119,11 @@ describe('syncAll', () => {
       provider: 'GMAIL',
       syncCursor: '9',
     });
-    expect(log).toEqual(['sync failed m1: token revoked', 'synced IMAP m2']);
+    expect(log).toEqual([
+      'sync failed m1: token revoked',
+      'synced IMAP m2',
+      'skipped busy IMAP busy',
+    ]);
   });
 });
 

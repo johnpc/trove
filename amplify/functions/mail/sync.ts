@@ -11,6 +11,7 @@ export async function syncMailbox(
   await store.updateMailbox(mailbox.id, { syncStatus: 'SYNCING' });
   try {
     const known = await refreshKnownSenders(mailbox, provider, store);
+    await dropDuplicates(mailbox, store);
     const cursor = await pullNew(mailbox, provider, store, known);
     await pushDecisions(mailbox, provider, store);
     await store.updateMailbox(mailbox.id, {
@@ -27,6 +28,19 @@ export async function syncMailbox(
     });
     throw e;
   }
+}
+
+/** Two syncs overlapping once (connect + schedule) can insert the same message
+ * twice; keep the first row per external id and drop the rest. */
+export async function dropDuplicates(mailbox: MailboxRow, store: Store) {
+  const seen = new Set<string>();
+  const extra: string[] = [];
+  for (const r of await store.listMessages(mailbox.id)) {
+    if (!r.externalId) continue;
+    if (seen.has(r.externalId)) extra.push(r.id);
+    else seen.add(r.externalId);
+  }
+  if (extra.length) await store.deleteMessages(extra);
 }
 
 async function refreshKnownSenders(mailbox: MailboxRow, provider: MailProvider, store: Store) {

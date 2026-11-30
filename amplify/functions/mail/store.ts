@@ -66,6 +66,9 @@ export function makeStore(client: Client): Store {
       };
       fail((await client.models.KnownSender.create(input)).errors);
     },
+    async deleteMessages(messageIds) {
+      for (const id of messageIds) fail((await client.models.Message.delete({ id })).errors);
+    },
     async markRemote(messageIds, remoteArchived) {
       for (const id of messageIds)
         fail((await client.models.Message.update({ id, remoteArchived })).errors);

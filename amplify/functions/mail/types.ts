@@ -54,6 +54,7 @@ export interface Store {
   createMessage(mailbox: MailboxRow, m: IncomingMessage, kept: boolean): Promise<void>;
   upsertKnownSender(owner: string, address: string, name: string | null): Promise<void>;
   markRemote(messageIds: string[], remoteArchived: boolean): Promise<void>;
+  deleteMessages(messageIds: string[]): Promise<void>;
   updateMailbox(
     id: string,
     patch: {

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { pushDecisions, syncMailbox } from './sync';
+import { dropDuplicates, pushDecisions, syncMailbox } from './sync';
 import type { MailProvider, MailboxRow, MessageRow, Store } from './types';
 
 const mailbox: MailboxRow = { id: 'mb', owner: 'u::u', provider: 'GMAIL', syncCursor: null };
@@ -28,6 +28,7 @@ function fakeStore(
     createMessage: async (_mb, m, kept) => void calls.push(`create ${m.externalId} kept=${kept}`),
     upsertKnownSender: async (_o, address) => void calls.push(`known ${address}`),
     markRemote: async (ids, remote) => void calls.push(`remote ${ids.join(',')}=${remote}`),
+    deleteMessages: async (ids) => void calls.push(`delete ${ids.join(',')}`),
     updateMailbox: async (_id, patch) =>
       void calls.push(
         `mailbox ${patch.syncStatus}${patch.syncCursor ? ' cursor=' + patch.syncCursor : ''}${patch.syncError ? ' err=' + patch.syncError : ''}`,
@@ -91,5 +92,23 @@ describe('pushDecisions', () => {
     expect(p.archive).toHaveBeenCalledWith(['x1']);
     expect(p.restore).toHaveBeenCalledWith(['x3']);
     expect(store.calls).toEqual(['remote 1=true', 'remote 3=false']);
+  });
+});
+
+describe('dropDuplicates', () => {
+  it('keeps the first row per external id and deletes the rest', async () => {
+    const rows: MessageRow[] = [
+      { id: '1', externalId: 'a', archivedAt: null, remoteArchived: null },
+      { id: '2', externalId: 'a', archivedAt: null, remoteArchived: null },
+      { id: '3', externalId: null, archivedAt: null, remoteArchived: null },
+      { id: '4', externalId: 'b', archivedAt: null, remoteArchived: null },
+      { id: '5', externalId: 'a', archivedAt: null, remoteArchived: null },
+    ];
+    const store = fakeStore(rows);
+    await dropDuplicates(mailbox, store);
+    expect(store.calls).toEqual(['delete 2,5']);
+    const clean = fakeStore([rows[0], rows[3]]);
+    await dropDuplicates(mailbox, clean);
+    expect(clean.calls).toEqual([]);
   });
 });

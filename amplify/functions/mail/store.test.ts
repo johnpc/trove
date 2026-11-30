@@ -22,6 +22,10 @@ function fakeClient() {
           calls.push(`message.create ${JSON.stringify(input)}`);
           return { errors: undefined };
         },
+        delete: async (input: object) => {
+          calls.push(`message.delete ${JSON.stringify(input)}`);
+          return { errors: undefined };
+        },
         update: async (input: object) => {
           calls.push(`message.update ${JSON.stringify(input)}`);
           return { errors: undefined };
@@ -70,12 +74,14 @@ describe('makeStore', () => {
     await store.createMessage(mailbox, m, true);
     await store.upsertKnownSender('u::u', 'a@x.io', null);
     await store.markRemote(['m1', 'm3'], true);
+    await store.deleteMessages(['m9']);
     expect(calls[0]).toContain('"owner":"u::u"');
     expect(calls[0]).toContain('"kept":true');
     expect(calls[1]).toContain('"address":"a@x.io"');
     expect(calls.slice(2)).toEqual([
       'message.update {"id":"m1","remoteArchived":true}',
       'message.update {"id":"m3","remoteArchived":true}',
+      'message.delete {"id":"m9"}',
     ]);
     await expect(store.updateMailbox('mb', { syncStatus: 'READY' })).rejects.toThrow('nope');
   });
