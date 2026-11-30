@@ -15,6 +15,7 @@ import { useMailboxFilter } from './useMailboxFilter';
 import { Navigate } from 'react-router-dom';
 import { ComposePane } from '../compose/ComposePane';
 import { useComposing } from '../compose/useComposing';
+import { inboxClasses } from './inboxClasses';
 import { listTargets } from './listTargets';
 import { useSearchParam } from './searchParam';
 import { usePane } from './usePane';
@@ -37,10 +38,12 @@ export function Inbox({ mode = 'inbox' }: { mode?: InboxMode }) {
   const rows = listTargets(wide, composing, open);
   const copy = useListCopy(mode);
   useDocumentTitle(copy.title);
+  const empty = inbox.status === 'empty';
+  const cls = inboxClasses(mode, wide, empty);
   if (composing.pageFor) return <Navigate to={composing.pageFor} replace />;
 
   return (
-    <IonPage className={`inbox-page inbox-page--${mode}${wide ? ' inbox-page--wide' : ''}`}>
+    <IonPage className={cls.page}>
       <Sidebar />
       <InboxHeader
         mode={mode}
@@ -50,7 +53,7 @@ export function Inbox({ mode = 'inbox' }: { mode?: InboxMode }) {
         search={search}
       />
       <IonContent scrollY={!wide}>
-        <div className={`inbox__layout${inbox.status === 'empty' ? ' inbox__layout--empty' : ''}`}>
+        <div className={cls.layout}>
           <InboxList
             inbox={inbox}
             mode={mode}
@@ -65,7 +68,7 @@ export function Inbox({ mode = 'inbox' }: { mode?: InboxMode }) {
             }
           />
           {wide && composing.open && <ComposePane />}
-          {wide && !composing.open && inbox.status !== 'empty' && (
+          {wide && !composing.open && !empty && (
             <ReadingPane
               id={open.selected}
               status={status}

@@ -128,10 +128,12 @@
      list is a card narrower than the window, so the scrim stays inside it
      (bleeding a little past the pill) instead of striping the whole width. */
   .sweep::before {
-    /* Wide enough for the list card around the pill: a narrower scrim left the
-       unread bar at the card's edge running un-faded off the bottom. */
-    left: -80px;
-    right: -80px;
+    /* Exactly the list card (the pill shares its centre): the card is
+       min(the width beside the rail, the reading column) less its gutters. A
+       wider scrim painted a white slab across the lavender page. */
+    --tv-card: calc(min(100vw - var(--tv-rail), var(--tv-column)) - 2 * var(--tv-gutter));
+    left: calc(50% - var(--tv-card) / 2);
+    right: calc(50% - var(--tv-card) / 2);
     bottom: -100px;
     background: linear-gradient(to top, var(--tv-surface) 0 164px, transparent 268px);
   }

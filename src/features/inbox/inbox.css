@@ -24,7 +24,7 @@
   .inbox-page:not(.inbox-page--wide) .inbox__list ion-list {
     /* A card edge the seen tint cannot dissolve (it sits above the page now, but
        the line should not depend on it). */
-    border-inline: 1px solid var(--tv-border-strong);
+    border: 1px solid var(--tv-border-strong);
     border-radius: var(--tv-radius);
     overflow: hidden; /* swipe actions stay inside the rounded card */
   }
@@ -147,5 +147,10 @@
     margin: 0;
     width: calc(var(--tv-rail) + var(--tv-list));
     padding-inline: calc(var(--tv-rail) + var(--tv-gutter)) var(--tv-gutter);
+  }
+  /* An empty list spans the width, so its search does too: one layout. */
+  .inbox-page--wide.inbox-page--empty .inbox__search {
+    width: auto;
+    max-width: calc(var(--tv-rail) + var(--tv-column));
   }
 }

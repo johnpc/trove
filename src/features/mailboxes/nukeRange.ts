@@ -80,9 +80,10 @@ export function nukePreview(
       ? `arrived before ${dateLabel(cutoffIso)}`
       : `arrived ${NUKE_PRESETS.find((p) => p.key === preset)?.ago}`;
   const k = summary.keptStays;
-  const kept = k ? ` ${plural(k, 'kept message')} ${k === 1 ? 'stays' : 'stay'}.` : '';
+  // "6 arrived… 2 kept stay" read as 6 of which 2 stay (so 4 go). Say what goes.
+  const kept = k ? ` ${plural(k, 'kept message')} from then ${k === 1 ? 'stays' : 'stay'}.` : '';
   if (summary.count === 0) return `Nothing here ${when}.${kept}`;
-  return `${plural(summary.count, 'message')} in this mailbox ${when}.${kept}`;
+  return `${plural(summary.count, 'message')} in this mailbox ${when} and would go.${kept}`;
 }
 
 export const nukeButtonLabel = (count: number): string => `Archive ${plural(count, 'message')}`;

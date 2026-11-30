@@ -81,6 +81,16 @@
   background-size: 4px 100%;
   background-repeat: no-repeat;
 }
+/* A seen row recedes, and its unread bar with it: full strength beside a Keep
+   pill read as "new" and "about to go" at once. The fact stays, quieter. */
+.row--seen.row--unread .row__item::part(native) {
+  background-image: linear-gradient(
+    to bottom,
+    transparent 0 9px,
+    color-mix(in srgb, var(--tv-unread) 55%, transparent) 9px calc(100% - 9px),
+    transparent calc(100% - 9px) 100%
+  );
+}
 /* Unread is also said in weight, never by colour alone. */
 .row--unread .row__item .row__label .row__subject {
   font-weight: 700;

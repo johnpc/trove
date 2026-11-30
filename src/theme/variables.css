@@ -251,18 +251,14 @@ ion-header ion-toolbar:first-of-type {
       ion-router-outlet > .ion-page:not(.ion-page-hidden):not(.ion-page-invisible) .inbox__layout
     )
     .tv-toast-layer {
-    right: calc(100% - var(--tv-rail) - var(--tv-list));
-    /* The band fills the list column, which is a white surface here — page
-       colour would cut a lavender stripe through the list. */
-    background: var(--tv-surface);
+    /* The list column, minus its 1px divider: the band must not paint over
+       the one line that separates list from pane. */
+    right: calc(100% - var(--tv-rail) - var(--tv-list) + 1px);
   }
   body:has(
       ion-router-outlet > .ion-page:not(.ion-page-hidden):not(.ion-page-invisible) .inbox__layout
     )
-    .tv-toast-layer::before {
-    background: linear-gradient(to top, var(--tv-surface) 0 28px, transparent 56px);
-  }
-  body:has(
+    body:has(
       ion-router-outlet > .ion-page:not(.ion-page-hidden):not(.ion-page-invisible) .inbox__layout
     )
     .tv-toast {

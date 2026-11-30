@@ -96,46 +96,45 @@
   align-items: center;
   gap: 6px;
 }
-/* Where a row of worded buttons will not fit — phones, and the 1024–1199 pane
-   — the secondaries stack the word UNDER the icon instead of dropping it: five
-   bare glyphs (two of them the same arrow) were unguessable in review. The
-   stacked label is small but present, so nothing is a mystery and nothing
-   says "all" with no verb. */
-@media (max-width: 479px), (min-width: 1024px) and (max-width: 1199px) {
-  .mail__actions--stackable .mail__rf {
-    --padding-start: 4px;
-    --padding-end: 4px;
-    --padding-top: 4px;
-    --padding-bottom: 4px;
-    min-width: 56px;
-    height: auto;
-  }
-  /* Ionic lays its slots out in an inner flex ROW that no ::part reaches, so
-     the icon and the word share ONE slotted element, which stacks them. */
-  .mail__actions--stackable .mail__rf-stack {
-    flex-direction: column;
-    gap: 2px;
-  }
-  .mail__actions--stackable .mail__rf ion-icon {
-    font-size: 1.25rem;
-  }
-  .mail__actions--stackable .mail__rf-label {
-    font-size: 0.62rem;
-    font-weight: 600;
-    letter-spacing: 0.01em;
-    white-space: nowrap;
-  }
+/* The secondaries stack the word UNDER the icon everywhere: five bare glyphs
+   (two of them the same arrow) were unguessable, and five worded rows do not
+   fit beside two labelled pills at any width. One treatment, every screen. */
+.mail__actions--stackable .mail__rf {
+  --padding-start: 4px;
+  --padding-end: 4px;
+  --padding-top: 4px;
+  --padding-bottom: 4px;
+  min-width: 56px;
+  height: auto;
 }
+/* Ionic lays its slots out in an inner flex ROW that no ::part reaches, so the
+   icon and the word share ONE slotted element, which stacks them. */
+.mail__actions--stackable .mail__rf-stack {
+  flex-direction: column;
+  gap: 2px;
+}
+.mail__actions--stackable .mail__rf ion-icon {
+  font-size: 1.25rem;
+}
+.mail__actions--stackable .mail__rf-label {
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+/* Two rows, on purpose, where five stacked buttons will not sit beside the two
+   pills: every page narrower than the split, and the 1024–1199 pane. An
+   accidental wrap stranded "Move" alone; a deliberate break spreads them. */
 .mail__break {
   display: none;
 }
-/* Two rows, on purpose: the decisions (Keep / Archive) on top, the secondaries
-   spread beneath — five stacked buttons never fit beside two labelled pills on a
-   phone or in the 1024–1199 pane, and an accidental wrap stranded "Move" alone. */
-@media (max-width: 479px) {
-  .mail__actions {
+@media (max-width: 1023px), (min-width: 1024px) and (max-width: 1199px) {
+  .mail__actions--stackable,
+  .inbox__pane .mail__actions--stackable {
     gap: 8px 6px;
   }
+}
+@media (max-width: 1023px) {
   .mail__break {
     display: block;
     flex-basis: 100%;
@@ -143,12 +142,10 @@
   }
   .mail__actions .mail__rf {
     flex: 1 1 0;
+    max-width: 120px;
   }
 }
 @media (min-width: 1024px) and (max-width: 1199px) {
-  .inbox__pane .mail__actions {
-    gap: 8px 6px;
-  }
   .inbox__pane .mail__break {
     display: block;
     flex-basis: 100%;
@@ -157,28 +154,6 @@
   .inbox__pane .mail__actions .mail__rf {
     flex: 1 1 0;
     max-width: 120px;
-  }
-}
-@media (min-width: 1200px) {
-  /* Seven worded actions overflowed the pane's row at 1440 (the window edge
-     clipped "Move" to "Mo"). Two of the five secondaries keep their word in a
-     tooltip instead, and the row may still wrap rather than clip. */
-  .inbox__pane .mail__rf--read .mail__rf-label,
-  .inbox__pane .mail__rf--move .mail__rf-label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-  }
-  .inbox__pane .mail__rf--read,
-  .inbox__pane .mail__rf--move {
-    --padding-start: 8px;
-    --padding-end: 8px;
-  }
-  .inbox__pane .mail__rf--read ion-icon,
-  .inbox__pane .mail__rf--move ion-icon {
-    margin: 0;
   }
 }
 
@@ -229,26 +204,4 @@
   gap: 4px;
   margin-bottom: 0.5rem;
   font-size: 0.85rem;
-}
-
-@media (min-width: 1200px) {
-  /* Seven labelled actions wrapped, stranding "Move" on a line of its own.
-     The longest of them keeps its icon and its tooltip instead. */
-  .inbox__pane .mail__rf--read .mail__rf-label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-  }
-  .inbox__pane .mail__rf--read {
-    --padding-start: 8px;
-    --padding-end: 8px;
-  }
-  .inbox__pane .mail__rf--read ion-icon {
-    margin: 0;
-  }
-  .inbox__pane .mail__actions {
-    flex-wrap: nowrap;
-  }
 }
