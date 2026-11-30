@@ -11,3 +11,11 @@
   padding: 0;
   background: transparent;
 }
+
+@media (min-width: 768px) {
+  /* On tablets and desktop the white column gets a hairline edge instead of
+     ending in a hard slab against the lavender page. */
+  .inbox__list ion-list {
+    border-inline: 1px solid var(--tv-border);
+  }
+}

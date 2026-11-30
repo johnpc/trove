@@ -5,6 +5,7 @@ import {
   formatFull,
   formatReceived,
   releaseLabel,
+  restoredLabel,
   initialOf,
   keptOnly,
   sortByReceived,
@@ -59,5 +60,12 @@ describe('triage', () => {
   it('takes a safe initial', () => {
     expect(initialOf('priya')).toBe('P');
     expect(initialOf('  ')).toBe('?');
+  });
+});
+
+describe('restoredLabel', () => {
+  it('names the count and that the rows are unread again', () => {
+    expect(restoredLabel(1)).toBe('Restored 1 email as unread');
+    expect(restoredLabel(3)).toBe('Restored 3 emails as unread');
   });
 });

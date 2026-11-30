@@ -11,3 +11,7 @@
   font-size: 0.8rem;
   margin: 24px 0;
 }
+.settings ion-segment {
+  max-width: 480px;
+  margin: 0 auto;
+}

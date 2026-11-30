@@ -22,8 +22,12 @@
 .row--read .row__item .row__label .row__from,
 .row--read .row__item .row__label .row__subject {
   /* Four classes deep on purpose: Ionic's scoped label styles out-rank two. */
-  color: var(--tv-text-read);
+  color: var(--tv-text-muted);
   font-weight: 500;
+}
+.row--read .row__item .row__label .row__snippet {
+  /* The preview stays the quietest line even when the row is dimmed. */
+  color: var(--tv-text-read);
 }
 .row--read .row__avatar {
   opacity: 0.6;

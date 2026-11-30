@@ -4,8 +4,8 @@
   left: 50%;
   bottom: calc(72px + env(safe-area-inset-bottom, 0px));
   transform: translateX(-50%);
-  /* Never wider than the reading column, so the pill lines up with the list. */
-  width: min(92vw, calc(var(--tv-column) - 32px));
+  /* Narrow enough that the handle's travel stays a thumb-sized gesture on tablets. */
+  width: min(92vw, 520px);
   z-index: 20;
 }
 .sweep__track {
@@ -20,10 +20,17 @@
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  /* Progress fills with the brand, not a foreign green. */
-  background-image: linear-gradient(90deg, var(--tv-accent-soft), var(--tv-accent-soft));
-  background-repeat: no-repeat;
-  background-size: calc(var(--sweep-progress, 0) * 100%) 100%;
+}
+/* Progress fills with the brand, not a foreign green; it ends under the handle's
+   round edge so there is never a hard vertical line beside the circle. */
+.sweep__fill {
+  position: absolute;
+  left: 4px;
+  top: 3px;
+  height: 56px;
+  border-radius: 999px;
+  background: var(--tv-accent-soft);
+  pointer-events: none;
 }
 .sweep__label {
   font-size: 0.85rem;
@@ -31,6 +38,12 @@
   color: var(--tv-text-muted);
   padding-left: 48px;
   user-select: none;
+}
+.sweep__label--mirror {
+  display: none;
+}
+.sweep--dragging .sweep__label--mirror {
+  display: flex;
 }
 .sweep--dragging .sweep__label {
   /* While dragging the label rides beside the handle (inline left/right from
@@ -52,9 +65,10 @@
   position: absolute;
   left: calc(50% - 50vw);
   right: calc(50% - 50vw);
-  top: -24px;
-  bottom: -100px;
-  background: linear-gradient(to top, var(--tv-bg) 30%, transparent);
+  /* Tall enough to also sit behind the Undo toast; stops above the tab bar. */
+  top: -96px;
+  bottom: -16px;
+  background: linear-gradient(to top, var(--tv-bg) 35%, transparent);
   pointer-events: none;
   z-index: -1;
 }
@@ -101,4 +115,11 @@
   color: var(--tv-text-muted);
   cursor: default;
   box-shadow: none;
+}
+
+@media (min-width: 1024px) {
+  /* No tab bar on desktop: the scrim runs to the bottom edge. */
+  .sweep::before {
+    bottom: -100px;
+  }
 }

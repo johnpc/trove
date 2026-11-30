@@ -47,7 +47,7 @@ export function Settings() {
           <IonList inset>
             <IonItem>
               <IonLabel>
-                <p>Signed in as</p>
+                <p className="tv-sub">Signed in as</p>
                 <h3 data-testid="settings-email">{email}</h3>
               </IonLabel>
             </IonItem>

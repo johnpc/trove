@@ -23,6 +23,10 @@ export const withoutIds = (list: InboxMessage[], ids: Set<string>): InboxMessage
 export const archivedLabel = (count: number): string =>
   count === 1 ? 'Archived 1 email' : `Archived ${count} emails`;
 
+/** Toast copy after Undo: the rows are back, and unread, so a sweep won't retake them. */
+export const restoredLabel = (count: number): string =>
+  count === 1 ? 'Restored 1 email as unread' : `Restored ${count} emails as unread`;
+
 /** Label while the handle is being dragged: what letting go will do. */
 export const releaseLabel = (count: number): string => `Release to archive ${count}`;
 

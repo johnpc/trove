@@ -45,6 +45,7 @@ describe('useTriageActions', () => {
     expect(showToast).toHaveBeenCalledWith('Archived 2 emails', expect.anything(), UNDO_MS);
     showToast.mock.calls[0][1].run();
     expect(api.restore).toHaveBeenCalledWith({ rows, after: expect.any(Promise) });
+    expect(showToast).toHaveBeenLastCalledWith('Restored 2 emails as unread', undefined, 4000);
     // A failed archive must not block Undo: the gate resolves either way.
     await expect(api.restore.mock.calls[0][0].after).resolves.toBeUndefined();
   });

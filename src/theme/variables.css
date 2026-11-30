@@ -29,7 +29,7 @@
   --tv-skeleton-base: #ece7f0;
   --tv-skeleton-sheen: #f7f4f9;
 
-  --tv-column: 44rem; /* one reading column for lists, mail, settings */
+  --tv-column: 40rem; /* one reading column for lists, mail, settings */
   --tv-rail: 0px; /* left rail width on wide screens (see tabBar.css) */
   --tv-radius: 16px;
   --tv-radius-sm: 10px;
@@ -88,7 +88,7 @@ html.md.ion-palette-dark {
     --tv-keep-text: #c9aae8;
     --tv-bg: #15121c;
     --tv-surface: #231e30;
-    --tv-surface-read: #1e192c;
+    --tv-surface-read: #2a2438;
     --tv-surface-raised: #312943;
     --tv-border: #352e44;
     --tv-text: #f1eef6;
@@ -110,7 +110,7 @@ html.md.ion-palette-dark {
   --tv-keep-text: #c9aae8;
   --tv-bg: #15121c;
   --tv-surface: #231e30;
-  --tv-surface-read: #1e192c;
+  --tv-surface-read: #2a2438;
   --tv-surface-raised: #312943;
   --tv-border: #352e44;
   --tv-text: #f1eef6;
@@ -195,8 +195,16 @@ html.ion-palette-dark ion-list[inset] {
 ion-note {
   --color: var(--tv-text-muted);
 }
-ion-item ion-label p {
+ion-item ion-label .tv-sub {
   color: var(--tv-text-muted);
+}
+/* Trailing notes ("Demo", "Coming soon") read as tags, not tappable values. */
+ion-item ion-note[slot='end'] {
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--tv-surface-read);
 }
 ion-item[disabled] {
   opacity: 0.85;

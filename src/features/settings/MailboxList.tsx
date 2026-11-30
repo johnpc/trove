@@ -31,7 +31,7 @@ export function MailboxList({ mailboxes, isLoading, isError, onRetry }: Props) {
           <IonItem key={mb.id} data-testid="mailbox-row">
             <IonLabel>
               <h3>{mb.displayName}</h3>
-              <p>{mb.address}</p>
+              <p className="tv-sub">{mb.address}</p>
             </IonLabel>
             <IonNote slot="end">{PROVIDER_LABEL[mb.provider ?? 'DEMO']}</IonNote>
           </IonItem>

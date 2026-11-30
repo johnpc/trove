@@ -2,7 +2,7 @@ import { useCallback } from 'react';
 import { messageStatus } from '../../state/message';
 import { showToast } from '../shell/toastBus';
 import { useArchiveMessages, useRestoreMessages, useTriageMessage } from './inboxApi';
-import { archivedLabel, type InboxMessage } from './triage';
+import { archivedLabel, restoredLabel, type InboxMessage } from './triage';
 
 /** How long the Undo toast stays up after an archive. */
 export const UNDO_MS = 10_000;
@@ -38,7 +38,13 @@ export function useTriageActions() {
           () => undefined,
           () => undefined,
         );
-      const undo = { label: 'Undo', run: () => restore.mutate({ rows, after: settled }) };
+      const undo = {
+        label: 'Undo',
+        run: () => {
+          restore.mutate({ rows, after: settled });
+          showToast(restoredLabel(rows.length), undefined, 4000);
+        },
+      };
       showToast(archivedLabel(rows.length), undo, UNDO_MS);
     },
     [archive, restore],
