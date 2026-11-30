@@ -25,7 +25,7 @@ export { MessageArticle } from './MessageArticle';
 export function MessageActions({ m, onKeep, onArchive, onRestore, ...rest }: ActionProps) {
   if (m.archivedAt && onRestore) {
     return (
-      <div className="mail__actions">
+      <div className="mail__actions mail__actions--stackable">
         <IonButton fill="outline" color="primary" onClick={onRestore} data-testid="detail-restore">
           <IonIcon slot="start" icon={arrowUndoOutline} />
           Restore
@@ -35,7 +35,7 @@ export function MessageActions({ m, onKeep, onArchive, onRestore, ...rest }: Act
     );
   }
   return (
-    <div className="mail__actions">
+    <div className="mail__actions mail__actions--stackable">
       <IonButton
         fill={m.kept ? 'solid' : 'outline'}
         color="primary"

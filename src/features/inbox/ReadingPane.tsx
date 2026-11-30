@@ -11,28 +11,23 @@ interface Props {
   id: string | null;
   /** The open row's triage state, or null when it is not in this list. */
   status: MessageStatus | null;
-  /** The list beside this pane has nothing in it: there is nothing to invite
-   * the reader to pick, and two empty states on one screen read as broken. */
-  listEmpty?: boolean;
   onArchived: () => void;
   onRestore: (id: string) => void;
 }
 
 /** The right-hand pane on wide screens: the open message, or an invitation. */
-export function ReadingPane({ id, status, listEmpty = false, onArchived, onRestore }: Props) {
+export function ReadingPane({ id, status, onArchived, onRestore }: Props) {
   return (
     <section className="inbox__pane" aria-label="Message" data-testid="reading-pane">
       {id ? (
         <OpenMessage id={id} status={status} onArchived={onArchived} onRestore={onRestore} />
       ) : (
-        !listEmpty && (
-          <EmptyState
-            icon={mailOpenOutline}
-            title="Nothing open"
-            message="Pick a message to read it here. ↑↓ to move, e to archive, k to keep."
-            testId="pane-empty"
-          />
-        )
+        <EmptyState
+          icon={mailOpenOutline}
+          title="Nothing open"
+          message="Pick a message to read it here. ↑↓ to move, e to archive, k to keep."
+          testId="pane-empty"
+        />
       )}
     </section>
   );

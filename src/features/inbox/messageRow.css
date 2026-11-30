@@ -200,14 +200,16 @@
   min-height: 44px;
   display: inline-flex;
   align-items: center;
-  /* Always right-aligned, pill or bare glyph, so the icon column never jogs
-     from row to row as rows become seen. */
-  justify-content: flex-end;
+  /* The glyph is the LAST thing in the lane, pill or bare, so the icon column
+     never jogs as rows become seen. Reversed row + flex-START packs at the
+     right edge (flex-end on a reversed row is the left — which is what the
+     previous rule did, and the column stepped half a lane). */
   flex-direction: row-reverse;
+  justify-content: flex-start;
   gap: 5px;
   background: none;
   border: none;
-  padding: 10px 0;
+  padding: 6px 10px;
   font-size: 1.3rem;
   color: var(--tv-text-muted);
   cursor: pointer;
@@ -216,7 +218,6 @@
   color: var(--tv-keep-text);
 }
 .row__keep--pill {
-  padding: 6px 10px;
   border-radius: 999px;
   border: 1px solid var(--tv-keep);
   color: var(--tv-keep-text);
@@ -224,32 +225,10 @@
   font-size: 0.85rem;
   font-weight: 600;
 }
-/* A seen row is supposed to recede, so on a POINTER screen its Keep pill drops
-   to a quiet bookmark until the row is hovered, focused or open in the pane —
-   a column of seen rows reads as mail, not as a column of buttons. Touch
-   screens have no hover to reveal it with, and Keep is the one decision left
-   on the row, so there the pill keeps its border and its word. */
-@media (hover: hover) {
-  .row--seen .row__keep--pill {
-    border-color: transparent;
-    background: transparent;
-    font-weight: 500;
-  }
-  .row--seen .row__keep--pill .row__keep-label {
-    visibility: hidden;
-  }
-  .row--seen:hover .row__keep--pill,
-  .row--seen:focus-within .row__keep--pill,
-  .row--seen.row--selected .row__keep--pill {
-    border-color: var(--tv-keep);
-    background: var(--tv-surface);
-  }
-  .row--seen:hover .row__keep--pill .row__keep-label,
-  .row--seen:focus-within .row__keep--pill .row__keep-label,
-  .row--seen.row--selected .row__keep--pill .row__keep-label {
-    visibility: visible;
-  }
-}
+/* A seen row recedes — tint, no preview, dimmed text — but its Keep pill keeps
+   its border and its word on every screen. It is the one decision left on the
+   row; hiding it behind hover made Keep discoverable on a phone and invisible
+   on a desktop, and a quiet seen row still reads as mail with one pill on it. */
 .row__keep--pill ion-icon {
   font-size: 1rem;
 }
@@ -285,8 +264,10 @@
   position: absolute;
   /* Left of the trailing lane, in its own reserved slot. */
   right: var(--tv-row-lane);
-  /* On the timestamp's line (the first), whatever the row's height. */
-  top: 4px;
+  /* On the lane's centre line, beside Keep: one action cluster, not a circle
+     on the date's line and a bookmark on the row's. */
+  top: 50%;
+  transform: translateY(-50%);
   width: 44px;
   height: 44px;
   z-index: 2;

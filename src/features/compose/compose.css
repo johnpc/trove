@@ -44,7 +44,7 @@
   align-items: center;
   gap: 8px;
   padding: 6px var(--tv-pane-gutter, 20px);
-  background: var(--tv-bg);
+  background: var(--tv-surface);
   border-bottom: 1px solid var(--tv-border);
 }
 .compose-pane__title {

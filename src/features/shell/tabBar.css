@@ -82,7 +82,9 @@
     gap: 18px;
     padding: 18px 12px calc(16px + env(safe-area-inset-bottom));
     box-sizing: border-box;
-    background: var(--tv-surface);
+    /* The rail is furniture, on the page; the columns beside it are paper.
+       One tonal step, so the layout has regions instead of one flat plane. */
+    background: var(--tv-bg);
     border-right: 1px solid var(--tv-border);
     /* Above page headers, which otherwise paint over the top of the column. */
     z-index: 100;
@@ -142,7 +144,7 @@
     color: var(--tv-text-muted);
   }
   .sidebar__item:hover {
-    background: var(--tv-surface-read);
+    background: var(--tv-surface);
   }
   .sidebar__item--active {
     background: var(--tv-accent-soft);

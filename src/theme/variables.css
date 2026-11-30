@@ -18,9 +18,9 @@
   --tv-unread: #1d8fb3; /* left bar on fresh mail: 3.6:1 on white, 3.1:1 on the read tint */
   --tv-danger: #c0404f; /* 5.0:1 on white */
 
-  --tv-bg: #f5f0f7;
+  --tv-bg: #ebe4f0; /* a clear step under white, so a seen row never dissolves a card's edge */
   --tv-surface: #ffffff;
-  --tv-surface-read: #f0ecf6; /* read rows sink into the page */
+  --tv-surface-read: #f2eef7; /* seen rows sink (1.14:1 below white) yet stay ABOVE the page */
   --tv-surface-raised: #ffffff; /* the pill and toast float above everything */
   --tv-border: #dcd3e4; /* row dividers and card edges: a seen line, still quiet */
   --tv-border-strong: #9a90ad; /* 3:1 — rows of a card are structure, not decoration */
@@ -91,9 +91,9 @@ html.md.ion-palette-dark {
     --tv-keep-soft: #2f2740;
     --tv-avatar: #332b47;
     --tv-keep-text: #c9aae8;
-    --tv-bg: #15121c;
+    --tv-bg: #0f0c15; /* a clear step under the surface, so cards and columns have edges */
     --tv-surface: #231e30;
-    --tv-surface-read: #16121d; /* seen rows sink as far as in light (1.16:1 below #231e30) */
+    --tv-surface-read: #18141f; /* seen rows sink (1.14:1 below the surface) yet stay ABOVE the page */
     --tv-surface-raised: #312943;
     --tv-border: #352e44;
     --tv-border-strong: #6d6490; /* 3:1 — rows of a card are structure, not decoration */
@@ -121,9 +121,9 @@ html.md.ion-palette-dark {
   --tv-keep-soft: #2f2740;
   --tv-avatar: #332b47;
   --tv-keep-text: #c9aae8;
-  --tv-bg: #15121c;
+  --tv-bg: #0f0c15; /* a clear step under the surface, so cards and columns have edges */
   --tv-surface: #231e30;
-  --tv-surface-read: #16121d; /* seen rows sink as far as in light (1.16:1 below #231e30) */
+  --tv-surface-read: #18141f; /* seen rows sink (1.14:1 below the surface) yet stay ABOVE the page */
   --tv-surface-raised: #312943;
   --tv-border: #352e44;
   --tv-border-strong: #6d6490; /* 3:1 — rows of a card are structure, not decoration */
@@ -181,27 +181,29 @@ ion-header ion-toolbar:first-of-type {
      inside each page at left 0 and the page's own chrome moves right of it.
      Only pages that render the sidebar: welcome / sign-in have no rail and
      centre on the whole viewport. */
-  .ion-page:has(.sidebar) ion-header ion-toolbar {
+  .ion-page:has(> .sidebar) ion-header ion-toolbar {
     padding-inline-start: var(--tv-rail);
   }
   /* Beside a sidebar, every page's title reads from the left — one rule, so a
      page cannot centre at one width and left-align at the next. Pages whose
      content is a centred column take their title to that column's own left
      edge; a title stranded 280px from what it names read as two layouts. */
-  .ion-page:has(.sidebar) ion-header ion-title {
+  .ion-page:has(> .sidebar) ion-header ion-title {
     position: static;
     text-align: left;
     padding-inline: var(--tv-gutter);
   }
-  .ion-page:has(.sidebar):not(.inbox-page--wide) ion-header ion-toolbar {
+  /* `> .sidebar`: ion-app is an .ion-page too and contains every sidebar, so an
+     unscoped :has() matched it and pushed every wide title 300px to the right. */
+  .ion-page:has(> .sidebar):not(.inbox-page--wide) ion-header ion-toolbar {
     padding-inline-start: calc(
       var(--tv-rail) + max(0px, (100% - var(--tv-rail) - var(--tv-column)) / 2)
     );
   }
-  .ion-page:has(.sidebar) ion-content {
+  .ion-page:has(> .sidebar) ion-content {
     --padding-start: var(--tv-rail);
   }
-  .ion-page:has(.sidebar) ion-footer ion-toolbar {
+  .ion-page:has(> .sidebar) ion-footer ion-toolbar {
     padding-inline-start: var(--tv-rail);
   }
   .sweep {
@@ -210,17 +212,17 @@ ion-header ion-toolbar:first-of-type {
     bottom: 20px;
   }
   /* The sidebar carries New message and the Archive: the header need not. */
-  .ion-page:has(.sidebar) [data-testid='open-archive'],
-  .ion-page:has(.sidebar) [data-testid='open-compose'] {
+  .ion-page:has(> .sidebar) [data-testid='open-archive'],
+  .ion-page:has(> .sidebar) [data-testid='open-compose'] {
     display: none;
   }
   /* The rail lists every mailbox as the filter and holds the way back, so the
      chips and the back button would say it twice. */
-  .ion-page:has(.sidebar) .mbchips,
+  .ion-page:has(> .sidebar) .mbchips,
   /* Except a folder: the rail lists no folders below 1200px, so its own way
      back (to the mailbox that owns it) is the only one. A message still opens
      as its own page here, and keeps its Back. */
-  .inbox-page:has(.sidebar).can-go-back:not(.inbox-page--folder) ion-header ion-back-button {
+  .inbox-page:has(> .sidebar).can-go-back:not(.inbox-page--folder) ion-header ion-back-button {
     /* Ionic's own `.can-go-back > ion-header ion-back-button` rule is what we out-rank. */
     display: none;
   }
@@ -272,8 +274,8 @@ ion-header ion-toolbar:first-of-type {
    that is one of those needs no phone-style back button stretched over 1200px.
    A section header and a title are enough. */
 @media (min-width: 1200px) {
-  .inbox-page--folder:has(.sidebar).can-go-back ion-header ion-back-button,
-  .mailbox-page:has(.sidebar).can-go-back ion-header ion-back-button {
+  .inbox-page--folder:has(> .sidebar).can-go-back ion-header ion-back-button,
+  .mailbox-page:has(> .sidebar).can-go-back ion-header ion-back-button {
     display: none;
   }
 }

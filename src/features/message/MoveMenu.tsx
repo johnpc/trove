@@ -20,7 +20,7 @@ export function MoveMenu({ m, folders, onMove }: Props) {
   return (
     <>
       <IonButton
-        className="mail__rf"
+        className="mail__rf mail__rf--move"
         fill="clear"
         color="primary"
         onClick={() => setOpen(true)}

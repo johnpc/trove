@@ -97,34 +97,35 @@
   flex: 0 0 auto;
   white-space: nowrap;
 }
-/* Narrow reading panes give the secondaries icons only (their names stay for
-   assistive tech and as tooltips): six labelled actions need a wider pane. From
-   1200px the pane has the room, and words beat a bare arrow with "all" stuck to
-   it — the only text in a row of glyphs, which is how it read in review. */
-@media (min-width: 1024px) and (max-width: 1199px) {
-  .inbox__pane .mail__actions {
-    gap: 8px;
+/* Where a row of worded buttons will not fit — phones, and the 1024–1199 pane
+   — the secondaries stack the word UNDER the icon instead of dropping it: five
+   bare glyphs (two of them the same arrow) were unguessable in review. The
+   stacked label is small but present, so nothing is a mystery and nothing
+   says "all" with no verb. */
+@media (max-width: 479px), (min-width: 1024px) and (max-width: 1199px) {
+  .mail__actions--stackable .mail__rf {
+    --padding-start: 4px;
+    --padding-end: 4px;
+    --padding-top: 4px;
+    --padding-bottom: 4px;
+    min-width: 56px;
+    height: auto;
   }
-  .inbox__pane .mail__rf {
-    --padding-start: 6px;
-    --padding-end: 6px;
-    min-width: 40px;
+  .mail__actions--stackable .mail__rf::part(native) {
+    flex-direction: column;
+    gap: 2px;
   }
-  .inbox__pane .mail__rf ion-icon {
+  .mail__actions--stackable .mail__rf ion-icon {
     margin: 0;
+    font-size: 1.25rem;
   }
-  .inbox__pane .mail__rf-all {
-    display: inline;
-    /* Raised to the icon's optical line; it sat low against the glyph. */
-    align-self: center;
-    margin-inline: 1px 0;
+  .mail__actions--stackable .mail__rf-label {
+    font-size: 0.62rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
   }
-  .inbox__pane .mail__rf-label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
+  .mail__actions--stackable .mail__rf-all {
+    display: none;
   }
 }
 .mail__break {
@@ -132,9 +133,9 @@
 }
 @media (max-width: 479px) {
   /* Two rows: the decisions (Keep / Archive) on top, the secondaries spread
-     beneath — up to five icons never fit beside two labelled pills. */
+     beneath — up to five stacked buttons never fit beside two labelled pills. */
   .mail__actions {
-    gap: 8px 12px;
+    gap: 8px 6px;
   }
   .mail__break {
     display: block;
@@ -144,23 +145,27 @@
   .mail__actions .mail__rf {
     flex: 1 1 0;
   }
-  .mail__rf {
-    --padding-start: 8px;
-    --padding-end: 8px;
-    min-width: 44px;
-  }
-  .mail__rf ion-icon {
-    margin: 0;
-  }
-  .mail__rf-all {
-    display: inline;
-  }
-  .mail__rf-label {
+}
+@media (min-width: 1200px) {
+  /* Seven worded actions overflowed the pane's row at 1440 (the window edge
+     clipped "Move" to "Mo"). Two of the five secondaries keep their word in a
+     tooltip instead, and the row may still wrap rather than clip. */
+  .inbox__pane .mail__rf--read .mail__rf-label,
+  .inbox__pane .mail__rf--move .mail__rf-label {
     position: absolute;
     width: 1px;
     height: 1px;
     overflow: hidden;
     clip: rect(0, 0, 0, 0);
+  }
+  .inbox__pane .mail__rf--read,
+  .inbox__pane .mail__rf--move {
+    --padding-start: 8px;
+    --padding-end: 8px;
+  }
+  .inbox__pane .mail__rf--read ion-icon,
+  .inbox__pane .mail__rf--move ion-icon {
+    margin: 0;
   }
 }
 

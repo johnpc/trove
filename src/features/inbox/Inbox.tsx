@@ -50,7 +50,7 @@ export function Inbox({ mode = 'inbox' }: { mode?: InboxMode }) {
         search={search}
       />
       <IonContent scrollY={!wide}>
-        <div className="inbox__layout">
+        <div className={`inbox__layout${inbox.status === 'empty' ? ' inbox__layout--empty' : ''}`}>
           <InboxList
             inbox={inbox}
             mode={mode}
@@ -65,11 +65,10 @@ export function Inbox({ mode = 'inbox' }: { mode?: InboxMode }) {
             }
           />
           {wide && composing.open && <ComposePane />}
-          {wide && !composing.open && (
+          {wide && !composing.open && inbox.status !== 'empty' && (
             <ReadingPane
               id={open.selected}
               status={status}
-              listEmpty={inbox.status === 'empty'}
               onArchived={advance}
               onRestore={(id) => {
                 advance();
