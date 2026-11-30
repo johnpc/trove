@@ -111,6 +111,19 @@ async function flow(page, shot) {
   await vis().getByTestId('message-detail').waitFor();
   await page.goBack();
 
+  // A thread with others on it: who got it, and Reply all with them in Cc.
+  await vis().locator('ion-item.hydrated').first().waitFor();
+  await vis().getByTestId('row-subject').getByText('Q1 roadmap review').first().click();
+  await vis().getByTestId('message-recipients').waitFor();
+  await shot('message-recipients');
+  await vis().getByTestId('detail-reply-all').click();
+  await vis().getByTestId('compose-body').waitFor();
+  await page.waitForTimeout(300);
+  await shot('compose-reply-all');
+  await page.goBack();
+  await vis().getByTestId('message-detail').waitFor();
+  await page.goBack();
+
   // A message the sender wrote in HTML: held-back images, then loaded.
   await vis().locator('ion-item.hydrated').first().waitFor();
   await vis()
