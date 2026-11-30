@@ -128,9 +128,19 @@
      list is a card narrower than the window, so the scrim stays inside it
      (bleeding a little past the pill) instead of striping the whole width. */
   .sweep::before {
-    left: -40px;
-    right: -40px;
+    /* Wide enough for the list card around the pill: a narrower scrim left the
+       unread bar at the card's edge running un-faded off the bottom. */
+    left: -80px;
+    right: -80px;
     bottom: -100px;
     background: linear-gradient(to top, var(--tv-surface) 0 164px, transparent 236px);
+  }
+}
+
+@media (min-width: 1024px) {
+  /* The pill sits in the list column and the scrim covers exactly that column. */
+  .sweep::before {
+    left: -20px;
+    right: -20px;
   }
 }

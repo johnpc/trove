@@ -5,6 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import { dataClient, unwrap } from '../../lib/dataClient';
 import type { TriagePatch } from '../../state/message';
 import { sortByReceived, type InboxMessage } from './triage';
+import { inInbox, settle } from './writeLedger';
 
 import { INBOX_KEY } from './cacheKeys';
 
@@ -29,12 +30,16 @@ export async function listWhere(filter: ListFilter): Promise<InboxMessage[]> {
     out.push(...unwrap(res));
     nextToken = res.nextToken;
   } while (nextToken);
-  return sortByReceived(out);
+  // Our un-echoed decisions ride over whatever this read answered.
+  return sortByReceived(settle(out));
 }
 
 /** Every message in the inbox proper (not archived, not filed), newest first. */
-export const listInbox = () =>
-  listWhere({ archivedAt: { attributeExists: false }, folder: { attributeExists: false } });
+export const listInbox = async () =>
+  (await listWhere({ archivedAt: { attributeExists: false }, folder: { attributeExists: false } }))
+    // A row we have archived or filed is out of the inbox even if the read
+    // that answered started before our write landed.
+    .filter(inInbox);
 
 export async function patchMessage(id: string, patch: TriagePatch): Promise<void> {
   unwrap(await dataClient.models.Message.update({ id, ...patch }));

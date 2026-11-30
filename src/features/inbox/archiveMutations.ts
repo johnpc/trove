@@ -7,6 +7,7 @@ import { triagePatch, triageTransition } from '../../state/message';
 import { ARCHIVE_KEY, INBOX_KEY } from './cacheKeys';
 import { patchMessage } from './inboxApi';
 import { sortByReceived, withoutIds, type InboxMessage } from './triage';
+import { forget, remember } from './writeLedger';
 
 type Snapshot = { inbox: InboxMessage[]; archive: InboxMessage[]; ids: string[] };
 
@@ -31,11 +32,15 @@ async function begin(qc: QueryClient, rows: InboxMessage[], at: string | null): 
     archive: rowsOf(qc.getQueryData<InboxMessage[]>(ARCHIVE_KEY), ids),
     ids,
   };
+  // Ours until the server echoes it, so a read already in flight cannot put an
+  // archived row back in the inbox (or take a restored one out of it).
+  remember(ids, triagePatch(at ? { type: 'ARCHIVE', at } : { type: 'RESTORE' }));
   moveRows(qc, rows, at);
   return before;
 }
 
 function undo(qc: QueryClient, s: Snapshot) {
+  forget(s.ids);
   putBack(qc, INBOX_KEY, s.ids, s.inbox, sortByReceived);
   putBack(qc, ARCHIVE_KEY, s.ids, s.archive, sortByReceived);
 }

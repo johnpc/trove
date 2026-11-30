@@ -1,8 +1,7 @@
 import { IonItem, IonItemSliding } from '@ionic/react';
 import type { MessageStatus } from '../../state/message';
 import { HoverArchive } from './HoverArchive';
-import { KeepButton } from './KeepButton';
-import { RestoreButton } from './RestoreButton';
+import { RowAction } from './RowAction';
 import { RowLabel } from './RowLabel';
 import { EndOptions, StartOptions } from './RowOptions';
 import { initialOf, type InboxMessage } from './triage';
@@ -19,6 +18,8 @@ interface Props {
   /** Open in the reading pane right now (wide screens). */
   selected?: boolean;
   observe: (el: HTMLElement | null) => void;
+  /** Tapped: the row is being opened (seen and read are decided there). */
+  onOpen: (id: string) => void;
   onToggleKept: (id: string) => void;
   onArchive: (id: string) => void;
   /** Archive view only: bring the row back to the inbox. */
@@ -36,6 +37,7 @@ export function MessageRow({
   href,
   selected = false,
   observe,
+  onOpen,
   onToggleKept,
   onArchive,
   onRestore,
@@ -62,7 +64,13 @@ export function MessageRow({
         onRestore={() => onRestore?.(m.id)}
         onToggleKept={() => onToggleKept(m.id)}
       />
-      <IonItem routerLink={href} detail={false} lines="full" className="row__item">
+      <IonItem
+        routerLink={href}
+        detail={false}
+        lines="full"
+        className="row__item"
+        onClick={() => onOpen(m.id)}
+      >
         <div className="row__avatar" aria-hidden="true">
           {initialOf(m.fromName)}
         </div>
@@ -71,20 +79,14 @@ export function MessageRow({
       {/* Beside the link, not inside it: Ionic slots the end slot into the
           item's own anchor, and a button nested in a link is ambiguous to
           assistive tech and to the keyboard. */}
-      {archived ? (
-        <RestoreButton
-          subject={m.subject}
-          label={status === 'filed' ? 'To inbox' : 'Restore'}
-          onRestore={() => onRestore?.(m.id)}
-        />
-      ) : (
-        <KeepButton
-          kept={kept}
-          prominent={seen}
-          subject={m.subject}
-          onToggle={() => onToggleKept(m.id)}
-        />
-      )}
+      <RowAction
+        subject={m.subject}
+        status={status}
+        kept={kept}
+        seen={seen}
+        onToggleKept={() => onToggleKept(m.id)}
+        onRestore={() => onRestore?.(m.id)}
+      />
       {!archived && <HoverArchive subject={m.subject} onArchive={() => onArchive(m.id)} />}
       {!archived && <EndOptions onArchive={() => onArchive(m.id)} />}
     </IonItemSliding>

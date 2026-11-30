@@ -3,6 +3,7 @@ import { triagePatch, triageTransition, type TriageEvent } from '../../state/mes
 import { ARCHIVE_KEY, FOLDER_LISTS, INBOX_KEY, messageKey } from './cacheKeys';
 import { patchMessage } from './inboxApi';
 import type { InboxMessage } from './triage';
+import { forget, remember } from './writeLedger';
 
 /** The row as each cache held it before the event (absent where it was absent). */
 type Before = { key: readonly string[]; row: InboxMessage | undefined }[];
@@ -57,10 +58,12 @@ export function useTriageMessage() {
       patchMessage(id, triagePatch(event)),
     onMutate: async ({ id, event }) => {
       const snap = await snapshot(qc, id);
+      remember([id], triagePatch(event));
       applyEverywhere(qc, id, event);
       return snap;
     },
     onError: (_e, { id }, ctx) => {
+      forget([id]);
       if (!ctx) return;
       putRowBack(qc, id, ctx.before);
       if (ctx.one !== undefined) qc.setQueryData(messageKey(id), ctx.one);

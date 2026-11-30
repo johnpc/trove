@@ -30,6 +30,15 @@
 
 /* Wide screens: list column + reading pane, each scrolling on its own. */
 @media (min-width: 1024px) {
+  /* The header belongs to the list and the pane alike, so it paints in their
+     colour: page colour left a lavender stripe over the white pane in light
+     mode and a two-tone seam at the column divider in dark. */
+  .inbox-page--wide ion-header ion-toolbar {
+    --background: var(--tv-surface);
+  }
+  .inbox-page--wide ion-header {
+    background: var(--tv-surface);
+  }
   .inbox-page--wide ion-content::part(scroll) {
     overflow: hidden;
   }

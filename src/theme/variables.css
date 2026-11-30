@@ -93,7 +93,7 @@ html.md.ion-palette-dark {
     --tv-keep-text: #c9aae8;
     --tv-bg: #15121c;
     --tv-surface: #231e30;
-    --tv-surface-read: #1b1726; /* seen rows sink, in dark as in light: BELOW #231e30 */
+    --tv-surface-read: #16121d; /* seen rows sink as far as in light (1.16:1 below #231e30) */
     --tv-surface-raised: #312943;
     --tv-border: #352e44;
     --tv-border-strong: #6d6490; /* 3:1 — rows of a card are structure, not decoration */
@@ -123,7 +123,7 @@ html.md.ion-palette-dark {
   --tv-keep-text: #c9aae8;
   --tv-bg: #15121c;
   --tv-surface: #231e30;
-  --tv-surface-read: #1b1726; /* seen rows sink, in dark as in light: BELOW #231e30 */
+  --tv-surface-read: #16121d; /* seen rows sink as far as in light (1.16:1 below #231e30) */
   --tv-surface-raised: #312943;
   --tv-border: #352e44;
   --tv-border-strong: #6d6490; /* 3:1 — rows of a card are structure, not decoration */
@@ -185,11 +185,18 @@ ion-header ion-toolbar:first-of-type {
     padding-inline-start: var(--tv-rail);
   }
   /* Beside a sidebar, every page's title reads from the left — one rule, so a
-     page cannot centre at one width and left-align at the next. */
+     page cannot centre at one width and left-align at the next. Pages whose
+     content is a centred column take their title to that column's own left
+     edge; a title stranded 280px from what it names read as two layouts. */
   .ion-page:has(.sidebar) ion-header ion-title {
     position: static;
     text-align: left;
     padding-inline: var(--tv-gutter);
+  }
+  .ion-page:has(.sidebar):not(.inbox-page--wide) ion-header ion-toolbar {
+    padding-inline-start: calc(
+      var(--tv-rail) + max(0px, (100% - var(--tv-rail) - var(--tv-column)) / 2)
+    );
   }
   .ion-page:has(.sidebar) ion-content {
     --padding-start: var(--tv-rail);

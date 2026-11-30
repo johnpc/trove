@@ -5,6 +5,7 @@ import { triagePatch, triageTransition } from '../../state/message';
 import { INBOX_KEY, folderKey, messageKey } from './cacheKeys';
 import { patchMessage } from './inboxApi';
 import { sortByReceived, withoutIds, type InboxMessage } from './triage';
+import { forget, remember } from './writeLedger';
 
 export interface MoveInput {
   rows: InboxMessage[];
@@ -65,10 +66,15 @@ export function useMoveMessages() {
     },
     onMutate: async (input) => {
       const prev = await snapshot(qc, keysTouched(input));
+      remember(
+        input.rows.map((r) => r.id),
+        triagePatch({ type: 'MOVE', folder: input.to }),
+      );
       applyMove(qc, input);
       return { prev };
     },
-    onError: (_e, _v, ctx) => {
+    onError: (_e, v, ctx) => {
+      forget(v.rows.map((r) => r.id));
       for (const [k, data] of ctx?.prev ?? []) qc.setQueryData(k, data);
     },
   });

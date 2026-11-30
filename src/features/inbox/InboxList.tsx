@@ -34,6 +34,7 @@ export function InboxList({ inbox, mode, known, observe, hrefFor, selected, empt
               href={hrefFor(m.id)}
               selected={m.id === selected}
               observe={observe}
+              onOpen={inbox.open}
               onToggleKept={inbox.toggleKept}
               onArchive={inbox.archive}
               onRestore={inbox.restore}

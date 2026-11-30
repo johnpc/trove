@@ -2,13 +2,14 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { dataClient, unwrap } from '../../lib/dataClient';
 import { INBOX_KEY, listInbox } from '../inbox/inboxApi';
 import type { InboxMessage } from '../inbox/triage';
+import { settleOne } from '../inbox/writeLedger';
 
 import { messageKey } from '../inbox/cacheKeys';
 
 export { messageKey } from '../inbox/cacheKeys';
 
 export async function getMessage(id: string): Promise<InboxMessage | null> {
-  return unwrap(await dataClient.models.Message.get({ id }));
+  return settleOne(unwrap(await dataClient.models.Message.get({ id })));
 }
 
 /** One message by id. Reads straight from the inbox cache when the row is

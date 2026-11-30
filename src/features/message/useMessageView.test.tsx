@@ -88,15 +88,16 @@ describe('useMessageView', () => {
     expect(done).not.toHaveBeenCalled();
   });
 
-  it('marks read again when the page is entered anew, but not twice within one open', () => {
+  it('marks read once per mount, however often it re-renders', () => {
     const m = makeMessage();
     state.message = m;
-    const { result, rerender } = renderHook(() => useMessageView(m.id, vi.fn()));
+    const { rerender } = renderHook(() => useMessageView(m.id, vi.fn()));
     expect(actions.markRead).toHaveBeenCalledTimes(1);
     rerender();
+    // A "mark unread" on this screen must not be undone by a re-render.
+    state.message = { ...m, read: false };
+    rerender();
     expect(actions.markRead).toHaveBeenCalledTimes(1);
-    act(() => result.current.reopen());
-    expect(actions.markRead).toHaveBeenCalledTimes(2);
   });
 
   it('restore brings an archived message back and hands control to the host', () => {

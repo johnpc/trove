@@ -55,7 +55,6 @@
      to a desktop width and let the cards be the wide things. */
   .settings ion-segment {
     max-width: 360px;
-    margin-inline-start: 16px;
   }
 }
 
@@ -65,4 +64,10 @@
 .settings ion-list.list-inset ion-item,
 .mailbox-page ion-list.list-inset ion-item {
   --border-color: var(--tv-border-strong);
+}
+
+/* The chosen chip sits inside the track: flush with the rounded ends, page
+   colour showed through the track's corners above and below it. */
+.settings ion-segment {
+  padding: 3px;
 }

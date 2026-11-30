@@ -69,6 +69,7 @@ export function Inbox({ mode = 'inbox' }: { mode?: InboxMode }) {
             <ReadingPane
               id={open.selected}
               status={status}
+              listEmpty={inbox.status === 'empty'}
               onArchived={advance}
               onRestore={(id) => {
                 advance();

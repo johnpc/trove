@@ -34,7 +34,7 @@ export function useInbox(
   const filed = useFolderMessages(route.mailboxId, route.folderId, mode === 'folder');
   const q = mode === 'archive' ? archived : mode === 'folder' ? filed : live;
   const seen = useSeen();
-  const { markSeen, toggleKept, archiveMany } = useTriageActions();
+  const { markSeen, markRead, toggleKept, archiveMany } = useTriageActions();
   const restoreOne = useRestoreFromArchive();
   const move = useMove();
 
@@ -75,6 +75,15 @@ export function useInbox(
     refetch: q.refetch,
     // Archived and filed rows are never "seen": those lists are for finding, not triage.
     markSeen: mode === 'inbox' ? withRow(markSeen) : () => undefined,
+    /** A row was tapped: THIS is the open, so seen and read are decided here.
+     * Leaving it to the message view meant a render while that view was the
+     * current route, which a fast open-and-back never gives it (CI caught a
+     * message staying unread, and a tablet showing "Mark read" on a message
+     * just opened). */
+    open: withRow((m) => {
+      if (mode === 'inbox') markSeen(m);
+      markRead(m);
+    }),
     toggleKept: withRow(toggleKept),
     archive: withRow((m) => archiveMany([m])),
     // In a folder, "restore" means back to the inbox (with its own Undo).

@@ -212,3 +212,25 @@
   margin-bottom: 0.5rem;
   font-size: 0.85rem;
 }
+
+@media (min-width: 1200px) {
+  /* Seven labelled actions wrapped, stranding "Move" on a line of its own.
+     The longest of them keeps its icon and its tooltip instead. */
+  .inbox__pane .mail__rf--read .mail__rf-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+  }
+  .inbox__pane .mail__rf--read {
+    --padding-start: 8px;
+    --padding-end: 8px;
+  }
+  .inbox__pane .mail__rf--read ion-icon {
+    margin: 0;
+  }
+  .inbox__pane .mail__actions {
+    flex-wrap: nowrap;
+  }
+}

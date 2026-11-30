@@ -166,6 +166,16 @@ async function flow(page, shot) {
   await page.waitForURL(/\/inbox$/);
   await page.waitForTimeout(400);
   await shot('inbox-dark');
+  // The dark set used to stop at settings + inbox, so a reviewer could not
+  // judge the reading pane, a message or a draft in dark at all.
+  await vis().getByTestId('row-subject').first().click();
+  await vis().getByTestId('message-detail').waitFor();
+  await page.waitForTimeout(300);
+  await shot('message-dark');
+  await vis().getByTestId('detail-reply').click();
+  await vis().getByTestId('compose-body').waitFor();
+  await page.waitForTimeout(300);
+  await shot('compose-dark');
 }
 
 /** Wait until no Ionic page is still animating in, then a beat. */

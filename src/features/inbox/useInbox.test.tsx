@@ -11,6 +11,7 @@ const query = vi.hoisted(() => ({
 }));
 const actions = vi.hoisted(() => ({
   markSeen: vi.fn(),
+  markRead: vi.fn(),
   toggleKept: vi.fn(),
   archiveMany: vi.fn(),
 }));
@@ -62,6 +63,18 @@ describe('useInbox', () => {
     expect(result.current.messages).toHaveLength(3);
     expect(result.current.pending).toEqual([seen]);
     expect(result.current.status).toBe('ready');
+  });
+
+  it('opening a row is where seen and read are decided', () => {
+    const { result } = renderHook(() => useInbox());
+    act(() => result.current.open(fresh.id));
+    expect(actions.markSeen).toHaveBeenCalledWith(fresh);
+    expect(actions.markRead).toHaveBeenCalledWith(fresh);
+    // Outside the inbox nothing becomes "seen": those lists are for finding.
+    const archive = renderHook(() => useInbox('archive'));
+    actions.markSeen.mockClear();
+    act(() => archive.result.current.open(fresh.id));
+    expect(actions.markSeen).not.toHaveBeenCalled();
   });
 
   it('routes id-based actions to the matching message and ignores unknown ids', () => {

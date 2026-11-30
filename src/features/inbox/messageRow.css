@@ -1,23 +1,21 @@
-/* The trailing lane: 44px for a bare bookmark, 88px where a labelled pill
-   shows. The row's text stops before it instead of running under it. */
+/* The trailing lane is ONE width for every row state — wide enough for the
+   labelled Keep / Restore pill — so dates share a right edge down the whole
+   list instead of jogging as rows become seen. Pointer screens add Archive's
+   own slot beside it; touch screens never show that button (the swipe is the
+   touch path), so they do not pay for it. Plus an 8px gutter, because a date
+   ending flush against a pill's border reads as clipped. */
 .row {
-  --tv-row-lane: 52px;
-}
-.row--seen,
-.row--archived,
-.row--filed {
   --tv-row-lane: 96px;
+  --tv-row-archive: 0px;
 }
 @media (hover: hover) {
-  /* Pointer screens also show Archive on the row, which needs a lane of its
-     own — it used to paint straight over the end of the subject. */
   .row:not(.row--archived):not(.row--filed) {
-    --tv-row-lane-total: calc(var(--tv-row-lane) + 52px);
+    --tv-row-archive: 48px;
   }
 }
 .row__item {
   --padding-start: var(--tv-gutter);
-  --inner-padding-end: var(--tv-row-lane-total, var(--tv-row-lane));
+  --inner-padding-end: calc(var(--tv-row-lane) + var(--tv-row-archive) + 8px);
   --background: var(--tv-surface);
   --border-color: var(--tv-border);
   /* Hover is a ring, never the lavender tint that means "read" — and never an
@@ -274,8 +272,8 @@
   align-items: center;
   justify-content: center;
   position: absolute;
-  /* Left of the trailing lane, in the date's column. */
-  right: calc(var(--tv-row-lane) + 8px);
+  /* Left of the trailing lane, in its own reserved slot. */
+  right: var(--tv-row-lane);
   /* On the timestamp's line (the first), whatever the row's height. */
   top: 4px;
   width: 44px;
@@ -296,6 +294,13 @@
 .row__hover:focus-visible {
   opacity: 1;
   pointer-events: auto;
+}
+@media (hover: none) {
+  /* No pointer, no reserved slot: selecting or focusing a row must not paint a
+     button over its date. Archive is a swipe here, and in the detail view. */
+  .row__hover {
+    display: none;
+  }
 }
 @media (hover: hover) {
   .row:hover .row__hover {

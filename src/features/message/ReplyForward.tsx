@@ -1,6 +1,7 @@
 import { IonButton, IonIcon } from '@ionic/react';
 import {
   arrowRedoOutline,
+  arrowUndoOutline,
   mailOpenOutline,
   mailOutline,
   returnUpBackOutline,
@@ -45,7 +46,9 @@ export function ReplyForward({
           title="Reply all"
           data-testid="detail-reply-all"
         >
-          <IonIcon slot="start" icon={returnUpBackOutline} />
+          {/* A different glyph from Reply, not the same arrow with a word stuck
+              to it: where the labels hide, the two were one icon apart. */}
+          <IonIcon slot="start" icon={arrowUndoOutline} />
           {/* "all" rides along even when the label hides: this is not Reply. */}
           <span className="mail__rf-all" aria-hidden="true">
             all
@@ -67,7 +70,7 @@ export function ReplyForward({
       </IonButton>
       {onToggleRead && (
         <IonButton
-          className="mail__rf"
+          className="mail__rf mail__rf--read"
           fill="clear"
           color="primary"
           onClick={onToggleRead}

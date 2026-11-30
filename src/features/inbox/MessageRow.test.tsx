@@ -11,6 +11,7 @@ const renderRow = (props: Partial<Parameters<typeof MessageRow>[0]> = {}) => {
     known: false,
     href: '/mail/m1',
     observe: vi.fn(),
+    onOpen: vi.fn(),
     onToggleKept: vi.fn(),
     onArchive: vi.fn(),
   };
