@@ -63,15 +63,17 @@ async function flow(page, shot) {
   await page.mouse.up();
   await page.getByTestId('app-toast').waitFor();
   await shot('after-sweep-undo-toast');
+  // The archive is worth a look while it holds the swept rows (Undo stays up 10 s).
+  await vis().getByTestId('open-archive').click();
+  await vis().getByTestId('screen-title').filter({ hasText: 'Archive' }).waitFor();
+  await vis().locator('ion-item.hydrated').first().waitFor();
+  await shot('archive');
+  await page.goBack();
+  await vis().getByTestId('screen-title').filter({ hasText: 'Inbox' }).waitFor();
   await page.getByTestId('app-toast-action').click();
   await page.getByTestId('app-toast').getByText('Restored').waitFor();
   await page.waitForTimeout(400);
   await shot('after-undo');
-  await vis().getByTestId('open-archive').click();
-  await vis().getByTestId('screen-title').filter({ hasText: 'Archive' }).waitFor();
-  await shot('archive');
-  await page.goBack();
-  await vis().locator('ion-item.hydrated').first().waitFor();
 
   // ion-item only follows routerLink once hydrated; never click a row before that.
   await vis().locator('ion-item.hydrated').first().waitFor();
