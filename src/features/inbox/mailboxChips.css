@@ -16,7 +16,7 @@
     padding-inline: var(--tv-gutter);
   }
 }
-@media (min-width: 1024px) {
+@media (min-width: 768px) {
   /* Centre on the page right of the tab rail, like the card does. */
   .mbchips {
     max-width: calc(var(--tv-column) + var(--tv-rail));

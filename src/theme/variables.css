@@ -161,10 +161,10 @@ ion-header ion-toolbar:first-of-type {
 
 /* Wide screens: pages sit right of the tab rail; floating controls centre on
    the remaining width. */
-@media (min-width: 1024px) {
+@media (min-width: 768px) {
   :root {
-    --tv-rail: 240px; /* the sidebar */
-    --tv-list: 440px; /* the message list column beside the reading pane */
+    --tv-rail: 72px; /* the compact, icon-only sidebar (tablets) */
+    --tv-list: 320px; /* the message list column beside the reading pane */
   }
   /* .ion-page contains its fixed children (contain: layout), so the rail sits
      inside each page at left 0 and the page's own chrome moves right of it.
@@ -217,6 +217,14 @@ ion-header ion-toolbar:first-of-type {
     )
     .tv-toast-layer {
     bottom: 20px; /* the pill's own slot */
+  }
+}
+
+/* Desktops: the full sidebar with labels, a roomier list column. */
+@media (min-width: 1200px) {
+  :root {
+    --tv-rail: 240px;
+    --tv-list: 440px;
   }
 }
 

@@ -116,7 +116,7 @@
   box-shadow: none;
 }
 
-@media (min-width: 1024px) {
+@media (min-width: 768px) {
   /* No tab bar on desktop: the scrim runs to the bottom edge. */
   .sweep::before {
     bottom: -100px;

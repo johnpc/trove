@@ -12,22 +12,8 @@
   background: transparent;
 }
 
-@media (min-width: 768px) {
-  /* On tablets and desktop the white column gets a hairline edge instead of
-     ending in a hard slab against the lavender page. */
-  .inbox__list {
-    /* Same inset as the settings cards, so Mail and You share column edges. */
-    padding-inline: var(--tv-gutter);
-  }
-  .inbox__list ion-list {
-    border-inline: 1px solid var(--tv-border);
-    border-radius: var(--tv-radius);
-    overflow: hidden; /* swipe actions stay inside the rounded card */
-  }
-}
-
 /* Wide screens: list column + reading pane, each scrolling on its own. */
-@media (min-width: 1024px) {
+@media (min-width: 768px) {
   .inbox-page--wide ion-content::part(scroll) {
     overflow: hidden;
   }
@@ -56,7 +42,7 @@
   .inbox__pane .mail {
     margin: 0;
     max-width: 72ch;
-    padding: 12px 32px 48px;
+    padding: 12px var(--tv-pane-gutter, 20px) 48px;
   }
   .inbox__pane-actions {
     position: sticky;
@@ -68,7 +54,7 @@
   .inbox__pane-actions .mail__actions {
     margin: 0;
     max-width: none;
-    padding: 12px 32px;
+    padding: 12px var(--tv-pane-gutter, 20px);
     justify-content: flex-start;
   }
   .inbox__pane-actions ion-button {
@@ -77,8 +63,13 @@
   }
   .inbox__pane-state {
     margin: 0;
-    padding: 0 32px 12px;
+    padding: 0 var(--tv-pane-gutter, 20px) 12px;
     font-size: 0.85rem;
+  }
+}
+@media (min-width: 1200px) {
+  .inbox__pane {
+    --tv-pane-gutter: 32px;
   }
   .inbox__pane .empty-state {
     min-height: 60vh;

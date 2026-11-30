@@ -57,7 +57,7 @@
   /* Phones: no tab bar on the message page — the footer carries Keep/Archive. */
   display: none;
 }
-@media (min-width: 1024px) {
+@media (min-width: 768px) {
   .mail__rail {
     display: contents; /* the sidebar */
   }

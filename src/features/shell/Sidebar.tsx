@@ -45,6 +45,7 @@ function link(item: SidebarItem) {
       routerDirection="none"
       className={item.active ? 'sidebar__item sidebar__item--active' : 'sidebar__item'}
       aria-current={item.active ? 'page' : undefined}
+      aria-label={item.label} /* the compact rail hides the text */
       data-testid={item.testId}
     >
       {/* ion-router-link slots children into an inline anchor: the row layout

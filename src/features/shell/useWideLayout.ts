@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
 
-export const WIDE_QUERY = '(min-width: 1024px)';
+export const WIDE_QUERY = '(min-width: 768px)';
 
 const query = () =>
   typeof window === 'undefined' || typeof window.matchMedia !== 'function'
@@ -16,7 +16,8 @@ const subscribe = (notify: () => void) => {
 const read = () => query()?.matches ?? false;
 
 /** True on screens wide enough for the sidebar + list + reading pane layout
- * (≥1024px). Mirrors the CSS breakpoint, so markup and layout always agree. */
+ * (≥768px: iPads get a compact rail, desktops the full sidebar). Mirrors the
+ * CSS breakpoint, so markup and layout always agree. */
 export function useWideLayout(): boolean {
   return useSyncExternalStore(subscribe, read, () => false);
 }

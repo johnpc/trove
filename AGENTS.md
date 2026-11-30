@@ -119,13 +119,16 @@ screenshots), and each still waits for Ionic's page transition to finish.
 
 ## Layout
 
-Phones: one column, a bottom tab bar (Mail, You), a message opens on its own page (`/mail/:id`).
-Wide screens (≥1024px, `useWideLayout` mirrors the CSS breakpoint): a **sidebar** (Inbox, Archive,
-every mailbox as the filter, You) replaces the tab bar, and the inbox splits into the **list column**
-(`--tv-list`) and a **reading pane**; a row opens as `?m=<id>` beside the list
-(`useSelectedMessage`), so back/forward walk the selection and the list never leaves. The sweep pill
-and the toast belong to the list column. The same `MessageArticle` / `MessageActions` render on the
-page and in the pane; `useMessageView` is the one hook behind both.
+Phones (<768px): one column, a bottom tab bar (Mail, You), a message opens on its own page
+(`/mail/:id`). Wide screens (≥768px, `useWideLayout` mirrors the CSS breakpoint): a **sidebar**
+(Inbox, Archive, every mailbox as the filter, You) replaces the tab bar, and the inbox splits into
+the **list column** (`--tv-list`) and a **reading pane**; a row opens as `?m=<id>` beside the list
+(`useSelectedMessage`), so back/forward walk the selection and the list never leaves. Tablets get a
+compact icon rail (`--tv-rail` 72px) and a 320px list; from 1200px the sidebar shows labels (240px)
+and the list is 440px. The sweep pill and the toast belong to the list column. The same
+`MessageArticle` / `MessageActions` render on the page and in the pane; `useMessageView` is the one
+hook behind both; `usePane` owns selection, the keyboard (↑/↓ e k Esc) and auto-close, and only the
+page whose route is current reacts (Ionic keeps previous pages mounted).
 
 ## Design
 
