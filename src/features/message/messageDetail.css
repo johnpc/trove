@@ -88,10 +88,13 @@
 /* Reading panes up to 1600px give the secondaries icons only (their names stay
    for assistive tech and as tooltips): six labelled actions need a wider pane. */
 @media (min-width: 1024px) and (max-width: 1599px) {
+  .inbox__pane .mail__actions {
+    gap: 8px;
+  }
   .inbox__pane .mail__rf {
-    --padding-start: 8px;
-    --padding-end: 8px;
-    min-width: 44px;
+    --padding-start: 6px;
+    --padding-end: 6px;
+    min-width: 40px;
   }
   .inbox__pane .mail__rf ion-icon {
     margin: 0;
@@ -104,23 +107,22 @@
     clip: rect(0, 0, 0, 0);
   }
 }
+.mail__break {
+  display: none;
+}
 @media (max-width: 479px) {
-  /* Five actions on one line: Keep and Archive share what three icons leave. */
+  /* Two rows: the decisions (Keep / Archive) on top, the secondaries spread
+     beneath — up to five icons never fit beside two labelled pills. */
   .mail__actions {
-    flex-wrap: nowrap;
-    gap: 8px;
+    gap: 8px 12px;
   }
-  .mail__actions ion-button {
-    min-width: 0;
-    --padding-start: 12px;
-    --padding-end: 12px;
+  .mail__break {
+    display: block;
+    flex-basis: 100%;
+    height: 0;
   }
-  /* Keep / Archive read as words here; their icons would crowd the pill. */
-  .mail__actions ion-button:not(.mail__rf) ion-icon {
-    display: none;
-  }
-  .mail__rf {
-    flex: 0 0 40px;
+  .mail__actions .mail__rf {
+    flex: 1 1 0;
   }
   .mail__rf {
     --padding-start: 8px;

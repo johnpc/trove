@@ -64,6 +64,8 @@ function Secondary({
 }: Pick<ActionProps, 'm' | 'onToggleRead' | 'folders' | 'onMove'>) {
   return (
     <>
+      {/* Phones: the secondaries take their own row under Keep / Archive. */}
+      <span className="mail__break" aria-hidden="true" />
       <ReplyForward m={m} onToggleRead={onToggleRead} />
       {onMove && !m.archivedAt && <MoveMenu m={m} folders={folders ?? []} onMove={onMove} />}
     </>
