@@ -16,37 +16,38 @@ import { useNukeMailbox } from './nukeApi';
 describe('useNukeMailbox', () => {
   beforeEach(() => vi.clearAllMocks());
   const old = makeMessage({ mailboxId: 'a', receivedAt: '2026-11-01T00:00:00Z' });
+  const keptOld = makeMessage({ mailboxId: 'a', receivedAt: '2026-11-01T00:00:00Z', kept: true });
   const fresh = makeMessage({ mailboxId: 'a', receivedAt: '2026-11-29T00:00:00Z' });
   const other = makeMessage({ mailboxId: 'b', receivedAt: '2026-11-01T00:00:00Z' });
+  const before = '2026-11-23T00:00:00Z';
 
-  it('moves the affected rows to the archive cache at press time and returns the count', async () => {
+  it('moves the unkept old rows to the archive cache at press time and returns ids + rows', async () => {
     const qc = makeQueryClient();
-    qc.setQueryData(INBOX_KEY, [old, fresh, other]);
+    qc.setQueryData(INBOX_KEY, [old, keptOld, fresh, other]);
     qc.setQueryData(ARCHIVE_KEY, []);
-    mutations.nukeMailbox.mockResolvedValue({ data: 1 });
+    mutations.nukeMailbox.mockResolvedValue({ data: [old.id, null] });
     const { result } = renderHook(() => useNukeMailbox(), { wrapper: queryWrapper(qc) });
-    act(() => result.current.mutate({ mailboxId: 'a', before: '2026-11-23T00:00:00Z' }));
-    // onMutate awaits cancelQueries, so the patch lands a tick later — but before the reply.
-    await waitFor(() => expect(qc.getQueryData(INBOX_KEY)).toEqual([fresh, other]));
+    act(() => result.current.mutate({ mailboxId: 'a', before }));
+    await waitFor(() => expect(qc.getQueryData(INBOX_KEY)).toEqual([keptOld, fresh, other]));
     expect((qc.getQueryData(ARCHIVE_KEY) as { id: string }[]).map((m) => m.id)).toEqual([old.id]);
-    await waitFor(() => expect(result.current.data).toBe(1));
-    expect(mutations.nukeMailbox).toHaveBeenCalledWith({
-      mailboxId: 'a',
-      before: '2026-11-23T00:00:00Z',
-    });
+    await waitFor(() => expect(result.current.data?.ids).toEqual([old.id]));
+    expect(result.current.data?.rows.map((r) => r.id)).toEqual([old.id]);
+    expect(mutations.nukeMailbox).toHaveBeenCalledWith({ mailboxId: 'a', before });
   });
 
-  it('puts both caches back when the call fails; a null reply counts as zero', async () => {
+  it('on failure asks for both lists again instead of guessing; a null reply is empty', async () => {
     const qc = makeQueryClient();
+    const invalidate = vi.spyOn(qc, 'invalidateQueries');
     qc.setQueryData(INBOX_KEY, [old]);
     mutations.nukeMailbox.mockResolvedValue({ data: null, errors: [{ message: 'denied' }] });
     const { result } = renderHook(() => useNukeMailbox(), { wrapper: queryWrapper(qc) });
-    act(() => result.current.mutate({ mailboxId: 'a', before: '2026-11-23T00:00:00Z' }));
+    act(() => result.current.mutate({ mailboxId: 'a', before }));
     await waitFor(() => expect(result.current.isError).toBe(true));
-    expect(qc.getQueryData(INBOX_KEY)).toEqual([old]);
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: INBOX_KEY });
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: ARCHIVE_KEY });
 
     mutations.nukeMailbox.mockResolvedValue({ data: null });
-    act(() => result.current.mutate({ mailboxId: 'a', before: '2026-11-23T00:00:00Z' }));
-    await waitFor(() => expect(result.current.data).toBe(0));
+    act(() => result.current.mutate({ mailboxId: 'a', before }));
+    await waitFor(() => expect(result.current.data?.ids).toEqual([]));
   });
 });

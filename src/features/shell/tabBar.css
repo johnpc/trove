@@ -42,26 +42,92 @@
   border-radius: 7px;
 }
 
-/* Desktop and landscape tablet: the tab bar becomes a left rail, freeing the
-   bottom edge for the sweep pill and keeping the list in a readable column. */
+/* The wide-screen sidebar: hidden on phones, where the bottom tab bar rules. */
+.sidebar {
+  display: none;
+}
 @media (min-width: 1024px) {
   .tab-bar {
-    /* Above page headers, which otherwise paint over the top of the rail. */
-    z-index: 100;
-    top: 0;
-    right: auto;
-    width: var(--tv-rail);
-    flex-direction: column;
-    justify-content: flex-start;
-    gap: 8px;
-    padding: 60px 0 24px; /* below the header line, so nothing ever overlaps the icons */
-    border-top: none;
-    border-right: 1px solid var(--tv-border);
+    display: none;
   }
-  .tab-bar__tab {
-    min-width: 0;
-    width: 100%;
-    padding: 8px 0;
-    font-size: 0.75rem;
+  .sidebar {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: var(--tv-rail);
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    padding: 18px 12px calc(16px + env(safe-area-inset-bottom));
+    box-sizing: border-box;
+    background: var(--tv-surface);
+    border-right: 1px solid var(--tv-border);
+    /* Above page headers, which otherwise paint over the top of the column. */
+    z-index: 100;
+  }
+  .sidebar__brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 4px 10px 6px;
+    font-weight: 700;
+    font-size: 1.1rem;
+    color: var(--tv-text);
+  }
+  .sidebar__brand img {
+    border-radius: 8px;
+  }
+  .sidebar__group {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .sidebar__group--end {
+    margin-top: auto;
+  }
+  .sidebar__heading {
+    margin: 0 0 4px;
+    padding: 0 10px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--tv-text-muted);
+  }
+  .sidebar__item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 40px;
+    padding: 0 10px;
+    border-radius: var(--tv-radius-sm);
+    color: var(--tv-text);
+    font-size: 0.95rem;
+    font-weight: 500;
+    text-decoration: none;
+  }
+  .sidebar__item ion-icon {
+    font-size: 1.25rem;
+    color: var(--tv-text-muted);
+  }
+  .sidebar__item:hover {
+    background: var(--tv-surface-read);
+  }
+  .sidebar__item--active {
+    background: var(--tv-accent-soft);
+    color: var(--tv-accent-strong);
+    font-weight: 600;
+  }
+  .sidebar__item--active ion-icon {
+    color: var(--tv-accent-strong);
+  }
+  .sidebar__dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    margin: 0 5px;
+    background: var(--tv-accent);
+    flex-shrink: 0;
   }
 }

@@ -78,26 +78,29 @@ describe('fake graphql', () => {
     const mailboxId = String(store.Mailbox[0].id);
     const before = '2026-11-29T00:00:00Z';
     const expected = store.Message.filter(
-      (m) => m.mailboxId === mailboxId && String(m.receivedAt) < before,
-    ).length;
+      (m) => m.mailboxId === mailboxId && m.kept !== true && String(m.receivedAt) < before,
+    ).map((m) => m.id);
     const reply = handleGraphql(
       'mutation nukeMailbox($mailboxId: ID!, $before: AWSDateTime!) { nukeMailbox(mailboxId: $mailboxId, before: $before) }',
       { mailboxId, before },
       'me',
       store,
     );
-    expect(obj(reply.data ?? {}).nukeMailbox).toBe(expected);
-    expect(expected).toBeGreaterThan(0);
+    expect(obj(reply.data ?? {}).nukeMailbox).toEqual(expected);
+    expect(expected.length).toBeGreaterThan(0);
     expect(
       store.Message.filter((m) => m.mailboxId === mailboxId && !m.archivedAt).every(
-        (m) => String(m.receivedAt) >= before,
+        (m) => m.kept === true || String(m.receivedAt) >= before,
       ),
     ).toBe(true);
-    // Running it again takes nothing.
+    // Running it again takes nothing; a bad cutoff is an error, not a no-op.
     expect(
       obj(handleGraphql('mutation { nukeMailbox }', { mailboxId, before }, 'me', store).data ?? {})
         .nukeMailbox,
-    ).toBe(0);
+    ).toEqual([]);
+    expect(
+      handleGraphql('mutation { nukeMailbox }', { mailboxId, before: 'x' }, 'me', store).errors,
+    ).toEqual([{ message: 'Bad cutoff' }]);
   });
 
   it('reports unknown operations and missing rows', () => {

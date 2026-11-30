@@ -692,9 +692,10 @@
         },
         "nukeMailbox": {
           "name": "nukeMailbox",
-          "isArray": false,
-          "type": "Int",
+          "isArray": true,
+          "type": "String",
           "isRequired": false,
+          "isArrayNullable": true,
           "arguments": {
             "mailboxId": {
               "name": "mailboxId",

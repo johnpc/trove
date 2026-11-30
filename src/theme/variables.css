@@ -163,7 +163,8 @@ ion-header ion-toolbar:first-of-type {
    the remaining width. */
 @media (min-width: 1024px) {
   :root {
-    --tv-rail: 88px;
+    --tv-rail: 240px; /* the sidebar */
+    --tv-list: 400px; /* the message list column beside the reading pane */
   }
   /* .ion-page contains its fixed children (contain: layout), so the rail sits
      inside each page at left 0 and the page's own chrome moves right of it.
@@ -178,13 +179,32 @@ ion-header ion-toolbar:first-of-type {
   .ion-page:has(.tab-bar) ion-footer ion-toolbar {
     padding-inline-start: var(--tv-rail);
   }
+  /* The pill and the toast belong to the list column, not the whole page. */
   .sweep {
-    left: calc(50% + var(--tv-rail) / 2);
+    left: calc(var(--tv-rail) + var(--tv-list) / 2);
+    width: calc(var(--tv-list) - 32px);
     bottom: 20px;
+  }
+  .sweep::before {
+    left: calc(50% - var(--tv-list) / 2);
+    right: calc(50% - var(--tv-list) / 2);
   }
   .tv-toast-layer {
     left: var(--tv-rail);
+    right: calc(100% - var(--tv-rail) - var(--tv-list));
     bottom: 84px; /* the pill's top edge on desktop */
+  }
+  .tv-toast {
+    width: calc(var(--tv-list) - 32px);
+  }
+  /* The sidebar carries the mailbox filter and the way into the Archive. */
+  .mbchips,
+  .inbox-page--wide [data-testid='open-archive'] {
+    display: none;
+  }
+  .inbox-page--wide ion-title {
+    text-align: left;
+    padding-inline-start: var(--tv-gutter);
   }
   body:not(
       :has(ion-router-outlet > .ion-page:not(.ion-page-hidden):not(.ion-page-invisible) .sweep)

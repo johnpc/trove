@@ -1,21 +1,43 @@
 import { useCallback, useMemo, useReducer } from 'react';
 import { initialNuke, nukeTransition, type NukePreset } from '../../state/nuke';
-import { useInboxMessages } from '../inbox/inboxApi';
+import { useInboxMessages, useRestoreMessages } from '../inbox/inboxApi';
+import { unsee } from '../inbox/seenSession';
+import { restoredLabel } from '../inbox/triage';
+import { UNDO_MS } from '../inbox/useTriageActions';
 import { showToast } from '../shell/toastBus';
-import { countBefore, nukeCutoff, nukeDoneLabel } from './nukeRange';
-import { useNukeMailbox } from './nukeApi';
+import { nukeCutoff, nukeDoneLabel, nukeSummary } from './nukeRange';
+import { useNukeMailbox, type NukeResult } from './nukeApi';
 
-/** The clean-up screen's orchestration: the nuke machine plus the live count
- * of what the chosen cutoff would take from this mailbox. */
+const FAILED = 'The clean-up did not finish. The inbox has been refreshed to show what happened.';
+
+/** The clean-up screen's orchestration: the nuke machine, the live summary of
+ * what the chosen cutoff would take from this mailbox, and Undo afterwards. */
 export function useNuke(mailboxId: string) {
   const [state, dispatch] = useReducer(nukeTransition, initialNuke);
   const inbox = useInboxMessages();
   const nuke = useNukeMailbox();
+  const restore = useRestoreMessages();
 
   const cutoff = useMemo(() => nukeCutoff(state.preset, state.date), [state.preset, state.date]);
-  const count = useMemo(
-    () => (cutoff ? countBefore(inbox.data ?? [], mailboxId, cutoff) : 0),
-    [inbox.data, mailboxId, cutoff],
+  const summary = useMemo(
+    () => (cutoff && inbox.isSuccess ? nukeSummary(inbox.data, mailboxId, cutoff) : null),
+    [inbox.isSuccess, inbox.data, mailboxId, cutoff],
+  );
+
+  const announce = useCallback(
+    ({ ids, rows }: NukeResult) => {
+      dispatch({ type: 'DONE', archived: ids.length });
+      const undo = {
+        label: 'Undo',
+        run: () => {
+          unsee(ids);
+          restore.mutate({ rows, after: Promise.resolve() });
+          showToast(restoredLabel(rows.length), undefined, 4000);
+        },
+      };
+      showToast(nukeDoneLabel(ids.length), rows.length ? undo : undefined, UNDO_MS);
+    },
+    [restore],
   );
 
   const confirm = useCallback(() => {
@@ -23,20 +45,15 @@ export function useNuke(mailboxId: string) {
     dispatch({ type: 'CONFIRM' });
     nuke.mutate(
       { mailboxId, before: cutoff },
-      {
-        onSuccess: (archived) => {
-          dispatch({ type: 'DONE', archived });
-          showToast(nukeDoneLabel(archived));
-        },
-        onError: (e) => dispatch({ type: 'FAILED', error: e.message }),
-      },
+      { onSuccess: announce, onError: () => dispatch({ type: 'FAILED', error: FAILED }) },
     );
-  }, [state.status, cutoff, mailboxId, nuke]);
+  }, [state.status, cutoff, mailboxId, nuke, announce]);
 
   return {
     state,
     cutoff,
-    count,
+    summary,
+    count: summary?.count ?? 0,
     setPreset: (preset: NukePreset) => dispatch({ type: 'PRESET', preset }),
     setDate: (date: string | null) => dispatch({ type: 'DATE', date }),
     ask: () => dispatch({ type: 'ASK' }),

@@ -1,6 +1,7 @@
 import { IonIcon, IonRouterLink } from '@ionic/react';
 import { person, personOutline } from 'ionicons/icons';
 import { LogoMark } from './LogoMark';
+import { Sidebar } from './Sidebar';
 import './tabBar.css';
 
 export type Tab = 'Mail' | 'You';
@@ -19,36 +20,39 @@ const glyph = (_tab: Tab, active: boolean) => (active ? person : personOutline);
  * (routerDirection="none"): no push animation, like native tabs. */
 export function TabBar({ active }: { active: Tab }) {
   return (
-    <nav className="tab-bar" aria-label="Primary">
-      {TABS.map(({ tab, to, testId }) => (
-        <IonRouterLink
-          key={tab}
-          routerLink={to}
-          routerDirection="none"
-          className={tab === active ? 'tab-bar__tab tab-bar__tab--active' : 'tab-bar__tab'}
-          aria-current={tab === active ? 'page' : undefined}
-          data-testid={testId}
-        >
-          <span className="tab-bar__inner">
-            {tab === 'Mail' ? (
-              <span className="tab-bar__logo" aria-hidden="true">
-                {tab === active ? (
-                  <img src="/logo.svg" alt="" width="26" height="26" />
-                ) : (
-                  <LogoMark />
-                )}
-              </span>
-            ) : (
-              <IonIcon
-                className="tab-bar__icon"
-                icon={glyph(tab, tab === active)}
-                aria-hidden="true"
-              />
-            )}
-            <span className="tab-bar__label">{tab}</span>
-          </span>
-        </IonRouterLink>
-      ))}
-    </nav>
+    <>
+      <Sidebar />
+      <nav className="tab-bar" aria-label="Primary">
+        {TABS.map(({ tab, to, testId }) => (
+          <IonRouterLink
+            key={tab}
+            routerLink={to}
+            routerDirection="none"
+            className={tab === active ? 'tab-bar__tab tab-bar__tab--active' : 'tab-bar__tab'}
+            aria-current={tab === active ? 'page' : undefined}
+            data-testid={testId}
+          >
+            <span className="tab-bar__inner">
+              {tab === 'Mail' ? (
+                <span className="tab-bar__logo" aria-hidden="true">
+                  {tab === active ? (
+                    <img src="/logo.svg" alt="" width="26" height="26" />
+                  ) : (
+                    <LogoMark />
+                  )}
+                </span>
+              ) : (
+                <IonIcon
+                  className="tab-bar__icon"
+                  icon={glyph(tab, tab === active)}
+                  aria-hidden="true"
+                />
+              )}
+              <span className="tab-bar__label">{tab}</span>
+            </span>
+          </IonRouterLink>
+        ))}
+      </nav>
+    </>
   );
 }

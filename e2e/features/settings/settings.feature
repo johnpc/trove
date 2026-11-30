@@ -21,12 +21,12 @@ Feature: You — appearance, mailboxes, account
     Given I am signed in
     When I open the You tab
     And I open the mailbox "Personal"
-    And I choose the clean-up preset "Date" with the date "2026-11-29"
-    Then the clean-up offers to archive 4 messages
+    And I choose the clean-up preset "Date" with the date "2026-12-25"
+    Then the clean-up offers to archive 6 messages
     When I confirm the clean-up
-    Then the clean-up reports 4 archived
+    Then the clean-up reports 6 archived
     When I open the inbox from the tab bar
-    Then the inbox lists 10 messages
+    Then the inbox lists 8 messages
     When I open the Archive view
     And I restore every archived message
     And I go back to the inbox

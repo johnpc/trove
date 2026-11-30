@@ -1,13 +1,5 @@
-.mailbox__facts {
-  padding: 12px var(--tv-gutter);
-}
-.mailbox__address {
-  margin: 0 0 2px;
-  font-weight: 600;
-  color: var(--tv-text);
-}
 .nuke {
-  padding: 12px var(--tv-gutter) 16px;
+  padding: 12px var(--tv-gutter) var(--tv-gutter);
 }
 .nuke__lead {
   margin: 0 0 10px;

@@ -1,0 +1,36 @@
+import { render, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import { describe, it, expect, vi } from 'vitest';
+
+vi.mock('../settings/mailboxApi', () => ({
+  useMailboxes: () => ({ data: [{ id: 'a', displayName: 'Personal', color: '#123456' }] }),
+}));
+const wide = vi.hoisted(() => ({ value: true }));
+vi.mock('./useWideLayout', () => ({ useWideLayout: () => wide.value }));
+import { Sidebar } from './Sidebar';
+
+describe('Sidebar', () => {
+  it('lists Inbox, Archive, mailboxes and You, marking the current one', () => {
+    render(
+      <MemoryRouter initialEntries={['/inbox?mailbox=a']}>
+        <Sidebar />
+      </MemoryRouter>,
+    );
+    expect(screen.getByTestId('side-inbox')).not.toHaveAttribute('aria-current');
+    expect(screen.getByTestId('side-mailbox-a')).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByTestId('side-mailbox-a')).toHaveTextContent('Personal');
+    expect(screen.getByTestId('side-archive')).toHaveTextContent('Archive');
+    expect(screen.getByTestId('side-you')).toHaveTextContent('You');
+  });
+
+  it('renders nothing on narrow screens', () => {
+    wide.value = false;
+    render(
+      <MemoryRouter>
+        <Sidebar />
+      </MemoryRouter>,
+    );
+    expect(screen.queryByTestId('sidebar')).toBeNull();
+    wide.value = true;
+  });
+});

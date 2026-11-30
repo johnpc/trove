@@ -37,21 +37,23 @@ function passesFilter(row: Row, filter: JsonObject): boolean {
   return true;
 }
 
-/** nukeMailbox(mailboxId, before): archive the caller's inbox rows in that
- * mailbox received before the cutoff; reply with the count, like the Lambda. */
+/** nukeMailbox(mailboxId, before): archive the caller's unkept inbox rows in
+ * that mailbox received before the cutoff; reply with their ids, like the Lambda. */
 function nuke(variables: JsonObject, owner: string, store: Store): GraphqlReply {
   const mailboxId = str(variables.mailboxId);
-  const cutoff = new Date(str(variables.before)).getTime();
+  const cutoff = Date.parse(str(variables.before));
+  if (Number.isNaN(cutoff)) return { data: null, errors: [{ message: 'Bad cutoff' }] };
   const archivedAt = new Date().toISOString();
   const targets = store.Message.filter(
     (r) =>
       r.owner === owner &&
       r.mailboxId === mailboxId &&
       !r.archivedAt &&
-      new Date(String(r.receivedAt)).getTime() < cutoff,
+      r.kept !== true &&
+      Date.parse(String(r.receivedAt)) < cutoff,
   );
   for (const r of targets) r.archivedAt = archivedAt;
-  return { data: { nukeMailbox: targets.length } };
+  return { data: { nukeMailbox: targets.map((r) => String(r.id)) } };
 }
 
 export function handleGraphql(

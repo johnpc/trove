@@ -33,6 +33,11 @@ async function flow(page, shot) {
   // Ionic keeps the previous page mounted (hidden): always act on the visible one,
   // and never shoot mid-transition — wait until no page is still animating in.
   const vis = () => page.locator('.ion-page:not(.ion-page-hidden):not(.ion-page-invisible)').last();
+  // Phones navigate with the tab bar, wide screens with the sidebar: whichever is on screen.
+  const nav = (id, side = id) =>
+    vis()
+      .locator(`[data-testid="tab-${id}"]:visible, [data-testid="side-${side}"]:visible`)
+      .first();
   await page.goto(`${BASE}/`);
   await page.getByTestId('welcome').waitFor();
   await shot('welcome');
@@ -79,7 +84,10 @@ async function flow(page, shot) {
   await shot('row-swiped');
   await item.getByTestId('row-archive-option').click();
   await page.getByTestId('app-toast').waitFor();
-  await vis().getByTestId('open-archive').click();
+  await vis()
+    .locator('[data-testid="open-archive"]:visible, [data-testid="side-archive"]:visible')
+    .first()
+    .click();
   await vis().getByTestId('screen-title').filter({ hasText: 'Archive' }).waitFor();
   await vis().locator('ion-item.hydrated').first().waitFor();
   await shot('archive');
@@ -95,7 +103,7 @@ async function flow(page, shot) {
   await vis().getByTestId('message-detail').waitFor();
   await shot('message-detail');
   await page.goBack();
-  await vis().getByTestId('tab-you').click();
+  await nav('you').click();
   await page.waitForURL(/\/settings$/);
   await vis().getByTestId('mailbox-row').first().waitFor();
   await shot('settings-light');
@@ -112,7 +120,7 @@ async function flow(page, shot) {
   await vis().getByTestId('theme-dark').click();
   await page.waitForTimeout(300);
   await shot('settings-dark');
-  await vis().getByTestId('tab-mail').click();
+  await nav('mail', 'inbox').click();
   await page.waitForURL(/\/inbox$/);
   await page.waitForTimeout(400);
   await shot('inbox-dark');

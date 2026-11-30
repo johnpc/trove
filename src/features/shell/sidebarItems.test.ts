@@ -1,0 +1,31 @@
+import { describe, it, expect } from 'vitest';
+import { sidebarItems } from './sidebarItems';
+
+const boxes = [
+  { id: 'a', displayName: 'Personal', color: '#123' },
+  { id: 'b', displayName: 'Work', color: null },
+];
+
+describe('sidebarItems', () => {
+  it('lights exactly one item for each route', () => {
+    const on = (p: string, s = '') => {
+      const g = sidebarItems(boxes, p, s);
+      return [...g.main, ...g.mailboxes, ...g.end].filter((i) => i.active).map((i) => i.testId);
+    };
+    expect(on('/')).toEqual(['side-inbox']);
+    expect(on('/inbox')).toEqual(['side-inbox']);
+    expect(on('/inbox', '?mailbox=b&m=x')).toEqual(['side-mailbox-b']);
+    expect(on('/archive')).toEqual(['side-archive']);
+    expect(on('/settings')).toEqual(['side-you']);
+    expect(on('/mailboxes/a')).toEqual(['side-you']);
+    expect(on('/mail/m1')).toEqual([]);
+  });
+
+  it('links mailboxes to the narrowed list with their colour', () => {
+    const g = sidebarItems(boxes, '/inbox', '');
+    expect(g.mailboxes.map((i) => [i.to, i.color])).toEqual([
+      ['/inbox?mailbox=a', '#123'],
+      ['/inbox?mailbox=b', undefined],
+    ]);
+  });
+});

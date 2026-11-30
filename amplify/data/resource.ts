@@ -121,12 +121,12 @@ const schema = a
       .authorization((allow) => [allow.authenticated()])
       .handler(a.handler.function(imapConnect)),
 
-    /** Archive everything in one mailbox's inbox received before a date.
-     * Returns the number of messages archived. */
+    /** Archive everything in one mailbox's inbox received before a date,
+     * except kept mail. Returns the ids it archived, so the client can undo. */
     nukeMailbox: a
       .mutation()
       .arguments({ mailboxId: a.id().required(), before: a.datetime().required() })
-      .returns(a.integer())
+      .returns(a.string().array())
       .authorization((allow) => [allow.authenticated()])
       .handler(a.handler.function(nukeMailbox)),
   })

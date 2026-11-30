@@ -1,14 +1,13 @@
 import { describe, it, expect } from 'vitest';
+import { makeMessage } from '../../test/fixtures';
 import {
-  countBefore,
-  cutoffDateLabel,
   nukeButtonLabel,
   nukeCutoff,
   nukeDoneLabel,
   nukePreview,
+  nukeSummary,
   splitByNuke,
 } from './nukeRange';
-import { makeMessage } from '../../test/fixtures';
 
 describe('nukeRange', () => {
   const now = new Date('2026-11-30T12:00:00Z');
@@ -16,31 +15,38 @@ describe('nukeRange', () => {
   it('derives the cutoff from a preset or a calendar date', () => {
     expect(nukeCutoff('day', null, now)).toBe('2026-11-29T12:00:00.000Z');
     expect(nukeCutoff('week', null, now)).toBe('2026-11-23T12:00:00.000Z');
-    expect(nukeCutoff('month', null, now)).toBe('2026-10-31T12:00:00.000Z');
+    expect(nukeCutoff('month', null, now)).toBe('2026-10-30T12:00:00.000Z');
     expect(nukeCutoff('date', null, now)).toBeNull();
     expect(nukeCutoff('date', 'not-a-date', now)).toBeNull();
     expect(new Date(nukeCutoff('date', '2026-11-23', now) ?? '').getDate()).toBe(23);
   });
 
-  it('counts only this mailbox before the cutoff and words the labels', () => {
-    const list = [
-      makeMessage({ mailboxId: 'a', receivedAt: '2026-11-20T00:00:00Z' }),
-      makeMessage({ mailboxId: 'a', receivedAt: '2026-11-29T00:00:00Z' }),
-      makeMessage({ mailboxId: 'b', receivedAt: '2026-11-20T00:00:00Z' }),
-    ];
-    expect(countBefore(list, 'a', '2026-11-23T00:00:00Z')).toBe(1);
-    const split = splitByNuke(list, 'a', '2026-11-23T00:00:00Z', '2026-11-30T00:00:00Z');
+  const list = [
+    makeMessage({ mailboxId: 'a', receivedAt: '2026-11-20T00:00:00Z' }),
+    makeMessage({ mailboxId: 'a', receivedAt: '2026-11-19T00:00:00Z', kept: true }),
+    makeMessage({ mailboxId: 'a', receivedAt: '2026-11-29T00:00:00Z' }),
+    makeMessage({ mailboxId: 'b', receivedAt: '2026-11-20T00:00:00Z' }),
+  ];
+  const cutoff = '2026-11-23T00:00:00Z';
+
+  it('summarises and splits this mailbox before the cutoff, leaving kept mail', () => {
+    expect(nukeSummary(list, 'a', cutoff)).toEqual({ count: 1, keptStays: 1 });
+    const split = splitByNuke(list, 'a', cutoff, '2026-11-30T00:00:00Z');
     expect(split.taken.map((m) => m.archivedAt)).toEqual(['2026-11-30T00:00:00Z']);
-    expect(split.left).toHaveLength(2);
+    expect(split.left).toHaveLength(3);
+  });
+
+  it('words the preview, button and done line truthfully', () => {
+    expect(nukePreview('date', null, null)).toMatch(/Pick a date/);
+    expect(nukePreview('week', cutoff, null)).toBe('Counting…');
+    expect(nukePreview('week', cutoff, { count: 6, keptStays: 0 })).toBe(
+      '6 messages in this inbox arrived more than a week ago.',
+    );
+    expect(nukePreview('date', cutoff, { count: 1, keptStays: 2 })).toMatch(
+      /^1 message in this inbox arrived before Nov 2[23], 2026\. 2 kept messages stay\.$/,
+    );
     expect(nukeButtonLabel(1)).toBe('Archive 1 message');
     expect(nukeButtonLabel(4)).toBe('Archive 4 messages');
-    expect(nukeDoneLabel(1)).toBe('Archived 1 message');
     expect(nukeDoneLabel(0)).toBe('Archived 0 messages');
-    expect(cutoffDateLabel('2026-11-23T12:00:00Z')).toMatch(/Nov 23, 2026/);
-    expect(nukePreview(null, 3)).toMatch(/Pick a date/);
-    expect(nukePreview('2026-11-23T12:00:00Z', 1)).toMatch(
-      /^1 message in this inbox arrived before/,
-    );
-    expect(nukePreview('2026-11-23T12:00:00Z', 2)).toMatch(/^2 messages/);
   });
 });

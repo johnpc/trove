@@ -1,73 +1,66 @@
-import { IonContent, IonList, IonPage } from '@ionic/react';
+import { IonContent, IonPage } from '@ionic/react';
 import { useMailboxes } from '../settings/mailboxApi';
-import { LoadState } from '../shell/LoadState';
 import { TabBar } from '../shell/TabBar';
 import { useDocumentTitle } from '../shell/useDocumentTitle';
+import { useWideLayout } from '../shell/useWideLayout';
 import { InboxHeader } from './InboxHeader';
-import { MessageRow } from './MessageRow';
+import { InboxList } from './InboxList';
+import { ReadingPane } from './ReadingPane';
 import { SweepFab } from './SweepFab';
 import { useInbox, type InboxMode } from './useInbox';
 import { useKnownAddresses } from './knownSendersApi';
 import { useMailboxFilter } from './useMailboxFilter';
 import { useSeenObserver } from './useSeenObserver';
+import { useSelectedMessage } from './useSelectedMessage';
 import './inbox.css';
 
 const COPY = {
-  inbox: { title: 'Inbox', tab: 'Mail', empty: 'Inbox clear', hint: 'Nothing left to read. Nice.' },
+  inbox: { title: 'Inbox', empty: 'Inbox clear', hint: 'Nothing left to read. Nice.' },
   archive: {
     title: 'Archive',
-    tab: 'Mail',
     empty: 'Nothing archived',
     hint: 'Swept messages land here. Restore brings one back.',
   },
 } as const;
 
 /** The unified inbox (every mailbox in one list, plus the sweep handle); in
- * `archive` mode what the sweep took, with Restore. */
+ * `archive` mode what the sweep took, with Restore. Phones open a message on
+ * its own page; wide screens open it in a reading pane beside the list. */
 export function Inbox({ mode = 'inbox' }: { mode?: InboxMode }) {
   const filter = useMailboxFilter();
   const inbox = useInbox(mode, filter.selected);
   const mailboxes = useMailboxes();
   const known = useKnownAddresses();
   const observe = useSeenObserver(inbox.markSeen);
+  const wide = useWideLayout();
+  const open = useSelectedMessage();
   const copy = COPY[mode];
   useDocumentTitle(copy.title);
 
   return (
-    <IonPage>
+    <IonPage className={wide ? 'inbox-page inbox-page--wide' : 'inbox-page'}>
       <InboxHeader
         mode={mode}
         title={copy.title}
         mailboxes={mailboxes.data ?? []}
         filter={filter}
       />
-      <IonContent>
-        <div className="inbox__list">
-          <LoadState
-            status={inbox.status}
-            onRetry={() => void inbox.refetch()}
-            emptyTitle={copy.empty}
-            emptyMessage={copy.hint}
-          >
-            <IonList lines="full" data-testid="inbox-list">
-              {inbox.messages.map((m) => (
-                <MessageRow
-                  key={m.id}
-                  message={m}
-                  status={mode === 'archive' ? 'archived' : inbox.statusOf(m)}
-                  known={known.has(m.fromAddress.toLowerCase())}
-                  observe={observe}
-                  onToggleKept={inbox.toggleKept}
-                  onArchive={inbox.archive}
-                  onRestore={inbox.restore}
-                />
-              ))}
-            </IonList>
-          </LoadState>
+      <IonContent scrollY={!wide}>
+        <div className="inbox__layout">
+          <InboxList
+            inbox={inbox}
+            archiveMode={mode === 'archive'}
+            known={known}
+            observe={observe}
+            hrefFor={wide ? open.hrefFor : (id) => `/mail/${id}`}
+            selected={wide ? open.selected : null}
+            empty={{ title: copy.empty, hint: copy.hint }}
+          />
+          {wide && <ReadingPane id={open.selected} onClose={open.clear} />}
         </div>
       </IonContent>
       {mode === 'inbox' && <SweepFab count={inbox.pending.length} onSweep={inbox.sweep} />}
-      <TabBar active={copy.tab} />
+      <TabBar active="Mail" />
     </IonPage>
   );
 }

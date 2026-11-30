@@ -25,6 +25,11 @@ const mailboxes = vi.hoisted(() => ({ data: [] as { id: string; displayName: str
 vi.mock('../settings/mailboxApi', () => ({ useMailboxes: () => mailboxes }));
 const filter = vi.hoisted(() => ({ selected: null as string | null, select: vi.fn() }));
 vi.mock('./useMailboxFilter', () => ({ useMailboxFilter: () => filter }));
+const wide = vi.hoisted(() => ({ value: false }));
+vi.mock('../shell/useWideLayout', () => ({ useWideLayout: () => wide.value }));
+vi.mock('./ReadingPane', () => ({
+  ReadingPane: ({ id }: { id: string | null }) => <div data-testid="reading-pane">{id}</div>,
+}));
 
 import { Inbox } from './Inbox';
 
@@ -52,6 +57,24 @@ describe('Inbox', () => {
     expect(screen.getByTestId('sweep-count')).toHaveTextContent('1');
     expect(screen.getByTestId('tab-mail')).toHaveAttribute('aria-current', 'page');
     expect(screen.getByTestId('row-kept-badge')).toHaveTextContent('you’ve emailed them');
+  });
+
+  it('wide screens open rows beside the list: ?m= links, a selected row, the pane', () => {
+    wide.value = true;
+    const m = makeMessage();
+    inbox.messages = [m];
+    render(
+      <MemoryRouter initialEntries={[`/inbox?mailbox=a&m=${m.id}`]}>
+        <Inbox />
+      </MemoryRouter>,
+    );
+    expect(screen.getByTestId('reading-pane')).toHaveTextContent(m.id);
+    expect(screen.getByTestId('message-row')).toHaveClass('row--selected');
+    const item = screen.getByTestId('message-row').querySelector('ion-item') as HTMLElement & {
+      routerLink?: string;
+    };
+    expect(item.routerLink).toBe(`/inbox?mailbox=a&m=${m.id}`);
+    wide.value = false;
   });
 
   it('shows the clear-inbox empty state', () => {

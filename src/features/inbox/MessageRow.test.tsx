@@ -9,6 +9,7 @@ const renderRow = (props: Partial<Parameters<typeof MessageRow>[0]> = {}) => {
     message: makeMessage(),
     status: 'fresh' as const,
     known: false,
+    href: '/mail/m1',
     observe: vi.fn(),
     onToggleKept: vi.fn(),
     onArchive: vi.fn(),

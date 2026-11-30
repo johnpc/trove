@@ -3,19 +3,18 @@ import {
   IonButtons,
   IonContent,
   IonHeader,
-  IonList,
   IonListHeader,
   IonPage,
   IonTitle,
   IonToolbar,
 } from '@ionic/react';
-import { mailUnreadOutline } from 'ionicons/icons';
 import { useParams } from 'react-router-dom';
+import { loadStatus } from '../../state/load';
 import { useMailboxes } from '../settings/mailboxApi';
-import { mailboxTag } from '../settings/mailboxTag';
-import { EmptyState } from '../shell/EmptyState';
+import { LoadState } from '../shell/LoadState';
 import { TabBar } from '../shell/TabBar';
 import { useDocumentTitle } from '../shell/useDocumentTitle';
+import { MailboxFacts } from './MailboxFacts';
 import { NukePanel } from './NukePanel';
 import { useNuke } from './useNuke';
 import '../settings/settings.css';
@@ -29,6 +28,11 @@ export function MailboxPage() {
   const mb = mailboxes.data?.find((m) => m.id === id);
   const nuke = useNuke(id);
   useDocumentTitle(mb?.displayName ?? 'Mailbox');
+  const status = loadStatus({
+    isLoading: mailboxes.isLoading,
+    isError: mailboxes.isError,
+    isEmpty: mailboxes.isSuccess && !mb,
+  });
 
   return (
     <IonPage>
@@ -41,27 +45,21 @@ export function MailboxPage() {
         </IonToolbar>
       </IonHeader>
       <IonContent>
-        {mailboxes.isSuccess && !mb ? (
-          <EmptyState
-            icon={mailUnreadOutline}
-            title="No such mailbox"
-            message="It may have been disconnected."
-          />
-        ) : (
-          <div className="settings mailbox" data-testid="mailbox-page">
-            <IonListHeader>Account</IonListHeader>
-            <IonList inset>
-              <div className="mailbox__facts">
-                <p className="mailbox__address" data-testid="mailbox-address">
-                  {mb?.address ?? '…'}
-                </p>
-                <p className="tv-sub">{mb ? mailboxTag(mb) : ''}</p>
-              </div>
-            </IonList>
-            <IonListHeader>Clean up</IonListHeader>
-            <NukePanel nuke={nuke} />
-          </div>
-        )}
+        <LoadState
+          status={status}
+          onRetry={() => void mailboxes.refetch()}
+          emptyTitle="No such mailbox"
+          emptyMessage="It may have been disconnected."
+        >
+          {mb && (
+            <div className="settings mailbox" data-testid="mailbox-page">
+              <IonListHeader>Mailbox</IonListHeader>
+              <MailboxFacts mb={mb} />
+              <IonListHeader>Clean up</IonListHeader>
+              <NukePanel nuke={nuke} />
+            </div>
+          )}
+        </LoadState>
       </IonContent>
       <TabBar active="You" />
     </IonPage>

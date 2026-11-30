@@ -54,11 +54,12 @@
   align-items: center;
 }
 .mail__rail {
+  /* Phones: no tab bar on the message page — the footer carries Keep/Archive. */
   display: none;
 }
 @media (min-width: 1024px) {
   .mail__rail {
-    display: contents;
+    display: contents; /* the sidebar */
   }
   .mail__footer ion-toolbar {
     --padding-start: 0;

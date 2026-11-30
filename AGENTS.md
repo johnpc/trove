@@ -117,6 +117,16 @@ router wedge on the first-visit path, the phone row clipping and the drag-label 
 and video come from separate browser contexts (a recording context leaves a stale strip in
 screenshots), and each still waits for Ionic's page transition to finish.
 
+## Layout
+
+Phones: one column, a bottom tab bar (Mail, You), a message opens on its own page (`/mail/:id`).
+Wide screens (≥1024px, `useWideLayout` mirrors the CSS breakpoint): a **sidebar** (Inbox, Archive,
+every mailbox as the filter, You) replaces the tab bar, and the inbox splits into the **list column**
+(`--tv-list`) and a **reading pane**; a row opens as `?m=<id>` beside the list
+(`useSelectedMessage`), so back/forward walk the selection and the list never leaves. The sweep pill
+and the toast belong to the list column. The same `MessageArticle` / `MessageActions` render on the
+page and in the pane; `useMessageView` is the one hook behind both.
+
 ## Design
 
 Purple, friendly, calm. Tokens in `src/theme/variables.css`: `--tv-accent` #9066b5, `--tv-accent-strong`

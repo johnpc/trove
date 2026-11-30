@@ -12,6 +12,10 @@ interface Props {
   status: MessageStatus;
   /** Sender is someone the user has written to (explains the default keep). */
   known: boolean;
+  /** Where a tap goes: its own page on phones, `?m=<id>` beside the list when wide. */
+  href: string;
+  /** Open in the reading pane right now (wide screens). */
+  selected?: boolean;
   observe: (el: HTMLElement | null) => void;
   onToggleKept: (id: string) => void;
   onArchive: (id: string) => void;
@@ -27,6 +31,8 @@ export function MessageRow({
   message: m,
   status,
   known,
+  href,
+  selected = false,
   observe,
   onToggleKept,
   onArchive,
@@ -39,7 +45,7 @@ export function MessageRow({
 
   return (
     <IonItemSliding
-      className={`row row--${status}${m.read ? '' : ' row--unread'}`}
+      className={`row row--${status}${m.read ? '' : ' row--unread'}${selected ? ' row--selected' : ''}`}
       data-testid="message-row"
       data-message-id={m.id}
       data-status={status}
@@ -51,7 +57,7 @@ export function MessageRow({
         onRestore={() => onRestore?.(m.id)}
         onToggleKept={() => onToggleKept(m.id)}
       />
-      <IonItem routerLink={`/mail/${m.id}`} detail={false} lines="full" className="row__item">
+      <IonItem routerLink={href} detail={false} lines="full" className="row__item">
         <div className="row__avatar" aria-hidden="true">
           {initialOf(m.fromName)}
         </div>

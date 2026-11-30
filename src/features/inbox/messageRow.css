@@ -188,3 +188,16 @@
 .row__keep--pill ion-icon {
   font-size: 1rem;
 }
+
+/* The row open in the reading pane (wide screens). */
+.row--selected .row__item {
+  --background: var(--tv-accent-soft);
+}
+.row--selected .row__item::part(native) {
+  box-shadow: inset 3px 0 0 var(--tv-accent);
+}
+.row--selected.row--unread .row__item::part(native) {
+  box-shadow:
+    inset 4px 0 0 var(--tv-unread),
+    inset 7px 0 0 var(--tv-accent-soft);
+}
