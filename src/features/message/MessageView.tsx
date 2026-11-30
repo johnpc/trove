@@ -20,7 +20,8 @@ export function MessageArticle({ m }: { m: InboxMessage }) {
         {formatFull(m.receivedAt)}
       </time>
       {m.bodyHtml ? (
-        <HtmlBody html={m.bodyHtml} />
+        // Keyed: the "Show images" choice belongs to ONE message, never the next.
+        <HtmlBody key={m.id} html={m.bodyHtml} />
       ) : (
         <pre className="mail__body" data-testid="message-body">
           {m.body}

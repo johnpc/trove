@@ -1,4 +1,5 @@
 import { allPages, fail, type Client } from './data';
+import { replaceFolders } from './storeFolders';
 import type { IncomingMessage, MailboxRow, MessageRow, Store } from './types';
 
 export type { Client } from './data';
@@ -28,6 +29,8 @@ const toRow = (m: {
   remoteArchived?: boolean | null;
   read?: boolean | null;
   remoteRead?: boolean | null;
+  folder?: string | null;
+  remoteFolder?: string | null;
 }): MessageRow => ({
   id: m.id,
   externalId: m.externalId ?? null,
@@ -35,6 +38,8 @@ const toRow = (m: {
   remoteArchived: m.remoteArchived ?? null,
   read: m.read ?? null,
   remoteRead: m.remoteRead ?? null,
+  folder: m.folder ?? null,
+  remoteFolder: m.remoteFolder ?? null,
 });
 
 /** The Store the sync needs, on top of the data client. Rows written for a
@@ -82,6 +87,11 @@ export function makeStore(client: Client): Store {
       for (const id of messageIds)
         fail((await client.models.Message.update({ id, remoteRead })).errors);
     },
+    async markRemoteFolder(messageIds, remoteFolder) {
+      for (const id of messageIds)
+        fail((await client.models.Message.update({ id, remoteFolder })).errors);
+    },
+    replaceFolders: (mailbox, folders) => replaceFolders(client, mailbox, folders),
     async updateMailbox(id, patch) {
       fail((await client.models.Mailbox.update({ id, ...patch })).errors);
     },

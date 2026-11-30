@@ -1,4 +1,6 @@
 /** Provider-neutral shapes the sync works with. */
+import type { Folder, MessagePlace } from './places';
+export type { Folder, MessagePlace } from './places';
 
 /** One email as the provider hands it over, before it becomes a Message row. */
 export interface IncomingMessage {
@@ -36,8 +38,13 @@ export interface MailProvider {
   /** Mirror an archive / a restore to the provider. */
   archive(externalIds: string[]): Promise<void>;
   restore(externalIds: string[]): Promise<void>;
-  /** Mirror read / unread to the provider. */
-  markRead(externalIds: string[], read: boolean): Promise<void>;
+  /** Mirror read / unread to the provider. `where` is where the provider
+   * currently has these messages (IMAP must open that folder to flag them). */
+  markRead(externalIds: string[], read: boolean, where: MessagePlace): Promise<void>;
+  /** The folders (Gmail: labels) a message can be filed under. */
+  folders(): Promise<Folder[]>;
+  /** Move messages between folders; null is the inbox. */
+  move(externalIds: string[], from: string | null, to: string | null): Promise<void>;
 }
 
 /** The Mailbox row fields the sync reads and writes. */
@@ -57,6 +64,9 @@ export interface MessageRow {
   /** Local read state and what the provider last showed; absent = unknown. */
   read?: boolean | null;
   remoteRead?: boolean | null;
+  /** Where the user filed it (null = inbox) and where the provider has it. */
+  folder?: string | null;
+  remoteFolder?: string | null;
 }
 
 /** Persistence the sync needs; the data client implements it, tests fake it. */
@@ -68,6 +78,9 @@ export interface Store {
   upsertKnownSender(owner: string, address: string, name: string | null): Promise<void>;
   markRemote(messageIds: string[], remoteArchived: boolean): Promise<void>;
   markRemoteRead(messageIds: string[], remoteRead: boolean): Promise<void>;
+  markRemoteFolder(messageIds: string[], remoteFolder: string | null): Promise<void>;
+  /** The mailbox's Folder rows become exactly `folders` (create, rename, drop). */
+  replaceFolders(mailbox: MailboxRow, folders: Folder[]): Promise<void>;
   deleteMessages(messageIds: string[]): Promise<void>;
   updateMailbox(
     id: string,

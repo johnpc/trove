@@ -156,12 +156,49 @@ describe('imapProvider', () => {
       inbox: [{ uid: 7, flags: new Set(), source: raw('a@x', 'A <a@x.io>', 'one', 'first') }],
     });
     const p = imapProvider(() => s);
-    await p.markRead(['<a@x>'], true);
-    await p.markRead(['<a@x>'], false);
-    await p.markRead(['<missing@x>'], true);
+    await p.markRead(['<a@x>'], true, { archived: false, folder: null });
+    await p.markRead(['<a@x>'], false, { archived: false, folder: null });
+    await p.markRead(['<missing@x>'], true, { archived: false, folder: null });
     expect(s.log.filter((l) => l.includes('flags'))).toEqual([
       '+flags 7 \\Seen',
       '-flags 7 \\Seen',
     ]);
+  });
+
+  it('flags an archived or filed message in the folder the provider has it in', async () => {
+    const s = fakeSession({
+      inbox: [{ uid: 7, flags: new Set(), source: raw('a@x', 'A <a@x.io>', 'one', 'first') }],
+    });
+    const p = imapProvider(() => s);
+    await p.markRead(['<a@x>'], true, { archived: true, folder: null });
+    expect(s.log).toContain('open Archive');
+    await p.markRead(['<a@x>'], true, { archived: false, folder: 'Receipts' });
+    expect(s.log).toContain('open Receipts');
+  });
+});
+
+describe('imapProvider · folders', () => {
+  it("lists the user's own folders, skipping system and special-use ones, and moves between them", async () => {
+    const s = fakeSession({
+      inbox: [{ uid: 7, flags: new Set(), source: raw('a@x', 'A <a@x.io>', 'one', 'first') }],
+      list: async () => [
+        { path: 'INBOX' },
+        { path: 'Sent Messages', specialUse: '\\Sent' },
+        { path: 'Receipts' },
+        { path: 'Travel/2026', name: '2026' },
+        { path: '[Gmail]/Spam' },
+        { path: 'Junk' },
+      ],
+    });
+    const p = imapProvider(() => s);
+    expect(await p.folders()).toEqual([
+      { id: 'Receipts', name: 'Receipts' },
+      { id: 'Travel/2026', name: '2026' },
+    ]);
+    await p.move(['<a@x>'], null, 'Receipts');
+    expect(s.log).toContain('move 7 -> Receipts');
+    await p.move(['<a@x>'], 'Receipts', null);
+    expect(s.log).toContain('open Receipts');
+    expect(s.log).toContain('move 7 -> INBOX');
   });
 });

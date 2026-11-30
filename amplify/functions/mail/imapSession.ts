@@ -12,7 +12,7 @@ export interface ImapSession {
   connect(): Promise<void>;
   logout(): Promise<void>;
   mailboxOpen(path: string): Promise<{ exists: number; uidNext?: number }>;
-  list(): Promise<{ path: string }[]>;
+  list(): Promise<{ path: string; name?: string; specialUse?: string }[]>;
   fetchAll(
     range: string | number[],
     query: { uid?: boolean; envelope?: boolean; flags?: boolean; source?: boolean },

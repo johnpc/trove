@@ -4,15 +4,12 @@
 import { useQuery } from '@tanstack/react-query';
 import { dataClient, unwrap } from '../../lib/dataClient';
 import { useListMutation } from '../../lib/listMutation';
-import {
-  triagePatch,
-  triageTransition,
-  type TriageEvent,
-  type TriagePatch,
-} from '../../state/message';
+import { triagePatch, triageTransition, type TriagePatch } from '../../state/message';
 import { sortByReceived, withoutIds, type InboxMessage } from './triage';
 
-export const INBOX_KEY = ['inbox'] as const;
+import { INBOX_KEY } from './cacheKeys';
+
+export { INBOX_KEY } from './cacheKeys';
 
 export async function listWhere(filter: {
   archivedAt: { attributeExists: boolean };
@@ -41,16 +38,6 @@ export async function patchMessage(id: string, patch: TriagePatch): Promise<void
 export function useInboxMessages() {
   // New mail lands server-side every couple of minutes; poll slowly to show it.
   return useQuery({ queryKey: INBOX_KEY, queryFn: listInbox, refetchInterval: 60_000 });
-}
-
-/** Optimistic single-row event (SEEN / KEEP / UNKEEP). */
-export function useTriageMessage() {
-  return useListMutation<{ id: string; event: TriageEvent }, InboxMessage>(
-    INBOX_KEY,
-    ({ id, event }) => patchMessage(id, triagePatch(event)),
-    (list, { id, event }) =>
-      (list ?? []).map((m) => (m.id === id ? triageTransition(m, event) : m)),
-  );
 }
 
 /** Optimistic archive: rows leave the inbox at press time. */

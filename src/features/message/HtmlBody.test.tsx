@@ -16,7 +16,7 @@ describe('HtmlBody', () => {
   it('holds remote images back until asked, then loads them', () => {
     render(<HtmlBody html={RAW} />);
     expect(screen.getByTestId('message-images-blocked')).toHaveTextContent('1 image hidden');
-    expect(screen.getByAltText('Banner')).not.toHaveAttribute('src');
+    expect(screen.getByRole('img', { name: 'Banner (hidden)' })).toBeInTheDocument();
     fireEvent.click(screen.getByTestId('message-show-images'));
     expect(screen.getByAltText('Banner')).toHaveAttribute('src', 'https://x.test/banner.png');
     expect(screen.queryByTestId('message-images-blocked')).not.toBeInTheDocument();
@@ -25,5 +25,13 @@ describe('HtmlBody', () => {
   it('says nothing about images when the mail has none', () => {
     render(<HtmlBody html="<p>plain</p>" />);
     expect(screen.queryByTestId('message-images-blocked')).not.toBeInTheDocument();
+  });
+
+  it('forgets "Show images" when a different message is rendered', () => {
+    const { rerender } = render(<HtmlBody key="a" html={RAW} />);
+    fireEvent.click(screen.getByTestId('message-show-images'));
+    expect(screen.queryByTestId('message-images-blocked')).not.toBeInTheDocument();
+    rerender(<HtmlBody key="b" html={RAW.replace('banner', 'other')} />);
+    expect(screen.getByTestId('message-images-blocked')).toBeInTheDocument();
   });
 });

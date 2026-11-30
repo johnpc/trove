@@ -1,4 +1,4 @@
-import { htmlToText, parseAddress, snippetOf } from './address';
+import { htmlToText, keepHtml, parseAddress, snippetOf } from './address';
 import type { GmailMessage, GmailPart } from './gmailTypes';
 import type { IncomingMessage } from './types';
 
@@ -49,7 +49,7 @@ export function toIncoming(m: GmailMessage): IncomingMessage {
     subject: header(m, 'Subject') || '(no subject)',
     snippet: m.snippet?.trim() || snippetOf(body),
     body,
-    bodyHtml: htmlOf(m.payload),
+    bodyHtml: keepHtml(htmlOf(m.payload)),
     receivedAt: new Date(Number(m.internalDate ?? Date.now())).toISOString(),
     read: !(m.labelIds ?? []).includes('UNREAD'),
     messageId: header(m, 'Message-ID') || null,

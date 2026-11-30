@@ -17,6 +17,7 @@ export function HtmlBody({ html }: { html: string }) {
             size="small"
             fill="clear"
             color="primary"
+            title="Loading images tells the sender you opened this."
             onClick={() => setShowImages(true)}
             data-testid="message-show-images"
           >

@@ -5,10 +5,10 @@ import { queryWrapper } from '../../test/queryWrapper';
 
 const api = vi.hoisted(() => ({ patch: vi.fn(), archive: vi.fn(), restore: vi.fn() }));
 vi.mock('./inboxApi', () => ({
-  useTriageMessage: () => ({ mutate: api.patch }),
   useArchiveMessages: () => ({ mutateAsync: api.archive }),
   useRestoreMessages: () => ({ mutate: api.restore }),
 }));
+vi.mock('./triageApi', () => ({ useTriageMessage: () => ({ mutate: api.patch }) }));
 const showToast = vi.hoisted(() => vi.fn());
 vi.mock('../shell/toastBus', () => ({ showToast }));
 const session = vi.hoisted(() => ({ markSeen: vi.fn(), unsee: vi.fn() }));

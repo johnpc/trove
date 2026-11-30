@@ -1,11 +1,11 @@
 import { withSession, type ImapFetched, type ImapSession } from './imapSession';
 import { parseRaw } from './parseRaw';
+import { ARCHIVE_FOLDERS, foldersOnce, SENT_FOLDERS } from './imapFolders';
 import type { IncomingMessage, MailProvider, PullResult } from './types';
 
-const FIRST_PULL = 50;
-export const SENT_FOLDERS = ['Sent Messages', 'Sent', 'Sent Items', '[Gmail]/Sent Mail'];
-const ARCHIVE_FOLDERS = ['Archive', 'Archived', 'All Mail', '[Gmail]/All Mail'];
+export { SENT_FOLDERS } from './imapFolders';
 
+const FIRST_PULL = 50;
 export async function firstExisting(client: ImapSession, candidates: string[]) {
   const paths = new Set((await client.list()).map((m) => m.path));
   return candidates.find((c) => paths.has(c)) ?? null;
@@ -80,12 +80,18 @@ export function imapProvider(open: () => ImapSession): MailProvider {
         const src = await firstExisting(c, ARCHIVE_FOLDERS);
         if (src) await moveAll(c, src, 'INBOX', ids);
       }),
-    markRead: (ids, read) =>
+    markRead: (ids, read, where) =>
       withSession(open, async (c) => {
-        const uids = await findByMessageId(c, 'INBOX', ids);
+        const folder = where.archived
+          ? ((await firstExisting(c, ARCHIVE_FOLDERS)) ?? 'INBOX')
+          : (where.folder ?? 'INBOX');
+        const uids = await findByMessageId(c, folder, ids);
         if (!uids.length) return;
         if (read) await c.messageFlagsAdd(uids, ['\\Seen'], { uid: true });
         else await c.messageFlagsRemove(uids, ['\\Seen'], { uid: true });
       }),
+    folders: () => withSession(open, foldersOnce),
+    move: (ids, from, to) =>
+      withSession(open, (c) => moveAll(c, from ?? 'INBOX', to ?? 'INBOX', ids)),
   };
 }

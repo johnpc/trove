@@ -35,7 +35,7 @@ describe('sanitizeHtml', () => {
     const { html, blocked } = sanitizeHtml(raw, false);
     expect(blocked).toBe(1);
     expect(html).not.toContain('https://x.test/a.png');
-    expect(html).toContain('alt="Banner"');
+    expect(html).toContain('Banner');
   });
 
   it('loads them once the reader asks', () => {
@@ -47,7 +47,57 @@ describe('sanitizeHtml', () => {
 
   it('names an unlabelled hidden image so the gap reads', () => {
     const { html } = sanitizeHtml('<img src="https://x.test/a.png">', false);
-    expect(html).toContain('alt="Image"');
+    expect(html).toContain('aria-label="Image (hidden)"');
+  });
+});
+
+describe('sanitizeHtml · privacy edges', () => {
+  it('holds back protocol-relative images and anything that is not inline data', () => {
+    const raw = '<img src="//tracker.test/p.gif"><img src="data:image/gif;base64,R0lGOD">';
+    const { html, blocked } = sanitizeHtml(raw, false);
+    expect(blocked).toBe(1);
+    expect(html).not.toContain('tracker.test');
+    expect(html).toContain('data:image/gif');
+  });
+
+  it('drops media that would fetch on render, and cid: images that can never load', () => {
+    const raw =
+      '<audio src="https://t.test/a.mp3" autoplay></audio><video src="https://t.test/v.mp4"></video>' +
+      '<img src="cid:logo"><p>text</p>';
+    const { html, blocked } = sanitizeHtml(raw, false);
+    expect(html).not.toContain('audio');
+    expect(html).not.toContain('video');
+    expect(html).not.toContain('cid:');
+    expect(blocked).toBe(0);
+    expect(html).toContain('<p>text</p>');
+  });
+
+  it('strips sender colours and tab stops so dark mode stays legible', () => {
+    const { html } = sanitizeHtml(
+      '<table bgcolor="#fff"><tr><td><font color="#000" size="7" tabindex="1">hi</font></td></tr></table>',
+      true,
+    );
+    expect(html).not.toContain('bgcolor');
+    expect(html).not.toContain('color=');
+    expect(html).not.toContain('tabindex');
+    expect(html).toContain('hi');
+  });
+
+  it('turns relative and fragment links into plain text', () => {
+    const { html } = sanitizeHtml(
+      '<a href="/x">rel</a><a href="#top">frag</a><a href="mailto:a@b.co">m</a>',
+      true,
+    );
+    expect(html).not.toContain('href="/x"');
+    expect(html).not.toContain('href="#top"');
+    expect(html).toContain('href="mailto:a@b.co"');
+  });
+
+  it('a held image is a labelled chip, not a broken picture', () => {
+    const { html } = sanitizeHtml('<img src="https://x.test/a.png" alt="Banner">', false);
+    expect(html).toContain('class="mail__held"');
+    expect(html).toContain('aria-label="Banner (hidden)"');
+    expect(html).not.toContain('<img');
   });
 });
 

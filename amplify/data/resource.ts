@@ -81,9 +81,25 @@ const schema = a
         // The References header as received, so a reply can carry the whole
         // chain and strict clients keep threading it.
         references: a.string(),
+        // Where the user filed it (a Folder.externalId; absent = inbox) and
+        // where the provider currently has it, so the sync moves it once.
+        folder: a.string(),
+        remoteFolder: a.string(),
       })
       .secondaryIndexes((index) => [index('mailboxId'), index('externalId')])
       .authorization((allow) => [allow.owner()]),
+
+    // A folder (Gmail: user label) of one mailbox, refreshed by every sync.
+    // `externalId` is the provider's id; messages file under it by that id.
+    Folder: a
+      .model({
+        mailboxId: a.id().required(),
+        owner: a.string().authorization((allow) => [allow.owner().to(['read'])]),
+        externalId: a.string().required(),
+        name: a.string().required(),
+      })
+      .secondaryIndexes((index) => [index('mailboxId')])
+      .authorization((allow) => [allow.owner().to(['read'])]),
 
     KnownSender: a
       .model({

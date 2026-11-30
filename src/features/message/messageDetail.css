@@ -71,6 +71,25 @@
 /* Reply / Forward never take a second line: on narrow phones they are icons. */
 .mail__rf {
   flex: 0 0 auto;
+  white-space: nowrap;
+}
+/* Narrow reading panes (1024–1199) give the secondaries icons only, like phones. */
+@media (min-width: 1024px) and (max-width: 1199px) {
+  .inbox__pane .mail__rf {
+    --padding-start: 8px;
+    --padding-end: 8px;
+    min-width: 44px;
+  }
+  .inbox__pane .mail__rf ion-icon {
+    margin: 0;
+  }
+  .inbox__pane .mail__rf-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+  }
 }
 @media (max-width: 479px) {
   /* Five actions on one line: Keep and Archive share what three icons leave. */
@@ -121,14 +140,17 @@
   max-width: 100%;
   height: auto;
 }
-.mail__html img:not([src]) {
+.mail__html .mail__held {
   display: inline-block;
-  min-width: 2rem;
-  padding: 4px 8px;
+  padding: 4px 10px;
   border: 1px dashed var(--tv-border);
   border-radius: 6px;
   color: var(--tv-text-read);
   font-size: 0.8rem;
+  line-height: 1.4;
+}
+.mail__html font {
+  font-size: inherit;
 }
 .mail__html a {
   color: var(--tv-accent-strong);

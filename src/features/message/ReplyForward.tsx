@@ -1,8 +1,8 @@
 import { IonButton, IonIcon } from '@ionic/react';
 import {
   arrowRedoOutline,
+  mailOpenOutline,
   mailOutline,
-  mailUnreadOutline,
   returnUpBackOutline,
 } from 'ionicons/icons';
 import { composeHref } from '../compose/composeDraft';
@@ -45,7 +45,8 @@ export function ReplyForward({ m, onToggleRead }: { m: InboxMessage; onToggleRea
           aria-label={m.read ? 'Mark unread' : 'Mark read'}
           data-testid="detail-toggle-read"
         >
-          <IonIcon slot="start" icon={m.read ? mailUnreadOutline : mailOutline} />
+          {/* A closed envelope to mark unread, an open one to mark read. */}
+          <IonIcon slot="start" icon={m.read ? mailOutline : mailOpenOutline} />
           <span className="mail__rf-label">{m.read ? 'Mark unread' : 'Mark read'}</span>
         </IonButton>
       )}

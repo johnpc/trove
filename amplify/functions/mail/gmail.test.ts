@@ -99,8 +99,8 @@ describe('gmailProvider', () => {
     ]);
     await p.archive(['a']);
     await p.restore(['b']);
-    await p.markRead(['a'], true);
-    await p.markRead(['b'], false);
+    await p.markRead(['a'], true, { archived: false, folder: null });
+    await p.markRead(['b'], false, { archived: false, folder: null });
     const modifies = calls.filter((c) => c.url.includes('/modify')).map((c) => c.body);
     expect(modifies).toContain(JSON.stringify({ addLabelIds: [], removeLabelIds: ['UNREAD'] }));
     expect(modifies).toContain(JSON.stringify({ addLabelIds: ['UNREAD'], removeLabelIds: [] }));
@@ -141,5 +141,29 @@ describe('gmailProvider', () => {
     expect(calls[0]).toContain('grant_type=authorization_code');
     expect(calls[1]).toContain('grant_type=refresh_token');
     vi.unstubAllGlobals();
+  });
+});
+
+describe('gmailProvider · folders', () => {
+  it("lists only the user's labels and moves by swapping labels", async () => {
+    const { f, calls } = fakeFetch({
+      '/labels': {
+        labels: [
+          { id: 'INBOX', name: 'INBOX', type: 'system' },
+          { id: 'Label_7', name: 'Receipts', type: 'user' },
+        ],
+      },
+      '/messages/a/modify': {},
+    });
+    const p = gmailProvider('tok', f);
+    expect(await p.folders()).toEqual([{ id: 'Label_7', name: 'Receipts' }]);
+    await p.move(['a'], null, 'Label_7');
+    expect(calls.find((c) => c.url.includes('/messages/a/modify'))?.body).toBe(
+      JSON.stringify({ addLabelIds: ['Label_7'], removeLabelIds: ['INBOX'] }),
+    );
+    await p.move(['a'], 'Label_7', null);
+    expect(calls.filter((c) => c.url.includes('/modify')).at(-1)?.body).toBe(
+      JSON.stringify({ addLabelIds: ['INBOX'], removeLabelIds: ['Label_7'] }),
+    );
   });
 });

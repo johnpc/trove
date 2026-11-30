@@ -45,3 +45,9 @@ export function snippetOf(text: string, max = 160): string {
   const one = text.replace(/\s+/g, ' ').trim();
   return one.length > max ? `${one.slice(0, max - 1)}…` : one;
 }
+
+/** DynamoDB holds 400 KB per item; a signature of inlined logos can pass that
+ * on its own. Above this, the reader gets the text body only. */
+const HTML_LIMIT = 150_000;
+export const keepHtml = (html: string | null | undefined): string | null =>
+  typeof html === 'string' && html.length > 0 && html.length <= HTML_LIMIT ? html : null;

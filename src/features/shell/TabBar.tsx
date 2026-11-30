@@ -1,6 +1,7 @@
 import { IonIcon, IonRouterLink } from '@ionic/react';
 import { person, personOutline } from 'ionicons/icons';
 import { LogoMark } from './LogoMark';
+import { MailBadge } from './MailBadge';
 import './tabBar.css';
 
 export type Tab = 'Mail' | 'You';
@@ -32,12 +33,13 @@ export function TabBar({ active }: { active: Tab }) {
           >
             <span className="tab-bar__inner">
               {tab === 'Mail' ? (
-                <span className="tab-bar__logo" aria-hidden="true">
+                <span className="tab-bar__logo">
                   {tab === active ? (
                     <img src="/logo.svg" alt="" width="26" height="26" />
                   ) : (
                     <LogoMark />
                   )}
+                  <MailBadge />
                 </span>
               ) : (
                 <IonIcon

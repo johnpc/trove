@@ -1,7 +1,7 @@
 import { parseAddressList } from './address';
 import { header, toIncoming } from './gmailMessage';
 import { json, type GmailMessage, type HistoryResponse, type ListResponse } from './gmailTypes';
-import type { IncomingMessage, MailProvider, PullResult } from './types';
+import type { Folder, IncomingMessage, MailProvider, PullResult } from './types';
 
 const API = 'https://gmail.googleapis.com/gmail/v1/users/me';
 const FIRST_PULL = 50;
@@ -56,9 +56,25 @@ async function sentOnce(call: Call) {
   return [...out].map(([address, name]) => ({ address, name }));
 }
 
+/** Label changes, one message at a time. A message Gmail no longer has (404,
+ * deleted there) counts as done: there is nothing left to mirror onto. */
 async function modify(call: Call, ids: string[], add: string[], remove: string[]) {
   const body = JSON.stringify({ addLabelIds: add, removeLabelIds: remove });
-  for (const id of ids) await call(`/messages/${id}/modify`, { method: 'POST', body });
+  for (const id of ids) {
+    try {
+      await call(`/messages/${id}/modify`, { method: 'POST', body });
+    } catch (e) {
+      if (!(e instanceof Error && e.message.startsWith('Gmail 404'))) throw e;
+    }
+  }
+}
+
+/** The user's own labels, in Gmail's order; system labels are not folders. */
+async function labelsOnce(call: Call): Promise<Folder[]> {
+  const res = await call<{ labels?: { id: string; name: string; type?: string }[] }>('/labels');
+  return (res.labels ?? [])
+    .filter((l) => l.type === 'user')
+    .map((l) => ({ id: l.id, name: l.name }));
 }
 
 /** Gmail as a MailProvider, over one access token. */
@@ -70,5 +86,7 @@ export function gmailProvider(accessToken: string, fetchImpl: typeof fetch = fet
     archive: (ids) => modify(call, ids, [], ['INBOX']),
     restore: (ids) => modify(call, ids, ['INBOX'], []),
     markRead: (ids, read) => modify(call, ids, read ? [] : ['UNREAD'], read ? ['UNREAD'] : []),
+    folders: () => labelsOnce(call),
+    move: (ids, from, to) => modify(call, ids, [to ?? 'INBOX'], [from ?? 'INBOX']),
   };
 }

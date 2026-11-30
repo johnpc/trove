@@ -1,5 +1,5 @@
 import { simpleParser } from 'mailparser';
-import { htmlToText, snippetOf } from './address';
+import { htmlToText, keepHtml, snippetOf } from './address';
 import type { IncomingMessage } from './types';
 
 /** A raw RFC 822 message → the provider-neutral shape. */
@@ -22,7 +22,7 @@ export async function parseRaw(
     subject: mail.subject || '(no subject)',
     snippet: snippetOf(body),
     body,
-    bodyHtml: typeof mail.html === 'string' ? mail.html : null,
+    bodyHtml: keepHtml(typeof mail.html === 'string' ? mail.html : null),
     references: Array.isArray(mail.references)
       ? mail.references.join(' ')
       : (mail.references ?? null),

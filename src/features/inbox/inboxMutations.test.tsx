@@ -9,7 +9,9 @@ vi.mock('../../lib/dataClient', async (orig) => ({
   dataClient: { models },
 }));
 
-import { INBOX_KEY, useArchiveMessages, useRestoreMessages, useTriageMessage } from './inboxApi';
+import { ARCHIVE_KEY, INBOX_KEY, messageKey } from './cacheKeys';
+import { useArchiveMessages, useRestoreMessages } from './inboxApi';
+import { useTriageMessage } from './triageApi';
 
 describe('inbox mutations', () => {
   beforeEach(() => {
@@ -28,13 +30,33 @@ describe('inbox mutations', () => {
     expect(models.Message.update).toHaveBeenCalledWith({ id: m.id, kept: true });
   });
 
+  it('useTriageMessage reaches the archive list and the message page cache too, and rolls all back', async () => {
+    const qc = makeQueryClient();
+    const m = makeMessage({ archivedAt: 't', read: true });
+    qc.setQueryData(ARCHIVE_KEY, [m]);
+    qc.setQueryData(messageKey(m.id), m);
+    const { result } = renderHook(() => useTriageMessage(), { wrapper: queryWrapper(qc) });
+    act(() => result.current.mutate({ id: m.id, event: { type: 'UNREAD' } }));
+    await waitFor(() => expect(qc.getQueryData(ARCHIVE_KEY)).toEqual([{ ...m, read: false }]));
+    expect(qc.getQueryData(messageKey(m.id))).toEqual({ ...m, read: false });
+    expect(qc.getQueryData(INBOX_KEY)).toBeUndefined();
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+
+    models.Message.update.mockResolvedValue({ data: null, errors: [{ message: 'nope' }] });
+    act(() => result.current.mutate({ id: m.id, event: { type: 'READ' } }));
+    await waitFor(() => expect(result.current.isError).toBe(true));
+    expect(qc.getQueryData(ARCHIVE_KEY)).toEqual([{ ...m, read: false }]);
+    expect(qc.getQueryData(messageKey(m.id))).toEqual({ ...m, read: false });
+  });
+
   it('every mutation tolerates an empty cache', async () => {
     const qc = makeQueryClient();
     const m = makeMessage();
     const t = renderHook(() => useTriageMessage(), { wrapper: queryWrapper(qc) });
     act(() => t.result.current.mutate({ id: m.id, event: { type: 'READ' } }));
     await waitFor(() => expect(t.result.current.isSuccess).toBe(true));
-    expect(qc.getQueryData(INBOX_KEY)).toEqual([]);
+    // A cache that was never loaded stays unloaded: nothing to patch, nothing invented.
+    expect(qc.getQueryData(INBOX_KEY)).toBeUndefined();
     const a = renderHook(() => useArchiveMessages(), { wrapper: queryWrapper(qc) });
     act(() => a.result.current.mutate({ ids: [m.id], at: 'now' }));
     await waitFor(() => expect(a.result.current.isSuccess).toBe(true));

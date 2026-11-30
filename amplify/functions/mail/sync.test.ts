@@ -33,6 +33,10 @@ function fakeStore(
     upsertKnownSender: async (_o, address) => void calls.push(`known ${address}`),
     markRemote: async (ids, remote) => void calls.push(`remote ${ids.join(',')}=${remote}`),
     markRemoteRead: async (ids, read) => void calls.push(`remoteRead ${ids.join(',')}=${read}`),
+    markRemoteFolder: async (ids, folder) =>
+      void calls.push(`remoteFolder ${ids.join(',')}=${folder ?? 'inbox'}`),
+    replaceFolders: async (_mb, folders) =>
+      void calls.push(`folders ${folders.map((f) => f.id).join(',')}`),
     deleteMessages: async (ids) => void calls.push(`delete ${ids.join(',')}`),
     updateMailbox: async (_id, patch) =>
       void calls.push(
@@ -52,6 +56,8 @@ const provider = (over: Partial<MailProvider> = {}): MailProvider => ({
   archive: vi.fn(async () => {}),
   restore: vi.fn(async () => {}),
   markRead: vi.fn(async () => {}),
+  folders: async () => [{ id: 'Receipts', name: 'Receipts' }],
+  move: vi.fn(async () => {}),
   ...over,
 });
 
@@ -62,6 +68,7 @@ describe('syncMailbox', () => {
     expect(store.calls).toEqual([
       'mailbox SYNCING',
       'known mom@x.io',
+      'folders Receipts',
       'create a kept=true',
       'create b kept=false',
       'mailbox READY cursor=h2',
@@ -173,9 +180,90 @@ describe('pushDecisions · read state', () => {
     ]);
     const p = provider();
     await pushDecisions(mailbox, p, store);
-    expect(p.markRead).toHaveBeenCalledWith(['x1', 'x2'], true);
-    expect(p.markRead).toHaveBeenCalledWith(['x3'], false);
+    const inbox = { archived: false, folder: null };
+    expect(p.markRead).toHaveBeenCalledWith(['x1', 'x2'], true, inbox);
+    expect(p.markRead).toHaveBeenCalledWith(['x3'], false, inbox);
     expect(p.markRead).toHaveBeenCalledTimes(2);
-    expect(store.calls).toEqual(['remoteRead 1,2=true', 'remoteRead 3=false']);
+    // Row 5 predates remoteRead: stamped with what it had, never pushed.
+    expect(store.calls).toEqual(['remoteRead 5=true', 'remoteRead 1,2=true', 'remoteRead 3=false']);
+  });
+
+  it('pushes read before the archive move, naming where the provider still has it', async () => {
+    const store = fakeStore([
+      {
+        id: '1',
+        externalId: 'x1',
+        archivedAt: 't',
+        remoteArchived: false,
+        read: true,
+        remoteRead: false,
+      },
+      {
+        id: '2',
+        externalId: 'x2',
+        archivedAt: 't',
+        remoteArchived: true,
+        read: true,
+        remoteRead: false,
+        remoteFolder: null,
+      },
+    ]);
+    const order: string[] = [];
+    const p = provider({
+      markRead: vi.fn(
+        async (ids, _read, where) => void order.push(`read ${ids} ${where.archived}`),
+      ),
+      archive: vi.fn(async (ids) => void order.push(`archive ${ids}`)),
+    });
+    await pushDecisions(mailbox, p, store);
+    expect(order).toEqual(['read x1 false', 'read x2 true', 'archive x1']);
+  });
+
+  it('one message too large for the table is stored trimmed instead of wedging the sync', async () => {
+    const store = fakeStore([], [], []);
+    let first = true;
+    store.createMessage = async (_mb, m) => {
+      if (first && m.bodyHtml) {
+        first = false;
+        throw new Error('Item size has exceeded the maximum allowed size');
+      }
+      store.calls.push(`create ${m.externalId} html=${m.bodyHtml !== null}`);
+    };
+    const p = provider({
+      pullInbox: async () => ({
+        messages: [{ ...incoming('big', 'x@x.io'), bodyHtml: '<p>huge</p>' }],
+        cursor: 'h3',
+      }),
+    });
+    await syncMailbox(mailbox, p, store);
+    expect(store.calls).toContain('create big html=false');
+    expect(store.calls).toContain('mailbox READY cursor=h3');
+  });
+});
+
+describe('pushDecisions · folders', () => {
+  const base = { archivedAt: null, remoteArchived: false, read: true, remoteRead: true };
+  it('moves filed rows once per (from → to) pair and records where they went', async () => {
+    const rows: MessageRow[] = [
+      { ...base, id: '1', externalId: 'a', folder: 'Receipts', remoteFolder: null },
+      { ...base, id: '2', externalId: 'b', folder: 'Receipts', remoteFolder: null },
+      { ...base, id: '3', externalId: 'c', folder: null, remoteFolder: 'Travel' },
+      { ...base, id: '4', externalId: 'd', folder: 'Travel', remoteFolder: 'Travel' },
+      { ...base, id: '5', externalId: 'e', folder: 'Travel', remoteFolder: null, archivedAt: 't' },
+    ];
+    const store = fakeStore(rows);
+    const p = provider();
+    await pushDecisions(mailbox, p, store);
+    expect(p.move).toHaveBeenCalledTimes(2);
+    expect(p.move).toHaveBeenCalledWith(['a', 'b'], null, 'Receipts');
+    expect(p.move).toHaveBeenCalledWith(['c'], 'Travel', null);
+    expect(store.calls).toContain('remoteFolder 1,2=Receipts');
+    expect(store.calls).toContain('remoteFolder 3=inbox');
+  });
+
+  it('a sync refreshes the mailbox folders from the provider', async () => {
+    const store = fakeStore([], [], ['a', 'b', 'c']);
+    await syncMailbox(mailbox, provider(), store);
+    expect(store.calls).toContain('folders Receipts');
   });
 });

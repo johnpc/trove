@@ -175,15 +175,15 @@ ion-header ion-toolbar:first-of-type {
   }
   /* .ion-page contains its fixed children (contain: layout), so the rail sits
      inside each page at left 0 and the page's own chrome moves right of it.
-     Only pages that render the tab bar: welcome / sign-in have no rail and
+     Only pages that render the sidebar: welcome / sign-in have no rail and
      centre on the whole viewport. */
-  .ion-page:has(.tab-bar) ion-header ion-toolbar {
+  .ion-page:has(.sidebar) ion-header ion-toolbar {
     padding-inline-start: var(--tv-rail);
   }
-  .ion-page:has(.tab-bar) ion-content {
+  .ion-page:has(.sidebar) ion-content {
     --padding-start: var(--tv-rail);
   }
-  .ion-page:has(.tab-bar) ion-footer ion-toolbar {
+  .ion-page:has(.sidebar) ion-footer ion-toolbar {
     padding-inline-start: var(--tv-rail);
   }
   .sweep {
@@ -199,7 +199,7 @@ ion-header ion-toolbar:first-of-type {
   /* The rail lists every mailbox as the filter and holds the way back, so the
      chips and the back button would say it twice. */
   .ion-page:has(.sidebar) .mbchips,
-  .ion-page:has(.sidebar).can-go-back ion-header ion-back-button {
+  .inbox-page:has(.sidebar).can-go-back ion-header ion-back-button {
     /* Ionic's own `.can-go-back > ion-header ion-back-button` rule is what we out-rank. */
     display: none;
   }

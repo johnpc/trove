@@ -2,7 +2,8 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useCallback } from 'react';
 import { showToast } from '../shell/toastBus';
 import { archiveCacheAdd, archiveCacheRemove } from './archiveApi';
-import { useArchiveMessages, useRestoreMessages, useTriageMessage } from './inboxApi';
+import { useArchiveMessages, useRestoreMessages } from './inboxApi';
+import { useTriageMessage } from './triageApi';
 import { markSeen as sessionMarkSeen, unsee } from './seenSession';
 import { archivedLabel, restoredLabel, type InboxMessage } from './triage';
 

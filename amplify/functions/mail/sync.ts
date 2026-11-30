@@ -1,3 +1,5 @@
+import { pushFolder } from './pushFolder';
+import { pullNew } from './pullNew';
 import { pushRead } from './pushRead';
 import type { MailProvider, MailboxRow, Store } from './types';
 
@@ -12,6 +14,7 @@ export async function syncMailbox(
   await store.updateMailbox(mailbox.id, { syncStatus: 'SYNCING' });
   try {
     const known = await refreshKnownSenders(mailbox, provider, store);
+    await store.replaceFolders(mailbox, await provider.folders());
     await dropDuplicates(mailbox, store);
     const cursor = await pullNew(mailbox, provider, store, known);
     await pushDecisions(mailbox, provider, store);
@@ -54,26 +57,12 @@ async function refreshKnownSenders(mailbox: MailboxRow, provider: MailProvider, 
   return known;
 }
 
-async function pullNew(
-  mailbox: MailboxRow,
-  provider: MailProvider,
-  store: Store,
-  known: Set<string>,
-) {
-  const { messages, cursor } = await provider.pullInbox(mailbox.syncCursor);
-  const have = await store.existingExternalIds(mailbox.id);
-  for (const m of messages) {
-    if (have.has(m.externalId)) continue;
-    await store.createMessage(mailbox, m, known.has(m.fromAddress));
-    have.add(m.externalId);
-  }
-  return cursor;
-}
-
 /** Local truth wins: what the user archived leaves the provider's inbox, what
  * they restored (undo) comes back. `remoteArchived` records what was pushed. */
 export async function pushDecisions(mailbox: MailboxRow, provider: MailProvider, store: Store) {
   const rows = (await store.listMessages(mailbox.id)).filter((r) => r.externalId);
+  // Read first: it must find the message where the provider still has it.
+  await pushRead(rows, provider, store);
   const toArchive = rows.filter((r) => r.archivedAt && r.remoteArchived !== true);
   const toRestore = rows.filter((r) => !r.archivedAt && r.remoteArchived === true);
   if (toArchive.length) {
@@ -90,5 +79,5 @@ export async function pushDecisions(mailbox: MailboxRow, provider: MailProvider,
       false,
     );
   }
-  await pushRead(rows, provider, store);
+  await pushFolder(rows, provider, store);
 }

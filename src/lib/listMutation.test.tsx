@@ -71,4 +71,30 @@ describe('useListMutation', () => {
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
     expect(qc.getQueryData(KEY)).toEqual(['z']);
   });
+
+  it('survives a list refetch that is in flight when the change is made', async () => {
+    const qc = makeQueryClient();
+    qc.setQueryData(KEY, ['a']);
+    // A slow refetch is running (the sidebar mounting on a tablet, say)…
+    let finish: (v: string[]) => void = () => {};
+    void qc.fetchQuery({
+      queryKey: KEY,
+      queryFn: () => new Promise<string[]>((r) => (finish = r)),
+      staleTime: 0,
+    });
+    const { result } = renderHook(
+      () =>
+        useListMutation<string, string>(
+          KEY,
+          async () => undefined,
+          (list, v) => [...(list ?? []), v],
+        ),
+      { wrapper: queryWrapper(qc) },
+    );
+    act(() => result.current.mutate('b'));
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    // …and its cancellation must not have reverted the optimistic row.
+    expect(qc.getQueryData(KEY)).toEqual(['a', 'b']);
+    finish(['stale']);
+  });
 });

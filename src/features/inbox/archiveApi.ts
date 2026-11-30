@@ -5,7 +5,9 @@ import { INBOX_KEY, listWhere, patchMessage } from './inboxApi';
 import { sortByReceived, withoutIds, type InboxMessage } from './triage';
 import { unsee } from './seenSession';
 
-export const ARCHIVE_KEY = ['archive'] as const;
+import { ARCHIVE_KEY } from './cacheKeys';
+
+export { ARCHIVE_KEY } from './cacheKeys';
 
 /** Everything archived, newest first — the place to find what a sweep took. */
 export const listArchived = () => listWhere({ archivedAt: { attributeExists: true } });
