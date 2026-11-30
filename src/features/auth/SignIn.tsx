@@ -8,7 +8,11 @@ import { useSignInForm } from './useSignInForm';
 export function SignIn() {
   const f = useSignInForm();
   return (
-    <AuthShell title="Welcome back" subtext="Sign in to pick up where you left off.">
+    <AuthShell
+      title="Welcome back"
+      subtext="Sign in to pick up where you left off."
+      onSubmit={f.submit}
+    >
       <SocialSignIn divider />
       <AuthField
         label="Email"
@@ -25,13 +29,7 @@ export function SignIn() {
         value={f.password}
         onChange={f.setPassword}
       />
-      <AuthSubmit
-        label="Sign in"
-        busyLabel="Signing in…"
-        busy={f.busy}
-        error={f.error}
-        onClick={f.submit}
-      />
+      <AuthSubmit label="Sign in" busyLabel="Signing in…" busy={f.busy} error={f.error} />
       <p className="auth__alt">
         <Link className="auth__alt-link" to="/reset">
           Forgot password?

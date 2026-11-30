@@ -1,12 +1,4 @@
-import {
-  IonButton,
-  IonButtons,
-  IonContent,
-  IonHeader,
-  IonPage,
-  IonTitle,
-  IonToolbar,
-} from '@ionic/react';
+import { IonButtons, IonContent, IonHeader, IonPage, IonTitle, IonToolbar } from '@ionic/react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { Sidebar } from '../shell/Sidebar';
 import { useWideLayout } from '../shell/useWideLayout';
@@ -16,6 +8,7 @@ import { useDocumentTitle } from '../shell/useDocumentTitle';
 import { TITLE } from './composeDraft';
 import { CancelButton } from './CancelButton';
 import { ComposeForm } from './ComposeForm';
+import { SendButton } from './SendButton';
 import { useCompose } from './useCompose';
 import '../auth/auth.css';
 import './compose.css';
@@ -40,15 +33,7 @@ export function Compose() {
           </IonButtons>
           <IonTitle data-testid="screen-title">{title}</IonTitle>
           <IonButtons slot="end">
-            <IonButton
-              strong
-              fill="solid"
-              disabled={c.busy || !!c.problem}
-              onClick={() => void c.submit()}
-              data-testid="compose-send"
-            >
-              {c.busy ? 'Sending…' : 'Send'}
-            </IonButton>
+            <SendButton solid busy={c.busy} problem={c.problem} onSend={() => void c.submit()} />
           </IonButtons>
         </IonToolbar>
       </IonHeader>

@@ -80,6 +80,10 @@ export interface MessageRow {
   /** Where the user filed it (null = inbox) and where the provider has it. */
   folder?: string | null;
   remoteFolder?: string | null;
+  /** The explicit "don't sweep this" mark, and when the row was written —
+   * both needed to fold duplicate rows without losing a decision. */
+  kept?: boolean | null;
+  createdAt?: string | null;
 }
 
 export type { Store } from './storeTypes';

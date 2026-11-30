@@ -15,7 +15,7 @@ let initialized: { mode: GoogleMode; done: Promise<void> } | null = null;
  * tokens for sign-in, `offline` yields a server auth code for Gmail access. */
 const init = (mode: GoogleMode = 'online') => {
   if (initialized?.mode !== mode) {
-    initialized = {
+    const attempt = {
       mode,
       done: SocialLogin.initialize({
         apple: {},
@@ -27,6 +27,13 @@ const init = (mode: GoogleMode = 'online') => {
         },
       }),
     };
+    // A rejected promise cached forever would fail every later attempt with the
+    // first failure; forget it so the next sign-in configures the plugin again.
+    attempt.done = attempt.done.catch((e: Error) => {
+      if (initialized === attempt) initialized = null;
+      throw e;
+    });
+    initialized = attempt;
   }
   return initialized.done;
 };

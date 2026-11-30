@@ -10,7 +10,11 @@ export function SignUp() {
 
   if (f.phase === 'confirm') {
     return (
-      <AuthShell title="Check your email" subtext={`Enter the code we sent to ${f.email}.`}>
+      <AuthShell
+        title="Check your email"
+        subtext={`Enter the code we sent to ${f.email}.`}
+        onSubmit={f.submitCode}
+      >
         <AuthField
           label="Confirmation code"
           type="text"
@@ -19,19 +23,17 @@ export function SignUp() {
           value={f.code}
           onChange={f.setCode}
         />
-        <AuthSubmit
-          label="Confirm"
-          busyLabel="Confirming…"
-          busy={f.busy}
-          error={f.error}
-          onClick={f.submitCode}
-        />
+        <AuthSubmit label="Confirm" busyLabel="Confirming…" busy={f.busy} error={f.error} />
       </AuthShell>
     );
   }
 
   return (
-    <AuthShell title="Create your account" subtext="One login, every inbox, every device.">
+    <AuthShell
+      title="Create your account"
+      subtext="One login, every inbox, every device."
+      onSubmit={f.submitDetails}
+    >
       <SocialSignIn divider />
       <AuthField
         label="Email"
@@ -48,13 +50,7 @@ export function SignUp() {
         value={f.password}
         onChange={f.setPassword}
       />
-      <AuthSubmit
-        label="Create account"
-        busyLabel="Creating…"
-        busy={f.busy}
-        error={f.error}
-        onClick={f.submitDetails}
-      />
+      <AuthSubmit label="Create account" busyLabel="Creating…" busy={f.busy} error={f.error} />
       <p className="auth__alt">
         Already have an account?{' '}
         <Link className="auth__alt-link" to="/signin" replace>

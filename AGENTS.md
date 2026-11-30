@@ -102,7 +102,8 @@ echo "https://files.jpc.io/d/${HASH}-${FILENAME}"   # PERMANENT — the 307 on c
    sidebar (≥1200) lists folders under their mailbox, the mailbox page lists them everywhere else.
    Each folder keeps **its own cursor** (`Folder.syncCursor`) and every sync pulls it as well as the
    inbox (`pullFolders.ts`), so mail a provider rule files straight into a folder shows up here,
-   already filed.
+   already filed. A folder that fails for its own reason still gets stamped (`touchFolder`) so it
+   cannot stay "most due" forever and starve the rest; a quota wall ends the pass without stamping.
 
 Writing has a lifecycle of its own — the `compose` machine (`src/state/compose.ts`): loading while
 the quoted message and the identities resolve, `writing` (with the last send's error, if any),
@@ -112,6 +113,12 @@ edits outlive a remount (`draftEdits.ts`) so a tablet rotating past 1024px keeps
 
 The lifecycle is the `message` machine (`src/state/message.ts`); list helpers live in
 `src/features/inbox/triage.ts`. Nothing in a component decides.
+
+Pushes to the provider go in **batches of a hundred, recorded as each lands** (`pushBatches.ts`):
+one call for everything meant a failure half way through left nothing recorded and the next pass
+re-pushed the lot. Duplicate rows (two syncs overlapping once) are folded, not merely trimmed —
+`dedupe.ts` keeps the copy carrying the most decisions and moves the others' Keep / archive / read /
+folder onto it, so a decision never disappears with the row it was made on.
 
 ## Amplify auth contract
 
@@ -130,7 +137,10 @@ Features live under `src/features/<feature>/`; tests are colocated. Conventions:
 - **`useX.ts`** — hooks hold all logic/orchestration; client state via Context + Hook + Provider.
 - **`xApi.ts`** — all server state through react-query wrapping the Amplify client. No fetches in
   components. **Writes are optimistic cache updates with row-scoped rollback (`src/lib/listMutation.ts`), never
-  `invalidateQueries` refetches** — the read path reconciles on focus/reconnect.
+  `invalidateQueries` refetches** — the read path reconciles on focus/reconnect. One exception,
+  and only this one: the mailbox clean-up (`nukeApi.ts`) archives server-side in chunks, so a
+  **failure** can be partial in a way the client cannot compute — its `onError` refetches both
+  lists rather than guessing. Its success path is still a plain optimistic move.
 - **`X.tsx`** — components only render.
 - **`x.ts`** — pure helpers for non-trivial logic (unit-testable, keeps files short).
 - **`X.css`** — consume `--tv-*` design tokens from `src/theme/variables.css`; never hardcoded hex/px.
@@ -147,6 +157,26 @@ folder to a fresh reviewer; two rounds of that found the swipe-back gesture coll
 router wedge on the first-visit path, the phone row clipping and the drag-label occlusion. Stills
 and video come from separate browser contexts (a recording context leaves a stale strip in
 screenshots), and each still waits for Ionic's page transition to finish.
+
+## Reachable without a pointer
+
+The triage loop works on a keyboard alone, and every state a tint carries is also said in words:
+
+- ↑/↓ (and j/k, e, Esc) **move focus** and scroll the row into view, not just a highlight; the open
+  row carries `aria-current` (`focusRow.ts`, `useInboxKeys.ts`).
+- Per-row **Archive** is always in the layout and the accessibility tree, painted on hover, focus or
+  selection — a swipe is one way to reach it, never the only one.
+- The row's trailing action (Keep / Restore) sits **beside** the row's link, never slotted into it:
+  Ionic puts its `end` slot inside the item's own anchor, and a button inside a link is ambiguous.
+- The sweep pill is a **live region**: how many the next sweep would take is announced as it changes.
+- **Send** keeps its place in the tab order when the draft is not sendable, and points at the line
+  that says why (`aria-describedby`); it only truly disables while a send is in flight.
+- Auth, sign-up, reset and Connect-a-mailbox are **real forms**: Enter in any field submits.
+- The wide-screen rail opens with a **skip link**, and closing the compose pane puts focus back
+  where it came from (`useReturnFocus.ts`).
+- Row dividers stay a quiet `--tv-border` line. They are decorative boundaries (rows are told apart
+  by their content and the seen tint), so the 3:1 non-text rule does not apply; the token is as dark
+  as it can be before the list reads as a table.
 
 ## Layout
 
@@ -166,7 +196,7 @@ page whose route is current reacts (Ionic keeps previous pages mounted).
 ## Design
 
 Purple, friendly, calm. Tokens in `src/theme/variables.css`: `--tv-accent` #9066b5, `--tv-accent-strong`
-#664897 (text), `--tv-archive` #40ca7c (the sweep), `--tv-unread` #49c4e7 (fresh-mail bar), text
+#664897 (text), `--tv-unread` #1d8fb3 (fresh-mail bar, 3.6:1), text
 #424154. Light + dark are both token sets; the user can force either in **You → Appearance**
 (`html[data-theme]` + Ionic's `ion-palette-dark` class) or follow the OS. The mark is
 `assets/logo.svg` (icons regenerate with `npm run gen:icons`).

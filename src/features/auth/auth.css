@@ -120,3 +120,10 @@ html.ion-palette-dark .social__btn--apple {
   text-align: center;
   font-size: 0.85rem;
 }
+/* The fields and their submit are a real form (Enter sends it); it carries the
+   column layout so wrapping them changed nothing on screen. */
+.auth__form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}

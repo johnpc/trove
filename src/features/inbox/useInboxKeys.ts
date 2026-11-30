@@ -1,5 +1,6 @@
 import { useCallback, useEffect } from 'react';
 import { overlayUp } from '../shell/overlayUp';
+import { focusRow } from './focusRow';
 import type { InboxMessage } from './triage';
 
 interface Args {
@@ -59,7 +60,9 @@ export function useInboxKeys({ enabled, messages, selected, select, archive, kee
       const action = keyAction(e);
       if (action === 'down' || action === 'up') {
         e.preventDefault();
-        select(neighbour(messages, selected, action === 'down' ? 1 : -1));
+        const next = neighbour(messages, selected, action === 'down' ? 1 : -1);
+        select(next);
+        focusRow(next);
       } else if (action === 'close') select(null);
       else if (action === 'archive' && selected) {
         advance();

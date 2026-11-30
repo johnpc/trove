@@ -1,6 +1,10 @@
 /** Whether another run has this mailbox right now. */
 
-const BUSY_FOR_MS = 5 * 60_000;
+/** A run holds its mailbox for one schedule interval. Long enough that two runs
+ * never overlap (a sync takes seconds), short enough that a mailbox left mid-run
+ * by a crash or a transient provider fault is picked up on the very next tick
+ * instead of sitting out several (seen live after a schema deploy). */
+const BUSY_FOR_MS = 2 * 60_000;
 
 /** A mailbox another run is syncing right now (connect's first pull, or a
  * previous tick still going). A stale "busy" (crash) clears after 5 minutes. */

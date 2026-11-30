@@ -10,6 +10,9 @@ export interface MoveInput {
   rows: InboxMessage[];
   /** A Folder.externalId, or null for the inbox. */
   to: string | null;
+  /** Wait for an earlier write to the same rows (an Undo waits for its move),
+   * or the two can land out of order and the row ends up in the wrong list. */
+  after?: Promise<void>;
 }
 
 /** The list a message sits in: the inbox, or its folder's list. */
@@ -55,7 +58,8 @@ async function snapshot(qc: QueryClient, keys: Key[]): Promise<[Key, Cached][]> 
 export function useMoveMessages() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async ({ rows, to }: MoveInput) => {
+    mutationFn: async ({ rows, to, after }: MoveInput) => {
+      await after;
       const patch = triagePatch({ type: 'MOVE', folder: to });
       await Promise.all(rows.map((r) => patchMessage(r.id, patch)));
     },

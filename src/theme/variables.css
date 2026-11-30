@@ -14,7 +14,6 @@
   --tv-keep: #664897; /* the "kept" mark */
   --tv-keep-soft: #eadaef;
   --tv-keep-text: #664897;
-  --tv-archive: #40ca7c; /* the sweep's green */
   --tv-unread: #1d8fb3; /* left bar on fresh mail: 3.6:1 on white, 3.1:1 on the read tint */
   --tv-danger: #c0404f; /* 5.0:1 on white */
 
@@ -22,11 +21,10 @@
   --tv-surface: #ffffff;
   --tv-surface-read: #f0ecf6; /* read rows sink into the page */
   --tv-surface-raised: #ffffff; /* the pill and toast float above everything */
-  --tv-border: #e9e3ee;
+  --tv-border: #dcd3e4; /* row dividers and card edges: a seen line, still quiet */
   --tv-text: #424154;
   --tv-text-muted: #605d75; /* 6.4:1 on white, 5.4:1 on the read tint */
   --tv-text-read: #605d75; /* one dimmed text tone: 5.4:1 on the read tint */
-  --tv-seen-opacity: 0.6;
   --tv-skeleton-base: #ece7f0;
   --tv-skeleton-sheen: #f7f4f9;
 
@@ -199,7 +197,9 @@ ion-header ion-toolbar:first-of-type {
   /* The rail lists every mailbox as the filter and holds the way back, so the
      chips and the back button would say it twice. */
   .ion-page:has(.sidebar) .mbchips,
-  .inbox-page:has(.sidebar).can-go-back ion-header ion-back-button {
+  /* Except a folder: the rail lists no folders below 1200px, so its own way
+     back (to the mailbox that owns it) is the only one. */
+  .inbox-page:has(.sidebar).can-go-back:not(.inbox-page--folder) ion-header ion-back-button {
     /* Ionic's own `.can-go-back > ion-header ion-back-button` rule is what we out-rank. */
     display: none;
   }

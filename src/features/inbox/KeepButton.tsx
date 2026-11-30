@@ -24,7 +24,6 @@ export function KeepButton({
   return (
     <button
       type="button"
-      slot="end"
       className={`row__keep${kept ? ' row__keep--on' : ''}${prominent ? ' row__keep--pill' : ''}`}
       aria-pressed={kept}
       aria-label={kept ? `Unkeep ${subject}` : `Keep ${subject}`}

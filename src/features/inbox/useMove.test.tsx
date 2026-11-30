@@ -2,7 +2,7 @@ import { act, renderHook } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { makeMessage } from '../../test/fixtures';
 
-const move = vi.hoisted(() => ({ mutate: vi.fn() }));
+const move = vi.hoisted(() => ({ mutate: vi.fn(), mutateAsync: vi.fn(async () => {}) }));
 vi.mock('./moveApi', () => ({ useMoveMessages: () => move }));
 const showToast = vi.hoisted(() => vi.fn());
 vi.mock('../shell/toastBus', () => ({ showToast }));
@@ -25,7 +25,7 @@ describe('useMove', () => {
     const m = makeMessage({ mailboxId: 'mb' });
     const { result } = renderHook(() => useMove());
     act(() => result.current([m], receipts));
-    expect(move.mutate).toHaveBeenCalledWith({ rows: [m], to: 'Receipts' });
+    expect(move.mutateAsync).toHaveBeenCalledWith({ rows: [m], to: 'Receipts' });
     expect(showToast).toHaveBeenCalledWith(
       'Moved 1 email to Receipts',
       expect.objectContaining({ label: 'Undo' }),
@@ -36,6 +36,8 @@ describe('useMove', () => {
     expect(move.mutate).toHaveBeenLastCalledWith({
       rows: [{ ...m, folder: 'Receipts', archivedAt: null }],
       to: null,
+      // The move back waits for the move it reverses, whichever way it ended.
+      after: expect.any(Promise),
     });
   });
 
@@ -43,6 +45,6 @@ describe('useMove', () => {
     expect(movedLabel(2, null)).toBe('Moved 2 emails to Inbox');
     const { result } = renderHook(() => useMove());
     act(() => result.current([], receipts));
-    expect(move.mutate).not.toHaveBeenCalled();
+    expect(move.mutateAsync).not.toHaveBeenCalled();
   });
 });

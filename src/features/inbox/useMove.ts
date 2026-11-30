@@ -19,11 +19,16 @@ export function useMove() {
     (rows: InboxMessage[], to: FolderRecord | null) => {
       if (rows.length === 0) return;
       const from = rows[0].folder ?? null;
-      move.mutate({ rows, to: to?.externalId ?? null });
+      // The Undo waits for this write to settle (either way), so a slow move
+      // cannot land after the move back and leave the row in the wrong list.
+      const settled = move.mutateAsync({ rows, to: to?.externalId ?? null }).then(
+        () => undefined,
+        () => undefined,
+      );
       const moved = rows.map((r) => ({ ...r, folder: to?.externalId ?? null, archivedAt: null }));
       const undo = {
         label: 'Undo',
-        run: () => move.mutate({ rows: moved, to: from }),
+        run: () => move.mutate({ rows: moved, to: from, after: settled }),
       };
       showToast(movedLabel(rows.length, to), undo, UNDO_MS);
     },

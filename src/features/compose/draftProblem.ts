@@ -1,4 +1,8 @@
 import { bareAddress, entriesIn } from './addressLine';
+
+/** The line that says why Send is off; Send points at it with aria-describedby. */
+export const PROBLEM_ID = 'compose-problem';
+
 import type { Draft } from './composeDraft';
 
 /** One address of the `local@domain.tld` shape; the server checks the same. */

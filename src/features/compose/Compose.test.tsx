@@ -69,7 +69,13 @@ describe('Compose', () => {
     compose.problem = 'Add at least one recipient.';
     mount();
     expect(screen.getByTestId('compose-problem')).toHaveTextContent('Add at least one recipient.');
-    expect(screen.getByTestId('compose-send')).toHaveProperty('disabled', true);
+    // Reachable by keyboard, pointing at the reason, and inert until it is fixed.
+    const send = screen.getByTestId('compose-send');
+    expect(send).toHaveAttribute('aria-disabled', 'true');
+    expect(send).toHaveAttribute('aria-describedby', 'compose-problem');
+    expect(send).not.toHaveProperty('disabled', true);
+    fireEvent.click(send);
+    expect(compose.submit).not.toHaveBeenCalled();
     compose.problem = null;
     compose.error = 'Could not send.';
     compose.busy = true;

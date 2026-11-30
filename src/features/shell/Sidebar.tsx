@@ -6,6 +6,7 @@ import { useInboxMessages } from '../inbox/inboxApi';
 import { useMailboxes } from '../settings/mailboxApi';
 import { link } from './SidebarLink';
 import { sidebarItems } from './sidebarItems';
+import { skipToContent } from './skipToContent';
 import { unreadCounts } from './unreadCounts';
 import { useRailLayout } from './useWideLayout';
 
@@ -30,6 +31,15 @@ function SidebarBody() {
   );
   return (
     <aside className="sidebar" aria-label="Primary" data-testid="sidebar">
+      {/* First stop of every page: a way past the column. Invisible until focused. */}
+      <button
+        type="button"
+        className="sidebar__skip"
+        onClick={skipToContent}
+        data-testid="skip-to-content"
+      >
+        Skip to content
+      </button>
       <div className="sidebar__brand">
         <img src="/logo.svg" alt="" width="28" height="28" />
         <span className="sidebar__name">Trove</span>

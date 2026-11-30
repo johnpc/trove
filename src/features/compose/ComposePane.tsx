@@ -1,11 +1,12 @@
-import { IonButton } from '@ionic/react';
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { LoadState } from '../shell/LoadState';
 import { CancelButton } from './CancelButton';
 import { TITLE } from './composeDraft';
 import { ComposeForm } from './ComposeForm';
+import { SendButton } from './SendButton';
 import { useCompose } from './useCompose';
+import { useReturnFocus } from './useReturnFocus';
 import '../auth/auth.css';
 import './compose.css';
 
@@ -13,6 +14,7 @@ import './compose.css';
  * hook and form as the phone page, with its own Cancel / title / Send bar. */
 export function ComposePane() {
   const c = useCompose();
+  useReturnFocus();
   const title = TITLE[c.draft?.kind ?? 'new'];
   // A row was tapped beside an untouched draft: that message is what the reader
   // wants, so the draft steps aside (nothing typed is nothing lost).
@@ -28,14 +30,7 @@ export function ComposePane() {
         <h2 className="compose-pane__title" data-testid="compose-title">
           {title}
         </h2>
-        <IonButton
-          strong
-          disabled={c.busy || !!c.problem}
-          onClick={() => void c.submit()}
-          data-testid="compose-send"
-        >
-          {c.busy ? 'Sending…' : 'Send'}
-        </IonButton>
+        <SendButton busy={c.busy} problem={c.problem} onSend={() => void c.submit()} />
       </div>
       <LoadState status={c.status} onRetry={c.retry} emptyTitle="">
         {c.draft && (

@@ -38,8 +38,13 @@ export async function pullFolders(
     } catch (e) {
       log(`folder ${folder.externalId}: ${e instanceof Error ? e.message : String(e)}`);
       // The provider is out of budget for now: the rest of this run would only
-      // make it worse, and the mailbox stays healthy either way.
+      // make it worse, and the mailbox stays healthy either way. Its turn was
+      // never really taken, so it stays first in line.
       if (e instanceof RateLimited) return;
+      // A folder that fails for its own reason (deleted mid-run, one message
+      // the table refuses) keeps its cursor but loses its place at the front,
+      // or being "most due" forever would starve every other folder.
+      await store.touchFolder(folder.id, new Date().toISOString());
     }
   }
 }

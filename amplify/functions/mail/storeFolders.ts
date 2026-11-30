@@ -65,3 +65,19 @@ export async function replaceFolders(client: Client, mailbox: MailboxRow, folder
 /** The mailbox's folders as the sync tracks them, cursors included. */
 export const folderRows = (client: Client, mailboxId: string): Promise<FolderRow[]> =>
   foldersOf(client, mailboxId);
+
+/** The folder was pulled now, up to `syncCursor`. */
+export async function setFolderCursor(
+  client: Client,
+  id: string,
+  syncCursor: string,
+  lastPulledAt: string,
+) {
+  fail((await client.models.Folder.update({ id, syncCursor, lastPulledAt })).errors);
+}
+
+/** It had its turn and told us nothing new to resume from: stamped only, so it
+ * stops counting as the most due folder. */
+export async function stampFolder(client: Client, id: string, lastPulledAt: string) {
+  fail((await client.models.Folder.update({ id, lastPulledAt })).errors);
+}

@@ -25,6 +25,9 @@
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
+  /* The iOS minimum target, which icon + label alone fell just under. */
+  min-height: 44px;
   gap: 3px;
 }
 .tab-bar__tab--active {
@@ -261,4 +264,25 @@
     font-size: 0.65rem;
     line-height: 18px;
   }
+}
+
+/* The skip link: off screen until a keyboard lands on it, then a real button at
+   the top of the rail. */
+.sidebar__skip {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 1;
+  border: none;
+  border-radius: var(--tv-radius-sm);
+  background: var(--tv-accent-fill);
+  color: var(--tv-accent-contrast);
+  font: inherit;
+  font-weight: 600;
+  padding: 10px 14px;
+  cursor: pointer;
+}
+.sidebar__skip:focus-visible {
+  left: 8px;
+  top: 8px;
 }

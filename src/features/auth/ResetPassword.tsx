@@ -8,7 +8,11 @@ export function ResetPassword() {
 
   if (f.phase === 'confirm') {
     return (
-      <AuthShell title="Set a new password" subtext={`We emailed a code to ${f.email}.`}>
+      <AuthShell
+        title="Set a new password"
+        subtext={`We emailed a code to ${f.email}.`}
+        onSubmit={f.submitNewPassword}
+      >
         <AuthField
           label="Reset code"
           type="text"
@@ -24,19 +28,17 @@ export function ResetPassword() {
           value={f.password}
           onChange={f.setPassword}
         />
-        <AuthSubmit
-          label="Save and sign in"
-          busyLabel="Saving…"
-          busy={f.busy}
-          error={f.error}
-          onClick={f.submitNewPassword}
-        />
+        <AuthSubmit label="Save and sign in" busyLabel="Saving…" busy={f.busy} error={f.error} />
       </AuthShell>
     );
   }
 
   return (
-    <AuthShell title="Forgot your password?" subtext="We’ll email you a code to reset it.">
+    <AuthShell
+      title="Forgot your password?"
+      subtext="We’ll email you a code to reset it."
+      onSubmit={f.submitEmail}
+    >
       <AuthField
         label="Email"
         type="email"
@@ -45,13 +47,7 @@ export function ResetPassword() {
         value={f.email}
         onChange={f.setEmail}
       />
-      <AuthSubmit
-        label="Send code"
-        busyLabel="Sending…"
-        busy={f.busy}
-        error={f.error}
-        onClick={f.submitEmail}
-      />
+      <AuthSubmit label="Send code" busyLabel="Sending…" busy={f.busy} error={f.error} />
     </AuthShell>
   );
 }

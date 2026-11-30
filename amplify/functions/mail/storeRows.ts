@@ -3,6 +3,8 @@ import type { MessageRow } from './types';
 
 /** The provider-side bookkeeping fields a sync writes on a Message. */
 export type RemotePatch = Partial<{
+  kept: boolean;
+  archivedAt: string | null;
   remoteArchived: boolean;
   read: boolean;
   remoteRead: boolean;
@@ -24,6 +26,8 @@ export const toRow = (m: {
   remoteRead?: boolean | null;
   folder?: string | null;
   remoteFolder?: string | null;
+  kept?: boolean | null;
+  createdAt?: string | null;
 }): MessageRow => ({
   id: m.id,
   externalId: m.externalId ?? null,
@@ -33,4 +37,6 @@ export const toRow = (m: {
   remoteRead: m.remoteRead ?? null,
   folder: m.folder ?? null,
   remoteFolder: m.remoteFolder ?? null,
+  kept: m.kept ?? null,
+  createdAt: m.createdAt ?? null,
 });

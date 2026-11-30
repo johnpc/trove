@@ -37,7 +37,7 @@ describe('ComposePane', () => {
       </MemoryRouter>,
     );
     expect(screen.getByTestId('compose-title')).toHaveTextContent('New message');
-    expect(screen.getByTestId('compose-send')).toHaveProperty('disabled', true);
+    expect(screen.getByTestId('compose-send')).toHaveAttribute('aria-disabled', 'true');
     expect(screen.getByLabelText('To')).toBeInTheDocument();
     fireEvent.click(screen.getByTestId('compose-cancel'));
     expect(compose.leave).toHaveBeenCalled();

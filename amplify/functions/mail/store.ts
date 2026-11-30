@@ -1,5 +1,5 @@
 import { allPages, fail, type Client } from './data';
-import { folderRows, replaceFolders } from './storeFolders';
+import { folderRows, replaceFolders, setFolderCursor, stampFolder } from './storeFolders';
 import { patchEach, toRow } from './storeRows';
 import type { IncomingMessage, MailboxRow, Store } from './types';
 
@@ -69,9 +69,9 @@ export function makeStore(client: Client): Store {
     unfile: (ids) => patchEach(client, ids, { folder: null, remoteFolder: null }),
     replaceFolders: (mailbox, folders) => replaceFolders(client, mailbox, folders),
     folderRows: (mailboxId) => folderRows(client, mailboxId),
-    async updateFolderCursor(id, syncCursor, lastPulledAt) {
-      fail((await client.models.Folder.update({ id, syncCursor, lastPulledAt })).errors);
-    },
+    updateFolderCursor: (id, cursor, at) => setFolderCursor(client, id, cursor, at),
+    touchFolder: (id, at) => stampFolder(client, id, at),
+    mergeInto: (id, patch) => patchEach(client, [id], patch),
     async updateMailbox(id, patch) {
       fail((await client.models.Mailbox.update({ id, ...patch })).errors);
     },

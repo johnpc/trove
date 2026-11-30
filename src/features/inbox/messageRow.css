@@ -1,6 +1,8 @@
 .row__item {
   --padding-start: var(--tv-gutter);
-  --inner-padding-end: 4px;
+  /* The trailing action lane, which now sits beside the link rather than in
+     its end slot: the label stops before it instead of under it. */
+  --inner-padding-end: 104px;
   --background: var(--tv-surface);
   --border-color: var(--tv-border);
   /* Hover is a ring, never the lavender tint that means "read" — and never an
@@ -162,13 +164,16 @@
 .row__keep {
   /* One trailing column for every row variant — bookmark, Keep, Restore — so
      dates share a right edge, with a 44 px tall target (iOS minimum) and a
-     clear gap from the timestamp. */
+     clear gap from the timestamp. Positioned over the row (not slotted into
+     the item) so the button is never a child of the row's link. */
   box-sizing: border-box;
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 2;
   width: 88px;
   min-height: 44px;
-  /* The trailing inset is on the margin, so a bare glyph and a bordered pill
-     end on the same x; Ionic's own 8px end-slot margin adds to the gap. */
-  margin: 0 10px 0 16px;
   display: inline-flex;
   align-items: center;
   justify-content: flex-end;
@@ -247,37 +252,46 @@
   position: relative;
 }
 .row__hover {
-  display: none;
+  /* In the layout always (so assistive tech and the keyboard can reach it),
+     visible when the row is hovered, focused, or open in the pane — on touch
+     the swipe shows Archive, so it only paints where it is wanted. */
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  position: absolute;
+  /* Left of the trailing lane (88px at 8px in), in the date's column. */
+  right: 104px;
+  /* On the timestamp's line (the first), whatever the row's height. */
+  top: 4px;
+  width: 44px;
+  height: 44px;
+  z-index: 2;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: var(--tv-surface);
+  color: var(--tv-text-muted);
+  font-size: 1.15rem;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+}
+.row:focus-within .row__hover,
+.row--selected .row__hover,
+.row__hover:focus-visible {
+  opacity: 1;
+  pointer-events: auto;
 }
 @media (hover: hover) {
-  .row:hover .row__hover,
-  .row:focus-within .row__hover {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    position: absolute;
-    /* The lane (88px) + its margins + Ionic's end-slot margin: the date's column. */
-    right: calc(88px + 10px + 16px + 8px);
-    /* On the timestamp's line (the first), whatever the row's height. */
-    top: 4px;
-    width: 44px;
-    height: 44px;
-    z-index: 2;
-    border: 1px solid var(--tv-border);
-    border-radius: 50%;
-    background: var(--tv-surface);
-    color: var(--tv-accent-strong);
-    font-size: 1.2rem;
-    cursor: pointer;
+  .row:hover .row__hover {
+    opacity: 1;
+    pointer-events: auto;
   }
-  .row:hover .row__time,
-  .row:focus-within .row__time {
-    visibility: hidden;
-  }
-  .row.item-sliding-active-slide .row__hover {
-    display: none; /* the swipe already shows Archive */
-  }
-  .row__hover:focus-visible {
-    border-radius: 50%;
-  }
+}
+/* Mid-swipe the row slides but a positioned button would not: both step aside,
+   on touch as much as with a pointer, because the swipe already shows the action. */
+.row.item-sliding-active-slide .row__hover,
+.row.item-sliding-active-slide .row__keep {
+  opacity: 0;
+  pointer-events: none;
 }

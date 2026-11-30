@@ -54,8 +54,14 @@ Then('the draft quotes {string}', async ({ page }, text) => {
 
 Then('the draft cannot be sent yet because {string}', async ({ page }, why) => {
   await expect(visible(page).getByTestId('compose-problem')).toHaveText(why);
-  // ion-button is a custom element: Ionic marks disabled with a class, not the attribute.
-  await expect(visible(page).getByTestId('compose-send')).toHaveClass(/button-disabled/);
+  // Send stays reachable and says why it cannot fire, rather than disappearing
+  // from the tab order: its own button carries the state Ionic copies inward.
+  const send = visible(page).getByTestId('compose-send');
+  await expect(send.locator('button')).toHaveAttribute('aria-disabled', 'true');
+  await expect(send.locator('button')).toHaveAttribute('aria-describedby', 'compose-problem');
+  // Pressing it does nothing but leave the reason standing.
+  await send.click();
+  await expect(visible(page).getByTestId('compose-problem')).toHaveText(why);
 });
 
 When('I address it to {string} with the subject {string}', async ({ page }, to, subject) => {

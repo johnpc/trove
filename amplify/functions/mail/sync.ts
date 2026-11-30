@@ -1,3 +1,5 @@
+import { dropDuplicates } from './dedupe';
+import { pushBatches } from './pushBatches';
 import { pushFolder } from './pushFolder';
 import { RateLimited } from './gmailTypes';
 import { pullFolders } from './pullFolders';
@@ -39,25 +41,13 @@ export async function syncMailbox(
       throw e;
     }
     const message = e instanceof Error ? e.message : String(e);
-    await store.updateMailbox(mailbox.id, {
-      syncStatus: 'ERROR',
-      syncError: message.slice(0, 500),
-    });
+    // Recording the failure must not hide it: if even this write fails (the
+    // table or the schema is the problem), the original error still travels.
+    await store
+      .updateMailbox(mailbox.id, { syncStatus: 'ERROR', syncError: message.slice(0, 500) })
+      .catch((also) => log(`could not record the failure: ${String(also)}`));
     throw e;
   }
-}
-
-/** Two syncs overlapping once (connect + schedule) can insert the same message
- * twice; keep the first row per external id and drop the rest. */
-export async function dropDuplicates(mailbox: MailboxRow, store: Store) {
-  const seen = new Set<string>();
-  const extra: string[] = [];
-  for (const r of await store.listMessages(mailbox.id)) {
-    if (!r.externalId) continue;
-    if (seen.has(r.externalId)) extra.push(r.id);
-    else seen.add(r.externalId);
-  }
-  if (extra.length) await store.deleteMessages(extra);
 }
 
 /** Local truth wins: what the user archived leaves the provider's inbox, what
@@ -68,20 +58,16 @@ export async function pushDecisions(mailbox: MailboxRow, provider: MailProvider,
   await pushRead(rows, provider, store);
   const toArchive = rows.filter((r) => r.archivedAt && r.remoteArchived !== true);
   const toRestore = rows.filter((r) => !r.archivedAt && r.remoteArchived === true);
-  if (toArchive.length) {
-    await provider.archive(toArchive.map((r) => r.externalId as string));
-    await store.markRemote(
-      toArchive.map((r) => r.id),
-      true,
-    );
-  }
-  if (toRestore.length) {
-    await provider.restore(toRestore.map((r) => r.externalId as string));
-    await store.markRemote(
-      toRestore.map((r) => r.id),
-      false,
-    );
-  }
+  await pushBatches(
+    toArchive,
+    (ids) => provider.archive(ids),
+    (ids) => store.markRemote(ids, true),
+  );
+  await pushBatches(
+    toRestore,
+    (ids) => provider.restore(ids),
+    (ids) => store.markRemote(ids, false),
+  );
   await pushFolder(rows, provider, store);
   // Ours pushed; now what the provider knows that we do not.
   await pullRead(rows, provider, store);

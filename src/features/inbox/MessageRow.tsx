@@ -51,6 +51,7 @@ export function MessageRow({
       className={`row row--${status}${m.read ? '' : ' row--unread'}${selected ? ' row--selected' : ''}`}
       data-testid="message-row"
       data-message-id={m.id}
+      aria-current={selected ? 'true' : undefined}
       data-status={status}
       ref={observe}
     >
@@ -66,21 +67,24 @@ export function MessageRow({
           {initialOf(m.fromName)}
         </div>
         <RowLabel m={m} seen={seen} kept={kept} archived={archived} known={known} />
-        {archived ? (
-          <RestoreButton
-            subject={m.subject}
-            label={status === 'filed' ? 'To inbox' : 'Restore'}
-            onRestore={() => onRestore?.(m.id)}
-          />
-        ) : (
-          <KeepButton
-            kept={kept}
-            prominent={seen}
-            subject={m.subject}
-            onToggle={() => onToggleKept(m.id)}
-          />
-        )}
       </IonItem>
+      {/* Beside the link, not inside it: Ionic slots the end slot into the
+          item's own anchor, and a button nested in a link is ambiguous to
+          assistive tech and to the keyboard. */}
+      {archived ? (
+        <RestoreButton
+          subject={m.subject}
+          label={status === 'filed' ? 'To inbox' : 'Restore'}
+          onRestore={() => onRestore?.(m.id)}
+        />
+      ) : (
+        <KeepButton
+          kept={kept}
+          prominent={seen}
+          subject={m.subject}
+          onToggle={() => onToggleKept(m.id)}
+        />
+      )}
       {!archived && <HoverArchive subject={m.subject} onArchive={() => onArchive(m.id)} />}
       {!archived && <EndOptions onArchive={() => onArchive(m.id)} />}
     </IonItemSliding>

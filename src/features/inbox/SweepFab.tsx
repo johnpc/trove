@@ -48,7 +48,15 @@ export function SweepFab({ count, onSweep }: { count: number; onSweep: () => voi
     <div className={className} style={style} data-testid="sweep-fab">
       <div className="sweep__track" ref={trackRef}>
         <span className="sweep__fill" style={{ width: dx + HANDLE_WIDTH }} aria-hidden="true" />
-        <span className="sweep__label" data-testid="sweep-label" style={labelStyle}>
+        {/* A live region: how many the sweep would take changes as you read,
+            and the pill is the only place that says so. */}
+        <span
+          className="sweep__label"
+          role="status"
+          aria-live="polite"
+          data-testid="sweep-label"
+          style={labelStyle}
+        >
           {dragging ? releaseLabel(shown) : sweepLabel(shown)}
         </span>
         <button

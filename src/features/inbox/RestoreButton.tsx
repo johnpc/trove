@@ -21,7 +21,6 @@ export function RestoreButton({
   return (
     <button
       type="button"
-      slot="end"
       className="row__keep row__keep--pill"
       aria-label={`${label}: ${subject}`}
       data-testid="row-restore"

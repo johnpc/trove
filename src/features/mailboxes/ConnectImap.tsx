@@ -11,6 +11,7 @@ export function ConnectImap() {
     <AuthShell
       title="Connect a mailbox"
       subtext="Use an app-specific password, never your main one."
+      onSubmit={f.submit}
     >
       <IonSegment
         value={f.preset}
@@ -70,7 +71,6 @@ export function ConnectImap() {
         busy={f.busy}
         disabled={!f.valid}
         error={f.error}
-        onClick={f.submit}
       />
     </AuthShell>
   );

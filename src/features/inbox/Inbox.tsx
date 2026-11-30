@@ -40,7 +40,7 @@ export function Inbox({ mode = 'inbox' }: { mode?: InboxMode }) {
   if (composing.pageFor) return <Navigate to={composing.pageFor} replace />;
 
   return (
-    <IonPage className={wide ? 'inbox-page inbox-page--wide' : 'inbox-page'}>
+    <IonPage className={`inbox-page inbox-page--${mode}${wide ? ' inbox-page--wide' : ''}`}>
       <Sidebar />
       <InboxHeader
         mode={mode}

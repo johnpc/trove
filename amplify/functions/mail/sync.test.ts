@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { dropDuplicates, pushDecisions, syncMailbox } from './sync';
+import { pushDecisions, syncMailbox } from './sync';
 import { RateLimited } from './gmailTypes';
 import type { FolderRow } from './places';
 import type { MailProvider, MailboxRow, MessageRow, Store } from './types';
@@ -55,6 +55,8 @@ function fakeStore(
     setRead: async (ids, read) => void calls.push(`setRead ${ids.join(',')}=${read}`),
     folderRows: async () => folders,
     updateFolderCursor: async (id, cursor) => void calls.push(`folderCursor ${id}=${cursor}`),
+    touchFolder: async (id) => void calls.push(`folderTouch ${id}`),
+    mergeInto: async (id, patch) => void calls.push(`merge ${id} ${JSON.stringify(patch)}`),
     replaceFolders: async (_mb, folders) =>
       void calls.push(`folders ${folders.map((f) => f.id).join(',')}`),
     deleteMessages: async (ids) => void calls.push(`delete ${ids.join(',')}`),
@@ -129,24 +131,6 @@ describe('pushDecisions', () => {
     expect(p.archive).toHaveBeenCalledWith(['x1']);
     expect(p.restore).toHaveBeenCalledWith(['x3']);
     expect(store.calls).toEqual(['remote 1=true', 'remote 3=false']);
-  });
-});
-
-describe('dropDuplicates', () => {
-  it('keeps the first row per external id and deletes the rest', async () => {
-    const rows: MessageRow[] = [
-      { id: '1', externalId: 'a', archivedAt: null, remoteArchived: null },
-      { id: '2', externalId: 'a', archivedAt: null, remoteArchived: null },
-      { id: '3', externalId: null, archivedAt: null, remoteArchived: null },
-      { id: '4', externalId: 'b', archivedAt: null, remoteArchived: null },
-      { id: '5', externalId: 'a', archivedAt: null, remoteArchived: null },
-    ];
-    const store = fakeStore(rows);
-    await dropDuplicates(mailbox, store);
-    expect(store.calls).toEqual(['delete 2,5']);
-    const clean = fakeStore([rows[0], rows[3]]);
-    await dropDuplicates(mailbox, clean);
-    expect(clean.calls).toEqual([]);
   });
 });
 
@@ -412,14 +396,15 @@ describe('syncMailbox · mail filed by the provider', () => {
     const first = fakeStore([], [], [], folders);
     await syncMailbox(mailbox, p, first, () => undefined);
     expect(first.calls).not.toContain('folderCursor f-1=u2');
+    // It had its turn: stamped, so it no longer counts as the most due one.
+    expect(first.calls).toContain('folderTouch f-1');
     expect(first.calls).toContain('mailbox READY cursor=h9');
-    // Next tick: Bad is still cursor-less, so a stable order tries it again —
-    // give it a cursor (as a successful run would) and Good comes up.
+    // Next tick, with that stamp recorded: the folder behind it comes up.
     const second = fakeStore(
       [],
       [],
       [],
-      [{ ...folders[0], syncCursor: 'u1', lastPulledAt: '2026-11-30T01:00:00Z' }, folders[1]],
+      [{ ...folders[0], lastPulledAt: '2026-11-30T01:00:00Z' }, folders[1]],
     );
     await syncMailbox(mailbox, p, second, () => undefined);
     expect(second.calls).toContain('folderCursor f-2=u2');

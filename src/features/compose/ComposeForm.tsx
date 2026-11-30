@@ -3,6 +3,7 @@ import { AddressField } from './AddressField';
 import type { MailboxRecord } from '../../lib/dataClient';
 import { AuthField } from '../auth/AuthField';
 import type { Draft } from './composeDraft';
+import { PROBLEM_ID } from './draftProblem';
 import { FromPicker } from './FromPicker';
 
 interface Props {
@@ -72,12 +73,22 @@ export function ComposeForm({ draft, mailboxes, set, problem, error }: Props) {
         />
       </label>
       {problem ? (
-        <p className="tv-muted compose__note" data-testid="compose-problem">
+        <p
+          id={PROBLEM_ID}
+          className="tv-muted compose__note"
+          aria-live="polite"
+          data-testid="compose-problem"
+        >
           {problem}
         </p>
       ) : (
         error && (
-          <p className="auth__error compose__note" role="alert" data-testid="compose-problem">
+          <p
+            id={PROBLEM_ID}
+            className="auth__error compose__note"
+            role="alert"
+            data-testid="compose-problem"
+          >
             {error}
           </p>
         )

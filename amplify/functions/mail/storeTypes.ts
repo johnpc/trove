@@ -17,6 +17,13 @@ export interface Store {
   folderRows(mailboxId: string): Promise<FolderRow[]>;
   /** The folder was pulled now, up to `syncCursor`. */
   updateFolderCursor(folderId: string, syncCursor: string, pulledAt: string): Promise<void>;
+  /** The folder had its turn but told us nothing new to resume from. */
+  touchFolder(folderId: string, pulledAt: string): Promise<void>;
+  /** Fold a duplicate row's decisions onto the row that survives. */
+  mergeInto(
+    messageId: string,
+    patch: { kept?: boolean; archivedAt?: string; read?: boolean; folder?: string },
+  ): Promise<void>;
   /** Back to the inbox, locally: the folder the user chose no longer exists. */
   unfile(messageIds: string[]): Promise<void>;
   /** The mailbox's Folder rows become exactly `folders` (create, rename, drop). */
