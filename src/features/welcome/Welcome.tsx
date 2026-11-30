@@ -1,7 +1,6 @@
 import { IonContent, IonPage } from '@ionic/react';
 import { Link } from 'react-router-dom';
-import { SocialButtons } from '../auth/SocialButtons';
-import { useSocialSignIn } from '../auth/useSocialSignIn';
+import { SocialSignIn } from '../auth/SocialSignIn';
 import { useDocumentTitle } from '../shell/useDocumentTitle';
 import './welcome.css';
 
@@ -9,7 +8,6 @@ import './welcome.css';
  * signed-in users straight to the inbox.) */
 export function Welcome() {
   useDocumentTitle('Trove');
-  const social = useSocialSignIn();
 
   return (
     <IonPage>
@@ -22,12 +20,7 @@ export function Welcome() {
             Every message you’ve read is done. One sweep archives all of it; you keep only what
             matters.
           </p>
-          <SocialButtons
-            providers={social.providers}
-            busy={social.busy}
-            error={social.error}
-            onPick={social.pick}
-          />
+          <SocialSignIn />
           <Link className="welcome__cta" to="/signin" data-testid="welcome-signin">
             Sign in with email
           </Link>

@@ -6,6 +6,7 @@ vi.mock('aws-amplify/auth', () => auth);
 import { signInWithIdToken, throwawayPassword } from './tokenSignIn';
 
 const id = { provider: 'apple' as const, token: 'tok', email: 'me@x.io' };
+const meta = { provider: 'apple', token: 'tok' };
 const challenge = { nextStep: { signInStep: 'CONFIRM_SIGN_IN_WITH_CUSTOM_CHALLENGE' } };
 const done = { nextStep: { signInStep: 'DONE' } };
 
@@ -16,47 +17,43 @@ describe('signInWithIdToken', () => {
     auth.confirmSignIn.mockReset();
   });
 
-  it('answers the custom challenge with the provider token for an existing account', async () => {
-    auth.signIn.mockResolvedValue(challenge);
-    auth.confirmSignIn.mockResolvedValue(done);
-    await signInWithIdToken(id);
-    expect(auth.signUp).not.toHaveBeenCalled();
-    expect(auth.signIn).toHaveBeenCalledWith({
-      username: 'me@x.io',
-      options: {
-        authFlowType: 'CUSTOM_WITHOUT_SRP',
-        clientMetadata: { provider: 'apple', token: 'tok' },
-      },
-    });
-    expect(auth.confirmSignIn).toHaveBeenCalledWith({
-      challengeResponse: JSON.stringify({ provider: 'apple', token: 'tok' }),
-      options: { clientMetadata: { provider: 'apple', token: 'tok' } },
-    });
-  });
-
-  it('registers a first-time user with the token in clientMetadata, then signs in', async () => {
-    auth.signIn
-      .mockRejectedValueOnce(Object.assign(new Error('nope'), { name: 'UserNotFoundException' }))
-      .mockResolvedValueOnce(challenge);
+  it('registers first (token in clientMetadata), then answers the custom challenge with the token', async () => {
     auth.signUp.mockResolvedValue({});
+    auth.signIn.mockResolvedValue(challenge);
     auth.confirmSignIn.mockResolvedValue(done);
     await signInWithIdToken(id);
     expect(auth.signUp).toHaveBeenCalledWith(
       expect.objectContaining({
         username: 'me@x.io',
-        options: expect.objectContaining({ clientMetadata: { provider: 'apple', token: 'tok' } }),
+        options: expect.objectContaining({ clientMetadata: meta }),
       }),
     );
-    expect(auth.signIn).toHaveBeenCalledTimes(2);
+    expect(auth.signIn).toHaveBeenCalledWith({
+      username: 'me@x.io',
+      options: { authFlowType: 'CUSTOM_WITHOUT_SRP', clientMetadata: meta },
+    });
+    expect(auth.confirmSignIn).toHaveBeenCalledWith({
+      challengeResponse: JSON.stringify(meta),
+      options: { clientMetadata: meta },
+    });
   });
 
-  it('rethrows other sign-in errors and rejects an unaccepted challenge', async () => {
-    auth.signIn.mockRejectedValueOnce(new Error('network'));
-    await expect(signInWithIdToken(id)).rejects.toThrow('network');
+  it('treats "username exists" as the returning-user path', async () => {
+    auth.signUp.mockRejectedValue(
+      Object.assign(new Error('exists'), { name: 'UsernameExistsException' }),
+    );
     auth.signIn.mockResolvedValue(challenge);
-    auth.confirmSignIn.mockResolvedValue({
-      nextStep: { signInStep: 'CONFIRM_SIGN_IN_WITH_CUSTOM_CHALLENGE' },
-    });
+    auth.confirmSignIn.mockResolvedValue(done);
+    await signInWithIdToken(id);
+    expect(auth.signIn).toHaveBeenCalledTimes(1);
+  });
+
+  it('rethrows other sign-up errors and rejects an unaccepted challenge', async () => {
+    auth.signUp.mockRejectedValueOnce(new Error('network'));
+    await expect(signInWithIdToken(id)).rejects.toThrow('network');
+    auth.signUp.mockResolvedValue({});
+    auth.signIn.mockResolvedValue(challenge);
+    auth.confirmSignIn.mockResolvedValue(challenge);
     await expect(signInWithIdToken(id)).rejects.toThrow('not accepted');
     auth.signIn.mockResolvedValue({ nextStep: { signInStep: 'RESET_PASSWORD' } });
     await expect(signInWithIdToken(id)).rejects.toThrow('not accepted');

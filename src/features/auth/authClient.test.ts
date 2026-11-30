@@ -8,11 +8,20 @@ const mocks = vi.hoisted(() => ({
   resetPassword: vi.fn(),
   confirmResetPassword: vi.fn(),
   signOut: vi.fn(),
-  signInWithRedirect: vi.fn(),
 }));
-const hub = vi.hoisted(() => ({ listen: vi.fn() }));
+const social = vi.hoisted(() => ({
+  isNativeShell: vi.fn(() => false),
+  nativeIdentity: vi.fn(),
+  webIdentity: vi.fn(),
+  signInWithIdToken: vi.fn(),
+}));
 vi.mock('aws-amplify/auth', () => mocks);
-vi.mock('aws-amplify/utils', () => ({ Hub: hub }));
+vi.mock('./nativeSocial', () => ({
+  isNativeShell: social.isNativeShell,
+  nativeIdentity: social.nativeIdentity,
+}));
+vi.mock('./webSocial', () => ({ webIdentity: social.webIdentity }));
+vi.mock('./tokenSignIn', () => ({ signInWithIdToken: social.signInWithIdToken }));
 
 import * as authClient from './authClient';
 
@@ -66,22 +75,17 @@ describe('authClient', () => {
     });
   });
 
-  it('signInWithProvider hands the provider to the redirect flow', async () => {
+  it('signInWithProvider uses the OS sheet in a shell and the web UI otherwise', async () => {
+    const id = { provider: 'apple', token: 't', email: 'a@b.c' };
+    social.isNativeShell.mockReturnValue(true);
+    social.nativeIdentity.mockResolvedValue(id);
+    await authClient.signInWithProvider('Apple');
+    expect(social.signInWithIdToken).toHaveBeenCalledWith(id);
+    social.isNativeShell.mockReturnValue(false);
+    social.webIdentity.mockResolvedValue(null); // Google redirect: finishes in AuthCallback
+    social.signInWithIdToken.mockClear();
     await authClient.signInWithProvider('Google');
-    expect(mocks.signInWithRedirect).toHaveBeenCalledWith({ provider: 'Google' });
-  });
-
-  it('onRedirectSignIn routes Hub events to done / fail and returns the unsubscribe', () => {
-    const off = vi.fn();
-    hub.listen.mockReturnValue(off);
-    const done = vi.fn();
-    const fail = vi.fn();
-    expect(authClient.onRedirectSignIn(done, fail)).toBe(off);
-    const handler = hub.listen.mock.calls[0][1];
-    handler({ payload: { event: 'signInWithRedirect' } });
-    handler({ payload: { event: 'signInWithRedirect_failure' } });
-    handler({ payload: { event: 'tokenRefresh' } });
-    expect(done).toHaveBeenCalledOnce();
-    expect(fail).toHaveBeenCalledOnce();
+    expect(social.webIdentity).toHaveBeenCalledWith('Google');
+    expect(social.signInWithIdToken).not.toHaveBeenCalled();
   });
 });

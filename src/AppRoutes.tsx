@@ -1,5 +1,6 @@
 import { IonRouterOutlet } from '@ionic/react';
 import { Route } from 'react-router-dom';
+import { AuthCallback } from './features/auth/AuthCallback';
 import { RequireAuth } from './features/auth/RequireAuth';
 import { ResetPassword } from './features/auth/ResetPassword';
 import { SignIn } from './features/auth/SignIn';
@@ -18,6 +19,7 @@ export function AppRoutes() {
       <Route path="/signin" element={<SignIn />} />
       <Route path="/signup" element={<SignUp />} />
       <Route path="/reset" element={<ResetPassword />} />
+      <Route path="/auth/callback" element={<AuthCallback />} />
       {/* The inbox is home: the root renders it directly (no redirect hop —
           Ionic's outlet drops a navigation that lands mid-redirect). */}
       {['/', '/inbox'].map((path) => (

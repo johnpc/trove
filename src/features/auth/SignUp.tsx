@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { AuthField } from './AuthField';
 import { AuthShell, AuthSubmit } from './AuthShell';
+import { SocialSignIn } from './SocialSignIn';
 import { useSignUpForm } from './useSignUpForm';
 
 /** Cognito email sign-up: collect details, then confirm the emailed code. */
@@ -31,6 +32,7 @@ export function SignUp() {
 
   return (
     <AuthShell title="Create your account" subtext="One login, every inbox, every device.">
+      <SocialSignIn divider />
       <AuthField
         label="Email"
         type="email"

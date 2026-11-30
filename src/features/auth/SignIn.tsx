@@ -1,23 +1,15 @@
 import { Link } from 'react-router-dom';
 import { AuthField } from './AuthField';
 import { AuthShell, AuthSubmit } from './AuthShell';
-import { SocialButtons } from './SocialButtons';
+import { SocialSignIn } from './SocialSignIn';
 import { useSignInForm } from './useSignInForm';
-import { useSocialSignIn } from './useSocialSignIn';
 
 /** Email/password sign-in for returning users. */
 export function SignIn() {
   const f = useSignInForm();
-  const social = useSocialSignIn();
   return (
     <AuthShell title="Welcome back" subtext="Sign in to pick up where you left off.">
-      <SocialButtons
-        providers={social.providers}
-        busy={social.busy}
-        error={social.error}
-        onPick={social.pick}
-        divider
-      />
+      <SocialSignIn divider />
       <AuthField
         label="Email"
         type="email"

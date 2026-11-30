@@ -4,13 +4,7 @@ import type { SocialProvider } from '../../lib/providers';
 import { GOOGLE_IOS_CLIENT_ID, GOOGLE_WEB_CLIENT_ID } from '../../lib/socialConfig';
 import { emailFromIdToken } from './idToken';
 
-/** What the native sheet hands back: which provider, its identity token, and
- * the email that token asserts. */
-export interface NativeIdentity {
-  provider: 'apple' | 'google';
-  token: string;
-  email: string;
-}
+import type { SocialIdentity } from './socialIdentity';
 
 /** True inside the iOS/Android shells, where the OS sign-in sheets exist. */
 export const isNativeShell = (): boolean => Capacitor.isNativePlatform();
@@ -27,7 +21,7 @@ const init = () =>
   }));
 
 /** Shows the OS sheet for the provider and returns the identity it vouches for. */
-export async function nativeIdentity(provider: SocialProvider): Promise<NativeIdentity> {
+export async function nativeIdentity(provider: SocialProvider): Promise<SocialIdentity> {
   await init();
   const kind = provider === 'Apple' ? 'apple' : 'google';
   const res =

@@ -78,34 +78,25 @@ backend.
 
 ## Sign in with Apple / Google
 
-Two paths into the same Cognito user pool, chosen at runtime by `Capacitor.isNativePlatform()`:
+One mechanism everywhere, so a person is the same Cognito user on every platform: the provider's
+own UI hands the app an identity token, and Cognito **CUSTOM_AUTH** (`src/features/auth/tokenSignIn.ts`)
+turns it into a session. The order is register-first (Cognito hides user-existence errors): a sign-up
+that fails with "exists" is the returning-user path; a new user is created with the token in
+`clientMetadata` so `pre-sign-up` confirms them without an email code. The challenge answer is
+`{provider, token}`; `verify-auth-challenge` (`amplify/auth/social-token/verify.ts`) checks signature,
+issuer, audience and that the token's email is the account's email, and logs every rejection reason.
 
-- **Web**: Cognito's hosted OAuth endpoint fronts both providers (`amplify/auth/resource.ts` →
-  `loginWith.externalProviders`); the browser leaves and comes back to a callback URL.
-- **iOS / Android shells**: the OS sign-in sheet (`@capgo/capacitor-social-login`: Apple's
-  `ASAuthorizationController`, Google's native sheet) returns an identity token. The app opens the
-  account with Cognito **CUSTOM_AUTH** (`src/features/auth/tokenSignIn.ts`): the challenge answer is
-  `{provider, token}`, and the `verify-auth-challenge` Lambda (`amplify/auth/social-token/verify.ts`)
-  checks signature, issuer, audience and that the token's email is the account's email. First-time
-  users are registered with the token in `clientMetadata`; `pre-sign-up` confirms them without an
-  email code. A valid token for one email can never open another account.
+Provider UIs: iOS/Android shells use the OS sheets (`@capgo/capacitor-social-login`); the web uses
+Apple's popup SDK and Google's redirect to our own `/auth/callback` (`src/features/auth/webSocial.ts`,
+`AuthCallback.tsx`). No Cognito hosted UI. Buttons render against every real backend and are hidden
+on the fake one (no auth triggers there).
 
-The buttons render only when the deployed outputs list the provider (`auth.oauth.identity_providers`),
-so the fake backend and a sandbox without secrets show email/password only — never a button that
-cannot work. iOS needs the `com.apple.developer.applesignin` entitlement and the reversed Google iOS
-client id as a URL scheme (both in `ios/App/App/`).
-
-Secrets (sandbox: `npx ampx sandbox secret set NAME`; hosting: SSM `/amplify/shared/<appId>/NAME`):
-`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `SIWA_CLIENT_ID` (the Services ID
-`com.johncorser.trove.signin`), `SIWA_TEAM_ID`, `SIWA_KEY_ID`, `SIWA_PRIVATE_KEY` (the `.p8`).
-
-Provider consoles list each stack's hosted-UI domain (`auth.oauth.domain` in the outputs) as
-`https://<domain>/oauth2/idpresponse` — production is `8e711feaadd8e449ac9d.auth.us-west-2.amazoncognito.com`
-(Google: project "Trove" → Auth Platform → Clients → "Trove web (Cognito)"; Apple: Services ID
-`com.johncorser.trove.signin` → Sign in with Apple → Configure). A new sandbox gets its own domain;
-add its URL to both consoles before testing social sign-in against it. Never pin `domainPrefix`:
-changing the domain breaks every registered URL. Native (Capacitor) callback
-`com.johncorser.trove://auth/` is registered but the in-app browser flow is a later slice.
+Registered with the providers: Apple Services ID `com.johncorser.trove.signin` (domain `trove.jpc.io`,
+return URL `https://trove.jpc.io/auth/callback`; Apple requires https, so the popup does not work on
+localhost) and key `N8T9563Z54`; Google web client `…kqtp…` (redirects `https://trove.jpc.io/auth/callback`,
+`http://localhost:5173/auth/callback`) and iOS client `…j7ng…` (bundle id). Token audiences the Lambdas
+accept live in `amplify/auth/social-token/resource.ts` as plain env values: never `secret()` there,
+because `process.env` only ever sees Amplify's placeholder string for a secret.
 
 ## Develop
 

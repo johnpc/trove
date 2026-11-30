@@ -2,15 +2,10 @@ import { describe, it, expect } from 'vitest';
 import { socialProviders } from './providers';
 
 describe('socialProviders', () => {
-  it('maps Cognito provider names to buttons and ignores the rest', () => {
-    expect(
-      socialProviders({
-        auth: { oauth: { identity_providers: ['GOOGLE', 'SIGN_IN_WITH_APPLE', 'FACEBOOK'] } },
-      }),
-    ).toEqual(['Google', 'Apple']);
+  it('offers Apple and Google against a real backend', () => {
+    expect(socialProviders({ auth: {} })).toEqual(['Apple', 'Google']);
   });
-  it('is empty when the backend has no OAuth block (fake backend, plain sandbox)', () => {
-    expect(socialProviders({})).toEqual([]);
-    expect(socialProviders({ auth: {} })).toEqual([]);
+  it('offers nothing against the fake backend, which has no auth triggers', () => {
+    expect(socialProviders({ custom: { cognitoEndpoint: 'http://127.0.0.1:8097' } })).toEqual([]);
   });
 });

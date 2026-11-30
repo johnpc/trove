@@ -10,12 +10,11 @@ import {
   resetPassword as amplifyResetPassword,
   confirmResetPassword as amplifyConfirmResetPassword,
   signOut as amplifySignOut,
-  signInWithRedirect,
 } from 'aws-amplify/auth';
-import { Hub } from 'aws-amplify/utils';
 import type { SocialProvider } from '../../lib/providers';
 import { isNativeShell, nativeIdentity } from './nativeSocial';
 import { signInWithIdToken } from './tokenSignIn';
+import { webIdentity } from './webSocial';
 import type { SignUpResult } from './types';
 
 /** Returns the signed-in user's email, or null if there is no session. */
@@ -59,26 +58,14 @@ export async function confirmResetPassword(
   await amplifyConfirmResetPassword({ username: email, confirmationCode: code, newPassword });
 }
 
-/** Sign in with Apple / Google. In the iOS/Android shells the OS sheet signs the
- * user in natively and the token opens the Cognito account right here (the
- * promise resolves signed in). On the web the browser leaves for Cognito's
- * hosted OAuth endpoint and comes back to a callback URL; the SDK finishes the
- * exchange on load and announces it on the Hub (see below). */
+/** Sign in with Apple / Google. The provider's own UI (OS sheet in the shells,
+ * Apple's popup or Google's redirect on the web) yields an identity token and
+ * the backend's custom-auth challenge turns it into a Cognito session. Google on
+ * the web resolves after the page comes back to /auth/callback, so this returns
+ * without a session in that one case. */
 export async function signInWithProvider(provider: SocialProvider): Promise<void> {
-  if (isNativeShell()) {
-    await signInWithIdToken(await nativeIdentity(provider));
-    return;
-  }
-  await signInWithRedirect({ provider });
-}
-
-/** Calls `onDone` when a redirect sign-in completes, `onFail` when it does not.
- * Returns the unsubscribe function. */
-export function onRedirectSignIn(onDone: () => void, onFail: () => void): () => void {
-  return Hub.listen('auth', ({ payload }) => {
-    if (payload.event === 'signInWithRedirect') onDone();
-    if (payload.event === 'signInWithRedirect_failure') onFail();
-  });
+  const identity = isNativeShell() ? await nativeIdentity(provider) : await webIdentity(provider);
+  if (identity) await signInWithIdToken(identity);
 }
 
 export async function signOut(): Promise<void> {

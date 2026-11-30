@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useReducer, type ReactNode } from 'react';
 import { authTransition, initialAuth } from '../../state/auth';
 import type { SocialProvider } from '../../lib/providers';
-import { showToast } from '../shell/toastBus';
 import { AuthContext } from './AuthContext';
 import * as authClient from './authClient';
 
@@ -25,14 +24,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  // Coming back from Apple/Google: the SDK finishes the exchange after load
-  // and tells us on the Hub; re-read the session then.
-  useEffect(
-    () =>
-      authClient.onRedirectSignIn(refresh, () => showToast('Sign-in with that provider failed.')),
-    [refresh],
-  );
-
   const signIn = useCallback(
     async (email: string, password: string) => {
       await authClient.signIn(email, password);
@@ -41,7 +32,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [refresh],
   );
 
-  // Native sheets resolve signed in; the web redirect resolves by leaving the page.
+  // Resolves signed in, except Google on the web, which finishes in AuthCallback.
   const signInWithProvider = useCallback(
     async (provider: SocialProvider) => {
       await authClient.signInWithProvider(provider);

@@ -10,11 +10,8 @@ const client = vi.hoisted(() => ({
   confirmResetPassword: vi.fn(),
   signOut: vi.fn(),
   signInWithProvider: vi.fn(),
-  onRedirectSignIn: vi.fn((_done: () => void, _fail: () => void) => () => {}),
 }));
-const showToast = vi.hoisted(() => vi.fn());
 vi.mock('./authClient', () => client);
-vi.mock('../shell/toastBus', () => ({ showToast }));
 
 import { AuthProvider } from './AuthProvider';
 import { useAuth } from './useAuth';
@@ -28,6 +25,7 @@ function Probe() {
       <button onClick={() => a.signIn('a@b.com', 'pw')}>signin</button>
       <button onClick={() => a.signOut()}>signout</button>
       <button onClick={() => a.refresh()}>refresh</button>
+      <button onClick={() => a.signInWithProvider('Google')}>provider</button>
     </div>
   );
 }
@@ -69,17 +67,16 @@ describe('AuthProvider', () => {
     spy.mockRestore();
   });
 
-  it('re-reads the session when a redirect sign-in completes, toasts when it fails', async () => {
+  it('signInWithProvider re-reads the session once the provider flow resolves', async () => {
     client.currentEmail.mockResolvedValue(null);
+    client.signInWithProvider.mockResolvedValue(undefined);
     renderProbe();
     await waitFor(() => expect(screen.getByTestId('status')).toHaveTextContent('unauthenticated'));
-    const subscription = client.onRedirectSignIn.mock.calls[0];
-    if (!subscription) throw new Error('provider never subscribed to redirect sign-in');
-    const [onDone, onFail] = subscription;
     client.currentEmail.mockResolvedValue('g@b.com');
-    await act(async () => onDone());
+    await act(async () => {
+      await screen.getByText('provider').click();
+    });
     await waitFor(() => expect(screen.getByTestId('email')).toHaveTextContent('g@b.com'));
-    onFail();
-    expect(showToast).toHaveBeenCalledWith('Sign-in with that provider failed.');
+    expect(client.signInWithProvider).toHaveBeenCalledWith('Google');
   });
 });
