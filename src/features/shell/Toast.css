@@ -23,6 +23,13 @@
   height: 56px;
   background: linear-gradient(to top, var(--tv-bg) 0 28px, transparent 56px);
 }
+/* Screens without a sweep pill (Archive, detail, settings): the toast takes
+   the pill's own slot instead of floating above an empty one. Ionic keeps the
+   inbox mounted but hidden, so only a VISIBLE page's pill counts. */
+body:not(:has(.ion-page:not(.ion-page-hidden):not(.ion-page-invisible) .sweep)) .tv-toast-layer {
+  bottom: calc(72px + env(safe-area-inset-bottom, 0px));
+  padding-bottom: 0;
+}
 /* App-level transient toast, bottom-center above the sweep bar. Tokens only. */
 .tv-toast {
   position: relative;
