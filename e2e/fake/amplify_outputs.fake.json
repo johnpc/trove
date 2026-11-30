@@ -117,6 +117,13 @@
               "isRequired": false,
               "attributes": []
             },
+            "knownSendersAt": {
+              "name": "knownSendersAt",
+              "isArray": false,
+              "type": "AWSDateTime",
+              "isRequired": false,
+              "attributes": []
+            },
             "syncStatus": {
               "name": "syncStatus",
               "isArray": false,
@@ -474,6 +481,13 @@
               "name": "syncCursor",
               "isArray": false,
               "type": "String",
+              "isRequired": false,
+              "attributes": []
+            },
+            "lastPulledAt": {
+              "name": "lastPulledAt",
+              "isArray": false,
+              "type": "AWSDateTime",
               "isRequired": false,
               "attributes": []
             },

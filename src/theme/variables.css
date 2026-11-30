@@ -92,7 +92,7 @@ html.md.ion-palette-dark {
     --tv-keep-text: #c9aae8;
     --tv-bg: #15121c;
     --tv-surface: #231e30;
-    --tv-surface-read: #2e2740;
+    --tv-surface-read: #322a47; /* a tint you can see against #231e30 */
     --tv-surface-raised: #312943;
     --tv-border: #352e44;
     --tv-text: #f1eef6;
@@ -120,7 +120,7 @@ html.md.ion-palette-dark {
   --tv-keep-text: #c9aae8;
   --tv-bg: #15121c;
   --tv-surface: #231e30;
-  --tv-surface-read: #2e2740;
+  --tv-surface-read: #322a47; /* a tint you can see against #231e30 */
   --tv-surface-raised: #312943;
   --tv-border: #352e44;
   --tv-text: #f1eef6;

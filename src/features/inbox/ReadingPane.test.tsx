@@ -25,7 +25,9 @@ describe('ReadingPane', () => {
 
   it('invites a pick when nothing is open', () => {
     render(<ReadingPane id={null} status={null} {...props} />);
-    expect(screen.getByTestId('pane-empty')).toHaveTextContent('No message selected');
+    expect(screen.getByTestId('pane-empty')).toHaveTextContent('Nothing open');
+    // The idle pane is where the keyboard is worth teaching.
+    expect(screen.getByTestId('pane-empty')).toHaveTextContent('e to archive');
   });
 
   it('shows the open message, its triage state, and Keep / Archive', () => {

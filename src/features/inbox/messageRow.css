@@ -193,6 +193,36 @@
   font-size: 0.85rem;
   font-weight: 600;
 }
+/* A seen row is supposed to recede. Its Keep pill keeps its 44 px target and
+   its words for assistive tech, but drops to a quiet bookmark until the row is
+   hovered, focused, or the one open in the pane — so a column of seen rows
+   reads as mail, not as a column of buttons. */
+.row--seen .row__keep--pill {
+  border-color: transparent;
+  background: transparent;
+  font-weight: 500;
+}
+.row--seen .row__keep--pill .row__keep-label {
+  display: none;
+}
+@media (hover: hover) {
+  .row--seen:hover .row__keep--pill {
+    border-color: var(--tv-keep);
+    background: var(--tv-surface);
+  }
+  .row--seen:hover .row__keep--pill .row__keep-label {
+    display: inline;
+  }
+}
+.row--seen:focus-within .row__keep--pill,
+.row--seen.row--selected .row__keep--pill {
+  border-color: var(--tv-keep);
+  background: var(--tv-surface);
+}
+.row--seen:focus-within .row__keep--pill .row__keep-label,
+.row--seen.row--selected .row__keep--pill .row__keep-label {
+  display: inline;
+}
 .row__keep--pill ion-icon {
   font-size: 1rem;
 }

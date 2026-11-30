@@ -239,9 +239,13 @@
     margin: 0;
   }
   .sidebar__dot {
+    /* The rail is purple and lavender; a saturated mailbox colour here would be
+       the loudest thing on screen. The colour reads as a ring, the initial as text. */
     width: 22px;
     height: 22px;
     margin: 0;
+    background: var(--tv-surface) !important;
+    box-shadow: inset 0 0 0 2px currentColor;
     font-size: 0.7rem;
   }
   .sidebar__inner {

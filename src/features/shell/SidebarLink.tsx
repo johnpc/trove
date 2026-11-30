@@ -36,7 +36,11 @@ export function link(item: SidebarItem) {
       <span className="sidebar__inner">
         {item.kind === 'inbox' && <LogoMark size={20} />}
         {item.kind === 'mailbox' && (
-          <span className="sidebar__dot" style={{ background: item.color }} aria-hidden="true">
+          <span
+            className="sidebar__dot"
+            style={{ background: item.color, color: item.color }}
+            aria-hidden="true"
+          >
             {item.label.charAt(0).toUpperCase()}
           </span>
         )}
