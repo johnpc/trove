@@ -1,5 +1,9 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
+
+function Probe() {
+  return <div data-testid="probe">{useLocation().search}</div>;
+}
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { makeMessage } from '../../test/fixtures';
 import type { InboxMessage } from './triage';
@@ -79,6 +83,38 @@ describe('Inbox', () => {
       routerLink?: string;
     };
     expect(item.routerLink).toBe(`/inbox?mailbox=a&m=${m.id}`);
+    wide.value = false;
+  });
+
+  it('a hidden Archive page never closes the inbox selection', () => {
+    wide.value = true;
+    inbox.messages = []; // the archive list does not hold the open inbox message
+    inbox.status = 'empty';
+    render(
+      <MemoryRouter initialEntries={['/inbox?m=m1']}>
+        <Routes>
+          <Route path="*" element={<Inbox mode="archive" />} />
+        </Routes>
+        <Probe />
+      </MemoryRouter>,
+    );
+    expect(screen.getByTestId('probe')).toHaveTextContent('?m=m1');
+    wide.value = false;
+  });
+
+  it('the current page closes the pane when the open message leaves its list', () => {
+    wide.value = true;
+    inbox.messages = [];
+    inbox.status = 'empty';
+    render(
+      <MemoryRouter initialEntries={['/inbox?m=m1']}>
+        <Routes>
+          <Route path="*" element={<Inbox />} />
+        </Routes>
+        <Probe />
+      </MemoryRouter>,
+    );
+    expect(screen.getByTestId('probe')).toHaveTextContent('');
     wide.value = false;
   });
 

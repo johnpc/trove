@@ -1,5 +1,4 @@
 import { IonContent, IonPage } from '@ionic/react';
-import { useEffect } from 'react';
 import { useMailboxes } from '../settings/mailboxApi';
 import { Sidebar } from '../shell/Sidebar';
 import { TabBar } from '../shell/TabBar';
@@ -10,11 +9,10 @@ import { InboxList } from './InboxList';
 import { ReadingPane } from './ReadingPane';
 import { SweepFab } from './SweepFab';
 import { useInbox, type InboxMode } from './useInbox';
-import { useInboxKeys } from './useInboxKeys';
 import { useKnownAddresses } from './knownSendersApi';
 import { useMailboxFilter } from './useMailboxFilter';
+import { usePane } from './usePane';
 import { useSeenObserver } from './useSeenObserver';
-import { useSelectedMessage } from './useSelectedMessage';
 import './inbox.css';
 
 const COPY = {
@@ -36,24 +34,9 @@ export function Inbox({ mode = 'inbox' }: { mode?: InboxMode }) {
   const known = useKnownAddresses();
   const observe = useSeenObserver(inbox.markSeen);
   const wide = useWideLayout();
-  const open = useSelectedMessage();
-  const keys = useInboxKeys({
-    enabled: wide,
-    messages: inbox.messages,
-    selected: open.selected,
-    select: open.select,
-    archive: inbox.archive,
-    keep: inbox.toggleKept,
-  });
+  const { open, advance, status } = usePane(mode, inbox, wide);
   const copy = COPY[mode];
   useDocumentTitle(copy.title);
-
-  // The open message left this list (swept, swiped, restored elsewhere): close the pane.
-  const openRow = inbox.messages.find((m) => m.id === open.selected);
-  const listSettled = inbox.status === 'ready' || inbox.status === 'empty';
-  useEffect(() => {
-    if (wide && open.selected && listSettled && !openRow) open.clear();
-  }, [wide, open, listSettled, openRow]);
 
   return (
     <IonPage className={wide ? 'inbox-page inbox-page--wide' : 'inbox-page'}>
@@ -78,8 +61,8 @@ export function Inbox({ mode = 'inbox' }: { mode?: InboxMode }) {
           {wide && (
             <ReadingPane
               id={open.selected}
-              status={openRow ? (mode === 'archive' ? 'archived' : inbox.statusOf(openRow)) : null}
-              onArchived={keys.advance}
+              status={status}
+              onArchived={advance}
               onRestore={inbox.restore}
             />
           )}
