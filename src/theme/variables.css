@@ -31,6 +31,7 @@
 
   --tv-column: 40rem; /* one reading column for lists, mail, settings */
   --tv-rail: 0px; /* left rail width on wide screens (see tabBar.css) */
+  --tv-gutter: 16px; /* one text inset: row labels, cards, mail body */
   --tv-radius: 16px;
   --tv-radius-sm: 10px;
   --tv-gap: 16px;
@@ -178,8 +179,13 @@ ion-header ion-toolbar:first-of-type {
     bottom: 20px;
   }
   .tv-toast {
-    bottom: 100px;
+    bottom: 96px; /* pill top (84px) + the same 12px gap as on phones */
   }
+}
+
+/* The segmented control's selected fill follows the palette, not Ionic's grey. */
+html.ion-palette-dark ion-segment-button::part(indicator-background) {
+  background: var(--tv-surface-raised);
 }
 
 /* Dark cards and the pill need an edge to read as surfaces on a dark page. */

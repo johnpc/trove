@@ -2,7 +2,8 @@
 .tv-toast {
   position: fixed;
   left: 50%;
-  /* Above the sweep pill (72px up, 64px tall) so Undo never covers the handle. */
+  /* 12px above the sweep pill (72px up, 64px tall) on every breakpoint, which
+     is what ::before's reach assumes. */
   bottom: calc(148px + env(safe-area-inset-bottom, 0px));
   transform: translateX(-50%);
   z-index: 1000;
@@ -11,7 +12,8 @@
   gap: 12px;
   width: min(92vw, 520px);
   box-sizing: border-box;
-  padding: 10px 12px 10px 16px;
+  min-height: 48px; /* room for 44 px targets on Undo and the close button */
+  padding: 4px 8px 4px 16px;
   background: var(--tv-surface-raised);
   color: var(--tv-text);
   border: 1px solid var(--tv-border);
@@ -19,28 +21,45 @@
   box-shadow: var(--tv-shadow-hover);
   font-size: 14px;
 }
+/* An opaque plate from the pill's top edge up past the toast, fading out above:
+   without it, crisp row text shows through the gap between toast and pill. */
+.tv-toast::before {
+  content: '';
+  position: absolute;
+  left: -8px;
+  right: -8px;
+  top: -40px;
+  bottom: -12px;
+  background: linear-gradient(to top, var(--tv-bg) 0, var(--tv-bg) 68%, transparent);
+  pointer-events: none;
+  z-index: -1;
+}
 .tv-toast__msg {
   flex: 1;
   min-width: 0;
   white-space: nowrap;
 }
-.tv-toast__action {
+.tv-toast__action,
+.tv-toast__close {
+  /* 44 px targets inside a 48 px bar. */
   flex-shrink: 0;
+  min-height: 44px;
+  min-width: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   background: none;
   border: none;
+  cursor: pointer;
+}
+.tv-toast__action {
   color: var(--tv-accent-strong);
   font: inherit;
   font-weight: 600;
-  cursor: pointer;
-  padding: 2px 4px;
+  padding: 0 8px;
 }
 .tv-toast__close {
-  flex-shrink: 0;
-  background: none;
-  border: none;
   color: var(--tv-text-muted);
-  cursor: pointer;
   font-size: 18px;
   line-height: 1;
-  padding: 0 2px;
 }

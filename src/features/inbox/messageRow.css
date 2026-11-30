@@ -1,5 +1,5 @@
 .row__item {
-  --padding-start: 12px;
+  --padding-start: var(--tv-gutter);
   --inner-padding-end: 4px;
   --background: var(--tv-surface);
   --border-color: var(--tv-border);
@@ -19,7 +19,9 @@
      sweep — and the Keep pill is the one decision left on the row. */
   --background: var(--tv-surface-read);
   --color: var(--tv-text-read);
-  --min-height: 48px;
+  /* 44 px for the Keep pill plus 6 px above and below, so stacked seen rows
+     read as separate rows and not one column of pills. */
+  --min-height: 56px;
 }
 .row--seen .row__item .row__label {
   margin: 6px 0;
@@ -157,13 +159,15 @@
   box-sizing: border-box;
   width: 96px;
   min-height: 44px;
-  margin: 0 4px 0 12px;
+  /* The trailing inset is on the margin, so a bare glyph and a bordered pill
+     end on the same x. */
+  margin: 0 10px 0 12px;
   display: inline-flex;
   align-items: center;
   justify-content: flex-end;
   background: none;
   border: none;
-  padding: 10px 6px;
+  padding: 10px 0;
   font-size: 1.3rem;
   color: var(--tv-text-muted);
   cursor: pointer;

@@ -1,7 +1,7 @@
 .mail {
   max-width: var(--tv-column);
   margin: 0 auto;
-  padding: 20px 20px 32px;
+  padding: 20px var(--tv-gutter) 32px;
 }
 .mail__subject {
   font-size: 1.35rem;

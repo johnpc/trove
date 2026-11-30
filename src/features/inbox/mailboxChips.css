@@ -1,8 +1,8 @@
 .mbchips {
   display: flex;
   gap: 6px;
-  /* Same inset as the row avatars, so "All" lines up with the list below. */
-  padding: 6px 12px 8px;
+  /* Same inset as the row labels, so "All" lines up with the list below. */
+  padding: 6px var(--tv-gutter) 8px;
   overflow-x: auto;
   scrollbar-width: none;
   max-width: var(--tv-column);
