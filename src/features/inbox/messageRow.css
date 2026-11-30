@@ -145,7 +145,11 @@
   text-overflow: ellipsis;
 }
 .row__badge {
-  display: inline-block;
+  display: block;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   margin-top: 6px;
   font-size: 0.72rem;
   font-weight: 600;

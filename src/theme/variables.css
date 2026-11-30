@@ -164,7 +164,9 @@ ion-header ion-toolbar:first-of-type {
 @media (min-width: 768px) {
   :root {
     --tv-rail: 72px; /* the compact, icon-only sidebar (tablets) */
-    --tv-list: 320px; /* the message list column beside the reading pane */
+    /* The list column beside the reading pane: under half the screen on a
+       tablet, never wider than the desktop column. */
+    --tv-list: min(440px, 46vw);
   }
   /* .ion-page contains its fixed children (contain: layout), so the rail sits
      inside each page at left 0 and the page's own chrome moves right of it.
