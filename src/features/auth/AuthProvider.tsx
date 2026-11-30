@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useReducer, type ReactNode } from 'react';
 import { authTransition, initialAuth } from '../../state/auth';
+import { showToast } from '../shell/toastBus';
 import { AuthContext } from './AuthContext';
 import * as authClient from './authClient';
 
@@ -23,6 +24,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
+  // Coming back from Apple/Google: the SDK finishes the exchange after load
+  // and tells us on the Hub; re-read the session then.
+  useEffect(
+    () =>
+      authClient.onRedirectSignIn(refresh, () => showToast('Sign-in with that provider failed.')),
+    [refresh],
+  );
+
   const signIn = useCallback(
     async (email: string, password: string) => {
       await authClient.signIn(email, password);
@@ -42,6 +51,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       signIn,
       signOut,
       refresh,
+      signInWithProvider: authClient.signInWithProvider,
       signUp: authClient.signUp,
       confirmSignUp: authClient.confirmSignUp,
       resetPassword: authClient.resetPassword,

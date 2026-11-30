@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Trove · Privacy</title>
+    <link rel="icon" href="/favicon.png" />
+    <style>
+      body {
+        margin: 0;
+        font:
+          17px/1.55 -apple-system,
+          BlinkMacSystemFont,
+          'Inter',
+          sans-serif;
+        color: #424154;
+        background: #faf7fc;
+      }
+      main {
+        max-width: 40rem;
+        margin: 0 auto;
+        padding: 48px 24px 64px;
+      }
+      h1 {
+        color: #664897;
+        font-size: 2rem;
+        margin: 0 0 4px;
+      }
+      h2 {
+        font-size: 1.15rem;
+        margin: 28px 0 6px;
+      }
+      p,
+      li {
+        margin: 0 0 10px;
+      }
+      .muted {
+        color: #605d75;
+      }
+      a {
+        color: #664897;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Privacy</h1>
+      <p class="muted">Trove, by John Corser. Last updated 29 November 2026.</p>
+
+      <h2>What Trove stores</h2>
+      <p>
+        Your account email address, the mailboxes you connect, and the messages Trove syncs from
+        them (sender, subject, preview, body, received time) together with your triage state: read,
+        kept, archived.
+      </p>
+
+      <h2>Where it lives</h2>
+      <p>
+        In Amazon Web Services (AWS) in the US West (Oregon) region: Amazon Cognito for sign-in, AWS
+        AppSync and Amazon DynamoDB for data. Each record is scoped to the account that owns it; no
+        other user can read it.
+      </p>
+
+      <h2>Sign in with Apple or Google</h2>
+      <p>
+        When you continue with Apple or Google, Trove receives only the email address (and, for
+        Apple, the name you choose to share) needed to create or match your account. Trove does not
+        post on your behalf or read anything beyond what you connect as a mailbox.
+      </p>
+
+      <h2>What Trove does not do</h2>
+      <ul>
+        <li>No advertising, no analytics trackers, no sale or sharing of your data.</li>
+        <li>No reading of your mail by anyone but you and the software that syncs it.</li>
+      </ul>
+
+      <h2>Deleting your data</h2>
+      <p>
+        Sign out and ask for deletion at
+        <a href="mailto:john.p.corser@gmail.com">john.p.corser@gmail.com</a>; your account and every
+        record scoped to it are removed.
+      </p>
+    </main>
+  </body>
+</html>

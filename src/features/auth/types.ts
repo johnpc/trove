@@ -1,4 +1,5 @@
 /** Auth domain types shared across the auth feature. */
+import type { SocialProvider } from '../../lib/providers';
 import type { AuthState } from '../../state/auth';
 
 export interface SignUpResult {
@@ -8,6 +9,7 @@ export interface SignUpResult {
 
 interface AuthActions {
   signIn: (email: string, password: string) => Promise<void>;
+  signInWithProvider: (provider: SocialProvider) => Promise<void>;
   signUp: (email: string, password: string) => Promise<SignUpResult>;
   confirmSignUp: (email: string, code: string) => Promise<void>;
   resetPassword: (email: string) => Promise<void>;

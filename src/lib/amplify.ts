@@ -9,9 +9,13 @@
 import { Amplify } from 'aws-amplify';
 import outputs from '../../amplify_outputs.json';
 import { customCognitoEndpoint, withCognitoEndpoint } from './amplifyConfig';
+import { socialProviders } from './providers';
 
 Amplify.configure(outputs);
 const endpoint = customCognitoEndpoint(outputs);
 if (endpoint) Amplify.configure(withCognitoEndpoint(Amplify.getConfig(), endpoint));
+
+/** Social sign-in buttons to offer; derived from the outputs, not hard-coded. */
+export const providers = socialProviders(outputs);
 
 export { outputs };

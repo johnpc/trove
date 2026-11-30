@@ -1,7 +1,15 @@
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { Welcome } from './Welcome';
+
+const social = vi.hoisted(() => ({
+  providers: ['Apple', 'Google'],
+  pick: vi.fn(),
+  busy: false,
+  error: null,
+}));
+vi.mock('../auth/useSocialSignIn', () => ({ useSocialSignIn: () => social }));
 
 describe('Welcome', () => {
   it('pitches the app and links to sign in / sign up', () => {
@@ -13,5 +21,17 @@ describe('Welcome', () => {
     expect(screen.getByTestId('welcome')).toHaveTextContent('Email that clears itself.');
     expect(screen.getByTestId('welcome-signin')).toHaveAttribute('href', '/signin');
     expect(screen.getByTestId('welcome-signup')).toHaveAttribute('href', '/signup');
+    expect(screen.getByTestId('welcome-signin')).toHaveTextContent('Sign in with email');
+  });
+
+  it('offers the configured social providers first', () => {
+    render(
+      <MemoryRouter>
+        <Welcome />
+      </MemoryRouter>,
+    );
+    screen.getByTestId('social-Apple').click();
+    expect(social.pick).toHaveBeenCalledWith('Apple');
+    expect(screen.getByTestId('social-Google')).toHaveTextContent('Continue with Google');
   });
 });

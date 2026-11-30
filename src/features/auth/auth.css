@@ -70,3 +70,49 @@
   font-weight: 600;
   text-decoration: none;
 }
+
+/* Social sign-in: the platform-standard black Apple button and a bordered Google one. */
+.social {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.social__btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  padding: 13px;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid var(--tv-border);
+  background: var(--tv-surface);
+  color: var(--tv-text);
+}
+.social__btn ion-icon {
+  font-size: 1.25rem;
+}
+.social__btn--apple {
+  background: #000;
+  color: #fff;
+  border-color: #000;
+}
+html.ion-palette-dark .social__btn--apple {
+  background: #fff;
+  color: #000;
+  border-color: #fff;
+}
+.social__btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.social__divider {
+  margin: 6px 0 0;
+  text-align: center;
+  font-size: 0.85rem;
+}

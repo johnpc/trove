@@ -10,7 +10,10 @@ import {
   resetPassword as amplifyResetPassword,
   confirmResetPassword as amplifyConfirmResetPassword,
   signOut as amplifySignOut,
+  signInWithRedirect,
 } from 'aws-amplify/auth';
+import { Hub } from 'aws-amplify/utils';
+import type { SocialProvider } from '../../lib/providers';
 import type { SignUpResult } from './types';
 
 /** Returns the signed-in user's email, or null if there is no session. */
@@ -52,6 +55,22 @@ export async function confirmResetPassword(
   newPassword: string,
 ): Promise<void> {
   await amplifyConfirmResetPassword({ username: email, confirmationCode: code, newPassword });
+}
+
+/** Sign in with Apple / Google through Cognito's hosted OAuth endpoint. The
+ * browser leaves for the provider and comes back to a callback URL; the SDK
+ * finishes the exchange on load and announces it on the Hub (see below). */
+export async function signInWithProvider(provider: SocialProvider): Promise<void> {
+  await signInWithRedirect({ provider });
+}
+
+/** Calls `onDone` when a redirect sign-in completes, `onFail` when it does not.
+ * Returns the unsubscribe function. */
+export function onRedirectSignIn(onDone: () => void, onFail: () => void): () => void {
+  return Hub.listen('auth', ({ payload }) => {
+    if (payload.event === 'signInWithRedirect') onDone();
+    if (payload.event === 'signInWithRedirect_failure') onFail();
+  });
 }
 
 export async function signOut(): Promise<void> {

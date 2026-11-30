@@ -28,6 +28,9 @@
   margin: 4px 0 24px;
   line-height: 1.5;
 }
+.welcome .social {
+  margin-bottom: 4px;
+}
 .welcome__cta {
   width: 100%;
   background: var(--tv-accent);

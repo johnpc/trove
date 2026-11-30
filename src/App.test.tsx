@@ -9,6 +9,8 @@ vi.mock('./features/auth/authClient', () => ({
   resetPassword: vi.fn(),
   confirmResetPassword: vi.fn(),
   signOut: vi.fn(),
+  signInWithProvider: vi.fn(),
+  onRedirectSignIn: vi.fn(() => () => {}),
 }));
 vi.mock('./lib/dataClient', () => ({
   dataClient: { models: {} },

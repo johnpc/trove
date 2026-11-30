@@ -9,8 +9,12 @@ const client = vi.hoisted(() => ({
   resetPassword: vi.fn(),
   confirmResetPassword: vi.fn(),
   signOut: vi.fn(),
+  signInWithProvider: vi.fn(),
+  onRedirectSignIn: vi.fn((_done: () => void, _fail: () => void) => () => {}),
 }));
+const showToast = vi.hoisted(() => vi.fn());
 vi.mock('./authClient', () => client);
+vi.mock('../shell/toastBus', () => ({ showToast }));
 
 import { AuthProvider } from './AuthProvider';
 import { useAuth } from './useAuth';
@@ -63,5 +67,19 @@ describe('AuthProvider', () => {
     const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
     expect(() => render(<Probe />)).toThrow(/within an AuthProvider/);
     spy.mockRestore();
+  });
+
+  it('re-reads the session when a redirect sign-in completes, toasts when it fails', async () => {
+    client.currentEmail.mockResolvedValue(null);
+    renderProbe();
+    await waitFor(() => expect(screen.getByTestId('status')).toHaveTextContent('unauthenticated'));
+    const subscription = client.onRedirectSignIn.mock.calls[0];
+    if (!subscription) throw new Error('provider never subscribed to redirect sign-in');
+    const [onDone, onFail] = subscription;
+    client.currentEmail.mockResolvedValue('g@b.com');
+    await act(async () => onDone());
+    await waitFor(() => expect(screen.getByTestId('email')).toHaveTextContent('g@b.com'));
+    onFail();
+    expect(showToast).toHaveBeenCalledWith('Sign-in with that provider failed.');
   });
 });

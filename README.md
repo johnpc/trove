@@ -40,7 +40,7 @@ Mail from people you've emailed arrives already kept — the badge says so, one 
 | Long-lived sessions (sign in once per device)     | ✅     |
 | PWA + iOS + Android shells                        | ✅     |
 | Gmail / Outlook / iCloud / IMAP sync              | ⬜     |
-| Sign in with Apple / Google                       | ⬜     |
+| Sign in with Apple / Google                       | ✅     |
 | Compose, reply, search, snooze                    | ⬜     |
 
 ## How it works
@@ -75,6 +75,24 @@ backend.
   server, no network weather.
 - **There is no such thing as a flaky test.** A test that fails sometimes is a bug in the test or
   the app; it gets fixed, never retried into green or skipped.
+
+## Sign in with Apple / Google
+
+Cognito's hosted OAuth endpoint fronts both providers (`amplify/auth/resource.ts` →
+`loginWith.externalProviders`). The buttons render only when the deployed outputs list the
+provider (`auth.oauth.identity_providers`), so the fake backend and a sandbox without secrets show
+email/password only — never a button that cannot work.
+
+Secrets (sandbox: `npx ampx sandbox secret set NAME`; hosting: SSM `/amplify/shared/<appId>/NAME`):
+`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `SIWA_CLIENT_ID` (the Services ID
+`com.johncorser.trove.signin`), `SIWA_TEAM_ID`, `SIWA_KEY_ID`, `SIWA_PRIVATE_KEY` (the `.p8`).
+
+Provider consoles point at the production hosted-UI domain
+`https://trove-auth.auth.us-west-2.amazoncognito.com/oauth2/idpresponse` (Google: Trove project →
+Auth Platform → Clients; Apple: Services ID `com.johncorser.trove.signin` → Sign in with Apple
+config). A new sandbox gets an auto-generated domain; add its `/oauth2/idpresponse` URL to both
+consoles before testing social sign-in against it. Native (Capacitor) callback
+`com.johncorser.trove://auth/` is registered but the in-app browser flow is a later slice.
 
 ## Develop
 

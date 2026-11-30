@@ -12,6 +12,14 @@ type Stub = ReturnType<typeof base> & {
 };
 const forms = vi.hoisted(() => ({ signIn: {} as Stub, signUp: {} as Stub, reset: {} as Stub }));
 vi.mock('./useSignInForm', () => ({ useSignInForm: () => forms.signIn }));
+vi.mock('./useSocialSignIn', () => ({
+  useSocialSignIn: () => ({
+    providers: ['Apple', 'Google'],
+    pick: vi.fn(),
+    busy: false,
+    error: null,
+  }),
+}));
 vi.mock('./useSignUpForm', () => ({ useSignUpForm: () => forms.signUp }));
 vi.mock('./useResetPasswordForm', () => ({ useResetPasswordForm: () => forms.reset }));
 
