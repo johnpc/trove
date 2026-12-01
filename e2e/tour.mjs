@@ -37,13 +37,17 @@ async function flow(page, shot) {
   // Wide screens navigate with the sidebar. A phone has none: its first screen
   // is Mailboxes (Apple Mail's shape), which holds the same destinations.
   const phone = () => page.viewportSize().width < 768;
+  // Below the reading pane (1024px) a message has Mail's bottom bar, whose Reply
+  // is a sheet; a tablet with a sidebar has it too, so ask the screen, not the width.
+  const hasBar = () => vis().locator('.phone-bar').isVisible();
   async function nav(side, phoneId, label) {
-    if (!phone()) return page.getByTestId(`side-${side}`).click();
+    if (!phone()) return arrive(page, () => vis().getByTestId(`side-${side}`).click());
     await page.goto(`${BASE}/mailboxes`);
     await page.getByTestId('mailboxes-screen').waitFor();
+    await settled(page);
     await vis().locator('ion-item.hydrated').first().waitFor();
     if (label) await shot(label);
-    await vis().getByTestId(phoneId).click();
+    await arrive(page, () => vis().getByTestId(phoneId).click());
   }
   await page.goto(`${BASE}/`);
   await page.getByTestId('welcome').waitFor();
@@ -127,7 +131,7 @@ async function flow(page, shot) {
   // The phone's bar is Apple Mail's: Reply opens a sheet (Reply / Forward /
   // Mark as Unread / Keep); shoot it, it is a screen. Then the draft.
   await vis().getByTestId('detail-reply').click();
-  if (phone()) {
+  if (await hasBar()) {
     await page.waitForTimeout(400);
     await shot('message-reply-sheet');
     await page
@@ -146,7 +150,7 @@ async function flow(page, shot) {
   await vis().locator('ion-item.hydrated').first().waitFor();
   await vis().getByTestId('row-subject').getByText('Q1 roadmap review').first().click();
   await vis().getByTestId('message-detail').waitFor();
-  if (phone()) {
+  if (await hasBar()) {
     // Apple Mail's "To: me ›": a tap unfolds From / To / Cc.
     await vis().getByTestId('message-details-toggle').click();
     await vis().getByTestId('message-details').waitFor();
@@ -154,7 +158,7 @@ async function flow(page, shot) {
   await page.waitForTimeout(200);
   await shot('message-recipients');
   // Reply All: its own button beside a sidebar, a line of the phone's sheet.
-  if (phone()) {
+  if (await hasBar()) {
     await vis().getByTestId('detail-reply').click();
     await page
       .locator('ion-action-sheet:not(.overlay-hidden)')
@@ -217,7 +221,7 @@ async function flow(page, shot) {
   await page.waitForTimeout(300);
   await shot('message-dark');
   await vis().getByTestId('detail-reply').click();
-  if (phone())
+  if (await hasBar())
     await page
       .locator('ion-action-sheet:not(.overlay-hidden)')
       .getByRole('button', { name: 'Reply', exact: true })
@@ -227,12 +231,46 @@ async function flow(page, shot) {
   await shot('compose-dark');
 }
 
+const shownPages = () =>
+  [...document.querySelectorAll('div.ion-page')].filter(
+    (el) =>
+      !el.classList.contains('ion-page-hidden') && !el.classList.contains('ion-page-invisible'),
+  );
+
+/** Run `go` (a tap that changes page) and wait until a DIFFERENT page is the one
+ * on screen and its slide has ended. Without this the recording pass — which
+ * takes no stills, so never pauses — measured rows that were still moving. */
+async function arrive(page, go) {
+  await page.evaluate((shown) => {
+    document
+      .querySelectorAll('[data-tour-prev]')
+      .forEach((el) => el.removeAttribute('data-tour-prev'));
+    new Function(`return (${shown})()`)().at(-1)?.setAttribute('data-tour-prev', '');
+  }, shownPages.toString());
+  await go();
+  await page.waitForFunction(
+    (shown) => {
+      const pages = new Function(`return (${shown})()`)();
+      return (
+        pages.length === 1 &&
+        !pages[0].hasAttribute('data-tour-prev') &&
+        pages[0]
+          .getAnimations({ subtree: true })
+          .every((a) => a.effect?.getTiming().iterations === Infinity)
+      );
+    },
+    shownPages.toString(),
+    { timeout: 10_000 },
+  );
+}
+
 /** Drag a row until its sliding options on `side` are open. Ionic's gesture
  * needs real frames between the pointer events; under load (a recording
  * context) one drag can land as a tap, so drag again — as a thumb would. A drag
  * from within 50 px of the left edge is the swipe-back gesture, so a rightward
  * swipe starts well inside the row. */
 async function swipeOpen(page, item, side) {
+  await settled(page);
   const b = await item.boundingBox();
   const y = b.y + b.height / 2;
   const [from, to] =
