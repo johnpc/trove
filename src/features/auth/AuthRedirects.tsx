@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { forgetCache } from '../../lib/persist';
 import { forgetScreen, recallScreen } from '../../state/lastScreen';
@@ -18,12 +18,21 @@ export function AuthRedirects() {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const phone = !useRailLayout();
+  const previous = useRef(status);
   useEffect(() => {
+    const ended = previous.current === 'authenticated' && status === 'unauthenticated';
+    previous.current = status;
     if (status === 'unauthenticated') {
       forgetScreen();
       forgetBeneath();
       forgetCache();
     }
+    // A session that ENDS here (sign out, account deleted) goes to the welcome
+    // screen by navigation: the protected page does swap to Welcome in place,
+    // but Ionic's outlet leaves that swapped page `ion-page-invisible` on a
+    // phone (a blank screen, seen in the native shell and WebKit). A launch
+    // that is merely signed out never navigates — see state/resume.ts.
+    if (ended) return navigate('/welcome', { replace: true });
     // Resuming a launch is NOT done here: it happens before the router mounts
     // (state/resume.ts), because Ionic dropped this navigation at boot.
     const target = redirectFor(status, pathname, phone, recallScreen());

@@ -40,6 +40,22 @@ describe('AuthRedirects', () => {
     expect(localStorage.getItem('trove.lastScreen')).toBeNull();
   });
 
+  it('a session that ends on a protected screen goes to welcome; a signed-out launch stays put', () => {
+    auth.status = 'authenticated';
+    const { rerender } = at('/settings');
+    expect(screen.getByTestId('where')).toHaveTextContent('/settings');
+    auth.status = 'unauthenticated';
+    rerender(
+      <MemoryRouter initialEntries={['/settings']}>
+        <AuthRedirects />
+        <Routes>
+          <Route path="*" element={<Where />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+    expect(screen.getByTestId('where')).toHaveTextContent('/welcome');
+  });
+
   it('never moves a signed-out user (protected screens render welcome in place)', () => {
     auth.status = 'unauthenticated';
     at('/mail/abc');
