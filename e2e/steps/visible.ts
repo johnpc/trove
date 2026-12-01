@@ -133,8 +133,11 @@ export async function swipeRow(page: Page, item: Locator, dir: 'left' | 'right',
 /** A phone row carries no buttons (Mail's does not): Keep and Restore are the
  * swipe to the right. Elsewhere each is a button on the row. */
 export async function rowAction(page: Page, item: Locator, buttonId: string, optionId: string) {
-  if (isPhone(page)) return swipeRow(page, item, 'right', optionId);
-  await item.getByTestId(buttonId).click();
+  // The row shows its button where there is room; a phone, or a 320px list
+  // beside a pane, keeps the swipe instead.
+  const button = item.getByTestId(buttonId);
+  if (!isPhone(page) && (await button.isVisible())) return button.click();
+  await swipeRow(page, item, 'right', optionId);
 }
 
 /** Below the sidebar breakpoint (768 px): the phone layout. */
