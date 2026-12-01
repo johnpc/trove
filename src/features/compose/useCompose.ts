@@ -78,6 +78,8 @@ export function useCompose() {
     draft,
     set: edit,
     dirty,
+    /** The draft's lifecycle, for decisions made beside it (state/pane.ts). */
+    lifecycle: state,
     draftId,
     leave,
     park,

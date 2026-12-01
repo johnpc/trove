@@ -1,7 +1,6 @@
 import { IonIcon } from '@ionic/react';
 import { archiveOutline } from 'ionicons/icons';
-import { useCallback, useState, type CSSProperties } from 'react';
-import { pauseSeen } from './seenSession';
+import { type CSSProperties } from 'react';
 import { releaseLabel, sweepLabel } from './triage';
 import { useOwnGesture } from './useOwnGesture';
 import { useSweepDrag } from './useSweepDrag';
@@ -15,20 +14,11 @@ const HANDLE_WIDTH = 56;
 const HANDLE_GAP = HANDLE_WIDTH + 12;
 
 export function SweepFab({ count, onSweep }: { count: number; onSweep: () => void }) {
-  // The count you grab is the count you release: freeze it (and stop rows from
-  // becoming seen) for the length of the drag.
-  const [frozen, setFrozen] = useState<number | null>(null);
-  const grab = useCallback(() => {
-    pauseSeen(true);
-    setFrozen(count);
-  }, [count]);
-  const drop = useCallback(() => {
-    pauseSeen(false);
-    setFrozen(null);
-  }, []);
+  // The count you grab is the count you release: the drag freezes it (and
+  // holds new seen marks) for its length — the sweep machine's business.
+  const { trackRef, dx, progress, frozen, handlers } = useSweepDrag(onSweep, count === 0, count);
   const shown = frozen ?? count;
   const disabled = shown === 0;
-  const { trackRef, dx, progress, handlers } = useSweepDrag(onSweep, disabled, grab, drop);
   const ownGesture = useOwnGesture();
   const style = { '--sweep-progress': progress } as CSSProperties;
   const dragging = progress > 0.05;

@@ -528,6 +528,18 @@ components render by `status`. When you find booleans and refs standing in for a
 error, a timer map, a "pending" flag), that is an implicit machine: lift it into `src/state/` first,
 then build on it. Impossible combinations must be unrepresentable, not merely unlikely.
 
+Five rules each cost a real bug before they were written down (detail in `src/state/README.md`):
+
+- **Boot needs no navigation.** Where a launch opens is decided before the router mounts
+  (`resume.bootPath` in `main.tsx`). Ionic in the native shell dropped the navigation that used to
+  do it, leaving the URL on `/inbox` with Mailboxes on screen, so All Inboxes did nothing.
+- **Decide from the lifecycle, not a boolean beside it.** `dirty` is false while a draft loads;
+  `pane.paneStep` reads the `compose` state, so a saved draft is never deleted for being early.
+- **Found is sticky** (`quote`): what a reply quotes cannot be taken away by a cache letting go.
+- **Holds are released by cleanup** (`sweep` + `useSweepDrag`), never by the happy path alone.
+- **Late results write against the present** (`useAttachFiles`, `useHandoff`): read the state
+  when the result lands, and write nothing into a screen the person has left.
+
 ## Tests run against a fake backend in CI — and there is no such thing as a flaky test
 
 - **CI never touches a real backend.** `npm run test:e2e:fake` starts `e2e/fake/server.ts`, a

@@ -1,3 +1,5 @@
+import { useState } from 'react';
+import { noneInFlight, settled, started } from '../../state/inflight';
 import type { InboxMessage } from '../inbox/triage';
 import { useOpenAttachment } from './attachmentApi';
 import { AttachmentThumb } from './AttachmentThumb';
@@ -12,7 +14,13 @@ export function Attachments({ m }: { m: InboxMessage }) {
 
 function FileRow({ id, files }: { id: string; files: Attachment[] }) {
   const open = useOpenAttachment(id);
-  const busy = open.isPending ? open.variables?.part : null;
+  // Every file being opened, not only the last one tapped (state/inflight.ts).
+  const [opening, setOpening] = useState(noneInFlight);
+  const openFile = (f: Attachment) => {
+    if (opening.has(f.part)) return;
+    setOpening((s) => started(s, f.part));
+    open.mutate(f, { onSettled: () => setOpening((s) => settled(s, f.part)) });
+  };
   return (
     <ul className="mail__files" data-testid="message-attachments" aria-label="Attachments">
       {files.map((f, i) => (
@@ -20,14 +28,14 @@ function FileRow({ id, files }: { id: string; files: Attachment[] }) {
           <button
             type="button"
             className="mail__file"
-            onClick={() => open.mutate(f)}
-            disabled={busy === f.part}
+            onClick={() => openFile(f)}
+            disabled={opening.has(f.part)}
             data-testid="message-attachment"
           >
             <AttachmentThumb messageId={id} file={f} preview={previewable(f, i)} />
             <span className="mail__file-name">{f.name}</span>
             <span className="mail__file-size tv-muted">
-              {busy === f.part ? 'Opening…' : formatBytes(f.size)}
+              {opening.has(f.part) ? 'Opening…' : formatBytes(f.size)}
             </span>
           </button>
         </li>

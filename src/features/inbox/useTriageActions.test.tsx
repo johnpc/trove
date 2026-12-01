@@ -102,6 +102,29 @@ describe('useTriageActions', () => {
     expect(api.restore).toHaveBeenCalledWith({ rows: later, after: expect.any(Promise) });
   });
 
+  it('a row restored from the Archive leaves the batch: Undo neither counts nor restores it again', () => {
+    api.archive.mockResolvedValue(undefined);
+    const { result } = renderHook(() => useTriageActions(), { wrapper: queryWrapper() });
+    const [a, b] = [makeMessage(), makeMessage()];
+    const t0 = new Date('2026-12-02T12:00:00Z');
+    act(() => result.current.archiveMany([a, b], t0));
+    act(() => result.current.restoreMany([a]));
+    expect(api.restore).toHaveBeenLastCalledWith({ rows: [a] });
+    expect(showToast).toHaveBeenLastCalledWith('Restored 1 message');
+    act(() => showToast.mock.calls.find((call) => call[1]?.label === 'Undo')?.[1].run());
+    expect(api.restore).toHaveBeenLastCalledWith({ rows: [b], after: expect.any(Promise) });
+    // Spent: pressing the same Undo again is a no-op, not a second restore.
+    api.restore.mockClear();
+    act(() => showToast.mock.calls.find((call) => call[1]?.label === 'Undo')?.[1].run());
+    expect(api.restore).not.toHaveBeenCalled();
+  });
+
+  it('restoreMany ignores an empty selection', () => {
+    const { result } = renderHook(() => useTriageActions(), { wrapper: queryWrapper() });
+    act(() => result.current.restoreMany([]));
+    expect(api.restore).not.toHaveBeenCalled();
+  });
+
   it('archiveMany ignores an empty selection', () => {
     api.archive.mockResolvedValue(undefined);
     const { result } = renderHook(() => useTriageActions(), { wrapper: queryWrapper() });

@@ -75,3 +75,27 @@ describe('useSweepDrag', () => {
     expect(onFire).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('useSweepDrag holds seen marks for exactly the length of a drag', () => {
+  it('holds on grab, lets go on release — and on unmount mid-drag', async () => {
+    const session = await import('./seenSession');
+    session.resetSeen();
+    const { result, unmount } = renderHook(() => useSweepDrag(vi.fn(), false, 4));
+    act(() => {
+      result.current.trackRef.current = target(300) as HTMLDivElement;
+      result.current.handlers.onPointerDown(pointer(0));
+    });
+    expect(result.current.frozen).toBe(4);
+    // Held: a row looked at now waits for the drag to end.
+    expect(session.seenAccepts('x')).toBe(false);
+    act(() => result.current.handlers.onPointerUp());
+    expect(result.current.frozen).toBeNull();
+    expect(session.seenAccepts('x')).toBe(true);
+    // The handle unmounts with the pointer still down (Edit pressed mid-drag):
+    // the hold must not outlive it, or nothing becomes seen until a relaunch.
+    act(() => result.current.handlers.onPointerDown(pointer(0)));
+    expect(session.seenAccepts('x')).toBe(false);
+    unmount();
+    expect(session.seenAccepts('x')).toBe(true);
+  });
+});

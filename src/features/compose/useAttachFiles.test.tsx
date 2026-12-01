@@ -55,4 +55,48 @@ describe('useAttachFiles', () => {
     expect(JSON.parse(onChange.mock.calls[0][0] as string)).toHaveLength(1);
     expect(removeFile).toHaveBeenCalledWith({ path: 'outgoing/i/d1/1-a.txt' });
   });
+
+  it('two quick picks both land: each upload adds to the files as they are when it finishes', async () => {
+    let finishFirst = () => {};
+    uploadData
+      .mockReturnValueOnce({ result: new Promise<void>((r) => (finishFirst = r)) })
+      .mockReturnValueOnce({ result: Promise.resolve() });
+    let value = '';
+    const onChange = vi.fn((text: string) => (value = text));
+    const { result, rerender } = renderHook(() => useAttachFiles('d1', value, onChange));
+    let first: Promise<void> = Promise.resolve();
+    act(() => {
+      first = result.current.add([file('a.txt')]);
+    });
+    await act(() => result.current.add([file('b.txt')]));
+    rerender();
+    await act(async () => {
+      finishFirst();
+      await first;
+    });
+    const names = (JSON.parse(value) as { name: string }[]).map((f) => f.name);
+    // The first pick used to write its stale list over the second: only a.txt.
+    expect(names.sort()).toEqual(['a.txt', 'b.txt']);
+  });
+
+  it('writes nothing into a draft that is gone, and removes what it uploaded for it', async () => {
+    let finish = () => {};
+    uploadData.mockReturnValueOnce({ result: new Promise<void>((r) => (finish = r)) });
+    const onChange = vi.fn();
+    const { result, unmount } = renderHook(() => useAttachFiles('d1', '', onChange));
+    let pending: Promise<void> = Promise.resolve();
+    act(() => {
+      pending = result.current.add([file('late.txt')]);
+    });
+    unmount(); // Delete Draft while the upload is still running.
+    await act(async () => {
+      finish();
+      await pending;
+    });
+    // Writing back re-saved the deleted draft into Drafts.
+    expect(onChange).not.toHaveBeenCalled();
+    expect(removeFile).toHaveBeenCalledWith({
+      path: expect.stringMatching(/\/d1\/\d+-late\.txt$/),
+    });
+  });
 });

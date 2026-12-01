@@ -1,34 +1,51 @@
-import { useCallback, useReducer, useRef, type KeyboardEvent, type PointerEvent } from 'react';
+import {
+  useCallback,
+  useLayoutEffect,
+  useReducer,
+  useRef,
+  type KeyboardEvent,
+  type PointerEvent,
+} from 'react';
 import {
   dragOffset,
   firesOnRelease,
+  frozenCount,
   initialSweep,
   progress,
   sweepTransition,
 } from '../../state/sweep';
+import { pauseSeen } from './seenSession';
 
 /**
  * Drag state for the sweep handle, driven by the sweep machine: GRAB on pointer
- * down, MOVE while dragging, RELEASE on lift — firing `onFire()` when the handle
- * is far enough. Enter/Space on the focused handle fires too.
+ * down (freezing `count`), MOVE while dragging, RELEASE on lift — firing
+ * `onFire()` when the handle is far enough. Enter/Space on the focused handle
+ * fires too.
+ *
+ * While a drag is held, nothing new becomes seen. That hold follows the
+ * machine's `dragging` state with a cleanup, so it is released however the
+ * drag ends — including the handle unmounting mid-drag (Edit pressed, the list
+ * changing), which used to leave the session's seen set held until the app
+ * was killed: the sweep silently stopped counting.
  */
-export function useSweepDrag(
-  onFire: () => void,
-  disabled: boolean,
-  onGrab?: () => void,
-  onDrop?: () => void,
-) {
+export function useSweepDrag(onFire: () => void, disabled: boolean, count = 0) {
   const trackRef = useRef<HTMLDivElement>(null);
   const [state, dispatch] = useReducer(sweepTransition, initialSweep);
+  const dragging = state.status === 'dragging';
+  useLayoutEffect(() => {
+    if (!dragging) return;
+    pauseSeen(true);
+    return () => pauseSeen(false);
+  }, [dragging]);
 
   const onPointerDown = useCallback(
     (e: PointerEvent<HTMLElement>) => {
       if (disabled) return;
-      onGrab?.();
-      dispatch({ type: 'GRAB', x: e.clientX, trackWidth: trackRef.current?.clientWidth ?? 0 });
+      const trackWidth = trackRef.current?.clientWidth ?? 0;
+      dispatch({ type: 'GRAB', x: e.clientX, trackWidth, count });
       e.currentTarget.setPointerCapture?.(e.pointerId);
     },
-    [disabled, onGrab],
+    [disabled, count],
   );
 
   const onPointerMove = useCallback((e: PointerEvent<HTMLElement>) => {
@@ -38,8 +55,7 @@ export function useSweepDrag(
   const onPointerUp = useCallback(() => {
     if (firesOnRelease(state)) onFire();
     dispatch({ type: 'RELEASE' });
-    onDrop?.();
-  }, [state, onFire, onDrop]);
+  }, [state, onFire]);
 
   const onKeyDown = useCallback(
     (e: KeyboardEvent<HTMLElement>) => {
@@ -53,6 +69,8 @@ export function useSweepDrag(
   return {
     trackRef,
     dx: dragOffset(state),
+    /** The count the drag was grabbed with, or null when nothing is held. */
+    frozen: frozenCount(state),
     progress: progress(state),
     handlers: {
       onPointerDown,

@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
+import { paneStep } from '../../state/pane';
 import { LoadState } from '../shell/LoadState';
 import { CancelButton } from './CancelButton';
 import { TITLE } from './composeDraft';
@@ -16,13 +17,15 @@ export function ComposePane() {
   const c = useCompose();
   useReturnFocus();
   const title = TITLE[c.draft?.kind ?? 'new'];
-  // A row was tapped beside an untouched draft: that message is what the reader
-  // wants, so the draft steps aside (nothing typed is nothing lost).
+  // A row was tapped beside the draft: what the draft does about it is the
+  // pane machine's call (an untouched draft gives way; a loading one waits).
   const wanted = !!new URLSearchParams(useLocation().search).get('m');
-  const { dirty, leave } = c;
+  const step = paneStep(c.lifecycle, c.dirty, wanted);
+  const { leave, park } = c;
   useEffect(() => {
-    if (wanted && !dirty) leave();
-  }, [wanted, dirty, leave]);
+    if (step === 'yield') leave();
+    else if (step === 'park') park();
+  }, [step, leave, park]);
   return (
     <section className="inbox__pane compose-pane" aria-label={title} data-testid="compose-pane">
       <div className="compose-pane__bar">

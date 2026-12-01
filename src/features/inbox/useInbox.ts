@@ -1,16 +1,15 @@
 import { useCallback, useMemo } from 'react';
 import { loadStatus } from '../../state/load';
 import { messageStatus, type MessageStatus } from '../../state/message';
-import { useArchivedMessages, useRestoreFromArchive } from './archiveApi';
+import { useArchivedMessages } from './archiveApi';
 import { useFolderMessages } from './folderApi';
 import { useFolderRoute } from './folderRoute';
 import { useInboxMessages } from './inboxApi';
 import { useMove } from './useMove';
 import { useSeen } from './seenSession';
 import { ofKind, type Kind } from './kinds';
-import { type InboxMessage, inMailbox, matching, restoredLabel, sweepTargets } from './triage';
+import { type InboxMessage, inMailbox, matching, sweepTargets } from './triage';
 import { useTriageActions } from './useTriageActions';
-import { showToast } from '../shell/toastBus';
 
 export type InboxMode = 'inbox' | 'archive' | 'folder';
 
@@ -29,8 +28,8 @@ export function useInbox(
   const filed = useFolderMessages(route.mailboxId, route.folderId, mode === 'folder');
   const q = mode === 'archive' ? archived : mode === 'folder' ? filed : live;
   const seen = useSeen();
-  const { markSeen, markRead, toggleRead, toggleKept, archiveMany } = useTriageActions();
-  const restoreOne = useRestoreFromArchive();
+  const { markSeen, markRead, toggleRead, toggleKept, archiveMany, restoreMany } =
+    useTriageActions();
   const move = useMove();
 
   // The sweep works on what is on screen: a search narrows it too.
@@ -88,9 +87,7 @@ export function useInbox(
     // In a folder, "restore" means back to the inbox (with its own Undo).
     restore: withRow((m) => {
       if (mode === 'folder') return move([m], null);
-      restoreOne.mutate(m);
-      // Replaces a lingering "Archived · Undo": undoing now would be a no-op.
-      showToast(restoredLabel(1));
+      restoreMany([m]);
     }),
     sweep: useCallback(() => archiveMany(pending), [archiveMany, pending]),
   };

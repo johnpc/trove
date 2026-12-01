@@ -10,7 +10,8 @@ vi.mock('../../lib/dataClient', async (orig) => ({
 }));
 
 import { INBOX_KEY, listInbox, patchMessage, useInboxMessages } from './inboxApi';
-import { ARCHIVE_KEY, listArchived, useRestoreFromArchive } from './archiveApi';
+import { ARCHIVE_KEY, listArchived } from './archiveApi';
+import { useTriageActions } from './useTriageActions';
 import { act } from '@testing-library/react';
 import { makeQueryClient } from '../../test/queryWrapper';
 import { getSeen, markSeen } from './seenSession';
@@ -64,7 +65,10 @@ describe('inboxApi', () => {
     });
   });
 
-  it('useRestoreFromArchive moves the row across both caches at once and rolls both back on failure', async () => {
+  // The Archive's Restore is the same write Undo makes (useRestoreMessages),
+  // reached through useTriageActions.restoreMany: one path, the ledger, and a
+  // rollback of only its own rows.
+  it('restoreMany moves the row across both caches at once and rolls only it back on failure', async () => {
     const qc = makeQueryClient();
     const gone = makeMessage({
       archivedAt: '2026-11-29T00:00:00Z',
@@ -75,9 +79,9 @@ describe('inboxApi', () => {
     qc.setQueryData(INBOX_KEY, [other]);
     models.Message.update.mockResolvedValue({ data: {} });
     markSeen(gone.id);
-    const { result } = renderHook(() => useRestoreFromArchive(), { wrapper: queryWrapper(qc) });
-    act(() => result.current.mutate(gone));
-    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    const { result } = renderHook(() => useTriageActions(), { wrapper: queryWrapper(qc) });
+    act(() => result.current.restoreMany([gone]));
+    await waitFor(() => expect(models.Message.update).toHaveBeenCalled());
     expect(getSeen().has(gone.id)).toBe(false); // back as unseen, like Undo
     expect(qc.getQueryData(ARCHIVE_KEY)).toEqual([]);
     expect(
@@ -89,13 +93,14 @@ describe('inboxApi', () => {
       [other.id, null],
       [gone.id, null],
     ]);
-    expect(models.Message.update).toHaveBeenCalledWith({ id: gone.id, archivedAt: null });
+    expect(models.Message.update).toHaveBeenCalledWith(
+      expect.objectContaining({ id: gone.id, archivedAt: null }),
+    );
     qc.setQueryData(ARCHIVE_KEY, [gone]);
     qc.setQueryData(INBOX_KEY, [other]);
     models.Message.update.mockResolvedValue({ data: null, errors: [{ message: 'denied' }] });
-    act(() => result.current.mutate(gone));
-    await waitFor(() => expect(result.current.isError).toBe(true));
-    expect(qc.getQueryData(ARCHIVE_KEY)).toEqual([gone]);
+    act(() => result.current.restoreMany([gone]));
+    await waitFor(() => expect(qc.getQueryData(ARCHIVE_KEY)).toEqual([gone]));
     expect(qc.getQueryData(INBOX_KEY)).toEqual([other]);
   });
 });

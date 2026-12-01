@@ -14,6 +14,7 @@ const actions = vi.hoisted(() => ({
   markRead: vi.fn(),
   toggleKept: vi.fn(),
   archiveMany: vi.fn(),
+  restoreMany: vi.fn(),
 }));
 const archiveQuery = vi.hoisted(() => ({
   data: undefined as InboxMessage[] | undefined,
@@ -21,12 +22,8 @@ const archiveQuery = vi.hoisted(() => ({
   isError: false,
   refetch: vi.fn(),
 }));
-const restoreOne = vi.hoisted(() => ({ mutate: vi.fn() }));
 vi.mock('./inboxApi', () => ({ useInboxMessages: () => query }));
-vi.mock('./archiveApi', () => ({
-  useArchivedMessages: () => archiveQuery,
-  useRestoreFromArchive: () => restoreOne,
-}));
+vi.mock('./archiveApi', () => ({ useArchivedMessages: () => archiveQuery }));
 vi.mock('./useTriageActions', () => ({ useTriageActions: () => actions }));
 const folderQuery = vi.hoisted(() => ({
   data: undefined as InboxMessage[] | undefined,
@@ -115,7 +112,7 @@ describe('useInbox', () => {
     act(() => result.current.markSeen(gone.id));
     expect(actions.markSeen).not.toHaveBeenCalled();
     act(() => result.current.restore(gone.id));
-    expect(restoreOne.mutate).toHaveBeenCalledWith(gone);
+    expect(actions.restoreMany).toHaveBeenCalledWith([gone]);
   });
 
   it('folder mode lists what is filed there; "restore" sends a row back to the inbox', () => {
@@ -129,7 +126,7 @@ describe('useInbox', () => {
     expect(actions.markSeen).not.toHaveBeenCalled();
     act(() => result.current.restore(filed.id));
     expect(move).toHaveBeenCalledWith([filed], null);
-    expect(restoreOne.mutate).not.toHaveBeenCalled();
+    expect(actions.restoreMany).not.toHaveBeenCalled();
   });
 
   it('filters to one mailbox when asked', () => {

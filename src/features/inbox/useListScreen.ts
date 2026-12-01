@@ -9,6 +9,7 @@ import { useKnownAddresses } from './knownSendersApi';
 import { useListCopy } from './listCopy';
 import { listTargets } from './listTargets';
 import { useSearchParam } from './searchParam';
+import { searchShown } from './searchField';
 import { useInbox, type InboxMode } from './useInbox';
 import { useListKind } from './useListKind';
 import { useMailboxFilter } from './useMailboxFilter';
@@ -48,7 +49,7 @@ export function useListScreen(mode: InboxMode) {
     setKind,
     wide,
     rail,
-    showSearch: rail || searchOpen || !!search.value,
+    showSearch: searchShown(rail, searchOpen, search.value),
     toggleSearch: () => setSearchOpen((o) => !o),
     closeSearch: () => setSearchOpen(false),
     composing,

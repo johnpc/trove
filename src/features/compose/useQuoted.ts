@@ -1,4 +1,6 @@
 import { useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
+import { useState } from 'react';
+import { initialQuote, quoteSettled, quoteTransition, type QuoteState } from '../../state/quote';
 import { ARCHIVE_KEY } from '../inbox/archiveApi';
 import { INBOX_KEY } from '../inbox/inboxApi';
 import type { InboxMessage } from '../inbox/triage';
@@ -28,7 +30,9 @@ function cachedMessage(qc: QueryClient, id: string | null): InboxMessage | undef
 }
 
 /** The message a reply or forward quotes: from whichever cache holds it (inbox,
- * archive, or the message page's own), otherwise fetched. */
+ * archive, or the message page's own), otherwise fetched — and, once found,
+ * kept for the life of the draft (the `quote` machine), so a cache letting go
+ * of the row cannot blank a reply mid-sentence. */
 export function useQuoted(id: string | null): Quoted {
   const qc = useQueryClient();
   const cached = cachedMessage(qc, id);
@@ -37,9 +41,19 @@ export function useQuoted(id: string | null): Quoted {
     queryFn: () => getMessage(id ?? ''),
     enabled: !!id && !cached,
   });
-  const refetch = () => void q.refetch();
-  if (!id) return { quoted: undefined, done: true, failed: false, refetch };
-  if (cached) return { quoted: cached, done: true, failed: false, refetch };
-  const missing = q.isError || (q.isSuccess && !q.data);
-  return { quoted: q.data ?? undefined, done: q.isSuccess || q.isError, failed: missing, refetch };
+  const [state, setState] = useState<QuoteState<InboxMessage>>(initialQuote);
+  const next = quoteTransition(state, {
+    id,
+    found: cached ?? q.data ?? undefined,
+    missing: !cached && (q.isError || (q.isSuccess && !q.data)),
+  });
+  // Derived during render (React's own pattern for state that follows props):
+  // the transition returns the SAME state when nothing changed, so this settles.
+  if (next !== state) setState(next);
+  return {
+    quoted: next.status === 'found' ? next.message : undefined,
+    done: quoteSettled(next),
+    failed: next.status === 'missing',
+    refetch: () => void q.refetch(),
+  };
 }

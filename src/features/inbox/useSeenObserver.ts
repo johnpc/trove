@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef } from 'react';
 import { SEEN_DWELL_MS } from '../../state/dwell';
 import { createSeenObserver, type SeenObserver } from './seenObserver';
 import { leftScreen, seenAccepts } from './seenSession';
-import { usePresence } from './usePresence';
+import { onScreenPage, usePresence } from './usePresence';
 
 /**
  * Returns a ref callback for inbox rows (each carrying `data-message-id`). When a
@@ -13,6 +13,10 @@ import { usePresence } from './usePresence';
 export function useSeenObserver(onSeen: (id: string) => void, dwellMs = SEEN_DWELL_MS) {
   const onSeenRef = useRef(onSeen);
   const seen = useRef<SeenObserver | null>(null);
+  /** Present before any row was observed: arm the observer when it is made. */
+  const armedEarly = useRef(false);
+  /** A row of this list, so presence can ask whether its page is in front. */
+  const anyRow = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     onSeenRef.current = onSeen;
@@ -23,8 +27,8 @@ export function useSeenObserver(onSeen: (id: string) => void, dwellMs = SEEN_DWE
       seen.current?.arm();
       armedEarly.current = true;
     }, []),
+    useCallback(() => onScreenPage(anyRow.current), []),
   );
-  const armedEarly = useRef(false);
 
   useEffect(
     () => () => {
@@ -37,6 +41,7 @@ export function useSeenObserver(onSeen: (id: string) => void, dwellMs = SEEN_DWE
   return useCallback(
     (el: HTMLElement | null) => {
       if (!el || typeof IntersectionObserver === 'undefined') return;
+      anyRow.current = el;
       if (!seen.current) {
         seen.current = createSeenObserver(
           (id) => {

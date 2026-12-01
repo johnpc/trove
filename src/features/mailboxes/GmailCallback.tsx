@@ -1,7 +1,6 @@
-import { IonContent, IonPage, IonSpinner } from '@ionic/react';
-import { useEffect, useRef } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
-import { showToast } from '../shell/toastBus';
+import { useLocation } from 'react-router-dom';
+import { HandoffPage } from '../shell/HandoffPage';
+import { reason, useHandoff } from '../shell/useHandoff';
 import { connectGmail, useAddMailbox } from './connectApi';
 import { consumeGmailCallback, gmailCallbackUrl } from './gmailConnect';
 
@@ -9,46 +8,26 @@ import { consumeGmailCallback, gmailCallbackUrl } from './gmailConnect';
  * which creates the mailbox and pulls the first messages. */
 export function GmailCallback() {
   const { search } = useLocation();
-  const navigate = useNavigate();
   const add = useAddMailbox();
-  const started = useRef(false);
-
-  useEffect(() => {
-    if (started.current) return;
-    started.current = true;
-    const back = () => navigate('/settings', { replace: true });
+  useHandoff(async () => {
     const code = consumeGmailCallback(search);
-    if (!code) {
-      showToast('Gmail connect was cancelled.');
-      back();
-      return;
+    if (!code) return { to: '/settings', note: 'Gmail connect was cancelled.' };
+    try {
+      const mb = await connectGmail(code, gmailCallbackUrl(window.location.origin));
+      add(mb);
+      // Connected, but the first pull failed: its page says why, and offers Remove.
+      if (mb.syncStatus === 'ERROR')
+        return {
+          to: `/mailboxes/${mb.id}`,
+          note: `Connected ${mb.address}, but it could not be read yet.`,
+        };
+      return { to: '/settings', note: `Connected ${mb.address}. Pulling your inbox…` };
+    } catch (e) {
+      return {
+        to: '/settings',
+        note: reason(e instanceof Error ? e : null, 'Gmail connect failed.'),
+      };
     }
-    connectGmail(code, gmailCallbackUrl(window.location.origin))
-      .then((mb) => {
-        add(mb);
-        if (mb.syncStatus === 'ERROR') {
-          // Connected, but the first pull failed: its page says why, and offers Remove.
-          showToast(`Connected ${mb.address}, but it could not be read yet.`);
-          navigate(`/mailboxes/${mb.id}`, { replace: true });
-          return;
-        }
-        showToast(`Connected ${mb.address}. Pulling your inbox…`);
-        back();
-      })
-      .catch((e: Error) => {
-        showToast(e.message || 'Gmail connect failed.');
-        back();
-      });
-  }, [search, navigate, add]);
-
-  return (
-    <IonPage>
-      <IonContent fullscreen className="auth">
-        <div className="auth__body auth__body--center" data-testid="gmail-callback">
-          <IonSpinner name="crescent" />
-          <p className="tv-muted">Connecting Gmail…</p>
-        </div>
-      </IonContent>
-    </IonPage>
-  );
+  });
+  return <HandoffPage text="Connecting Gmail…" testId="gmail-callback" />;
 }

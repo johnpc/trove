@@ -27,9 +27,12 @@ const compose = vi.hoisted(() => ({
   retry: vi.fn(),
   dirty: false,
   leave: vi.fn(),
+  park: vi.fn(),
+  lifecycle: { status: 'writing', error: null } as ComposeState,
 }));
 vi.mock('./useCompose', () => ({ useCompose: () => compose }));
 import { ComposePane } from './ComposePane';
+import type { ComposeState } from '../../state/compose';
 
 describe('ComposePane', () => {
   it('carries the title, Cancel, Send and the form; Send waits for a recipient', () => {
@@ -68,8 +71,31 @@ describe('ComposePane', () => {
     first.unmount();
     compose.leave.mockClear();
     compose.dirty = true;
-    paneAt('?compose=1&mode=new&m=m9');
+    const second = paneAt('?compose=1&mode=new&m=m9');
     expect(compose.leave).not.toHaveBeenCalled();
+    second.unmount();
     compose.dirty = false;
+  });
+
+  it('never deletes a saved draft that is still loading; one that cannot open steps aside and keeps it', () => {
+    const paneAt = (search: string) =>
+      render(
+        <MemoryRouter initialEntries={[`/inbox${search}`]}>
+          <ComposePane />
+        </MemoryRouter>,
+      );
+    compose.leave.mockClear();
+    // Before its seed exists a draft reads as untouched; deleting it then lost
+    // what was saved under it. It waits instead.
+    compose.lifecycle = { status: 'loading' };
+    const loading = paneAt('?compose=1&draft=d1&m=m9');
+    expect(compose.leave).not.toHaveBeenCalled();
+    expect(compose.park).not.toHaveBeenCalled();
+    loading.unmount();
+    compose.lifecycle = { status: 'unavailable' };
+    paneAt('?compose=1&draft=d1&m=m9');
+    expect(compose.park).toHaveBeenCalledTimes(1);
+    expect(compose.leave).not.toHaveBeenCalled();
+    compose.lifecycle = { status: 'writing', error: null };
   });
 });

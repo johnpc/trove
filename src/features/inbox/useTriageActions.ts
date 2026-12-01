@@ -4,26 +4,14 @@ import { useArchiveMessages, useRestoreMessages } from './inboxApi';
 import { useTriageMessage } from './triageApi';
 import { markSeen as sessionMarkSeen, unsee } from './seenSession';
 import { archivedLabel, restoredLabel, type InboxMessage } from './triage';
+import { UNDO_MS } from '../../state/undo';
+import { dispatchUndo, getUndo } from './undoStore';
 
-/** How long the Undo toast stays up after an archive. */
-export const UNDO_MS = 10_000;
+export { UNDO_MS } from '../../state/undo';
 
 /** The triage verbs, over message objects, shared by the inbox list and the
  * detail screen. Seen is a session-only mark (no network); the rest are
- * optimistic server writes; archive offers Undo. */
-/** Archives made within one Undo window, joined; the toast speaks for all of them. */
-let pending: { rows: InboxMessage[]; settled: Promise<void>; at: number } | null = null;
-function joinBatch(rows: InboxMessage[], settled: Promise<void>, at: number) {
-  const fresh = pending && at - pending.at < UNDO_MS ? pending : null;
-  const joined = {
-    rows: [...(fresh?.rows ?? []), ...rows],
-    settled: Promise.all([fresh?.settled, settled]).then(() => undefined),
-    at,
-  };
-  pending = joined;
-  return joined;
-}
-
+ * optimistic server writes; archive offers Undo (the `undo` machine). */
 export function useTriageActions() {
   const triage = useTriageMessage();
   const archive = useArchiveMessages();
@@ -53,6 +41,18 @@ export function useTriageActions() {
     [triage],
   );
 
+  /** The toast's Undo: whatever the batch holds at the moment it is pressed. */
+  const undoBatch = useCallback(() => {
+    const batch = getUndo();
+    if (batch.status !== 'open') return;
+    dispatchUndo({ type: 'UNDONE' });
+    const ids = batch.rows.map((r) => r.id);
+    // Back as unseen, so the very next sweep cannot take them by habit.
+    unsee(ids);
+    restore.mutate({ rows: [...batch.rows], after: batch.settled });
+    showToast(restoredLabel(ids.length), undefined, 4000);
+  }, [restore]);
+
   const archiveMany = useCallback(
     (rows: InboxMessage[], now: Date = new Date()) => {
       if (rows.length === 0) return;
@@ -66,24 +66,29 @@ export function useTriageActions() {
       );
       // A second archive inside the Undo window joins the first: one toast,
       // one Undo, every row it covers — a swipe never silently loses the sweep's way back.
-      const batch = joinBatch(rows, settled, now.getTime());
-      const undo = {
-        label: 'Undo',
-        run: () => {
-          // This batch is spent. Without this, a later archive inside the same
-          // ten seconds joined it — the toast counted rows that were already
-          // back, and its Undo restored them a second time.
-          if (pending === batch) pending = null;
-          // Back as unseen, so the very next sweep cannot take them by habit.
-          unsee(batch.rows.map((r) => r.id));
-          restore.mutate({ rows: batch.rows, after: batch.settled });
-          showToast(restoredLabel(batch.rows.length), undefined, 4000);
-        },
-      };
-      showToast(archivedLabel(batch.rows.length), undo, UNDO_MS);
+      const batch = dispatchUndo({ type: 'ARCHIVED', rows, at: now.getTime(), settled });
+      const count = batch.status === 'open' ? batch.rows.length : rows.length;
+      showToast(archivedLabel(count), { label: 'Undo', run: undoBatch }, UNDO_MS);
     },
-    [archive, restore],
+    [archive, undoBatch],
   );
 
-  return { markSeen, markRead, toggleRead, toggleKept, archiveMany };
+  /** Back to the inbox from the Archive (not Undo): the same write Undo makes,
+   * so it goes through the ledger and rolls back only its own rows. The rows
+   * leave the Undo batch, so a later Undo neither counts nor restores them. */
+  const restoreMany = useCallback(
+    (rows: InboxMessage[]) => {
+      if (rows.length === 0) return;
+      const ids = rows.map((r) => r.id);
+      dispatchUndo({ type: 'RESTORED', ids });
+      // Back as unseen, like Undo: the next sweep must not retake it by habit.
+      unsee(ids);
+      restore.mutate({ rows });
+      // Replaces a lingering "Archived · Undo": undoing now would be a no-op.
+      showToast(restoredLabel(rows.length));
+    },
+    [restore],
+  );
+
+  return { markSeen, markRead, toggleRead, toggleKept, archiveMany, restoreMany };
 }

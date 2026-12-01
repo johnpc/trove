@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useSearchParam } from '../inbox/searchParam';
 import type { InboxMode } from '../inbox/useInbox';
@@ -13,8 +14,13 @@ export function useComposing(mode: InboxMode, wide: boolean) {
   const location = useLocation();
   const open = !!useSearchParam('compose').value;
   const rows = useRowsWhileComposing(location);
-  if (!open && isListPath(mode, location.pathname))
-    rememberList(location.pathname, location.search);
+  // After the render, not during it: a render must not write module state
+  // (React may render and throw away). A New Message button is pressed long
+  // after this has run.
+  const current = !open && isListPath(mode, location.pathname);
+  useEffect(() => {
+    if (current) rememberList(location.pathname, location.search);
+  }, [current, location.pathname, location.search]);
   return {
     open,
     /** The draft has no pane here: send it to its own page. */

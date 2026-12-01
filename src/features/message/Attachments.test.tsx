@@ -1,13 +1,12 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import type { InboxMessage } from '../inbox/triage';
 import { Attachments } from './Attachments';
 
 const mutate = vi.fn();
-let pending: { part: string } | null = null;
 const link = vi.hoisted(() => ({ data: undefined as string | undefined }));
 vi.mock('./attachmentApi', () => ({
-  useOpenAttachment: () => ({ mutate, isPending: !!pending, variables: pending }),
+  useOpenAttachment: () => ({ mutate }),
   useAttachmentLink: () => ({ data: link.data }),
 }));
 
@@ -26,16 +25,27 @@ describe('Attachments', () => {
     const files = screen.getAllByTestId('message-attachment');
     expect(files.map((f) => f.textContent)).toEqual(['a.jpg2 KB', 'b.pdf10 bytes']);
     fireEvent.click(files[1]);
-    expect(mutate).toHaveBeenCalledWith(expect.objectContaining({ name: 'b.pdf' }));
+    expect(mutate).toHaveBeenCalledWith(
+      expect.objectContaining({ name: 'b.pdf' }),
+      expect.anything(),
+    );
   });
-  it('shows which one is opening', () => {
-    pending = { part: '1' };
+  it('shows every file that is opening, not only the last tapped, and settles each', () => {
+    mutate.mockClear();
     render(<Attachments m={msg(TWO)} />);
     const [a, b] = screen.getAllByTestId('message-attachment');
+    fireEvent.click(a);
+    fireEvent.click(b);
     expect(a).toHaveTextContent('Opening…');
+    expect(b).toHaveTextContent('Opening…');
     expect(a).toBeDisabled();
-    expect(b).not.toBeDisabled();
-    pending = null;
+    // A second tap on a file mid-flight is not a second open.
+    fireEvent.click(a);
+    expect(mutate).toHaveBeenCalledTimes(2);
+    act(() => mutate.mock.calls[0][1].onSettled());
+    expect(a).not.toBeDisabled();
+    expect(a).toHaveTextContent('2 KB');
+    expect(b).toHaveTextContent('Opening…');
   });
 
   it('shows an image as itself and names everything else', () => {

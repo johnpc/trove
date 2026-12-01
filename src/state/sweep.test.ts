@@ -7,6 +7,7 @@ import {
   progress,
   sweepTransition,
   travelFor,
+  frozenCount,
 } from './sweep';
 
 describe('sweep machine', () => {
@@ -16,8 +17,13 @@ describe('sweep machine', () => {
   });
 
   it('GRAB starts a drag; MOVE clamps to the track; RELEASE returns to idle', () => {
-    const grabbed = sweepTransition(initialSweep, { type: 'GRAB', x: 10, trackWidth: 300 });
-    expect(grabbed).toEqual({ status: 'dragging', startX: 10, travel: 236, dx: 0 });
+    const grabbed = sweepTransition(initialSweep, {
+      type: 'GRAB',
+      x: 10,
+      trackWidth: 300,
+      count: 3,
+    });
+    expect(grabbed).toEqual({ status: 'dragging', startX: 10, travel: 236, dx: 0, count: 3 });
     expect(sweepTransition(grabbed, { type: 'MOVE', x: 110 })).toMatchObject({ dx: 100 });
     expect(sweepTransition(grabbed, { type: 'MOVE', x: -50 })).toMatchObject({ dx: 0 });
     expect(sweepTransition(grabbed, { type: 'MOVE', x: 900 })).toMatchObject({ dx: 236 });
@@ -29,7 +35,12 @@ describe('sweep machine', () => {
   });
 
   it('fires only past 85% of the travel, and reports offset + progress', () => {
-    const grabbed = sweepTransition(initialSweep, { type: 'GRAB', x: 0, trackWidth: 300 });
+    const grabbed = sweepTransition(initialSweep, {
+      type: 'GRAB',
+      x: 0,
+      trackWidth: 300,
+      count: 3,
+    });
     const almost = sweepTransition(grabbed, { type: 'MOVE', x: 200 });
     const past = sweepTransition(grabbed, { type: 'MOVE', x: 236 });
     expect(firesOnRelease(almost)).toBe(false);
@@ -39,8 +50,21 @@ describe('sweep machine', () => {
     expect(dragOffset(initialSweep)).toBe(0);
     expect(progress(almost)).toBeCloseTo(200 / 236);
     expect(progress(initialSweep)).toBe(0);
-    const tiny = sweepTransition(initialSweep, { type: 'GRAB', x: 0, trackWidth: 10 });
+    const tiny = sweepTransition(initialSweep, { type: 'GRAB', x: 0, trackWidth: 10, count: 3 });
     expect(firesOnRelease(tiny)).toBe(false);
     expect(progress(tiny)).toBe(0);
+  });
+
+  it('a drag holds the count it was grabbed with, and lets go of it on release', () => {
+    expect(frozenCount(initialSweep)).toBeNull();
+    const grabbed = sweepTransition(initialSweep, {
+      type: 'GRAB',
+      x: 0,
+      trackWidth: 300,
+      count: 7,
+    });
+    expect(frozenCount(grabbed)).toBe(7);
+    expect(frozenCount(sweepTransition(grabbed, { type: 'MOVE', x: 40 }))).toBe(7);
+    expect(frozenCount(sweepTransition(grabbed, { type: 'RELEASE' }))).toBeNull();
   });
 });

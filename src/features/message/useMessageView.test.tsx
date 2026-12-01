@@ -14,6 +14,7 @@ const actions = vi.hoisted(() => ({
   markRead: vi.fn(),
   toggleKept: vi.fn(),
   archiveMany: vi.fn(),
+  restoreMany: vi.fn(),
 }));
 vi.mock('./messageApi', () => ({ useMessage: () => state }));
 vi.mock('../inbox/useTriageActions', () => ({ useTriageActions: () => actions }));
@@ -29,8 +30,6 @@ vi.mock('../inbox/folderApi', async (orig) => ({
   useFolders: () => folders,
 }));
 vi.mock('../inbox/useMove', () => ({ useMove: () => move }));
-const restoreOne = vi.hoisted(() => ({ mutate: vi.fn() }));
-vi.mock('../inbox/archiveApi', () => ({ useRestoreFromArchive: () => restoreOne }));
 vi.mock('../shell/toastBus', () => ({ showToast: vi.fn() }));
 vi.mock('../settings/mailboxApi', () => ({
   useMailboxes: () => ({ data: [{ id: 'mb1', address: 'me@trove.demo' }], isLoading: false }),
@@ -106,7 +105,7 @@ describe('useMessageView', () => {
     const done = vi.fn();
     const { result } = renderHook(() => useMessageView(m.id, done));
     act(() => result.current.restore());
-    expect(restoreOne.mutate).toHaveBeenCalledWith(m);
+    expect(actions.restoreMany).toHaveBeenCalledWith([m]);
     expect(done).toHaveBeenCalled();
   });
 });
