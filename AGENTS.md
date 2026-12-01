@@ -392,6 +392,10 @@ The triage loop works on a keyboard alone, and every state a tint carries is als
 - Auth, sign-up, reset and Connect-a-mailbox are **real forms**: Enter in any field submits.
 - The wide-screen rail opens with a **skip link**, and closing the compose pane puts focus back
   where it came from (`useReturnFocus.ts`).
+- An **action sheet's title** reads Ionic's `--ion-color-step-400`, whose fallback is #999 — 2.7:1
+  on its own #F9F9F9 card, an AA failure, and the title is the message the sheet acts on. The token
+  is set from `--tv-text-muted` in both themes (6.0:1 light, 6.3:1 dark); setting `--color` on the
+  host does nothing for the title, only for the buttons.
 - Row dividers stay a quiet `--tv-border` line. They are decorative boundaries (rows are told apart
   by their content and the seen tint), so the 3:1 non-text rule does not apply; the token is as dark
   as it can be before the list reads as a table.

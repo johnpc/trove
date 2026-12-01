@@ -307,6 +307,19 @@ ion-header ion-toolbar:first-of-type {
   }
 }
 
+/* An action sheet's title is the message it acts on: Ionic's own grey is
+   #999 on #F9F9F9 (2.5:1, an outright AA failure), so it takes our own tone,
+   and the sheet takes our surface in both themes. */
+ion-action-sheet {
+  --background: var(--tv-surface-raised);
+  --color: var(--tv-text);
+  /* Ionic's own title rule reads `--ion-color-step-400` and falls back to
+     #999 — which is 2.7:1 on its #F9F9F9 card, an AA failure, and the title
+     is the message the sheet acts on. The token is what it listens to. */
+  --ion-color-step-400: var(--tv-text-muted);
+  --ion-color-step-500: var(--tv-text-muted);
+}
+
 /* The segmented control's selected fill follows the palette, not Ionic's grey. */
 html.ion-palette-dark ion-segment-button::part(indicator-background) {
   background: var(--tv-surface-raised);
