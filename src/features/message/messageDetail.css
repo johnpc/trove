@@ -353,6 +353,84 @@
   margin: 8px 0 0;
   font-size: 0.9rem;
 }
+/* The rest of the conversation: one line per earlier (or later) message. */
+.convo {
+  margin: 12px 0 0;
+}
+.convo__title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 6px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+.convo__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--tv-border);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--tv-surface);
+}
+.convo__list li + li {
+  border-top: 1px solid var(--tv-border);
+}
+.convo__row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 12px;
+  border: 0;
+  background: transparent;
+  color: var(--tv-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.convo__avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.8rem;
+  font-weight: 700;
+  background: var(--tv-avatar);
+  color: var(--tv-accent-strong);
+}
+.convo__text {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.convo__top {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.9rem;
+}
+.convo__from {
+  font-weight: 600;
+}
+.convo__time {
+  flex-shrink: 0;
+  font-size: 0.78rem;
+}
+.convo__snippet {
+  font-size: 0.85rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 /* The files that came with the message: Mail's chips under the header. */
 .mail__files {
   display: flex;

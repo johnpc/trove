@@ -41,6 +41,7 @@ const ROW_FIELDS = [
   'remoteRead',
   'messageId',
   'threadId',
+  'references',
   'unsubscribe',
   'unsubscribePost',
   'attachments',

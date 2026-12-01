@@ -16,6 +16,13 @@ Feature: Reading a message
     When I open the attachment "IMG_4472.jpg"
     Then a tab opens showing "IMG_4472.jpg"
 
+  Scenario: A message shows the rest of its conversation, and one tap opens the reply
+    Given I am signed in
+    When I open the message titled "Thanksgiving photos"
+    Then the conversation lists 1 more message, from "John"
+    When I open that message from the conversation
+    Then the message detail shows "Framing the one with the dog" in the body
+
   Scenario: Marking a message unread hands it back as new
     Given I am signed in
     When I open the message titled "Thanksgiving photos"

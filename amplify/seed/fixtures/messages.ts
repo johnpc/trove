@@ -18,6 +18,9 @@ export interface MessageFixture {
   folder?: string;
   /** The files that came with it, as the row carries them (JSON text). */
   attachments?: string;
+  /** Threading headers as received: the RFC 5322 id and the chain it answers. */
+  messageId?: string;
+  references?: string;
   receivedAt: string;
 }
 
@@ -41,6 +44,7 @@ export const MESSAGES: MessageFixture[] = [
     fromName: 'Mom',
     fromAddress: 'mom@family.demo',
     subject: 'Thanksgiving photos',
+    messageId: '<tg-2026-1@family.demo>',
     snippet:
       'Finally got the pictures off the camera. The one of you and the dog is going on the fridge.',
     body: 'Finally got the pictures off the camera. The one of you and the dog is going on the fridge. Call me this weekend?\n\nLove, Mom',
@@ -80,6 +84,8 @@ export const MESSAGES: MessageFixture[] = [
     fromName: 'Sam Okafor',
     fromAddress: 'sam.okafor@gmail.demo',
     subject: 'Re: climbing Saturday?',
+    messageId: '<climb-2@gmail.demo>',
+    references: '<climb-1@trove.demo>',
     snippet: 'In. I booked the 9am slot — bring the rope, mine is shredded.',
     body: 'In. I booked the 9am slot — bring the rope, mine is shredded. Coffee after?\n\nSam',
     receivedAt: '2026-11-29T11:48:00Z',
@@ -179,9 +185,23 @@ export const MESSAGES: MessageFixture[] = [
     fromAddress: 'john@trove.demo',
     to: 'Mom <mom@family.demo>',
     subject: 'Re: Thanksgiving photos',
+    messageId: '<tg-2026-2@trove.demo>',
+    references: '<tg-2026-1@family.demo>',
     snippet: 'Framing the one with the dog. Call you Saturday?',
     body: 'Framing the one with the dog. Call you Saturday?\n\nJohn',
     folder: 'Sent',
     receivedAt: '2026-11-29T15:10:00Z',
+  },
+  {
+    mailbox: 'personal',
+    fromName: 'John',
+    fromAddress: 'john@trove.demo',
+    to: 'Sam Okafor <sam.okafor@gmail.demo>',
+    subject: 'climbing Saturday?',
+    messageId: '<climb-1@trove.demo>',
+    snippet: 'Wall opens at 9. In?',
+    body: 'Wall opens at 9. In?\n\nJohn',
+    folder: 'Sent',
+    receivedAt: '2026-11-29T09:30:00Z',
   },
 ];

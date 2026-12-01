@@ -147,3 +147,15 @@ Then('a tab opens showing {string}', async ({ page }, name) => {
     visible(page).getByTestId('message-attachment').filter({ hasText: name }),
   ).toBeEnabled();
 });
+
+Then('the conversation lists {int} more message, from {string}', async ({ page }, n, from) => {
+  const strip = visible(page).getByTestId('message-conversation');
+  await expect(strip).toContainText(`${n} more in this conversation`);
+  await expect(strip.getByTestId('conversation-row')).toHaveCount(n);
+  await expect(strip.getByTestId('conversation-row').first()).toContainText(from);
+});
+
+When('I open that message from the conversation', async ({ page }) => {
+  await visible(page).getByTestId('conversation-row').first().click();
+  await expect(visible(page).getByTestId('message-detail')).toBeVisible();
+});

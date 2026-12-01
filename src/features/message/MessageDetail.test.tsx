@@ -24,6 +24,8 @@ const detail = vi.hoisted(() => ({
 vi.mock('./useMessageDetail', () => ({ useMessageDetail: () => detail }));
 const adjacent = vi.hoisted(() => ({ prev: null as string | null, next: 'm2' as string | null }));
 vi.mock('./useAdjacent', () => ({ useAdjacent: () => adjacent }));
+// The conversation strip reads three list caches; the page under test has none.
+vi.mock('./useConversation', () => ({ useConversation: () => [] }));
 const wide = vi.hoisted(() => ({ value: false }));
 vi.mock('../shell/useWideLayout', () => ({
   useWideLayout: () => wide.value,

@@ -89,6 +89,8 @@ export function createStore(owner: string, origin = 'http://127.0.0.1:8097'): St
       unsubscribe: m.unsubscribe ?? null,
       unsubscribePost: m.unsubscribePost ?? null,
       attachments: m.attachments ?? null,
+      messageId: m.messageId ?? null,
+      references: m.references ?? null,
       read: false,
       remoteRead: false,
       kept: known.has(m.fromAddress.toLowerCase()),

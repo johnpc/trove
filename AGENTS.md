@@ -165,6 +165,18 @@ list. Gmail's API is the one exception: it delivers FROM the Bcc header and stri
 `gmailSender` builds its own raw with `toMime(msg, date, true)` when `msg.bcc` is non-empty
 (nodemailer's `keepBcc` is a MimeNode flag set after `compile()`, not a composer option).
 
+## A message shows the rest of its conversation
+
+Not list-wide threading — the sweep's seen / kept model is per message and stays so — but under a
+message's header, "N more in this conversation" (`ConversationStrip`): one line per other message,
+oldest first, a tap opening it where this one is open (its own page on a phone, `?m=` in the pane
+beside the list it lives in). `conversation.ts` decides what belongs together: Gmail's `threadId`,
+else the root of `references` (first id) or the `messageId`; a message whose `references` name the
+other's `messageId`; and — for mail whose headers do not say — the same subject past its Re:/Fwd:
+prefixes with someone in common, which is how Mail threads without References. `useConversation`
+pools the inbox, the archive and the mailbox's Sent folder (a thread is half one's own replies).
+Fixtures: Mom's photos + John's Sent reply, John's Sent "climbing Saturday?" + Sam's reply.
+
 ## Offline is said in place
 
 `useOnline` follows the browser's online / offline events (false is reliable, true only means "not

@@ -17,6 +17,7 @@ const view = vi.hoisted(() => ({
   canReplyAll: false,
 }));
 vi.mock('../message/useMessageView', () => ({ useMessageView: () => view }));
+vi.mock('../message/useConversation', () => ({ useConversation: () => [] }));
 import { ReadingPane } from './ReadingPane';
 
 const props = { onArchived: vi.fn(), onRestore: vi.fn(), current: true };
