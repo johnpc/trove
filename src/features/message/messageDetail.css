@@ -253,8 +253,14 @@
 }
 .mail__zoomed {
   transform-origin: 0 0;
-  /* The sender's layout, measured as it wants to be — not squeezed into the
-     phone, which is what made a wide mail wrap into a column of fragments. */
+  width: 100%;
+}
+/* Only a sender's OWN layout (HTML, with its 600px tables) is measured as it
+   wants to be and scaled to fit. Plain text must NOT be: `max-content` on a
+   pre-wrap body means "as wide as the longest line, never wrapping", so a
+   long paragraph laid out to 1200px and came back shrunk to half size —
+   smaller than the header above it. Text wraps; only layouts scale. */
+.mail__zoomed:has(.mail__body--html) {
   width: max-content;
   min-width: 100%;
   max-width: none;

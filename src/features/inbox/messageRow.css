@@ -5,7 +5,11 @@
    touch path), so they do not pay for it. Plus an 8px gutter, because a date
    ending flush against a pill's border reads as clipped. */
 .row {
-  --tv-row-lane: 52px;
+  /* 28px: the glyph and its 8px gutter. The labelled pill (Restore / To inbox)
+     is only on archived and filed rows, and only those pay for it — on a
+     440px desktop list a 52px lane everywhere cost every subject its last
+     four words. */
+  --tv-row-lane: 28px;
   --tv-row-archive: 0px;
 }
 .row--archived,

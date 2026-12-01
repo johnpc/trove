@@ -411,6 +411,11 @@ what made a mail "not fit") and **scaled to fit** (`fitScale`, floored at `MIN_F
 blank band and nothing to scroll sideways into; the pane pans (`overflow: auto`) once zoomed past
 fit — or when the fit is HELD at the floor (`overflows()`): a 3000px body at 0.45 is still wider than
 the phone, and clipping it with no way in would be the same bug again. Pinch zooms, one finger pans, double-tap toggles fit / natural size — Mail's gestures.
+Only a sender's OWN layout is measured that way: `width: max-content` applies via
+`.mail__zoomed:has(.mail__body--html)`, because on a pre-wrap plain-text body it means "as wide as
+the longest line, never wrapping" — a long paragraph laid out to 1200px and came back shrunk to half
+size, smaller than the header above it (a fourth reviewer caught it, rightly, as the worst thing on
+the screen). Text wraps; only layouts scale.
 Two things learned live: the fit must be measured AGAIN when an image arrives (a newsletter sized by
 a 600px image measures as fitting while that image loads, then overflows for good — hence the
 `load`-capture listener and the ResizeObserver in `useRemeasure`), and the box must NOT have its

@@ -1,3 +1,18 @@
+/* An empty list centres its own words: the room kept under the last row for
+   the pill and the toast pushed them a hundred points above the pane's, and
+   two empty states either side of the divider did not agree. */
+.inbox__list:has(.empty-state) {
+  min-height: 100%;
+  padding-bottom: 0;
+  display: flex;
+}
+/* The words take the whole column and centre in it, instead of a 60vh box
+   that starts at the top (which left them 108px above the pane's own). */
+.inbox__list:has(.empty-state) .empty-state {
+  flex: 1;
+  min-height: 0;
+}
+
 /* Mail's line at the foot of a list: the count and the last sync. */
 .inbox__status {
   margin: 0;
@@ -82,9 +97,15 @@
        the page colour, where the actions and the body floated unanchored. */
     background: var(--tv-surface);
   }
+  .inbox__pane:has(.empty-state) {
+    display: flex;
+  }
   .inbox__pane .empty-state {
-    /* Centred in the pane, not in a 60vh box that starts under the header. */
-    min-height: 100%;
+    /* Centred in the pane, not in a 60vh box that starts under the header —
+       and the SAME way the list column centres its own, so two empty states
+       either side of the divider sit on one line. */
+    flex: 1;
+    min-height: 0;
     box-sizing: border-box;
   }
   .inbox__pane .mail {
