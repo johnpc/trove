@@ -187,6 +187,16 @@
     --padding-start: 2px;
     --padding-end: 2px;
   }
+  .mail__actions--stackable .mail__decision.button-solid,
+  .mail__actions--stackable .mail__decision.button-outline {
+    --background: transparent;
+    --background-activated: transparent;
+    --background-focused: transparent;
+    --background-hover: transparent;
+    --color: var(--tv-accent-strong);
+    --border-width: 0;
+    --box-shadow: none;
+  }
   .mail__actions--stackable .mail__decision ion-icon {
     font-size: 1.25rem;
   }
@@ -244,7 +254,19 @@
   padding: 12px var(--tv-gutter);
 }
 .mail__paper .mail__body {
+  margin: 0;
   color: var(--tv-paper-text);
+}
+/* The article fills the scroll area and the paper takes what is left, so a
+   short message is white to the bottom instead of a card above lavender. */
+.mail {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  box-sizing: border-box;
+}
+.mail__paper {
+  flex: 1 0 auto;
 }
 .mail__html {
   overflow-x: hidden;
