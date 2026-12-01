@@ -90,12 +90,18 @@
   position: sticky;
   top: 0;
   z-index: 1;
+  background: var(--tv-surface);
+  border-bottom: 1px solid var(--tv-border);
+}
+/* The same column the form keeps (see `.compose-pane .compose`), so the bar's
+   ends line up with From / To / Subject under them. */
+.compose-pane__bar-inner {
   display: flex;
   align-items: center;
   gap: 8px;
+  max-width: 72ch;
+  margin: 0;
   padding: 6px var(--tv-pane-gutter, 20px);
-  background: var(--tv-surface);
-  border-bottom: 1px solid var(--tv-border);
 }
 .compose-pane__title {
   flex: 1;
@@ -118,10 +124,17 @@
   field-sizing: content;
   overflow-wrap: anywhere;
 }
+.compose__from--one {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--tv-text);
+}
 .compose__cc-toggle {
   flex: 0 0 auto;
-  /* On the FIRST line of chips: centred, it floated lower-right once To wrapped. */
-  align-self: flex-start;
+  align-self: center;
   min-height: 26px;
   padding: 0 10px;
   border: none;

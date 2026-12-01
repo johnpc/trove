@@ -52,7 +52,11 @@ export function ReplyForward({
               "all" has to ride a bare arrow. */}
           <span className="mail__rf-stack">
             <IonIcon icon={arrowUndoOutline} aria-hidden="true" />
-            <span className="mail__rf-label">Reply all</span>
+            <span className="mail__rf-label mail__rf-label--long">Reply all</span>
+            {/* Where seven buttons share 344px (an iPad in portrait) the word shortens. */}
+            <span className="mail__rf-label mail__rf-label--short" aria-hidden="true">
+              All
+            </span>
           </span>
         </IonButton>
       )}

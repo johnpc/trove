@@ -251,10 +251,20 @@ ion-header ion-toolbar:first-of-type {
   }
   /* The edit bar belongs to the list column too, as on an iPad in Mail: it
      ends where the list ends, not under the reading pane. */
+  .select-bar {
+    background: transparent;
+    border-top: 0;
+  }
   .select-bar ion-toolbar {
     margin-left: var(--tv-rail);
     width: var(--tv-list);
+    border-top: 1px solid var(--tv-border-strong);
     border-right: 1px solid var(--tv-border);
+  }
+  /* Edit / Done act on the list, so they stand at the list's edge, not the
+     window's far corner across an empty pane. */
+  .inbox-page--wide ion-header ion-buttons[slot='end'] {
+    margin-inline-end: calc(100% - var(--tv-list));
   }
   body:has(
       ion-router-outlet > .ion-page:not(.ion-page-hidden):not(.ion-page-invisible) .inbox__layout

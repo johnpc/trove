@@ -36,7 +36,11 @@
 .settings ion-segment-button {
   min-height: 44px;
 }
+/* The chosen segment is a tinted chip with a ring: on the page (Appearance) a
+   plain white chip read as filled, on a white card (Clean up) as an outline
+   only — two looks for one control. The tint shows on both. */
 .settings ion-segment-button::part(indicator-background) {
+  background: var(--tv-accent-soft);
   box-shadow: inset 0 0 0 1px var(--tv-keep);
 }
 .settings ion-segment-button.segment-button-checked {

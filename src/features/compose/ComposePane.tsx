@@ -26,11 +26,15 @@ export function ComposePane() {
   return (
     <section className="inbox__pane compose-pane" aria-label={title} data-testid="compose-pane">
       <div className="compose-pane__bar">
-        <CancelButton dirty={c.dirty} onLeave={c.leave} escape busy={c.busy} />
-        <h2 className="compose-pane__title" data-testid="compose-title">
-          {title}
-        </h2>
-        <SendButton busy={c.busy} problem={c.problem} onSend={() => void c.submit()} />
+        {/* On the form's own column, so Cancel and Send stand on the same
+            edges as From / To / Subject under them. */}
+        <div className="compose-pane__bar-inner">
+          <CancelButton dirty={c.dirty} onLeave={c.leave} escape busy={c.busy} />
+          <h2 className="compose-pane__title" data-testid="compose-title">
+            {title}
+          </h2>
+          <SendButton busy={c.busy} problem={c.problem} onSend={() => void c.submit()} />
+        </div>
       </div>
       <LoadState status={c.status} onRetry={c.retry} emptyTitle="">
         {c.draft && (

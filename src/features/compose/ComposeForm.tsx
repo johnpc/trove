@@ -41,25 +41,21 @@ export function ComposeForm({ draft, mailboxes, set, problem, error }: Props) {
         mailboxes={mailboxes}
         value={draft.mailboxId}
         onChange={(id) => set('mailboxId', id)}
+        trailing={
+          !showCc && (
+            <button
+              type="button"
+              className="compose__cc-toggle"
+              onClick={() => setShowCc(true)}
+              data-testid="compose-show-cc"
+            >
+              Cc/Bcc
+            </button>
+          )
+        }
       />
       <div ref={to}>
-        <AddressField
-          label="To"
-          value={draft.to}
-          onChange={(v) => set('to', v)}
-          trailing={
-            !showCc && (
-              <button
-                type="button"
-                className="compose__cc-toggle"
-                onClick={() => setShowCc(true)}
-                data-testid="compose-show-cc"
-              >
-                Cc/Bcc
-              </button>
-            )
-          }
-        />
+        <AddressField label="To" value={draft.to} onChange={(v) => set('to', v)} />
       </div>
       {showCc && <AddressField label="Cc" value={draft.cc} onChange={(v) => set('cc', v)} />}
       {showCc && <AddressField label="Bcc" value={draft.bcc} onChange={(v) => set('bcc', v)} />}

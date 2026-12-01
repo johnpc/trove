@@ -121,6 +121,9 @@
 .mail__break {
   display: none;
 }
+.mail__rf-label--short {
+  display: none;
+}
 @media (max-width: 1199px) {
   .mail__actions--stackable,
   .inbox__pane .mail__actions--stackable {
@@ -133,17 +136,26 @@
      icon over word, 52px wide (6 × 52 + 5 × 4 = 332 < 344). Two circled
      glyphs beside four bare ones read as two kinds of thing; they are not. */
   .inbox__pane .mail__actions {
-    gap: 4px;
+    gap: 2px;
   }
   .inbox__pane .mail__actions .mail__rf,
   .inbox__pane .mail__actions .mail__decision {
     flex: 0 0 auto;
-    min-width: 52px;
+    /* Seven (with Reply all) × 42 + 6 × 2 = 306 inside the 312 a 376px pane
+       leaves after its gutters. Any wider and Move wrapped to a second row,
+       which pushed the subject a third of the way down the screen. */
+    min-width: 42px;
     height: auto;
-    --padding-start: 2px;
-    --padding-end: 2px;
+    --padding-start: 0;
+    --padding-end: 0;
     --padding-top: 4px;
     --padding-bottom: 4px;
+  }
+  .inbox__pane .mail__actions .mail__rf-label--long {
+    display: none;
+  }
+  .inbox__pane .mail__actions .mail__rf-label--short {
+    display: inline;
   }
   /* Ionic paints a coloured solid button's fill straight onto the native
      part, past --background; the part itself has to be told. */
@@ -157,11 +169,13 @@
     flex-direction: column;
     gap: 2px;
   }
-  .inbox__pane .mail__actions .mail__decision ion-icon {
-    font-size: 1.25rem;
+  .inbox__pane .mail__actions .mail__decision ion-icon,
+  .inbox__pane .mail__actions .mail__rf ion-icon {
+    font-size: 1.15rem;
   }
-  .inbox__pane .mail__actions .mail__decision .mail__rf-label {
-    font-size: 0.75rem;
+  .inbox__pane .mail__actions .mail__decision .mail__rf-label,
+  .inbox__pane .mail__actions .mail__rf-label {
+    font-size: 0.7rem;
     font-weight: 600;
     white-space: nowrap;
   }
