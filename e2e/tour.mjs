@@ -165,9 +165,30 @@ async function flow(page, shot) {
   await vis().getByTestId('compose-body').waitFor();
   await page.waitForTimeout(300);
   await shot('compose-reply');
-  await page.goBack();
-  await vis().getByTestId('message-detail').waitFor();
-  await page.goBack();
+  // A file on the draft (the fake keeps the bytes in memory), then the draft
+  // put down with Save Draft and found again in Drafts.
+  await vis()
+    .getByTestId('compose-file-input')
+    .setInputFiles({
+      name: 'route-map.pdf',
+      mimeType: 'application/pdf',
+      buffer: Buffer.alloc(2048),
+    });
+  await vis().getByTestId('draft-file').waitFor();
+  await vis().getByTestId('compose-body').fill('Thank you! Framing the one with the dog.');
+  await page.waitForTimeout(250);
+  await shot('compose-attached');
+  await vis().getByTestId('compose-cancel').click();
+  await page.locator('ion-alert').getByRole('button', { name: 'Save Draft' }).click();
+  await settled(page);
+  await nav('drafts', 'mailboxes-drafts');
+  await vis().getByTestId('draft-row').waitFor();
+  await page.waitForTimeout(250);
+  await shot('drafts');
+  await vis().getByTestId('draft-delete').click();
+  await vis().getByTestId('drafts-empty').waitFor();
+  await nav('inbox', 'tab-mail');
+  await vis().locator('ion-item.hydrated').first().waitFor();
 
   // A thread with others on it: who got it, and Reply all with them in Cc.
   await vis().locator('ion-item.hydrated').first().waitFor();
