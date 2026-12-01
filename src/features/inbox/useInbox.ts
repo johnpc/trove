@@ -68,6 +68,8 @@ export function useInbox(
     status,
     statusOf,
     refetch: q.refetch,
+    /** A read is in flight: the refresh control spins on it. */
+    fetching: q.isFetching,
     // Archived and filed rows are never "seen": those lists are for finding, not triage.
     markSeen: mode === 'inbox' ? withRow(markSeen) : () => undefined,
     /** A row was tapped: THIS is the open, so seen and read are decided here.

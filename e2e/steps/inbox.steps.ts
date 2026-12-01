@@ -287,3 +287,10 @@ Then('the {string} folders are hidden, and it says {string}', async ({ page }, l
 When('I reload the app', async ({ page }) => {
   await page.reload();
 });
+
+When('I check for mail', async ({ page }) => {
+  await hydratedRows(page);
+  await visible(page).getByTestId('list-refresh').click();
+  // The control spins while the read is in flight and comes back when it lands.
+  await expect(visible(page).getByTestId('list-refresh')).toBeEnabled();
+});

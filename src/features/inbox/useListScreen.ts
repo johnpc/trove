@@ -53,6 +53,9 @@ export function useListScreen(mode: InboxMode) {
     mailboxes,
     known,
     observe,
+    // A pull-down only works where ion-content scrolls (the phone); a wide
+    // screen scrolls the list column itself, so it gets a header control.
+    refresh: rail ? { fetching: inbox.fetching, onRefresh: () => void inbox.refetch() } : undefined,
     pane: { open, advance, status },
     rows,
     selection,

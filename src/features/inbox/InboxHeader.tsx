@@ -25,6 +25,8 @@ interface Props {
   /** The field is on screen (the phone hides it until the Search button). */
   showSearch: boolean;
   selection: Selection;
+  /** Beside a sidebar there is no pull-down: the header carries the refresh. */
+  refresh?: { fetching: boolean; onRefresh: () => void };
 }
 
 const SEARCH: Record<InboxMode, string> = {
@@ -55,6 +57,7 @@ export function InboxHeader({
   search,
   showSearch,
   selection,
+  refresh,
 }: Props) {
   const rail = useRailLayout();
   const bar = useRef<HTMLIonSearchbarElement>(null);
@@ -77,7 +80,7 @@ export function InboxHeader({
         <IonTitle data-testid="screen-title">
           {selection.active ? selection.title : headingFor(mode, rail, chosen, title)}
         </IonTitle>
-        <EditEnd selection={selection} />
+        <EditEnd selection={selection} refresh={refresh} />
       </IonToolbar>
       {showSearch && (
         <IonSearchbar

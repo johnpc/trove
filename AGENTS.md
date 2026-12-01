@@ -204,6 +204,13 @@ prefixes with someone in common, which is how Mail threads without References. `
 pools the inbox, the archive and the mailbox's Sent folder (a thread is half one's own replies).
 Fixtures: Mom's photos + John's Sent reply, John's Sent "climbing Saturday?" + Sam's reply.
 
+## Asking for mail
+
+The phone pulls down (`PullToRefresh`, Ionic's refresher on the scrolling `ion-content`). Beside a
+sidebar that cannot work — the list column scrolls on its own and the refresher never fires — so from
+768px the header carries a `RefreshButton` beside Edit, spinning on `useInbox().fetching` while the
+read is in flight. Before this a wide screen had no way to ask for mail at all.
+
 ## The foot of a list says where the mail stands
 
 `ListStatus` ends every list with Mail's own line — "14 messages · Updated just now" — built by

@@ -112,6 +112,12 @@ Feature: Inbox and multiswipe
     When I unfold the "Personal" folders
     Then the "Personal" folders are listed
 
+  @desktop
+  Scenario: A wide screen can ask for mail from the header
+    Given I am signed in
+    When I check for mail
+    Then the inbox lists 14 messages
+
   Scenario: A failed load offers a retry instead of a blank inbox
     Given I am signed in
     And a visitor opens the inbox with a failing network

@@ -1,4 +1,5 @@
 import { IonButton, IonButtons } from '@ionic/react';
+import { RefreshButton } from './RefreshButton';
 import type { Selection } from './useSelection';
 
 /** The header's own two words while a list is being edited: "All" / "None" at
@@ -14,9 +15,19 @@ export function EditStart({ selection }: { selection: Selection }) {
   );
 }
 
-export function EditEnd({ selection }: { selection: Selection }) {
+export function EditEnd({
+  selection,
+  refresh,
+}: {
+  selection: Selection;
+  /** Shown beside Edit where the list has no pull-down (from 768px up). */
+  refresh?: { fetching: boolean; onRefresh: () => void };
+}) {
   return (
     <IonButtons slot="end">
+      {refresh && !selection.active && (
+        <RefreshButton fetching={refresh.fetching} onRefresh={refresh.onRefresh} />
+      )}
       <IonButton
         fill="clear"
         onClick={selection.active ? selection.done : selection.edit}
