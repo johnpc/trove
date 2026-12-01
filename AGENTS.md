@@ -66,8 +66,10 @@ echo "https://files.jpc.io/d/${HASH}-${FILENAME}"   # PERMANENT — the 307 on c
    to fix it). The message view marks once per mount as well, for a link, a reload or a deep link — but only after the person has interacted with the screen (scroll, touch,
    pointer or key; `usePresence`), and never while the row is under the sweep pill. An untouched
    screen never reads itself. **Seen is client-side and per session** (`src/state/seen.ts`,
-   `seenSession.ts`: an in-memory set, no network, empty again when the app is killed). Seen rows
-   condense and gray out with a Keep pill. **Read** is a different fact: the provider's read state,
+   `seenSession.ts`: an in-memory set, no network, empty again when the app is killed). A seen row is the
+   SAME row — same height, same lines — with a grey bar on its left edge and dimmed text; a kept row
+   wears a purple bar and a filled bookmark; unread is a dot in the gutter. A row changing state must
+   never move or grow under the reader's thumb (it used to condense and sprout a labelled pill). **Read** is a different fact: the provider's read state,
    synced both ways (`pushRead.ts` sends ours first, then `pullRead.ts` takes theirs for inbox rows
    with nothing of ours pending) and set when a message is opened.
 2. **Kept** is the explicit "don't archive this" mark: swipe a row right, tap its bookmark, or Keep in
@@ -95,9 +97,12 @@ echo "https://files.jpc.io/d/${HASH}-${FILENAME}"   # PERMANENT — the 307 on c
    KnownSenders at once, so their replies are kept by default.
 
 7. **Reading HTML mail**: a message the sender wrote in HTML renders through
-   `src/features/message/HtmlBody.tsx`. `mailHtml.ts` sanitizes it first (DOMPurify, with
-   `script`/`style`/`iframe`/`form` and every `style` attribute dropped, links forced to
-   `target=_blank rel=noopener`), then holds **remote images** back — loading one tells the sender
+   `src/features/message/HtmlBody.tsx`. `mailHtml.ts` sanitizes it first (DOMPurify: `script`,
+   `style` blocks, `iframe`, `form` dropped; inline `style` kept but filtered declaration by
+   declaration in `mailCss.ts` to layout, type and colour — nothing that positions out of flow or
+   fetches; presentational attributes like `bgcolor`/`width` kept; links forced to
+   `target=_blank rel=noopener`), renders it on its own light paper in both themes (senders write
+   for white), then holds **remote images** back — loading one tells the sender
    the mail was opened — behind a "Show images" button. Plain-text mail keeps the `<pre>` body.
 
 8. **Folders**: every synced mailbox lists its folders (Gmail: user labels; IMAP: the user's
@@ -125,6 +130,27 @@ one call for everything meant a failure half way through left nothing recorded a
 re-pushed the lot. Duplicate rows (two syncs overlapping once) are folded, not merely trimmed —
 `dedupe.ts` keeps the copy carrying the most decisions and moves the others' Keep / archive / read /
 folder onto it, so a decision never disappears with the row it was made on.
+
+## Functions and the data layer (learned live, keep these)
+
+- **A function cannot read `Mailbox.owner`.** The field's rule is owner-only, so an IAM reader gets
+  nothing back and `row.owner !== caller` is "not found" for everyone (Send and the clean-up both
+  failed this way). A filtered `list` is no better: it is a scan, and DynamoDB applies `limit`
+  before the filter. Ownership is checked by QUERYING the `owner` index — `ownedMailbox()` is the
+  one place that does it; connect's reconnect lookup uses the same index.
+- **AppSync names the field at the top level**: `event.fieldName`, not `event.info.fieldName`. A
+  function serving two operations must branch on the destructive one explicitly and default to the
+  safe one (`nuke-mailbox/handler.ts`); reading the wrong key once turned a preview COUNT into the
+  clean-up running on a real inbox.
+- **Adding a secondary index REPLACES the table in sandbox** (`replaceTableUponGsiUpdate: true` in
+  the sandbox template; branch deploys set it `false` and update in place). Mailbox rows were lost
+  once; the recipe is `npm run seed` for the demo rows, then `put-item` the provider mailboxes back
+  from their `MailboxSecret` rows (same ids, so the orphaned Message rows reattach).
+- After any schema deploy, regenerate `amplify_outputs.json` (`npm run e2e-config`) AND
+  `e2e/fake/amplify_outputs.fake.json` (`npm run fake:outputs`) before trusting the client.
+- **The clean-up counts and archives at the provider**, not in Trove's rows: Gmail's INBOX for the
+  connected account held 14 messages (all recent) when its owner expected thousands — the thousands
+  were in other labels. Say "inbox at Gmail" when the number surprises someone.
 
 ## Amplify auth contract
 
