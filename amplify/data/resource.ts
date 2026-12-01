@@ -169,6 +169,13 @@ const schema = a
       .returns(a.string().array())
       .authorization((allow) => [allow.authenticated()])
       .handler(a.handler.function(nukeMailbox)),
+    /** How many the clean-up would archive — the provider's own count. */
+    countNuke: a
+      .query()
+      .arguments({ mailboxId: a.id().required(), before: a.datetime().required() })
+      .returns(a.integer())
+      .authorization((allow) => [allow.authenticated()])
+      .handler(a.handler.function(nukeMailbox)),
 
     /** Send one message from a connected mailbox (reply, forward, or new). */
     sendMail: a

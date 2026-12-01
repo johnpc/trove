@@ -21,9 +21,10 @@ function spokenState({ m, seen, kept, archived }: Props): string {
   return parts.join(' ');
 }
 
-/** The row's text: sender and time, subject, preview (unless seen), kept badge. */
+/** The row's text: sender and time, subject, preview, kept badge. The same
+ * lines in every state — a seen row dims, it does not shrink. */
 export function RowLabel(props: Props) {
-  const { m, seen, kept, archived, known } = props;
+  const { m, kept, archived, known } = props;
   const spoken = spokenState(props);
   return (
     <IonLabel className="row__label">
@@ -39,7 +40,7 @@ export function RowLabel(props: Props) {
       <h3 className="row__subject" data-testid="row-subject">
         {m.subject}
       </h3>
-      {!seen && <p className="row__snippet tv-muted">{m.snippet}</p>}
+      <p className="row__snippet tv-muted">{m.snippet}</p>
       {/* Out of the inbox there is no sweep to be left alone by: the filled
           bookmark says what Restore would bring back; the words would contradict
           the only definition of Kept the reader has. */}

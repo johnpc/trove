@@ -19,7 +19,7 @@ export interface ImapSession {
     options?: { uid?: boolean },
   ): Promise<ImapFetched[]>;
   search(
-    query: { header?: Record<string, string> },
+    query: { header?: Record<string, string>; before?: Date },
     options?: { uid?: boolean },
   ): Promise<number[] | false | undefined>;
   messageMove(

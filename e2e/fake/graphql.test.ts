@@ -73,6 +73,23 @@ describe('fake graphql', () => {
     expect(obj(obj(got.data ?? {}).getMessage).id).toBe(id);
   });
 
+  it('countNuke says how many the clean-up would take, without taking them', () => {
+    const store = createStore('me');
+    const mailboxId = String(store.Mailbox[0].id);
+    const before = '2099-01-01T00:00:00Z';
+    const expected = store.Message.filter(
+      (m) =>
+        m.owner === 'me' &&
+        m.mailboxId === mailboxId &&
+        !m.archivedAt &&
+        !m.folder &&
+        m.kept !== true,
+    ).length;
+    const reply = handleGraphql('query { countNuke }', { mailboxId, before }, 'me', store);
+    expect(obj(reply.data ?? {}).countNuke).toBe(expected);
+    expect(store.Message.filter((m) => m.archivedAt)).toHaveLength(0);
+  });
+
   it('nukeMailbox archives the owner rows of one mailbox before the cutoff and counts them', () => {
     const store = createStore('me');
     const mailboxId = String(store.Mailbox[0].id);

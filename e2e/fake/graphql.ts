@@ -41,14 +41,12 @@ function passesFilter(row: Row, filter: JsonObject): boolean {
   });
 }
 
-/** nukeMailbox(mailboxId, before): archive the caller's unkept inbox rows in
- * that mailbox received before the cutoff; reply with their ids, like the Lambda. */
-function nuke(variables: JsonObject, owner: string, store: Store): GraphqlReply {
+/** The caller's unkept inbox rows in one mailbox received before the cutoff. */
+function nukeRows(variables: JsonObject, owner: string, store: Store) {
   const mailboxId = str(variables.mailboxId);
   const cutoff = Date.parse(str(variables.before));
-  if (Number.isNaN(cutoff)) return { data: null, errors: [{ message: 'Bad cutoff' }] };
-  const archivedAt = new Date().toISOString();
-  const targets = store.Message.filter(
+  if (Number.isNaN(cutoff)) return null;
+  return store.Message.filter(
     (r) =>
       r.owner === owner &&
       r.mailboxId === mailboxId &&
@@ -57,8 +55,23 @@ function nuke(variables: JsonObject, owner: string, store: Store): GraphqlReply 
       r.kept !== true &&
       Date.parse(String(r.receivedAt)) < cutoff,
   );
+}
+
+/** nukeMailbox(mailboxId, before): archive them; reply with their ids, like the Lambda. */
+function nuke(variables: JsonObject, owner: string, store: Store): GraphqlReply {
+  const targets = nukeRows(variables, owner, store);
+  if (!targets) return { data: null, errors: [{ message: 'Bad cutoff' }] };
+  const archivedAt = new Date().toISOString();
   for (const r of targets) r.archivedAt = archivedAt;
   return { data: { nukeMailbox: targets.map((r) => String(r.id)) } };
+}
+
+/** countNuke(mailboxId, before): how many that would be (a demo mailbox has no
+ * provider, so the rows ARE the mailbox). */
+function countNuke(variables: JsonObject, owner: string, store: Store): GraphqlReply {
+  const targets = nukeRows(variables, owner, store);
+  if (!targets) return { data: null, errors: [{ message: 'Bad cutoff' }] };
+  return { data: { countNuke: targets.length } };
 }
 
 /** sendMail(...): the demo mailboxes send nowhere; the recipients become known
@@ -98,6 +111,7 @@ function customMutation(
   store: Store,
 ): GraphqlReply | null {
   if (/\bnukeMailbox\b/.test(query)) return nuke(variables, owner, store);
+  if (/\bcountNuke\b/.test(query)) return countNuke(variables, owner, store);
   if (/\bsendMail\b/.test(query)) return send(variables, owner, store);
   return null;
 }

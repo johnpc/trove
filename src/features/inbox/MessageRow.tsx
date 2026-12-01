@@ -27,9 +27,10 @@ interface Props {
 }
 
 /** One inbox row. Swipe right → Keep, swipe left → Archive, tap → open. The row
- * wears its status as a class: fresh (full), seen (condensed and gray — the
- * sweep will take it — with a Keep pill), kept (full, purple badge); plus
- * `row--unread` when the provider still has it unread (cyan bar). */
+ * wears its status as a class: fresh, seen (dimmed, grey edge bar — the sweep
+ * will take it), kept (purple edge bar, filled bookmark); plus `row--unread`
+ * when the provider still has it unread (cyan dot). Every state is the same
+ * height: a row changing state must never move under the reader's thumb. */
 export function MessageRow({
   message: m,
   status,
@@ -83,7 +84,6 @@ export function MessageRow({
         subject={m.subject}
         status={status}
         kept={kept}
-        seen={seen}
         onToggleKept={() => onToggleKept(m.id)}
         onRestore={() => onRestore?.(m.id)}
       />

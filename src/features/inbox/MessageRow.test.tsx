@@ -34,13 +34,13 @@ describe('MessageRow', () => {
     expect(screen.getByTestId('message-row')).toHaveClass('row--unread');
   });
 
-  it('condenses seen rows: gray, no preview, a Keep pill; read mail loses the unread bar', () => {
+  it('a seen row keeps every line (it dims, it does not shrink); read mail loses the unread mark', () => {
     renderRow({ message: makeMessage({ snippet: 'preview text', read: true }), status: 'seen' });
     const row = screen.getByTestId('message-row');
     expect(row).toHaveClass('row--seen');
     expect(row).not.toHaveClass('row--unread');
-    expect(screen.queryByText('preview text')).toBeNull();
-    expect(screen.getByTestId('row-keep')).toHaveTextContent('Keep');
+    expect(screen.getByText('preview text')).toBeInTheDocument();
+    expect(screen.getByTestId('row-keep').getAttribute('aria-label')).toMatch(/^Keep /);
     expect(screen.queryByTestId('row-kept-badge')).toBeNull();
   });
 

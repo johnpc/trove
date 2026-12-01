@@ -7,6 +7,7 @@ type Page<T> = Promise<{
 }>;
 type RawRow = {
   id: string;
+  externalId?: string | null;
   receivedAt: string;
   archivedAt?: string | null;
   kept?: boolean | null;
@@ -22,7 +23,11 @@ export interface NukeClient {
         key: { mailboxId: string },
         opts: { limit: number; nextToken?: string },
       ): Page<RawRow>;
-      update(input: { id: string; archivedAt: string }): Reply<object | null>;
+      update(input: {
+        id: string;
+        archivedAt: string;
+        remoteArchived?: boolean;
+      }): Reply<object | null>;
     };
   };
 }

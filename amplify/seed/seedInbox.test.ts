@@ -6,13 +6,14 @@ const mocks = vi.hoisted(() => ({
   senderCreate: vi.fn(),
   messageCreate: vi.fn(),
   clearOneModel: vi.fn(),
+  mailboxList: vi.fn(async () => ({ data: [] as object[] })),
 }));
 vi.mock('./seedClient', () => ({
   USER: { authMode: 'userPool' },
   clearOneModel: mocks.clearOneModel,
   client: {
     models: {
-      Mailbox: { create: mocks.mailboxCreate, tag: 'mailbox' },
+      Mailbox: { create: mocks.mailboxCreate, list: mocks.mailboxList, tag: 'mailbox' },
       Folder: { create: mocks.folderCreate, tag: 'folder' },
       KnownSender: { create: mocks.senderCreate, tag: 'sender' },
       Message: { create: mocks.messageCreate, tag: 'message' },
@@ -62,6 +63,15 @@ describe('seedInbox', () => {
       { mailboxId: 'mb-personal', externalId: 'Receipts', name: 'Receipts' },
       { authMode: 'userPool' },
     );
+  });
+
+  it('seedMailboxes reuses a demo mailbox that already exists instead of making a twin', async () => {
+    mocks.mailboxList.mockResolvedValueOnce({
+      data: [{ id: 'had', provider: 'DEMO', address: MAILBOXES[0].address }],
+    });
+    const ids = await seedMailboxes();
+    expect(ids.get(MAILBOXES[0].key)).toBe('had');
+    expect(mocks.mailboxCreate).toHaveBeenCalledTimes(MAILBOXES.length - 1);
   });
 
   it('seedMailboxes throws when a create fails', async () => {

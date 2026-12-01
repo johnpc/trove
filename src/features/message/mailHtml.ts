@@ -1,4 +1,7 @@
 import DOMPurify from 'dompurify';
+import { cleanStyle } from './mailCss';
+
+export { cleanStyle } from './mailCss';
 
 /** Tags a mail body never needs and that could run code, restyle the app, or
  * phone home. Everything structural (tables, lists, images, links) stays. */
@@ -22,22 +25,14 @@ const FORBID_TAGS = [
   'track',
   'picture',
 ];
-/** `style` and the presentational colour attributes go too: Trove's own
- * typography and surfaces read the mail (a sender's white table under dark
- * mode would hide its own text), and absolute positioning could cover the
- * app's controls. `tabindex` would let a sender plant tab stops. */
-const FORBID_ATTR = [
-  'style',
-  'srcset',
-  'background',
-  'target',
-  'bgcolor',
-  'color',
-  'face',
-  'size',
-  'tabindex',
-  'role',
-];
+/** Attributes that fetch (`srcset`, `background`), that reach the app's
+ * chrome (`target`, `tabindex`, `role`). Inline `style` and the presentational
+ * colour attributes STAY — every receipt and newsletter is a table laid out by
+ * them, and without them the layout collapsed into a tall column of gaps with
+ * the hidden preheader showing. `style` is filtered declaration by declaration
+ * (below); the mail renders on its own light paper, so a sender's colours
+ * always meet the background they were written for. */
+const FORBID_ATTR = ['srcset', 'background', 'target', 'tabindex', 'role'];
 
 const WEB_LINK = /^(https?:|mailto:)/i;
 let hooked = false;
@@ -47,6 +42,11 @@ let hooked = false;
 function hookLinks() {
   if (hooked) return;
   hooked = true;
+  DOMPurify.addHook('uponSanitizeAttribute', (_node, data) => {
+    if (data.attrName !== 'style') return;
+    data.attrValue = cleanStyle(data.attrValue);
+    if (!data.attrValue) data.keepAttr = false;
+  });
   DOMPurify.addHook('afterSanitizeAttributes', (node) => {
     if (node.nodeName !== 'A') return;
     if (!WEB_LINK.test(node.getAttribute('href') ?? '')) return node.removeAttribute('href');

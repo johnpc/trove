@@ -27,6 +27,9 @@
   --tv-text: #424154;
   --tv-text-muted: #605d75; /* 6.4:1 on white, 5.4:1 on the read tint */
   --tv-text-read: #605d75; /* one dimmed text tone: 5.4:1 on the read tint */
+  /* The paper HTML mail renders on, in both themes: senders write for white. */
+  --tv-paper: #ffffff;
+  --tv-paper-text: #1f1b2e;
   --tv-skeleton-base: #ece7f0;
   --tv-skeleton-sheen: #f7f4f9;
 

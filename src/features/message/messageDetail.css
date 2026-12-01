@@ -173,12 +173,24 @@
   font-family: inherit;
 }
 .mail__html {
+  /* The sender's own paper: HTML mail is written for white, and under dark
+     mode its colours still meet the background they were designed against. */
+  background: var(--tv-paper);
+  color: var(--tv-paper-text);
+  color-scheme: light;
+  border-radius: var(--tv-radius-sm);
+  padding: 8px;
   overflow-x: auto;
 }
-.mail__html img,
-.mail__html table {
+.mail__html img {
   max-width: 100%;
   height: auto;
+}
+/* A 600px table on a 360px phone: it shrinks to the paper instead of scrolling
+   off it. min-width would otherwise beat max-width and overflow. */
+.mail__html table {
+  max-width: 100% !important;
+  min-width: 0 !important;
 }
 .mail__html .mail__held {
   display: inline-block;

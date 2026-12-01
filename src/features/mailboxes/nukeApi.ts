@@ -1,4 +1,4 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { dataClient, unwrap } from '../../lib/dataClient';
 import { ARCHIVE_KEY } from '../inbox/archiveApi';
 import { INBOX_KEY } from '../inbox/inboxApi';
@@ -10,6 +10,21 @@ export interface NukeResult {
   ids: string[];
   /** The rows as they were, for Undo. */
   rows: InboxMessage[];
+}
+
+/** How many the clean-up would archive — the provider's own count for a
+ * connected mailbox, which Trove has usually pulled only a slice of. */
+export const nukeCountKey = (mailboxId: string, before: string) => ['nukeCount', mailboxId, before];
+async function countNuke(mailboxId: string, before: string): Promise<number> {
+  return unwrap(await dataClient.queries.countNuke({ mailboxId, before })) ?? 0;
+}
+export function useNukeCount(mailboxId: string, before: string | null, enabled: boolean) {
+  return useQuery({
+    queryKey: nukeCountKey(mailboxId, before ?? ''),
+    queryFn: () => countNuke(mailboxId, before ?? ''),
+    enabled: enabled && !!before,
+    staleTime: 60_000,
+  });
 }
 
 /** Ask the backend to archive everything in one mailbox before a cutoff. */

@@ -79,9 +79,12 @@ echo "https://files.jpc.io/d/${HASH}-${FILENAME}"   # PERMANENT — the 307 on c
    unseen**, so the next sweep cannot take them again by habit. The restore write waits for the
    archive it reverses so the two can never land out of order.
 5. A **mailbox clean-up** (You → mailbox → "Archive everything older than…") archives every inbox
-   message of one mailbox received before a cutoff in one server-side job (`nukeMailbox`
-   mutation); the sync mirrors each archive to the provider on its next run, exactly like a sweep.
-   The screen runs on the `nuke` machine (`src/state/nuke.ts`): pick → confirm → run → done.
+   message of one mailbox received before a cutoff **at the provider** (Gmail `in:inbox before:`
+   - `batchModify`; IMAP `SEARCH BEFORE` + MOVE to the archive folder), kept mail excepted, and
+     marks Trove's own rows archived-and-mirrored (`nukeMailbox` mutation). The preview count is the
+     provider's own (`countNuke` query): Trove holds a slice of a Gmail inbox, and counting the slice
+     said "0 matches" to a person with years of older mail. Undo covers the rows Trove had loaded.
+     The screen runs on the `nuke` machine (`src/state/nuke.ts`): pick → confirm → run → done.
 
 6. **Writing mail**: Reply / Forward on every message and New message in the sidebar or header
    (plus **Reply all** when others were on the To/Cc lines — they land in Cc, never ourselves)

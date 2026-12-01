@@ -5,8 +5,12 @@
    touch path), so they do not pay for it. Plus an 8px gutter, because a date
    ending flush against a pill's border reads as clipped. */
 .row {
-  --tv-row-lane: 96px;
+  --tv-row-lane: 52px;
   --tv-row-archive: 0px;
+}
+.row--archived,
+.row--filed {
+  --tv-row-lane: 96px;
 }
 @media (hover: hover) {
   .row:not(.row--archived):not(.row--filed) {
@@ -14,7 +18,8 @@
   }
 }
 .row__item {
-  --padding-start: var(--tv-gutter);
+  /* Room for the unread dot before the avatar, on every row, so the grid holds. */
+  --padding-start: 28px;
   --inner-padding-end: calc(var(--tv-row-lane) + var(--tv-row-archive) + 8px);
   --background: var(--tv-surface);
   --border-color: var(--tv-border);
@@ -29,66 +34,41 @@
     box-shadow: inset 0 0 0 2px var(--tv-border);
   }
 }
+/* A seen row is the SAME row — same height, same lines, same bookmark — with
+   a quiet grey bar on its left edge and dimmed text. It used to condense, drop
+   its preview and grow a labelled pill, and watching that happen under your
+   thumb as you read was jarring; a bar appearing is not. */
 .row--seen .row__item {
-  /* Seen rows condense and sink into the page: tinted surface, one step of
-     dimming, no preview line. The subject stays legible — you scan it before a
-     sweep — and the Keep pill is the one decision left on the row. */
   --background: var(--tv-surface-read);
   --color: var(--tv-text-read);
-  /* 44 px for the Keep pill plus 6 px above and below, so stacked seen rows
-     read as separate rows and not one column of pills. */
-  --min-height: 56px;
 }
-.row--seen .row__item .row__label {
-  margin: 6px 0;
-}
-.row--seen .row__item .row__label .row__time {
-  font-size: 0.72rem;
-}
-.row--seen .row__item .row__label .row__from {
-  /* Four classes deep on purpose: Ionic's scoped label styles out-rank two.
-     Sender stays the strongest line even when the row is dimmed. */
-  color: var(--tv-text-muted);
-  font-weight: 600;
-  font-size: 0.9rem;
-}
-.row--seen .row__item .row__label .row__subject {
+.row--seen .row__item .row__label .row__from,
+.row--seen .row__item .row__label .row__subject,
+.row--seen .row__item .row__label .row__snippet {
   color: var(--tv-text-read);
-  font-weight: 500;
-  font-size: 0.9rem;
 }
 .row--seen .row__avatar {
-  /* Same 40 px slot as every other row (the column grid must not shift) and
-     the same legible initial: identity is how you scan before a sweep. One
-     rule for both themes: the disc recedes WITH the row. Lifting it to the
-     surface colour made it the brightest thing on a dimmed row in light mode
-     and the darkest in dark mode — the same CSS pointing two ways. */
-  font-size: 0.85rem;
   opacity: 0.75;
 }
-/* Mail the provider still has unread carries a slim cyan bar on the left,
-   painted on the item's native box (the host's own shadow never shows). It
-   means one thing — unread at the provider — whatever the row's triage state.
-   The bar stops short of each end, so a run of unread rows reads as one bar
-   per row instead of one long rule down the column. */
-.row--unread .row__item::part(native) {
-  background-image: linear-gradient(
-    to bottom,
-    transparent 0 9px,
-    var(--tv-unread) 9px calc(100% - 9px),
-    transparent calc(100% - 9px) 100%
-  );
-  background-size: 4px 100%;
-  background-repeat: no-repeat;
+/* The left edge carries Trove's own state: grey for seen, purple for kept,
+   nothing for fresh. Unread is a different fact and gets a dot (below). */
+.row--seen .row__item::part(native) {
+  box-shadow: inset 3px 0 0 var(--tv-border-strong);
 }
-/* A seen row recedes, and its unread bar with it: full strength beside a Keep
-   pill read as "new" and "about to go" at once. The fact stays, quieter. */
+.row--kept .row__item::part(native) {
+  box-shadow: inset 3px 0 0 var(--tv-keep);
+}
+/* Mail the provider still has unread wears a dot in the left gutter, the way
+   every phone mail client marks new mail; it means one thing — unread at the
+   provider — whatever the row's triage state, and a seen row dims it. */
+.row--unread .row__item::part(native) {
+  background-image: radial-gradient(circle at 14px 50%, var(--tv-unread) 0 4px, transparent 4.5px);
+}
 .row--seen.row--unread .row__item::part(native) {
-  background-image: linear-gradient(
-    to bottom,
-    transparent 0 9px,
-    color-mix(in srgb, var(--tv-unread) 55%, transparent) 9px calc(100% - 9px),
-    transparent calc(100% - 9px) 100%
+  background-image: radial-gradient(
+    circle at 14px 50%,
+    color-mix(in srgb, var(--tv-unread) 55%, transparent) 0 4px,
+    transparent 4.5px
   );
 }
 /* Unread is also said in weight, never by colour alone. */
@@ -235,10 +215,6 @@
   font-size: 0.85rem;
   font-weight: 600;
 }
-/* A seen row recedes — tint, no preview, dimmed text — but its Keep pill keeps
-   its border and its word on every screen. It is the one decision left on the
-   row; hiding it behind hover made Keep discoverable on a phone and invisible
-   on a desktop, and a quiet seen row still reads as mail with one pill on it. */
 .row__keep--pill ion-icon {
   font-size: 1rem;
 }
@@ -246,17 +222,17 @@
 /* The row open in the reading pane (wide screens): a ring and a thick accent
    bar — never the lavender tint, which means "seen" in this app. */
 .row--selected .row__item::part(native) {
-  box-shadow:
-    inset 0 0 0 2px var(--tv-accent),
-    inset 5px 0 0 var(--tv-accent);
+  box-shadow: inset 0 0 0 2px var(--tv-accent);
 }
-.row--selected.row--unread .row__item::part(native) {
+.row--selected.row--seen .row__item::part(native) {
   box-shadow:
     inset 0 0 0 2px var(--tv-accent),
-    inset 5px 0 0 var(--tv-accent);
-  /* The unread bar steps aside for the accent bar rather than stacking a third
-     stripe on it. */
-  background-position: 5px 0;
+    inset 3px 0 0 var(--tv-border-strong);
+}
+.row--selected.row--kept .row__item::part(native) {
+  box-shadow:
+    inset 0 0 0 2px var(--tv-accent),
+    inset 3px 0 0 var(--tv-keep);
 }
 
 /* Hover archive (pointer screens only): sits over the timestamp while the row

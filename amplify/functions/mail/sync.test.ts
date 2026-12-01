@@ -82,6 +82,8 @@ const provider = (over: Partial<MailProvider> = {}): MailProvider => ({
   move: vi.fn(async () => {}),
   inboxReadStates: async () => new Map(),
   pullFolder: async () => ({ messages: [], cursor: 'f1' }),
+  countBefore: async () => 0,
+  archiveBefore: async () => 0,
   ...over,
 });
 

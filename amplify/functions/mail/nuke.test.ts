@@ -1,5 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
-import { nukeTargets, runNuke, type NukeClient } from './nuke';
+import { countNuke, nukeTargets, runNuke, type NukeClient } from './nuke';
+import type { MailProvider } from './types';
 
 const row = (
   id: string,
@@ -85,5 +86,78 @@ describe('runNuke', () => {
     // Both rows sit in one chunk; the error names b, a is archived and must be known.
     await expect(runNuke(c.client, 'me', 'mb', '2026-11-23T00:00:00Z')).rejects.toThrow(/denied/);
     expect(c.update).toHaveBeenCalledWith(expect.objectContaining({ id: 'a' }));
+  });
+});
+
+describe('runNuke / countNuke with a provider', () => {
+  const rowsPage = [
+    {
+      id: 'old',
+      externalId: 'x-old',
+      receivedAt: '2026-11-01T00:00:00Z',
+      archivedAt: null,
+      kept: false,
+    },
+    {
+      id: 'kept',
+      externalId: 'x-kept',
+      receivedAt: '2026-11-01T00:00:00Z',
+      archivedAt: null,
+      kept: true,
+    },
+    {
+      id: 'new',
+      externalId: 'x-new',
+      receivedAt: '2026-11-29T00:00:00Z',
+      archivedAt: null,
+      kept: false,
+    },
+  ];
+  const client = () => {
+    const update = vi.fn(
+      async (_i: { id: string; archivedAt: string; remoteArchived?: boolean }) => ({
+        data: {},
+      }),
+    );
+    return {
+      update,
+      client: {
+        models: {
+          Mailbox: { get: async () => ({ data: { owner: 'me' } }) },
+          Message: {
+            listMessageByMailboxId: async () => ({ data: rowsPage, nextToken: null }),
+            update,
+          },
+        },
+      } as NukeClient,
+    };
+  };
+  type Used = Pick<MailProvider, 'countBefore' | 'archiveBefore'>;
+  /** The two calls the nuke makes; the rest of the provider is never touched. */
+  const provider = (): MailProvider => {
+    const used: Used = {
+      countBefore: vi.fn(async () => 40),
+      archiveBefore: vi.fn(async () => 39),
+    };
+    return used as MailProvider;
+  };
+
+  it('counts at the provider, less the kept mail Trove knows about', async () => {
+    const p = provider();
+    expect(await countNuke(client().client, 'me', 'mb', '2026-11-23T00:00:00Z', p)).toBe(39);
+    expect(p.countBefore).toHaveBeenCalledWith('2026-11-23T00:00:00Z');
+    // No provider (demo): Trove's own rows are the mailbox.
+    expect(await countNuke(client().client, 'me', 'mb', '2026-11-23T00:00:00Z', null)).toBe(1);
+  });
+
+  it('archives at the provider except kept mail, then marks local rows mirrored', async () => {
+    const p = provider();
+    const c = client();
+    const ids = await runNuke(c.client, 'me', 'mb', '2026-11-23T00:00:00Z', p);
+    expect(p.archiveBefore).toHaveBeenCalledWith('2026-11-23T00:00:00Z', new Set(['x-kept']));
+    expect(ids).toEqual(['old']);
+    expect(c.update).toHaveBeenCalledWith(
+      expect.objectContaining({ id: 'old', remoteArchived: true }),
+    );
   });
 });

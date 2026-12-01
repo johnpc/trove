@@ -8,15 +8,12 @@ export function RowAction({
   subject,
   status,
   kept,
-  seen,
   onToggleKept,
   onRestore,
 }: {
   subject: string;
   status: MessageStatus;
   kept: boolean;
-  /** Seen rows wear the pill prominently: Keep is the decision left on them. */
-  seen: boolean;
   onToggleKept: () => void;
   onRestore: () => void;
 }) {
@@ -29,5 +26,5 @@ export function RowAction({
       />
     );
   }
-  return <KeepButton kept={kept} prominent={seen} subject={subject} onToggle={onToggleKept} />;
+  return <KeepButton kept={kept} subject={subject} onToggle={onToggleKept} />;
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { imagesBlockedLabel, sanitizeHtml } from './mailHtml';
+import { cleanStyle, imagesBlockedLabel, sanitizeHtml } from './mailHtml';
 
 describe('sanitizeHtml', () => {
   it('drops scripts, inline handlers and styling', () => {
@@ -72,15 +72,30 @@ describe('sanitizeHtml · privacy edges', () => {
     expect(html).toContain('<p>text</p>');
   });
 
-  it('strips sender colours and tab stops so dark mode stays legible', () => {
+  it('keeps the sender layout (colours, widths, hidden preheaders) but no tab stops', () => {
     const { html } = sanitizeHtml(
-      '<table bgcolor="#fff"><tr><td><font color="#000" size="7" tabindex="1">hi</font></td></tr></table>',
+      '<table bgcolor="#fff" width="480"><tr><td style="display:none;color:#fff">pre</td>' +
+        '<td><font color="#000" size="7" tabindex="1">hi</font></td></tr></table>',
       true,
     );
-    expect(html).not.toContain('bgcolor');
-    expect(html).not.toContain('color=');
+    expect(html).toContain('bgcolor="#fff"');
+    expect(html).toContain('width="480"');
+    expect(html).toContain('color="#000"');
+    expect(html).toContain('display: none');
     expect(html).not.toContain('tabindex');
-    expect(html).toContain('hi');
+  });
+
+  it('filters inline CSS to layout, type and colour; nothing that escapes or fetches', () => {
+    expect(cleanStyle('position:fixed; top:0; color: red; z-index: 9')).toBe('color: red');
+    expect(cleanStyle("background: url('x.png'); padding: 4px")).toBe('padding: 4px');
+    expect(cleanStyle('width:expression(alert(1)); font-size: 12px')).toBe('font-size: 12px');
+    expect(cleanStyle('margin: 0 !important; display: none !important')).toBe(
+      'margin: 0 !important; display: none !important',
+    );
+    const { html } = sanitizeHtml('<p style="position:fixed;color:red">x</p>', true);
+    expect(html).toBe('<p style="color: red">x</p>');
+    const bare = sanitizeHtml('<p style="position:fixed">x</p>', true);
+    expect(bare.html).toBe('<p>x</p>');
   });
 
   it('turns relative and fragment links into plain text', () => {

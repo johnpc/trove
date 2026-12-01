@@ -56,6 +56,11 @@ export interface MailProvider {
   move(externalIds: string[], from: string | null, to: string | null): Promise<void>;
   /** Read state of everything in the provider's inbox right now, by external id. */
   inboxReadStates(): Promise<Map<string, boolean>>;
+  /** The clean-up works on the PROVIDER's inbox, not on the rows Trove has
+   * pulled: how many messages there arrived before the cutoff, and archiving
+   * them all except the given external ids (Trove's kept mail). */
+  countBefore(cutoffIso: string): Promise<number>;
+  archiveBefore(cutoffIso: string, except: ReadonlySet<string>): Promise<number>;
 }
 
 /** The Mailbox row fields the sync reads and writes. */

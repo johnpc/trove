@@ -20,7 +20,15 @@ export function defaultKept(message: MessageFixture, knownAddresses: Set<string>
 /** Create the demo mailboxes; returns fixture key → created id. */
 export async function seedMailboxes(): Promise<Map<string, string>> {
   const ids = new Map<string, string>();
+  // A demo mailbox that already exists is reused: two seeds racing once left
+  // "Personal" and "Work" twice each in the chips and the rail.
+  const existing = (await client.models.Mailbox.list({ limit: 100 })).data;
   for (const m of MAILBOXES) {
+    const prior = existing.find((x) => x.provider === 'DEMO' && x.address === m.address);
+    if (prior) {
+      ids.set(m.key, prior.id);
+      continue;
+    }
     const { data, errors } = await client.models.Mailbox.create(
       { provider: 'DEMO', address: m.address, displayName: m.displayName, color: m.color },
       USER,

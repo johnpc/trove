@@ -28,7 +28,7 @@ export function MailboxPage() {
   const { id = '' } = useParams();
   const mailboxes = useMailboxes();
   const mb = mailboxes.data?.find((m) => m.id === id);
-  const nuke = useNuke(id);
+  const nuke = useNuke(id, mailboxes.data?.find((m) => m.id === id)?.provider ?? null);
   useDocumentTitle(mb?.displayName ?? 'Mailbox');
   const status = loadStatus({
     isLoading: mailboxes.isLoading,

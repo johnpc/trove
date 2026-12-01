@@ -1,5 +1,6 @@
 import { withSession, type ImapFetched, type ImapSession } from './imapSession';
 import { ARCHIVE_FOLDERS, foldersOnce, inboxReadOnce, SENT_FOLDERS } from './imapFolders';
+import { exceptMessageIds, inboxUidsBefore, moveUids } from './imapBefore';
 import { pullOnce } from './imapPull';
 import type { MailProvider } from './types';
 
@@ -79,5 +80,14 @@ export function imapProvider(open: () => ImapSession): MailProvider {
     inboxReadStates: () => withSession(open, inboxReadOnce),
     move: (ids, from, to) =>
       withSession(open, (c) => moveAll(c, from ?? 'INBOX', to ?? 'INBOX', ids)),
+    countBefore: (cutoff) =>
+      withSession(open, async (c) => (await inboxUidsBefore(c, cutoff)).length),
+    archiveBefore: (cutoff, except) =>
+      withSession(open, async (c) => {
+        const dest = (await firstExisting(c, ARCHIVE_FOLDERS)) ?? 'Archive';
+        const uids = await exceptMessageIds(c, await inboxUidsBefore(c, cutoff), except);
+        await moveUids(c, uids, dest);
+        return uids.length;
+      }),
   };
 }

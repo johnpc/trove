@@ -1,14 +1,27 @@
-import type { Schema } from '../../data/resource';
 import { dataClient } from '../mail/data';
-import { runtimeEnv } from '../mail/env';
+import { googleApp, runtimeEnv } from '../mail/env';
 import { ownerOf } from '../mail/handlers';
-import { runNuke } from '../mail/nuke';
+import { providerOf } from '../mail/mailboxProvider';
+import { countNuke, runNuke } from '../mail/nuke';
 
-/** nukeMailbox(mailboxId, before): archive every inbox message in the caller's
- * mailbox received before `before`, kept mail excepted. Returns the archived
- * ids (Undo). The sync pushes each archive to the provider on its next run. */
-export const handler: Schema['nukeMailbox']['functionHandler'] = async (event) => {
-  const identity = event.identity as { sub: string; username: string };
+interface Event {
+  arguments: { mailboxId: string; before: string };
+  identity: { sub: string; username: string };
+  info?: { fieldName?: string };
+}
+
+/** nukeMailbox(mailboxId, before): archive everything in the caller's mailbox
+ * received before `before`, at the provider and here, kept mail excepted;
+ * returns the local ids (Undo). countNuke(...) says how many that would be —
+ * the provider's own count, so the preview is true for a mailbox Trove has
+ * only partly pulled. */
+export const handler = async (event: Event): Promise<string[] | number> => {
   const { mailboxId, before } = event.arguments;
-  return runNuke(await dataClient(runtimeEnv()), ownerOf(identity), mailboxId, before);
+  const owner = ownerOf(event.identity);
+  const env = runtimeEnv();
+  const client = await dataClient(env);
+  const provider = await providerOf(client, mailboxId, googleApp(env));
+  if (event.info?.fieldName === 'countNuke')
+    return countNuke(client, owner, mailboxId, before, provider);
+  return runNuke(client, owner, mailboxId, before, provider);
 };

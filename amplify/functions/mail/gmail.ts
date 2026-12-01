@@ -1,5 +1,6 @@
 import { parseAddressList } from './address';
 import { header, toIncoming } from './gmailMessage';
+import { batchArchive, inboxIdsBefore } from './gmailBefore';
 import { sinceHistory } from './gmailHistory';
 import { inboxReadOnce, labelsOnce } from './gmailLabels';
 import { json, type GmailMessage, type ListResponse } from './gmailTypes';
@@ -79,5 +80,11 @@ export function gmailProvider(accessToken: string, fetchImpl: typeof fetch = fet
     folders: () => labelsOnce(call),
     inboxReadStates: () => inboxReadOnce(call),
     move: (ids, from, to) => modify(call, ids, [to ?? 'INBOX'], [from ?? 'INBOX']),
+    countBefore: async (cutoff) => (await inboxIdsBefore(call, cutoff)).length,
+    archiveBefore: async (cutoff, except) => {
+      const ids = (await inboxIdsBefore(call, cutoff)).filter((id) => !except.has(id));
+      await batchArchive(call, ids);
+      return ids.length;
+    },
   };
 }
