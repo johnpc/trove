@@ -50,9 +50,10 @@
   align-items: center;
   gap: 6px;
   width: 100%;
-  min-height: 32px;
+  /* 44 to tap, laid out as 32: the negative margins give the extra back. */
+  min-height: 44px;
   padding: 6px 0;
-  margin: -6px 0;
+  margin: -12px 0;
   border: 0;
   background: none;
   color: inherit;

@@ -53,7 +53,7 @@ export function ComposeForm({ draft, mailboxes, set, problem, error, draftId }: 
             {!showCc && (
               <button
                 type="button"
-                className="compose__cc-toggle"
+                className="compose__cc-toggle tv-hit"
                 onClick={() => setShowCc(true)}
                 data-testid="compose-show-cc"
               >

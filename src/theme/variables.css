@@ -388,3 +388,43 @@ ion-list-header {
   white-space: nowrap;
   border: 0;
 }
+
+/* Touch targets: 44 × 44 pt on every control a thumb can reach (Apple's
+   minimum). Measured on an iPhone before this block: 17 controls were under
+   it — the header's Back / Edit / You (32 tall), the message's ↑ ↓ (38 × 32,
+   4 px apart: a coin toss between previous and next), the details toggle (24
+   tall), the folder folds (32), the attachment chips (38), compose's Cancel and
+   Send, Cc/Bcc (26), the paperclip (30 × 26) and a chip's × (24 × 24).
+   The LOOK stays: small glyphs keep their size, and only the area that
+   answers a tap grows — by a transparent ::after where growing the box would
+   move the layout. A pointer is precise, so the desktop keeps its density. */
+@media (hover: none) {
+  /* 44 tall inside a 44 bar: the toolbar's own 3 px of padding is given back
+     by the button GROUP's margins (Ionic resets a button's own), so the
+     header does not grow — it measured 50 without this. */
+  ion-toolbar ion-button,
+  ion-toolbar ion-back-button {
+    min-height: 44px;
+    height: 44px;
+  }
+  ion-toolbar ion-buttons {
+    margin-block: -3px;
+  }
+  ion-toolbar ion-button {
+    min-width: 44px;
+  }
+  /* Inside a box that clips (the sender's line ellipsizes), a hit area cannot
+     overhang: the control itself is 44 tall and gives the height back. */
+  .tv-hit--inline {
+    min-height: 44px;
+    margin-block: -10px;
+  }
+  .tv-hit {
+    position: relative;
+  }
+  .tv-hit::after {
+    content: '';
+    position: absolute;
+    inset: var(--tv-hit-y, -9px) var(--tv-hit-x, -6px);
+  }
+}

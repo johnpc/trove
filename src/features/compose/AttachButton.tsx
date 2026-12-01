@@ -16,7 +16,7 @@ export function AttachButton({
     <>
       <button
         type="button"
-        className="compose__attach"
+        className="compose__attach tv-hit"
         onClick={() => input.current?.click()}
         aria-label="Attach files"
         data-testid="compose-attach"

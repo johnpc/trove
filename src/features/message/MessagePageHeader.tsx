@@ -24,7 +24,7 @@ export function MessagePageHeader({
           <span className="mp__name">{m.fromName}</span>
           <button
             type="button"
-            className="mp__to"
+            className="mp__to tv-hit--inline"
             onClick={() => setDetails((d) => !d)}
             aria-expanded={details}
             data-testid="message-details-toggle"

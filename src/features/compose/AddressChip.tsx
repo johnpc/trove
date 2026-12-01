@@ -6,10 +6,10 @@ export function AddressChip({ entry, onRemove }: { entry: string; onRemove: () =
   const label = chipLabel(entry);
   return (
     <span className="compose__chip" title={chipTitle(entry)} data-testid="compose-chip">
-      {label}
+      <span className="compose__chip-label">{label}</span>
       <button
         type="button"
-        className="compose__chip-x"
+        className="compose__chip-x tv-hit"
         aria-label={`Remove ${label}`}
         onClick={onRemove}
       >

@@ -79,7 +79,9 @@
 .compose__send-arrow {
   --padding-start: 4px;
   --padding-end: 4px;
-  height: 36px;
+  /* The circled arrow stays its size; the button answering it is 44 tall. */
+  height: 44px;
+  min-width: 44px;
   font-size: 1.9rem;
 }
 .compose__note {
@@ -260,6 +262,11 @@
   font-size: 0.95rem;
   line-height: 1.4;
   white-space: nowrap;
+}
+/* The name ellipsizes, not the chip: a clipping chip also clipped its ×'s
+   hit area (and a text-overflow on a flex box never cut the text anyway). */
+.compose__chip-label {
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
 }
