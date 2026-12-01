@@ -44,10 +44,14 @@ async function flow(page, shot) {
     if (!phone()) return arrive(page, () => vis().getByTestId(`side-${side}`).click());
     // Back to Mailboxes the way a thumb goes: "‹" until it is on screen. (A page
     // load would do, but it empties the session's seen set — false evidence.)
-    for (let i = 0; i < 3 && !(await page.getByTestId('mailboxes-screen').isVisible()); i++) {
+    // "/" and "/mailboxes" both mount this screen: ask for the one on screen.
+    const mailboxes = page.locator(
+      '.ion-page.mailboxes-page:not(.ion-page-hidden):not(.ion-page-invisible)',
+    );
+    for (let i = 0; i < 3 && (await mailboxes.count()) === 0; i++) {
       await arrive(page, () => vis().locator('ion-back-button').first().click());
     }
-    await page.getByTestId('mailboxes-screen').waitFor();
+    await mailboxes.first().waitFor();
     await settled(page);
     await vis().locator('ion-item.hydrated').first().waitFor();
     if (label) await shot(label);
