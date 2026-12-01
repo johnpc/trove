@@ -1068,6 +1068,12 @@
             }
           }
         },
+        "deleteAccount": {
+          "name": "deleteAccount",
+          "isArray": false,
+          "type": "Boolean",
+          "isRequired": false
+        },
         "unsubscribe": {
           "name": "unsubscribe",
           "isArray": false,
@@ -1171,7 +1177,14 @@
               "delete"
             ]
           },
-          "outgoing/*": {}
+          "outgoing/*": {
+            "groupseditors": [
+              "get",
+              "list",
+              "write",
+              "delete"
+            ]
+          }
         }
       }
     ]

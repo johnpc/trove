@@ -46,11 +46,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     dispatch({ type: 'SIGNED_OUT' });
   }, []);
 
+  // Cognito's self-service delete; the session is over the moment it returns.
+  const deleteAccount = useCallback(async () => {
+    await authClient.deleteAccount();
+    dispatch({ type: 'SIGNED_OUT' });
+  }, []);
+
   const value = useMemo(
     () => ({
       ...state,
       signIn,
       signOut,
+      deleteAccount,
       refresh,
       signInWithProvider,
       signUp: authClient.signUp,
@@ -58,7 +65,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       resetPassword: authClient.resetPassword,
       confirmResetPassword: authClient.confirmResetPassword,
     }),
-    [state, signIn, signInWithProvider, signOut, refresh],
+    [state, signIn, signInWithProvider, signOut, deleteAccount, refresh],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

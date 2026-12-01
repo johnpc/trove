@@ -21,6 +21,11 @@ vi.mock('../theme/useTheme', () => ({
 vi.mock('../mailboxes/useGmailConnect', () => ({
   useGmailConnect: () => ({ start: vi.fn(), busy: false, error: null }),
 }));
+vi.mock('./DeleteAccount', () => ({
+  DeleteAccount: ({ email }: { email: string }) => (
+    <div data-testid="settings-delete-account">{email}</div>
+  ),
+}));
 import { Settings } from './Settings';
 
 const mailbox = (over: Partial<MailboxRecord>) =>
@@ -59,6 +64,7 @@ describe('Settings', () => {
     expect(screen.getByTestId('theme-picker')).toBeInTheDocument();
     fireEvent.click(screen.getByTestId('settings-signout'));
     expect(settings.signOut).toHaveBeenCalled();
+    expect(screen.getByTestId('settings-delete-account')).toHaveTextContent('a@b.com');
     // The phone's way back is Apple Mail's: "‹ Mailboxes".
     expect(screen.getByText('Mailboxes')).toBeInTheDocument();
   });

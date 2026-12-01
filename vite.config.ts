@@ -2,12 +2,24 @@
 import { fileURLToPath } from 'node:url';
 import legacy from '@vitejs/plugin-legacy';
 import react from '@vitejs/plugin-react';
-import { defineConfig } from 'vitest/config';
+import { defineConfig, type Plugin } from 'vitest/config';
 
 // E2E_FAKE=1 points the app at the loopback fake backend (e2e/fake) instead of
 // whatever amplify_outputs.json is on disk — CI runs the whole app with zero AWS.
 const fakeOutputs = fileURLToPath(new URL('./e2e/fake/amplify_outputs.fake.json', import.meta.url));
 const fakeStorage = fileURLToPath(new URL('./e2e/fake/storage.ts', import.meta.url));
+const FAKE_PORT = process.env.E2E_FAKE_PORT ?? '8097';
+
+// A second checkout (a worktree) runs its fake on another port: serve the
+// committed fake outputs with that port swapped in, nothing to regenerate.
+const fakePort = (): Plugin => ({
+  name: 'trove-fake-port',
+  enforce: 'pre',
+  transform: (code, id) =>
+    id === fakeOutputs && FAKE_PORT !== '8097'
+      ? { code: code.replaceAll('127.0.0.1:8097', `127.0.0.1:${FAKE_PORT}`), map: null }
+      : null,
+});
 
 // https://vitejs.dev/config/
 export default defineConfig({
@@ -38,7 +50,7 @@ export default defineConfig({
       },
     },
   },
-  plugins: [react(), legacy()],
+  plugins: [fakePort(), react(), legacy()],
   test: {
     globals: true,
     environment: 'jsdom',

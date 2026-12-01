@@ -15,6 +15,8 @@ interface AuthActions {
   resetPassword: (email: string) => Promise<void>;
   confirmResetPassword: (email: string, code: string, newPassword: string) => Promise<void>;
   signOut: () => Promise<void>;
+  /** Deletes the sign-in itself (the data is the server's to purge first). */
+  deleteAccount: () => Promise<void>;
   refresh: () => Promise<void>;
 }
 

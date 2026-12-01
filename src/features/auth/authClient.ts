@@ -10,6 +10,7 @@ import {
   resetPassword as amplifyResetPassword,
   confirmResetPassword as amplifyConfirmResetPassword,
   signOut as amplifySignOut,
+  deleteUser as amplifyDeleteUser,
 } from 'aws-amplify/auth';
 import type { SocialProvider } from '../../lib/providers';
 import { isNativeShell, nativeIdentity } from './nativeSocial';
@@ -70,4 +71,10 @@ export async function signInWithProvider(provider: SocialProvider): Promise<void
 
 export async function signOut(): Promise<void> {
   await amplifySignOut();
+}
+
+/** Removes the signed-in user from Cognito. The data went first (the
+ * `deleteAccount` mutation); this takes the sign-in itself. */
+export async function deleteAccount(): Promise<void> {
+  await amplifyDeleteUser();
 }

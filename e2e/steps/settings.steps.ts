@@ -89,3 +89,14 @@ When('I restore every archived message', async ({ page }) => {
     await expect(archived).toHaveCount(n - 1, { timeout: 5000 });
   }
 });
+
+When('I delete my account', async ({ page }) => {
+  await visible(page).getByTestId('settings-delete-account').click();
+  const alert = page.locator('ion-alert:not(.overlay-hidden)');
+  await alert.getByRole('button', { name: 'Delete', exact: true }).click();
+});
+
+Then('no mailboxes are listed', async ({ page }) => {
+  await expect(visible(page).getByTestId('mailbox-empty')).toBeVisible();
+  await expect(visible(page).getByTestId('mailbox-row')).toHaveCount(0);
+});

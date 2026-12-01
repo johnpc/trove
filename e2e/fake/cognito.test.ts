@@ -83,6 +83,7 @@ describe('fake cognito', () => {
     expect(handleCognito(`${T}GetUser`, { AccessToken: 'x.y.z' }, account).status).toBe(400);
     expect(handleCognito(`${T}GlobalSignOut`, {}, account).status).toBe(200);
     expect(handleCognito(`${T}RevokeToken`, {}, account).status).toBe(200);
+    expect(handleCognito(`${T}DeleteUser`, {}, account).status).toBe(200);
     expect(handleCognito(`${T}SignUp`, { Username: 'n@x' }, account).body.UserConfirmed).toBe(
       false,
     );

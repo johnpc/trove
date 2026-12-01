@@ -17,6 +17,7 @@ Hooks dispatch events; components render by `status`. Nothing in a component dec
 | `theme`                                                               | light \| dark \| system (+ OS scheme)               | `ThemeProvider` (lives in features/theme)                                  |
 | `sweep`                                                               | …dragging carries the `count` it was grabbed with   | `useSweepDrag` holds seen marks while dragging, released by effect cleanup |
 | `undo`                                                                | none → open(rows, at, settled) → none               | `useTriageActions` via `inbox/undoStore.ts`: one batch per Undo window     |
+| `deleteAccount`                                                       | idle → confirming → deleting → idle \| failed       | You → Delete account: the server purge, then Cognito's own DeleteUser      |
 | `pane`                                                                | (pure) stay \| wait \| yield \| park                | a draft in the wide pane when a row is tapped beside it                    |
 | `quote`                                                               | none \| waiting → found (sticky) \| missing         | `useQuoted`: the message a reply quotes                                    |
 | `inflight`                                                            | a set of keys in flight                             | `Attachments`: every file opening, not only the last                       |

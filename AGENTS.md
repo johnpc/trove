@@ -88,6 +88,13 @@ echo "https://files.jpc.io/d/${HASH}-${FILENAME}"   # PERMANENT — the 307 on c
      said "0 matches" to a person with years of older mail. Undo covers the rows Trove had loaded.
      The screen runs on the `nuke` machine (`src/state/nuke.ts`): pick → confirm → run → done.
 
+   **Delete account** (You → Account) is the way out of Trove entirely: the `deleteAccount` mutation
+   (same Lambda) runs `removeMailbox` over every mailbox of the caller's and deletes their known
+   senders, then the client deletes the Cognito user itself (`deleteUser`) — data first, sign-in
+   second, so a crash in between leaves an account that can simply run it again. App Review
+   requires this of any app with sign-up (Guideline 5.1.1(v)). It runs on the `deleteAccount`
+   machine (`src/state/deleteAccount.ts`).
+
 6. **Writing mail**: Reply / Forward on every message and New message in the sidebar or header
    (plus **Reply all** when others were on the To/Cc lines — they land in Cc, never ourselves)
    open `/compose` (`src/features/compose`), which quotes the original from the inbox cache and
