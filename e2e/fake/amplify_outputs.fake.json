@@ -1112,6 +1112,12 @@
               "type": "String",
               "isRequired": false
             },
+            "attachments": {
+              "name": "attachments",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false
+            },
             "subject": {
               "name": "subject",
               "isArray": false,
@@ -1156,7 +1162,16 @@
         "bucket_name": "amplify-trove-xss-sandbox-troveattachmentsbucket95-uehuyrxyp0nj",
         "aws_region": "us-west-2",
         "paths": {
-          "attachments/*": {}
+          "attachments/*": {},
+          "outgoing/${cognito-identity.amazonaws.com:sub}/*": {
+            "entityidentity": [
+              "get",
+              "list",
+              "write",
+              "delete"
+            ]
+          },
+          "outgoing/*": {}
         }
       }
     ]
