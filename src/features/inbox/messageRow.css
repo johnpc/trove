@@ -87,6 +87,13 @@
 .row--selecting .row__item .row__label {
   margin-inline-end: 0;
 }
+/* In the narrow list beside a pane (iPad portrait) the circle takes the
+   avatar's place: with both, a sender's name was one letter and an ellipsis. */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .row--selecting .row__avatar {
+    display: none;
+  }
+}
 
 /* Swipe actions: the brand fill with a readable label, never Ionic's palette. */
 .row ion-item-option {

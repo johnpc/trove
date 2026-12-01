@@ -249,6 +249,13 @@ ion-header ion-toolbar:first-of-type {
     left: calc(50% - var(--tv-list) / 2);
     right: calc(50% - var(--tv-list) / 2);
   }
+  /* The edit bar belongs to the list column too, as on an iPad in Mail: it
+     ends where the list ends, not under the reading pane. */
+  .select-bar ion-toolbar {
+    margin-left: var(--tv-rail);
+    width: var(--tv-list);
+    border-right: 1px solid var(--tv-border);
+  }
   body:has(
       ion-router-outlet > .ion-page:not(.ion-page-hidden):not(.ion-page-invisible) .inbox__layout
     )
