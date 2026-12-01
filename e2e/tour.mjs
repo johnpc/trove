@@ -76,6 +76,18 @@ async function flow(page, shot) {
   }
   await vis().getByTestId('message-row').first().waitFor();
   await shot('inbox-fresh');
+
+  // Mail's Edit: two rows chosen, the count in the title, the verbs below.
+  await vis().getByTestId('select-edit').click();
+  await vis().getByTestId('select-done').waitFor();
+  const picks = vis().getByTestId('message-row');
+  await picks.nth(2).click();
+  await picks.nth(3).click();
+  await page.waitForTimeout(250);
+  await shot('inbox-selecting');
+  await vis().getByTestId('select-done').click();
+  await vis().getByTestId('select-edit').waitFor();
+
   // Nothing is read until the person shows up: a nudge of the wheel.
   await page.mouse.move(200, 300);
   await page.mouse.wheel(0, 1);
