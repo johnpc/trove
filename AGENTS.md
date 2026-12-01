@@ -219,14 +219,22 @@ The triage loop works on a keyboard alone, and every state a tint carries is als
 
 ## Layout
 
-Phones (<768px): one column, a bottom tab bar (Mail, You), a message opens on its own page
-(`/mail/:id`). The phone is judged against Apple Mail and Gmail for iOS, because that is what the
-owner's hands know: the **title is the mailbox picker** (`MailboxPicker`, a sheet of mailboxes —
-no chip row under the search field), and the message page has **one toolbar of five fixed slots**
-— Keep · Archive · Reply · Forward · More — the same five on every message; what varies (Reply all,
-Mark unread, Move to…) lives behind More (`MoreMenu`, an action sheet). Every body, HTML or plain
-text, sits on one edge-to-edge paper. The sweep pill floats on its shadow with no scrim. From 768px (`useRailLayout`) a **sidebar** (New message, Inbox, Archive, every mailbox
-as the filter, You) replaces the tab bar — a compact icon rail (`--tv-rail` 72px) until 1200px, then
+Phones (<768px) are shaped like **Apple Mail**, because that is what the owner's hands know. No tab
+bar. The first screen is **Mailboxes** (`MailboxesScreen`, `/mailboxes`): All Inboxes (with its
+unread count), each mailbox, Archive, then each mailbox's folders; a You button in the header and a
+compose button in the bottom bar. A signed-in phone lands there (`redirectFor(status, path, phone)`);
+beside a sidebar `/mailboxes` redirects to `/inbox` (`MailboxesRoute`). The list screen has
+"‹ Mailboxes" at the left, the mailbox's name as the title ("All Inboxes" when every mailbox is in
+the list), and a **bottom bar** (`ListFooter`): Filter (a sheet of kinds — All, Unread, Kept, Seen —
+`kinds.ts`, kept in `?f=`), Search (shows the search field and focuses it), New message. The one
+Trove feature left on the phone list is the **archive swiper** (sweep pill) — the owner's favourite.
+The message page (`/mail/:id`) is Apple Mail's and nothing more: a header with the sender's initial,
+name, "To: me ›" (a tap unfolds From / To / Cc — `MessagePageHeader`), ↑/↓ through the list in the
+toolbar (`useAdjacent`), the body on one paper (`MessageArticle hideHeader`), and a bottom bar
+(`PhoneMessageBar`): Archive (or Restore), Move (folder sheet, `moveButtons`), Reply (ONE sheet:
+Reply · Reply All · Forward · Mark as Unread · Keep — Keep sits where Mail has Flag), New message.
+Every body, HTML or plain text, sits on one edge-to-edge paper. From 768px (`useRailLayout`) a **sidebar** (New message, Inbox, Archive, every mailbox
+as the filter, You) is the navigation — a compact icon rail (`--tv-rail` 72px) until 1200px, then
 labels (240px). From 1024px (`useWideLayout`) the inbox splits into the **list column** (`--tv-list`,
 400px, 440px from 1200px) and a **reading pane**; a row opens as `?m=<id>` beside the list
 (`useSelectedMessage`), so the list never leaves; **writing** happens there too (`/compose` redirects

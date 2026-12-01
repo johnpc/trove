@@ -220,8 +220,7 @@ ion-header ion-toolbar:first-of-type {
     display: none;
   }
   /* The rail lists every mailbox as the filter and holds the way back, so the
-     title picker and the back button would say it twice. */
-  .ion-page:has(> .sidebar) .mbpick ion-icon,
+     back button would say it twice. */
   /* Except a folder: the rail lists no folders below 1200px, so its own way
      back (to the mailbox that owns it) is the only one. A message still opens
      as its own page here, and keeps its Back. */

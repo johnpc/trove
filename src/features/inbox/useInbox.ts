@@ -1,24 +1,18 @@
 import { useCallback, useMemo } from 'react';
-import { useParams } from 'react-router-dom';
 import { loadStatus } from '../../state/load';
 import { messageStatus, type MessageStatus } from '../../state/message';
 import { useArchivedMessages, useRestoreFromArchive } from './archiveApi';
 import { useFolderMessages } from './folderApi';
+import { useFolderRoute } from './folderRoute';
 import { useInboxMessages } from './inboxApi';
 import { useMove } from './useMove';
 import { useSeen } from './seenSession';
+import { ofKind, type Kind } from './kinds';
 import { type InboxMessage, inMailbox, matching, restoredLabel, sweepTargets } from './triage';
 import { useTriageActions } from './useTriageActions';
 import { showToast } from '../shell/toastBus';
 
 export type InboxMode = 'inbox' | 'archive' | 'folder';
-
-/** The folder a `/folder/:mailboxId/:folderId` page shows; empty elsewhere. */
-export function useFolderRoute() {
-  // react-router hands params back decoded already.
-  const { mailboxId = '', folderId = '' } = useParams<{ mailboxId: string; folderId: string }>();
-  return { mailboxId, folderId };
-}
 
 /** Inbox screen orchestration: the list (inbox, a folder, or the archive),
  * optionally one mailbox of it, what the sweep would archive, and the row/FAB
@@ -27,6 +21,7 @@ export function useInbox(
   mode: InboxMode = 'inbox',
   mailboxId: string | null = null,
   query: string = '',
+  kind: Kind = 'all',
 ) {
   const live = useInboxMessages();
   const archived = useArchivedMessages(mode === 'archive');
@@ -40,8 +35,8 @@ export function useInbox(
 
   // The sweep works on what is on screen: a search narrows it too.
   const messages = useMemo(
-    () => matching(inMailbox(q.data ?? [], mailboxId), query),
-    [q.data, mailboxId, query],
+    () => ofKind(matching(inMailbox(q.data ?? [], mailboxId), query), kind, seen),
+    [q.data, mailboxId, query, kind, seen],
   );
   const pending = useMemo(
     () => (mode === 'inbox' ? sweepTargets(messages, seen) : []),

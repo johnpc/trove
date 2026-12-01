@@ -24,7 +24,8 @@ describe('AuthRedirects', () => {
   it('moves a signed-in user off the welcome screen', () => {
     auth.status = 'authenticated';
     at('/welcome');
-    expect(screen.getByTestId('where')).toHaveTextContent('/inbox');
+    // jsdom has no sidebar width, so this is the phone: Mailboxes first.
+    expect(screen.getByTestId('where')).toHaveTextContent('/mailboxes');
   });
 
   it('never moves a signed-out user (protected screens render welcome in place)', () => {

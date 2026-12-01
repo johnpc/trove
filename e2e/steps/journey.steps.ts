@@ -1,6 +1,6 @@
 import { expect } from '@playwright/test';
 import { createBdd } from 'playwright-bdd';
-import { rows, visible } from './visible';
+import { landInInbox, rows, visible } from './visible';
 
 const { When, Then } = createBdd();
 
@@ -15,7 +15,7 @@ When('I sign in from the welcome screen', async ({ page }) => {
   await page.getByLabel('Email').fill(username);
   await page.getByLabel('Password').fill(password);
   await page.getByRole('button', { name: 'Sign in' }).click();
-  await expect(page).toHaveURL(/\/inbox$/, { timeout: 30_000 });
+  await landInInbox(page);
 });
 
 When('I go back', async ({ page }) => {

@@ -10,6 +10,8 @@ describe('route guard', () => {
 
   it('sends signed-in users off entry screens and nobody else anywhere', () => {
     expect(redirectFor('authenticated', '/signin')).toBe('/inbox');
+    // A phone opens on Mailboxes, Apple Mail's first screen.
+    expect(redirectFor('authenticated', '/signin', true)).toBe('/mailboxes');
     expect(redirectFor('authenticated', '/inbox')).toBeNull();
     expect(redirectFor('unauthenticated', '/settings')).toBeNull();
     expect(redirectFor('unauthenticated', '/welcome')).toBeNull();

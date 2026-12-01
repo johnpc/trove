@@ -14,6 +14,7 @@ const detail = vi.hoisted(() => ({
   refetch: vi.fn(),
   keep: vi.fn(),
   archive: vi.fn(),
+  restore: vi.fn(),
   toggleRead: vi.fn(),
   folders: [{ id: 'f1', mailboxId: 'mb1', externalId: 'Receipts', name: 'Receipts' }],
   moveTo: vi.fn(),
@@ -21,6 +22,8 @@ const detail = vi.hoisted(() => ({
   canReplyAll: false,
 }));
 vi.mock('./useMessageDetail', () => ({ useMessageDetail: () => detail }));
+const adjacent = vi.hoisted(() => ({ prev: null as string | null, next: 'm2' as string | null }));
+vi.mock('./useAdjacent', () => ({ useAdjacent: () => adjacent }));
 const wide = vi.hoisted(() => ({ value: false }));
 vi.mock('../shell/useWideLayout', () => ({
   useWideLayout: () => wide.value,
@@ -29,6 +32,7 @@ vi.mock('../shell/useWideLayout', () => ({
 
 import { MessageDetail } from './MessageDetail';
 
+type Sheet = HTMLElement & { isOpen: boolean; buttons: { text: string; handler?: () => void }[] };
 const renderDetail = () =>
   render(
     <MemoryRouter>
@@ -36,54 +40,75 @@ const renderDetail = () =>
     </MemoryRouter>,
   );
 
-describe('MessageDetail', () => {
+describe('MessageDetail (the phone page, shaped like Apple Mail)', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     detail.status = 'ready';
   });
 
-  it('shows the message and wires Keep / Archive', () => {
-    detail.message = makeMessage({ subject: 'Hello', body: 'Body text', kept: false });
+  it('shows sender, subject and body, and Archive is on the bar', () => {
+    detail.message = makeMessage({ subject: 'Hello', body: 'Body text', fromName: 'Priya' });
     renderDetail();
     expect(screen.getByTestId('message-subject')).toHaveTextContent('Hello');
+    expect(screen.getByTestId('message-header')).toHaveTextContent('Priya');
     expect(screen.getByTestId('message-body')).toHaveTextContent('Body text');
-    fireEvent.click(screen.getByTestId('detail-keep'));
-    expect(detail.keep).toHaveBeenCalled();
     fireEvent.click(screen.getByTestId('detail-archive'));
     expect(detail.archive).toHaveBeenCalled();
-    expect(screen.getByTestId('detail-keep')).toHaveTextContent('Keep');
+    // Up / down through the list: nothing before this one, something after.
+    expect(screen.getByTestId('message-prev')).toHaveAttribute('aria-disabled', 'true');
+    expect(screen.getByTestId('message-next')).toHaveAttribute('aria-disabled', 'false');
   });
 
-  it('offers Reply and Forward into the compose screen', () => {
-    detail.message = makeMessage({ id: 'm7' });
+  it('the address waits behind "To:" like Mail; a tap shows From / To / Cc', () => {
+    detail.message = makeMessage({ to: 'Me <me@trove.demo>', cc: 'Ann <ann@c.org>' });
     renderDetail();
-    const link = (id: string) =>
-      (screen.getByTestId(id) as HTMLElement & { routerLink?: string }).routerLink;
-    expect(link('detail-reply')).toBe('/compose?mode=reply&quote=m7');
-    // Reply all appears only when others were on the thread.
-    expect(screen.queryByTestId('detail-reply-all')).toBeNull();
-    expect(link('detail-forward')).toBe('/compose?mode=forward&quote=m7');
+    expect(screen.getByTestId('message-header')).toHaveTextContent('To: me');
+    expect(screen.queryByTestId('message-details')).toBeNull();
+    fireEvent.click(screen.getByTestId('message-details-toggle'));
+    expect(screen.getByTestId('message-details')).toHaveTextContent('Ann');
   });
 
-  it('shows who else got the message ("me" for our own address), and offers Reply all when told', () => {
-    detail.message = makeMessage({
-      id: 'm8',
-      to: 'Me <me@trove.demo>',
-      cc: 'Ann <ann@c.org>, bob@d.com',
-    });
+  it("Reply opens Mail's sheet: Reply, Forward, Mark as Unread, and Keep where Mail has Flag", () => {
+    detail.message = makeMessage({ id: 'm7', read: true, kept: false });
+    renderDetail();
+    fireEvent.click(screen.getByTestId('detail-reply'));
+    const sheet = screen.getByTestId('reply-sheet') as Sheet;
+    expect(sheet.isOpen).toBe(true);
+    expect(sheet.buttons.map((b) => b.text)).toEqual([
+      'Reply',
+      'Forward',
+      'Mark as Unread',
+      'Keep',
+      'Cancel',
+    ]);
+    sheet.buttons[2].handler?.();
+    expect(detail.toggleRead).toHaveBeenCalled();
+    sheet.buttons[3].handler?.();
+    expect(detail.keep).toHaveBeenCalled();
+  });
+
+  it('offers Reply All only when others were on the thread; Move lists the folders', () => {
+    detail.message = makeMessage({ id: 'm8', kept: true });
     detail.canReplyAll = true;
     renderDetail();
     detail.canReplyAll = false;
-    expect(screen.getByTestId('message-recipients')).toHaveTextContent('To me · Cc Ann, bob@d.com');
-    const link = (id: string) =>
-      (screen.getByTestId(id) as HTMLElement & { routerLink?: string }).routerLink;
-    expect(link('detail-reply-all')).toBe('/compose?mode=replyAll&quote=m8');
+    fireEvent.click(screen.getByTestId('detail-reply'));
+    const reply = screen.getByTestId('reply-sheet') as Sheet;
+    expect(reply.buttons.map((b) => b.text)).toContain('Reply All');
+    expect(reply.buttons.map((b) => b.text)).toContain('Unkeep');
+    fireEvent.click(screen.getByTestId('detail-move'));
+    const move = screen.getByTestId('move-sheet') as Sheet;
+    expect(move.buttons.map((b) => b.text)).toEqual(['Receipts', 'Cancel']);
+    move.buttons[0].handler?.();
+    expect(detail.moveTo).toHaveBeenCalledWith(detail.folders[0]);
   });
 
-  it('labels a kept message as Kept', () => {
-    detail.message = makeMessage({ kept: true });
+  it('an archived message offers Restore and no Move', () => {
+    detail.message = makeMessage({ archivedAt: 't' });
     renderDetail();
-    expect(screen.getByTestId('detail-keep')).toHaveTextContent('Kept');
+    fireEvent.click(screen.getByTestId('detail-restore'));
+    expect(detail.restore).toHaveBeenCalled();
+    expect(screen.queryByTestId('detail-move')).toBeNull();
   });
 
   it('handles loading, error, and gone states', () => {

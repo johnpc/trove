@@ -1,19 +1,20 @@
 import { IonContent, IonPage } from '@ionic/react';
 import { useMailboxes } from '../settings/mailboxApi';
 import { Sidebar } from '../shell/Sidebar';
-import { TabBar } from '../shell/TabBar';
+import { ListFooter } from './ListFooter';
+import { asKind } from './kinds';
+import { useState } from 'react';
 import { useDocumentTitle } from '../shell/useDocumentTitle';
-import { useWideLayout } from '../shell/useWideLayout';
+import { useRailLayout, useWideLayout } from '../shell/useWideLayout';
 import { InboxHeader } from './InboxHeader';
 import { InboxList } from './InboxList';
-import { ReadingPane } from './ReadingPane';
+import { InboxPane } from './InboxPane';
 import { SweepFab } from './SweepFab';
 import { useListCopy } from './listCopy';
 import { useInbox, type InboxMode } from './useInbox';
 import { useKnownAddresses } from './knownSendersApi';
 import { useMailboxFilter } from './useMailboxFilter';
 import { Navigate } from 'react-router-dom';
-import { ComposePane } from '../compose/ComposePane';
 import { useComposing } from '../compose/useComposing';
 import { inboxClasses } from './inboxClasses';
 import { listTargets } from './listTargets';
@@ -28,9 +29,15 @@ import './inbox.css';
 export function Inbox({ mode = 'inbox' }: { mode?: InboxMode }) {
   const filter = useMailboxFilter();
   const search = useSearchParam('q');
+  const kindParam = useSearchParam('f');
+  const kind = asKind(kindParam.value);
   const wide = useWideLayout();
+  const rail = useRailLayout();
+  // The phone hides the search field until asked (Apple Mail's shape); a query
+  // keeps it open. From the rail up it is always there.
+  const [searchOpen, setSearchOpen] = useState(false);
   const composing = useComposing(mode, wide);
-  const inbox = useInbox(mode, filter.selected, search.value ?? '');
+  const inbox = useInbox(mode, filter.selected, search.value ?? '', kind);
   const mailboxes = useMailboxes();
   const known = useKnownAddresses();
   const observe = useSeenObserver(inbox.markSeen);
@@ -50,6 +57,7 @@ export function Inbox({ mode = 'inbox' }: { mode?: InboxMode }) {
         mailboxes={mailboxes.data ?? []}
         filter={filter}
         search={search}
+        showSearch={rail || searchOpen || !!search.value}
       />
       <IonContent scrollY={!wide}>
         <div className={cls.layout}>
@@ -60,22 +68,13 @@ export function Inbox({ mode = 'inbox' }: { mode?: InboxMode }) {
             observe={observe}
             hrefFor={rows.hrefFor}
             selected={rows.selected}
-            empty={
-              search.value
-                ? { title: 'Nothing matches', hint: `No mail here mentions “${search.value}”.` }
-                : { title: copy.empty, hint: copy.hint }
-            }
+            empty={copy.emptyFor(search.value)}
           />
-          {wide && composing.open && <ComposePane />}
-          {wide && !composing.open && (
-            <ReadingPane
-              id={open.selected}
-              status={status}
-              onArchived={advance}
-              onRestore={(id) => {
-                advance();
-                inbox.restore(id);
-              }}
+          {wide && (
+            <InboxPane
+              composing={composing}
+              pane={{ open, advance, status }}
+              restore={inbox.restore}
             />
           )}
         </div>
@@ -85,7 +84,13 @@ export function Inbox({ mode = 'inbox' }: { mode?: InboxMode }) {
           quietly missing read as a broken screen. (A narrow screen writes on
           its own page, where this list is not rendered at all.) */}
       {mode === 'inbox' && <SweepFab count={inbox.pending.length} onSweep={inbox.sweep} />}
-      <TabBar active="Mail" />
+      {!rail && (
+        <ListFooter
+          kind={kind}
+          onKind={(k) => kindParam.set(k === 'all' ? null : k)}
+          onSearch={() => setSearchOpen((o) => !o)}
+        />
+      )}
     </IonPage>
   );
 }

@@ -1,6 +1,6 @@
 import { expect } from '@playwright/test';
 import { createBdd } from 'playwright-bdd';
-import { hydratedRows, openSheet, row, secondary, visible } from './visible';
+import { hydratedRows, openSheet, row, rowAction, secondary, visible } from './visible';
 
 const { When, Then } = createBdd();
 
@@ -36,11 +36,18 @@ Then('after a reload a message titled {string} is listed', async ({ page }, subj
 });
 
 When('I mark it unread', async ({ page }) => {
-  await secondary(page, 'detail-toggle-read', 'Mark unread');
-  // The toggle now offers the opposite (its label is CSS-hidden on phones, still present).
-  await expect(
-    visible(page).getByTestId('detail-toggle-read').locator('.mail__rf-label'),
-  ).toHaveText('Read');
+  await secondary(page, 'detail-toggle-read', 'Mark as Unread');
+  // The toggle now offers the opposite.
+  if (await visible(page).locator('.phone-bar').isVisible()) {
+    await visible(page).getByTestId('detail-reply').click();
+    await expect(openSheet(page).getByRole('button', { name: 'Mark as Read' })).toBeVisible();
+    await openSheet(page).getByRole('button', { name: 'Cancel' }).click();
+    await expect(openSheet(page)).toHaveCount(0);
+  } else {
+    await expect(
+      visible(page).getByTestId('detail-toggle-read').locator('.mail__rf-label'),
+    ).toHaveText('Read');
+  }
 });
 
 Then('the message from {string} is unread', async ({ page }, from) => {
@@ -71,15 +78,10 @@ Then('the body says nothing about hidden images', async ({ page }) => {
 });
 
 When('I move it to the folder {string}', async ({ page }, name) => {
-  const direct = visible(page).getByTestId('detail-move');
-  if (await direct.isVisible()) {
-    await direct.click();
-    await openSheet(page).getByRole('button', { name, exact: true }).click();
-    await expect(page.locator('ion-action-sheet:not(.overlay-hidden)')).toHaveCount(0);
-    return;
-  }
-  // Phones: Move lives behind More, each folder its own line.
-  await secondary(page, 'detail-move', `Move to ${name}`);
+  // The same folder sheet on every screen: the phone's bar and the pane's menu.
+  await visible(page).getByTestId('detail-move').click();
+  await openSheet(page).getByRole('button', { name, exact: true }).click();
+  await expect(openSheet(page)).toHaveCount(0);
 });
 
 When('I open the folder {string}', async ({ page }, name) => {
@@ -89,9 +91,17 @@ When('I open the folder {string}', async ({ page }, name) => {
 });
 
 When('I send the message from {string} back to the inbox', async ({ page }, from) => {
-  await row(page, from).first().getByTestId('row-restore').click();
+  await rowAction(page, row(page, from).first(), 'row-restore', 'row-restore-option');
 });
 
 Then('the message was sent to {string} and copied to {string}', async ({ page }, to, cc) => {
+  if (await visible(page).locator('.phone-bar').isVisible()) {
+    // The phone keeps addresses behind "To: … ›", as Apple Mail does.
+    await visible(page).getByTestId('message-details-toggle').click();
+    const details = visible(page).getByTestId('message-details');
+    await expect(details).toContainText(to);
+    await expect(details).toContainText(cc);
+    return;
+  }
   await expect(visible(page).getByTestId('message-recipients')).toHaveText(`To ${to} · Cc ${cc}`);
 });

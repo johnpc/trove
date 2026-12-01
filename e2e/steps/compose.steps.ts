@@ -14,12 +14,12 @@ const composeTitled = (page: Page, title: string) =>
   ).toHaveCount(1);
 
 When('I start a reply', async ({ page }) => {
-  await visible(page).getByTestId('detail-reply').click();
+  await secondary(page, 'detail-reply', 'Reply');
   await composeTitled(page, 'Reply');
 });
 
 When('I start a reply to all', async ({ page }) => {
-  await secondary(page, 'detail-reply-all', 'Reply all');
+  await secondary(page, 'detail-reply-all', 'Reply All');
   await composeTitled(page, 'Reply all');
 });
 
@@ -28,7 +28,7 @@ Then('the draft copies {string}', async ({ page }, cc) => {
 });
 
 When('I start a forward', async ({ page }) => {
-  await visible(page).getByTestId('detail-forward').click();
+  await secondary(page, 'detail-forward', 'Forward');
   await composeTitled(page, 'Forward');
 });
 

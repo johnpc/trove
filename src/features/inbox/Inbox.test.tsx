@@ -84,7 +84,9 @@ describe('Inbox', () => {
     renderInbox();
     expect(screen.getAllByTestId('message-row')).toHaveLength(2);
     expect(screen.getByTestId('sweep-count')).toHaveTextContent('1');
-    expect(screen.getByTestId('tab-mail')).toHaveAttribute('aria-current', 'page');
+    // The phone's bottom bar: filter, search, compose.
+    expect(screen.getByTestId('list-filter')).toBeInTheDocument();
+    expect(screen.getByTestId('open-compose')).toHaveAttribute('router-link', '/compose');
     const kept = screen.getAllByTestId('message-row')[1];
     expect(kept).toHaveClass('row--kept');
     expect(kept).toHaveTextContent('you have emailed them');
@@ -194,21 +196,23 @@ describe('Inbox', () => {
     expect(screen.queryByTestId('open-archive')).toBeNull();
   });
 
-  it('the title is the mailbox picker only with two or more mailboxes; it names the chosen one', () => {
+  it('the phone title is the mailbox, "All Inboxes" when every mailbox is in the list', () => {
     inbox.messages = [];
     inbox.status = 'empty';
-    mailboxes.data = [{ id: 'a', displayName: 'Personal' }];
-    const { unmount } = renderInbox();
-    expect(screen.queryByTestId('mailbox-picker')).toBeNull();
-    expect(screen.getByTestId('screen-title')).toHaveTextContent('Inbox');
-    unmount();
     mailboxes.data = [
       { id: 'a', displayName: 'Personal' },
       { id: 'b', displayName: 'Work' },
     ];
+    const { unmount } = renderInbox();
+    expect(screen.getByTestId('screen-title')).toHaveTextContent('All Inboxes');
+    // The search field waits for the Search button.
+    expect(screen.queryByTestId('inbox-search')).toBeNull();
+    fireEvent.click(screen.getByTestId('list-search'));
+    expect(screen.getByTestId('inbox-search')).toBeInTheDocument();
+    unmount();
     filter.selected = 'b';
     renderInbox();
-    expect(screen.getByTestId('mailbox-picker')).toHaveTextContent('Work');
-    expect(screen.getByTestId('open-archive')).toHaveAttribute('router-link', '/archive?mailbox=b');
+    expect(screen.getByTestId('screen-title')).toHaveTextContent('Work');
+    filter.selected = null;
   });
 });

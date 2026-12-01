@@ -280,3 +280,17 @@
   opacity: 0;
   pointer-events: none;
 }
+
+/* A phone row carries no button (Mail does not); Keep is the swipe to the right.
+   A kept row still shows its filled bookmark as the mark it is. */
+@media (max-width: 767px) {
+  .row__keep:not(.row__keep--on) {
+    display: none;
+  }
+  .row__keep--on {
+    pointer-events: none;
+  }
+  .row {
+    --tv-row-lane: 44px;
+  }
+}

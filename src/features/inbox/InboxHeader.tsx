@@ -1,16 +1,15 @@
 import {
   IonBackButton,
-  IonButton,
   IonButtons,
   IonHeader,
-  IonIcon,
   IonSearchbar,
   IonTitle,
   IonToolbar,
 } from '@ionic/react';
-import { archiveOutline, createOutline } from 'ionicons/icons';
+import { useEffect, useRef } from 'react';
 import type { MailboxRecord } from '../../lib/dataClient';
-import { MailboxPicker } from './MailboxPicker';
+import { useRailLayout } from '../shell/useWideLayout';
+import { headingFor } from './headingFor';
 import type { InboxMode } from './useInbox';
 
 interface Props {
@@ -19,6 +18,8 @@ interface Props {
   mailboxes: MailboxRecord[];
   filter: { selected: string | null; select: (id: string | null) => void };
   search: { value: string | null; set: (q: string | null) => void };
+  /** The field is on screen (the phone hides it until the Search button). */
+  showSearch: boolean;
 }
 
 const SEARCH: Record<InboxMode, string> = {
@@ -27,50 +28,43 @@ const SEARCH: Record<InboxMode, string> = {
   folder: 'Search this folder',
 };
 
-/** The list screen's header: the title (which is the mailbox picker on phones,
- * the way Apple Mail names the mailbox you are in), and the way into (or back
- * out of) the Archive. The chosen mailbox follows into the Archive view. */
-export function InboxHeader({ mode, title, mailboxes, filter, search }: Props) {
-  const archiveHref = filter.selected ? `/archive?mailbox=${filter.selected}` : '/archive';
+/** The way back: "‹ Mailboxes" on a phone (Apple Mail's), "‹ Inbox" / "‹ Back"
+ * beside a sidebar for the archive and a folder, nothing for the inbox itself. */
+function ListBack({ mode, rail }: { mode: InboxMode; rail: boolean }) {
+  if (!rail) return <IonBackButton defaultHref="/mailboxes" text="Mailboxes" />;
+  if (mode === 'inbox') return null;
+  return <IonBackButton defaultHref="/inbox" text={mode === 'folder' ? 'Back' : 'Inbox'} />;
+}
+
+/** The list screen's header, Apple Mail's: "‹ Mailboxes" at the left on a
+ * phone, the mailbox's own name as the title ("All Inboxes" when every mailbox
+ * is in the list), and the search field under it when asked for. */
+export function InboxHeader({ mode, title, mailboxes, filter, search, showSearch }: Props) {
+  const rail = useRailLayout();
+  const bar = useRef<HTMLIonSearchbarElement>(null);
+  useEffect(() => {
+    if (showSearch && !rail) void bar.current?.setFocus();
+  }, [showSearch, rail]);
+  const chosen = mailboxes.find((m) => m.id === filter.selected)?.displayName;
   return (
     <IonHeader>
       <IonToolbar>
-        {mode !== 'inbox' && (
-          <IonButtons slot="start">
-            <IonBackButton defaultHref="/inbox" text={mode === 'folder' ? 'Back' : 'Inbox'} />
-          </IonButtons>
-        )}
-        <IonTitle data-testid="screen-title">
-          {mode === 'folder' ? (
-            title
-          ) : (
-            <MailboxPicker
-              title={title}
-              mailboxes={mailboxes}
-              selected={filter.selected}
-              onSelect={filter.select}
-            />
-          )}
-        </IonTitle>
-        <IonButtons slot="end">
-          <IonButton routerLink="/compose" aria-label="New message" data-testid="open-compose">
-            <IonIcon slot="icon-only" icon={createOutline} />
-          </IonButton>
-          {mode === 'inbox' && (
-            <IonButton routerLink={archiveHref} aria-label="Archive" data-testid="open-archive">
-              <IonIcon slot="icon-only" icon={archiveOutline} />
-            </IonButton>
-          )}
+        <IonButtons slot="start">
+          <ListBack mode={mode} rail={rail} />
         </IonButtons>
+        <IonTitle data-testid="screen-title">{headingFor(mode, rail, chosen, title)}</IonTitle>
       </IonToolbar>
-      <IonSearchbar
-        className="inbox__search"
-        placeholder={SEARCH[mode]}
-        value={search.value ?? ''}
-        debounce={150}
-        onIonInput={(e) => search.set(e.detail.value?.trim() || null)}
-        data-testid="inbox-search"
-      />
+      {showSearch && (
+        <IonSearchbar
+          ref={bar}
+          className="inbox__search"
+          placeholder={SEARCH[mode]}
+          value={search.value ?? ''}
+          debounce={150}
+          onIonInput={(e) => search.set(e.detail.value?.trim() || null)}
+          data-testid="inbox-search"
+        />
+      )}
     </IonHeader>
   );
 }

@@ -10,7 +10,7 @@ import {
   IonToolbar,
 } from '@ionic/react';
 import { Sidebar } from '../shell/Sidebar';
-import { TabBar } from '../shell/TabBar';
+import { PhoneBack } from '../shell/PhoneBack';
 import { ThemePicker } from '../theme/ThemePicker';
 import { useDocumentTitle } from '../shell/useDocumentTitle';
 import { MailboxList } from './MailboxList';
@@ -27,6 +27,7 @@ export function Settings() {
       <Sidebar />
       <IonHeader>
         <IonToolbar>
+          <PhoneBack href="/mailboxes" text="Mailboxes" />
           <IonTitle>You</IonTitle>
         </IonToolbar>
       </IonHeader>
@@ -65,7 +66,6 @@ export function Settings() {
           <p className="tv-muted settings__version">Trove v0.0.1</p>
         </div>
       </IonContent>
-      <TabBar active="You" />
     </IonPage>
   );
 }

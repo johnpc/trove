@@ -8,6 +8,7 @@ import { ResetPassword } from './features/auth/ResetPassword';
 import { SignIn } from './features/auth/SignIn';
 import { SignUp } from './features/auth/SignUp';
 import { Inbox } from './features/inbox/Inbox';
+import { Home, MailboxesRoute } from './features/shell/Home';
 import { ConnectImap } from './features/mailboxes/ConnectImap';
 import { GmailCallback } from './features/mailboxes/GmailCallback';
 import { MailboxPage } from './features/mailboxes/MailboxPage';
@@ -17,7 +18,8 @@ import { NotFound } from './features/shell/NotFound';
 import { Welcome } from './features/welcome/Welcome';
 
 const PRIVATE: [string, JSX.Element][] = [
-  ['/', <Inbox />],
+  ['/', <Home />],
+  ['/mailboxes', <MailboxesRoute />],
   ['/inbox', <Inbox />],
   ['/archive', <Inbox mode="archive" />],
   ['/folder/:mailboxId/:folderId', <Inbox mode="folder" />],
@@ -29,7 +31,8 @@ const PRIVATE: [string, JSX.Element][] = [
   ['/auth/gmail/callback', <GmailCallback />],
 ];
 
-/** App routes. Inbox is home; everything that reads mail sits behind RequireAuth. */
+/** App routes. Home is the Mailboxes screen on a phone and the inbox beside a
+ * sidebar; everything that reads mail sits behind RequireAuth. */
 export function AppRoutes() {
   return (
     <IonRouterOutlet>

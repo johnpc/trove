@@ -9,6 +9,7 @@ import { sidebarItems } from './sidebarItems';
 import { skipToContent } from './skipToContent';
 import { unreadCounts } from './unreadCounts';
 import { useRailLayout } from './useWideLayout';
+import './tabBar.css';
 
 /** Wide-screen navigation: the mail client's left column. Inbox, Archive, each
  * mailbox (the same filter the chips offer on phones), and You at the bottom.

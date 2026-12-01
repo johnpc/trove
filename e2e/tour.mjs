@@ -34,11 +34,17 @@ async function flow(page, shot) {
   // Ionic keeps the previous page mounted (hidden): always act on the visible one,
   // and never shoot mid-transition — wait until no page is still animating in.
   const vis = () => page.locator('.ion-page:not(.ion-page-hidden):not(.ion-page-invisible)').last();
-  // Phones navigate with the tab bar, wide screens with the sidebar: whichever is on screen.
-  const nav = (id, side = id) =>
-    vis()
-      .locator(`[data-testid="tab-${id}"]:visible, [data-testid="side-${side}"]:visible`)
-      .first();
+  // Wide screens navigate with the sidebar. A phone has none: its first screen
+  // is Mailboxes (Apple Mail's shape), which holds the same destinations.
+  const phone = () => page.viewportSize().width < 768;
+  async function nav(side, phoneId, label) {
+    if (!phone()) return page.getByTestId(`side-${side}`).click();
+    await page.goto(`${BASE}/mailboxes`);
+    await page.getByTestId('mailboxes-screen').waitFor();
+    await vis().locator('ion-item.hydrated').first().waitFor();
+    if (label) await shot(label);
+    await vis().getByTestId(phoneId).click();
+  }
   await page.goto(`${BASE}/`);
   await page.getByTestId('welcome').waitFor();
   await shot('welcome');
@@ -47,7 +53,15 @@ async function flow(page, shot) {
   await page.getByLabel('Password').fill(USER.password);
   await shot('signin-filled');
   await page.getByRole('button', { name: 'Sign in' }).click();
-  await page.waitForURL(/\/inbox$/);
+  await page.waitForURL(/\/(inbox|mailboxes)$/);
+  if (phone()) {
+    // Apple Mail's first screen: every mailbox, the Archive, the folders.
+    await vis().locator('ion-item.hydrated').first().waitFor();
+    await page.waitForTimeout(300);
+    await shot('mailboxes');
+    await vis().getByTestId('tab-mail').click();
+    await page.waitForURL(/\/inbox$/);
+  }
   await vis().getByTestId('message-row').first().waitFor();
   await shot('inbox-fresh');
   // Nothing is read until the person shows up: a nudge of the wheel.
@@ -85,25 +99,35 @@ async function flow(page, shot) {
   await shot('row-swiped');
   await item.getByTestId('row-archive-option').click();
   await page.getByTestId('app-toast').waitFor();
-  await vis()
-    .locator('[data-testid="open-archive"]:visible, [data-testid="side-archive"]:visible')
-    .first()
-    .click();
+  await nav('archive', 'mailboxes-archive');
   await vis().getByTestId('screen-title').filter({ hasText: 'Archive' }).waitFor();
   await vis().locator('ion-item.hydrated').first().waitFor();
   await shot('archive');
   await vis().getByTestId('row-restore').first().click();
   await page.waitForTimeout(400);
   await shot('archive-restored');
-  await page.goBack();
-  await vis().getByTestId('screen-title').filter({ hasText: 'Inbox' }).waitFor();
+  await nav('inbox', 'tab-mail');
+  await vis()
+    .getByTestId('screen-title')
+    .filter({ hasText: /^(All Inboxes|Inbox)$/ })
+    .waitFor();
 
   // ion-item only follows routerLink once hydrated; never click a row before that.
   await vis().locator('ion-item.hydrated').first().waitFor();
   await vis().getByTestId('row-subject').getByText('Thanksgiving photos').first().click();
   await vis().getByTestId('message-detail').waitFor();
   await shot('message-detail');
+  // The phone's bar is Apple Mail's: Reply opens a sheet (Reply / Forward /
+  // Mark as Unread / Keep); shoot it, it is a screen. Then the draft.
   await vis().getByTestId('detail-reply').click();
+  if (phone()) {
+    await page.waitForTimeout(400);
+    await shot('message-reply-sheet');
+    await page
+      .locator('ion-action-sheet:not(.overlay-hidden)')
+      .getByRole('button', { name: 'Reply', exact: true })
+      .click();
+  }
   await vis().getByTestId('compose-body').waitFor();
   await page.waitForTimeout(300);
   await shot('compose-reply');
@@ -114,21 +138,22 @@ async function flow(page, shot) {
   // A thread with others on it: who got it, and Reply all with them in Cc.
   await vis().locator('ion-item.hydrated').first().waitFor();
   await vis().getByTestId('row-subject').getByText('Q1 roadmap review').first().click();
-  await vis().getByTestId('message-recipients').waitFor();
+  await vis().getByTestId('message-detail').waitFor();
+  if (phone()) {
+    // Apple Mail's "To: me ›": a tap unfolds From / To / Cc.
+    await vis().getByTestId('message-details-toggle').click();
+    await vis().getByTestId('message-details').waitFor();
+  } else await vis().getByTestId('message-recipients').waitFor();
+  await page.waitForTimeout(200);
   await shot('message-recipients');
-  // On a phone Reply all lives behind "More" (one toolbar, five fixed slots);
-  // elsewhere it is its own button. Shoot the sheet too: it is a screen.
-  const replyAll = vis().getByTestId('detail-reply-all');
-  if (await replyAll.isVisible()) await replyAll.click();
-  else {
-    await vis().getByTestId('detail-more').click();
-    await page.waitForTimeout(400);
-    await shot('message-more-sheet');
+  // Reply All: its own button beside a sidebar, a line of the phone's sheet.
+  if (phone()) {
+    await vis().getByTestId('detail-reply').click();
     await page
       .locator('ion-action-sheet:not(.overlay-hidden)')
-      .getByRole('button', { name: 'Reply all', exact: true })
+      .getByRole('button', { name: 'Reply All', exact: true })
       .click();
-  }
+  } else await vis().getByTestId('detail-reply-all').click();
   await vis().getByTestId('compose-body').waitFor();
   await page.waitForTimeout(300);
   await shot('compose-reply-all');
@@ -150,7 +175,7 @@ async function flow(page, shot) {
   await shot('message-html-images-shown');
   await page.goBack();
 
-  await nav('you').click();
+  await nav('you', 'tab-you');
   await page.waitForURL(/\/settings$/);
   await vis().getByTestId('mailbox-row').first().waitFor();
   await shot('settings-light');
@@ -174,7 +199,7 @@ async function flow(page, shot) {
   await vis().getByTestId('theme-dark').click();
   await page.waitForTimeout(300);
   await shot('settings-dark');
-  await nav('mail', 'inbox').click();
+  await nav('inbox', 'tab-mail', 'mailboxes-dark');
   await page.waitForURL(/\/inbox$/);
   await page.waitForTimeout(400);
   await shot('inbox-dark');
@@ -185,6 +210,11 @@ async function flow(page, shot) {
   await page.waitForTimeout(300);
   await shot('message-dark');
   await vis().getByTestId('detail-reply').click();
+  if (phone())
+    await page
+      .locator('ion-action-sheet:not(.overlay-hidden)')
+      .getByRole('button', { name: 'Reply', exact: true })
+      .click();
   await vis().getByTestId('compose-body').waitFor();
   await page.waitForTimeout(300);
   await shot('compose-dark');

@@ -7,8 +7,8 @@
   position: fixed;
   left: 0;
   right: 0;
-  /* Sits on the sweep pill's top edge (72px up, 64px tall) with 12px of air. */
-  bottom: calc(136px + env(safe-area-inset-bottom, 0px));
+  /* In the pill's own slot (the pill steps aside while the toast is up). */
+  bottom: calc(62px + env(safe-area-inset-bottom, 0px));
   z-index: 1000;
   display: flex;
   justify-content: center;
@@ -21,7 +21,7 @@
    real pages (outlet children): ion-app carries the ion-page class too. */
 body:not(:has(ion-router-outlet > .ion-page:not(.ion-page-hidden):not(.ion-page-invisible) .sweep))
   .tv-toast-layer {
-  bottom: calc(72px + env(safe-area-inset-bottom, 0px));
+  bottom: calc(62px + env(safe-area-inset-bottom, 0px));
   padding-bottom: 0;
 }
 /* App-level transient toast, bottom-center above the sweep bar. Tokens only. */

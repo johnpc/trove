@@ -1,0 +1,38 @@
+.mbx__mark {
+  display: inline-flex;
+  width: 22px;
+  height: 22px;
+  margin-inline-end: 16px;
+}
+.mbx__dot {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  margin-inline-end: 20px;
+  background: var(--tv-accent);
+}
+.mailboxes-page ion-badge {
+  --background: var(--tv-accent-soft);
+  --color: var(--tv-accent-strong);
+  font-weight: 700;
+}
+/* The phone's bottom bar: Apple Mail's 44pt toolbar, on the surface. */
+.phone-bar ion-toolbar {
+  --background: var(--tv-surface);
+  --border-color: var(--tv-border);
+  --min-height: 50px;
+}
+.phone-bar ion-button {
+  --color: var(--tv-accent-strong);
+  font-size: 1.1rem;
+}
+.phone-bar ion-icon {
+  font-size: 1.35rem;
+}
+.phone-bar__centre {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}

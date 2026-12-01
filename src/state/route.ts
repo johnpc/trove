@@ -10,7 +10,13 @@ const ENTRY = new Set(['/welcome', '/signin', '/signup', '/reset']);
 
 export const isEntryPath = (pathname: string): boolean => ENTRY.has(pathname);
 
-/** The path to replace the current one with, or null to stay put. */
-export function redirectFor(status: AuthState['status'], pathname: string): string | null {
-  return status === 'authenticated' && isEntryPath(pathname) ? '/inbox' : null;
+/** The path to replace the current one with, or null to stay put. A phone
+ * lands on Mailboxes (Apple Mail's first screen); a sidebar screen on the inbox. */
+export function redirectFor(
+  status: AuthState['status'],
+  pathname: string,
+  phone = false,
+): string | null {
+  if (status !== 'authenticated' || !isEntryPath(pathname)) return null;
+  return phone ? '/mailboxes' : '/inbox';
 }

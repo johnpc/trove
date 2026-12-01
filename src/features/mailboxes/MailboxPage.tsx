@@ -13,7 +13,6 @@ import { loadStatus } from '../../state/load';
 import { useMailboxes } from '../settings/mailboxApi';
 import { LoadState } from '../shell/LoadState';
 import { Sidebar } from '../shell/Sidebar';
-import { TabBar } from '../shell/TabBar';
 import { useDocumentTitle } from '../shell/useDocumentTitle';
 import { FolderList } from './FolderList';
 import { MailboxFacts } from './MailboxFacts';
@@ -65,7 +64,6 @@ export function MailboxPage() {
           )}
         </LoadState>
       </IonContent>
-      <TabBar active="You" />
     </IonPage>
   );
 }

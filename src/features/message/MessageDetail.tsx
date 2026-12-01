@@ -2,86 +2,79 @@ import {
   IonBackButton,
   IonButtons,
   IonContent,
-  IonFooter,
   IonHeader,
   IonPage,
   IonToolbar,
 } from '@ionic/react';
-import { Navigate, useParams } from 'react-router-dom';
+import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import { LoadState } from '../shell/LoadState';
 import { Sidebar } from '../shell/Sidebar';
-import { TabBar } from '../shell/TabBar';
 import { useWideLayout } from '../shell/useWideLayout';
 import { useDocumentTitle } from '../shell/useDocumentTitle';
-import { MessageActions, MessageArticle } from './MessageView';
+import { MessageArticle } from './MessageView';
 import { listPathFor } from './listPath';
-import { StateLine } from './StateLine';
+import { MessagePageHeader } from './MessagePageHeader';
+import { PhoneMessageBar } from './PhoneMessageBar';
+import { StepButtons } from './StepButtons';
+import { useAdjacent } from './useAdjacent';
 import { useMessageDetail } from './useMessageDetail';
 import './messageDetail.css';
 
-/** A single email on its own page (phones). A wide screen reads it in the
- * inbox's pane instead, so a deep link lands there. */
+/** A single email on its own page, shaped like Apple Mail's: back to the list
+ * at the left, up / down through the list at the right, the sender and the
+ * subject, the body, and Mail's toolbar underneath. Nothing Trove-flavoured
+ * lives here — Keep is in the Reply sheet where Mail keeps Flag. A wide screen
+ * reads in the inbox's pane instead, so a deep link lands there. */
 export function MessageDetail() {
   const wide = useWideLayout();
   const { id = '' } = useParams<{ id: string }>();
-  const {
-    message: m,
-    status,
-    refetch,
-    keep,
-    archive,
-    toggleRead,
-    folders,
-    moveTo,
-    restore,
-    selves,
-    canReplyAll,
-  } = useMessageDetail();
+  const navigate = useNavigate();
+  const { prev, next } = useAdjacent(id);
+  const d = useMessageDetail();
+  const m = d.message;
   useDocumentTitle(m?.subject);
   if (wide) {
     // Which list holds it decides the pane; wait for the message to know.
-    if (status === 'loading') return null;
+    if (d.status === 'loading') return null;
     return <Navigate to={`${listPathFor(m)}?m=${id}`} replace />;
   }
-
+  const step = (to: string | null) => to && navigate(`/mail/${to}`, { replace: true });
   return (
-    <IonPage>
+    <IonPage className="message-page">
       <Sidebar />
       <IonHeader>
         <IonToolbar>
           <IonButtons slot="start">
             <IonBackButton defaultHref="/inbox" text="Inbox" />
           </IonButtons>
+          <StepButtons prev={prev} next={next} onStep={step} />
         </IonToolbar>
       </IonHeader>
       <IonContent>
-        <LoadState status={status} onRetry={() => void refetch()} emptyTitle="This email is gone">
+        <LoadState
+          status={d.status}
+          onRetry={() => void d.refetch()}
+          emptyTitle="This email is gone"
+        >
           {m && (
             <>
-              <StateLine m={m} />
-              <MessageArticle m={m} selves={selves} />
+              <MessagePageHeader m={m} selves={d.selves} />
+              <MessageArticle m={m} selves={d.selves} hideHeader />
             </>
           )}
         </LoadState>
       </IonContent>
-      <div className="mail__rail">
-        <TabBar active="Mail" />
-      </div>
       {m && (
-        <IonFooter className="mail__footer">
-          <IonToolbar>
-            <MessageActions
-              m={m}
-              onKeep={keep}
-              onArchive={archive}
-              onRestore={restore}
-              onToggleRead={toggleRead}
-              folders={folders}
-              onMove={moveTo}
-              canReplyAll={canReplyAll}
-            />
-          </IonToolbar>
-        </IonFooter>
+        <PhoneMessageBar
+          m={m}
+          onArchive={d.archive}
+          onRestore={d.restore}
+          onKeep={d.keep}
+          onToggleRead={d.toggleRead}
+          folders={d.folders}
+          onMove={d.moveTo}
+          canReplyAll={d.canReplyAll}
+        />
       )}
     </IonPage>
   );

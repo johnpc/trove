@@ -43,6 +43,15 @@ describe('previewOf', () => {
     // A body that IS only its subject still previews as something, not as nothing.
     expect(previewOf('Hello', { subject: 'Hello' })).toBe('Hello');
     expect(previewOf('  Just the message.  ', { fromName: 'A' })).toBe('Just the message.');
+    // A header line BEFORE the subject: everything through the subject is header.
+    expect(
+      previewOf('iTunes Connect Trove Mail 1.0 (2026) for iOS is now available to test. Hi John', {
+        subject: 'Trove Mail 1.0 (2026) for iOS is now available to test.',
+      }),
+    ).toBe('Hi John');
+    expect(previewOf('View this post on the web at https://x.y/z Dear reader', {})).toBe(
+      'Dear reader',
+    );
   });
 });
 

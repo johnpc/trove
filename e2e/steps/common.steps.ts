@@ -1,5 +1,6 @@
 import { expect } from '@playwright/test';
 import { createBdd } from 'playwright-bdd';
+import { landInInbox } from './visible';
 import { visible } from './visible';
 
 const { Given, Then } = createBdd();
@@ -13,7 +14,7 @@ Given('I am signed in', async ({ page }) => {
   await page.getByLabel('Email').fill(username);
   await page.getByLabel('Password').fill(password);
   await page.getByRole('button', { name: 'Sign in' }).click();
-  await expect(page).toHaveURL(/\/inbox$/, { timeout: 30_000 });
+  await landInInbox(page);
 });
 
 Given('a visitor opens the app at the root', async ({ page }) => {

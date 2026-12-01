@@ -1,6 +1,6 @@
 import { expect } from '@playwright/test';
 import { createBdd } from 'playwright-bdd';
-import { openSheet, row, rows, visible } from './visible';
+import { isPhone, navigate, row, rowAction, rows, settled, swipeRow, visible } from './visible';
 
 const { Given, When, Then } = createBdd();
 
@@ -86,7 +86,7 @@ Then('after a reload the inbox lists {int} messages', async ({ page }, n) => {
 });
 
 When('I tap keep on the message from {string}', async ({ page }, from) => {
-  await row(page, from).first().getByTestId('row-keep').click();
+  await rowAction(page, row(page, from).first(), 'row-keep', 'row-keep-option');
 });
 
 Then('the message from {string} shows the kept badge', async ({ page }, from) => {
@@ -102,19 +102,12 @@ Then('the message from {string} shows no kept badge', async ({ page }, from) => 
 });
 
 When('I archive the message from {string} by swiping it left', async ({ page }, from) => {
-  // The sliding option is the real swipe target; dragging the item exposes it.
-  const item = row(page, from).first();
-  const box = await item.boundingBox();
-  if (!box) throw new Error('row not on screen');
-  await page.mouse.move(box.x + box.width - 20, box.y + box.height / 2);
-  await page.mouse.down();
-  await page.mouse.move(box.x + 40, box.y + box.height / 2, { steps: 12 });
-  await page.mouse.up();
-  await item.getByTestId('row-archive-option').click();
+  await swipeRow(page, row(page, from).first(), 'left', 'row-archive-option');
 });
 
 When('I open the Archive view', async ({ page }) => {
-  await visible(page).getByTestId('open-archive').click();
+  // A sidebar entry, or a row of the phone's Mailboxes screen.
+  await navigate(page, 'side-archive', 'mailboxes-archive');
   await expect(visible(page).getByTestId('screen-title')).toHaveText('Archive');
 });
 
@@ -124,7 +117,7 @@ When('I go back to the Archive', async ({ page }) => {
 });
 
 When('I restore the message from {string}', async ({ page }, from) => {
-  await row(page, from).first().getByTestId('row-restore').click();
+  await rowAction(page, row(page, from).first(), 'row-restore', 'row-restore-option');
 });
 
 Then('no message from {string} is listed', async ({ page }, from) => {
@@ -132,27 +125,46 @@ Then('no message from {string} is listed', async ({ page }, from) => {
 });
 
 When('I go back to the inbox', async ({ page }) => {
-  await page.goBack();
-  await expect(visible(page).getByTestId('screen-title')).toHaveText('Inbox');
+  // The phone's way back is Apple Mail's: ‹ Mailboxes, then All Inboxes.
+  if (isPhone(page)) await navigate(page, 'side-inbox', 'tab-mail');
+  else await page.goBack();
+  await expect(visible(page).getByTestId('screen-title')).toHaveText(/^(All Inboxes|Inbox)$/);
 });
 
 When('I pick the {string} mailbox chip', async ({ page }, label) => {
-  // The filter is the title (tap it for the mailbox sheet), like Apple Mail.
-  await visible(page).getByTestId('mailbox-picker').click();
-  await openSheet(page).getByRole('button', { name: label, exact: true }).click();
-  await expect(page.locator('ion-action-sheet:not(.overlay-hidden)')).toHaveCount(0);
+  // One mailbox's inbox: a sidebar entry, or a row of the phone's Mailboxes screen.
+  const side = page.getByTestId('sidebar');
+  if (await side.isVisible()) {
+    const want =
+      label === 'All' ? side.getByTestId('side-inbox') : side.getByText(label, { exact: true });
+    await want.click();
+    return;
+  }
+  await page.goto('/mailboxes');
+  await page.getByTestId('mailboxes-screen').waitFor();
+  await page.locator('ion-item.hydrated').first().waitFor();
+  const list = page.getByTestId('mailboxes-list');
+  if (label === 'All') await list.getByTestId('tab-mail').click();
+  else await list.locator('ion-item').filter({ hasText: label }).click();
+  await expect(page).toHaveURL(/\/inbox/);
+  await settled(page);
 });
 
 Then('every listed message belongs to the {string} mailbox', async ({ page }, label) => {
+  // The title names the mailbox, as Apple Mail's does.
+  await expect(visible(page).getByTestId('screen-title')).toHaveText(label);
+  await visible(page).locator('ion-item.hydrated').first().waitFor();
   // Seeded fixtures: Work mail comes from the acme-widgets and tooling senders only.
   const count = await rows(page).count();
   expect(count).toBeGreaterThan(0);
   expect(count).toBeLessThan(14);
-  await expect(visible(page).getByTestId('mailbox-picker')).toContainText(label);
 });
 
 When('I search for {string}', async ({ page }, words) => {
-  await visible(page).getByTestId('inbox-search').locator('input').fill(words);
+  // The phone shows the field only once Search is tapped (Apple Mail's bar).
+  const field = visible(page).getByTestId('inbox-search');
+  if (!(await field.isVisible())) await visible(page).getByTestId('list-search').click();
+  await field.locator('input').fill(words);
 });
 
 When('I clear the search', async ({ page }) => {

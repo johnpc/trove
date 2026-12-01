@@ -2,7 +2,8 @@
 .sweep {
   position: fixed;
   left: 50%;
-  bottom: calc(72px + env(safe-area-inset-bottom, 0px));
+  /* Above the phone's bottom bar (50px) with a little air. */
+  bottom: calc(62px + env(safe-area-inset-bottom, 0px));
   transform: translateX(-50%);
   /* Narrow enough that the handle's travel stays a thumb-sized gesture on tablets. */
   width: min(92vw, 520px);
@@ -105,4 +106,12 @@
   color: var(--tv-text-muted);
   cursor: default;
   box-shadow: none;
+}
+
+/* One floating thing at a time: while the Undo toast is up it takes the pill's
+   place, instead of a third layer stacked on the two already there. */
+body:has(.tv-toast) .sweep {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 120ms ease;
 }

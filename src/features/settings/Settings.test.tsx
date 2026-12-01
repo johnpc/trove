@@ -59,7 +59,8 @@ describe('Settings', () => {
     expect(screen.getByTestId('theme-picker')).toBeInTheDocument();
     fireEvent.click(screen.getByTestId('settings-signout'));
     expect(settings.signOut).toHaveBeenCalled();
-    expect(screen.getByTestId('tab-you')).toHaveAttribute('aria-current', 'page');
+    // The phone's way back is Apple Mail's: "‹ Mailboxes".
+    expect(screen.getByText('Mailboxes')).toBeInTheDocument();
   });
 
   it('shows the empty and retry states for mailboxes', () => {

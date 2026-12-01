@@ -3,6 +3,7 @@ import { folderOutline } from 'ionicons/icons';
 import { useState } from 'react';
 import type { FolderRecord } from '../../lib/dataClient';
 import type { InboxMessage } from '../inbox/triage';
+import { moveButtons } from './moveButtons';
 
 interface Props {
   m: InboxMessage;
@@ -37,17 +38,7 @@ export function MoveMenu({ m, folders, onMove }: Props) {
         isOpen={open}
         header="Move to"
         onDidDismiss={() => setOpen(false)}
-        buttons={[
-          ...(m.folder
-            ? [{ text: 'Inbox', handler: () => onMove(null), data: { testId: 'move-to-inbox' } }]
-            : []),
-          ...targets.map((f) => ({
-            text: f.name,
-            handler: () => onMove(f),
-            data: { testId: `move-to-${f.externalId}` },
-          })),
-          { text: 'Cancel', role: 'cancel' },
-        ]}
+        buttons={moveButtons(m, folders, onMove)}
         data-testid="move-sheet"
       />
     </>

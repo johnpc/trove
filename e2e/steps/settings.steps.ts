@@ -1,11 +1,11 @@
 import { expect } from '@playwright/test';
 import { createBdd } from 'playwright-bdd';
-import { visible } from './visible';
+import { navigate, rowAction, rows, visible } from './visible';
 
 const { When, Then } = createBdd();
 
 When('I open the You tab', async ({ page }) => {
-  await visible(page).getByTestId('tab-you').click();
+  await navigate(page, 'side-you', 'tab-you');
   await expect(page).toHaveURL(/\/settings$/);
 });
 
@@ -65,15 +65,16 @@ Then('the clean-up reports {int} archived', async ({ page }, n) => {
 });
 
 When('I open the inbox from the tab bar', async ({ page }) => {
-  await visible(page).getByTestId('tab-mail').click();
+  await navigate(page, 'side-inbox', 'tab-mail');
   await expect(page).toHaveURL(/\/inbox$/);
 });
 
 When('I restore every archived message', async ({ page }) => {
   await visible(page).locator('ion-item.hydrated').first().waitFor();
-  const restore = visible(page).getByTestId('row-restore');
-  while ((await restore.count()) > 0) {
-    await restore.first().click();
-    await expect(restore).toHaveCount((await restore.count()) - 1, { timeout: 5000 });
+  const archived = rows(page);
+  while ((await archived.count()) > 0) {
+    const n = await archived.count();
+    await rowAction(page, archived.first(), 'row-restore', 'row-restore-option');
+    await expect(archived).toHaveCount(n - 1, { timeout: 5000 });
   }
 });
