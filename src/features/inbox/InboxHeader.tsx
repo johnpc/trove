@@ -9,6 +9,7 @@ import {
 import { useEffect, useRef } from 'react';
 import type { MailboxRecord } from '../../lib/dataClient';
 import { useRailLayout } from '../shell/useWideLayout';
+import { useFolderRoute } from './folderRoute';
 import { headingFor } from './headingFor';
 import type { InboxMode } from './useInbox';
 
@@ -30,10 +31,13 @@ const SEARCH: Record<InboxMode, string> = {
 
 /** The way back: "‹ Mailboxes" on a phone (Apple Mail's), "‹ Inbox" / "‹ Back"
  * beside a sidebar for the archive and a folder, nothing for the inbox itself. */
-function ListBack({ mode, rail }: { mode: InboxMode; rail: boolean }) {
+function ListBack({ mode, rail, owner }: { mode: InboxMode; rail: boolean; owner?: string }) {
   if (!rail) return <IonBackButton defaultHref="/mailboxes" text="Mailboxes" />;
   if (mode === 'inbox') return null;
-  return <IonBackButton defaultHref="/inbox" text={mode === 'folder' ? 'Back' : 'Inbox'} />;
+  // A folder came from its mailbox's page: the way back says that page's name.
+  return (
+    <IonBackButton defaultHref="/inbox" text={mode === 'folder' ? (owner ?? 'Back') : 'Inbox'} />
+  );
 }
 
 /** The list screen's header, Apple Mail's: "‹ Mailboxes" at the left on a
@@ -46,11 +50,13 @@ export function InboxHeader({ mode, title, mailboxes, filter, search, showSearch
     if (showSearch && !rail) void bar.current?.setFocus();
   }, [showSearch, rail]);
   const chosen = mailboxes.find((m) => m.id === filter.selected)?.displayName;
+  const route = useFolderRoute();
+  const owner = mailboxes.find((m) => m.id === route.mailboxId)?.displayName;
   return (
     <IonHeader>
       <IonToolbar>
         <IonButtons slot="start">
-          <ListBack mode={mode} rail={rail} />
+          <ListBack mode={mode} rail={rail} owner={owner} />
         </IonButtons>
         <IonTitle data-testid="screen-title">{headingFor(mode, rail, chosen, title)}</IonTitle>
       </IonToolbar>

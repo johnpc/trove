@@ -37,6 +37,6 @@
   margin: 14px 0 0;
 }
 /* The way out sits apart from the clean-up card, as a last thing should. */
-.mailbox .remove-mailbox {
-  margin-top: 16px;
+.settings ion-list.list-inset.remove-mailbox {
+  margin-top: 24px;
 }

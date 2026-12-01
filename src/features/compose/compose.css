@@ -76,6 +76,7 @@
 .compose__send-arrow {
   --padding-start: 4px;
   --padding-end: 4px;
+  height: 36px;
   font-size: 1.9rem;
 }
 .compose__note {
@@ -110,8 +111,9 @@
   padding: 12px var(--tv-pane-gutter, 20px) 48px;
 }
 
-/* To / Cc grow with their lists; the Cc button sits at the end of the To line. */
-.compose__address-input {
+/* To / Cc / Subject grow with their text; the Cc button sits at the end of the To line. */
+.compose__address-input,
+.compose__grow {
   resize: none;
   field-sizing: content;
   overflow-wrap: anywhere;

@@ -1,6 +1,7 @@
 import { useId } from 'react';
 
-/** Mail's Subject line: the label at the left, the field beside it. */
+/** Mail's Subject line: the label at the left, the field beside it. It grows
+ * with a long subject the way To and Cc do — a one-line box clipped the tail. */
 export function SubjectField({
   value,
   onChange,
@@ -14,13 +15,13 @@ export function SubjectField({
       <label className="compose__label" htmlFor={id}>
         Subject
       </label>
-      <input
+      <textarea
         id={id}
-        className="compose__input"
-        type="text"
+        className="compose__input compose__grow"
+        rows={1}
         autoComplete="off"
         value={value}
-        onChange={(e) => onChange(e.target.value)}
+        onChange={(e) => onChange(e.target.value.replace(/\n/g, ' '))}
       />
     </div>
   );

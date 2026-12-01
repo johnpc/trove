@@ -294,3 +294,19 @@
     --tv-row-lane: 44px;
   }
 }
+
+/* A 320px list beside a pane (an iPad in portrait): the row's buttons go — Keep is
+   the swipe to the right and the pane's own button, Restore the pane's — and the
+   avatar lane tightens, so a sender and a subject get their words. */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .row__keep:not(.row__keep--on),
+  .row__keep--pill {
+    display: none;
+  }
+  .row__keep--on {
+    pointer-events: none;
+  }
+  .row {
+    --tv-row-lane: 40px;
+  }
+}

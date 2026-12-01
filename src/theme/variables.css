@@ -96,7 +96,7 @@ html.md.ion-palette-dark {
     --tv-keep-text: #c9aae8;
     --tv-bg: #0f0c15; /* a clear step under the surface, so cards and columns have edges */
     --tv-surface: #231e30;
-    --tv-surface-read: #18141f; /* seen rows sink (1.14:1 below the surface) yet stay ABOVE the page */
+    --tv-surface-read: #2b2439; /* seen rows LIFT a touch in the dark: sinking lost the cue */
     --tv-surface-raised: #312943;
     --tv-border: #352e44;
     --tv-border-strong: #6d6490; /* 3:1 — rows of a card are structure, not decoration */
@@ -126,7 +126,7 @@ html.md.ion-palette-dark {
   --tv-keep-text: #c9aae8;
   --tv-bg: #0f0c15; /* a clear step under the surface, so cards and columns have edges */
   --tv-surface: #231e30;
-  --tv-surface-read: #18141f; /* seen rows sink (1.14:1 below the surface) yet stay ABOVE the page */
+  --tv-surface-read: #2b2439; /* seen rows LIFT a touch in the dark: sinking lost the cue */
   --tv-surface-raised: #312943;
   --tv-border: #352e44;
   --tv-border-strong: #6d6490; /* 3:1 — rows of a card are structure, not decoration */
