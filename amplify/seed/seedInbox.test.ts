@@ -5,20 +5,18 @@ const mocks = vi.hoisted(() => ({
   folderCreate: vi.fn(),
   senderCreate: vi.fn(),
   messageCreate: vi.fn(),
-  bodyCreate: vi.fn(),
-  clearOneModel: vi.fn(),
+  purge: vi.fn(),
   mailboxList: vi.fn(async () => ({ data: [] as object[] })),
 }));
 vi.mock('./seedClient', () => ({
   USER: { authMode: 'userPool' },
-  clearOneModel: mocks.clearOneModel,
   client: {
+    mutations: { deleteAccount: mocks.purge },
     models: {
       Mailbox: { create: mocks.mailboxCreate, list: mocks.mailboxList, tag: 'mailbox' },
       Folder: { create: mocks.folderCreate, tag: 'folder' },
       KnownSender: { create: mocks.senderCreate, tag: 'sender' },
       Message: { create: mocks.messageCreate, tag: 'message' },
-      MessageBody: { create: mocks.bodyCreate, tag: 'body' },
     },
   },
 }));
@@ -37,14 +35,14 @@ describe('seedInbox', () => {
     mocks.senderCreate.mockResolvedValue({ data: { id: 's' } });
     mocks.folderCreate.mockResolvedValue({ data: { id: 'f' } });
     mocks.messageCreate.mockResolvedValue({ data: { id: 'm' } });
-    mocks.bodyCreate.mockResolvedValue({ data: { id: 'm' } });
-    mocks.clearOneModel.mockResolvedValue(0);
+    mocks.purge.mockResolvedValue({ data: true });
   });
 
-  it('clears children before parents', async () => {
+  it('clears through the deleteAccount purge (a client may not delete rows), as the user', async () => {
     await clearAll();
-    const order = mocks.clearOneModel.mock.calls.map((c) => c[0].tag);
-    expect(order).toEqual(['body', 'message', 'folder', 'sender', 'mailbox']);
+    expect(mocks.purge).toHaveBeenCalledWith({ authMode: 'userPool' });
+    mocks.purge.mockResolvedValue({ data: null, errors: [{ message: 'nope' }] });
+    await expect(clearAll()).rejects.toThrow(/nope/);
   });
 
   it('defaultKept is true only for known senders (case-insensitive)', () => {
@@ -97,6 +95,13 @@ describe('seedInbox', () => {
     expect(kept).toBe(MESSAGES.filter((m) => known.has(m.fromAddress)).length);
     expect(mocks.messageCreate.mock.calls[0][0]).not.toHaveProperty('mailbox');
     expect(mocks.messageCreate.mock.calls[0][0].mailboxId).toBe('w');
+    // The body rides on the row: a client cannot create a MessageBody by the message's id.
+    expect(mocks.messageCreate.mock.calls[0][0].body).toBe(MESSAGES[0].body);
+  });
+
+  it('seedMessages throws when a create fails instead of seeding half an inbox', async () => {
+    mocks.messageCreate.mockResolvedValue({ data: null, errors: [{ message: 'denied' }] });
+    await expect(seedMessages(new Map([['work', 'w']]), new Set())).rejects.toThrow(/denied/);
   });
 
   it('seedMessages rejects an unknown mailbox key', async () => {
