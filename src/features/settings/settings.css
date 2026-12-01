@@ -29,6 +29,8 @@
 /* The theme control is as wide as the cards under it, with 44 px targets. */
 .settings ion-segment {
   max-width: none;
+  /* The track was Ionic's default grey, the one surface off the palette. */
+  --background: var(--tv-bg);
 }
 .settings ion-segment-button {
   min-height: 44px;

@@ -27,11 +27,6 @@
   line-height: 1.5;
   font: inherit;
 }
-@media (hover: hover) {
-  .compose__text {
-    resize: vertical; /* a grip only where there is a pointer to drag it */
-  }
-}
 .compose__note {
   margin: 4px 0 0;
   font-size: 0.9rem;

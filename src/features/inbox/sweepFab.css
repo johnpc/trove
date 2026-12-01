@@ -65,14 +65,16 @@
   right: calc(50% - 50vw);
   /* A short fade from the pill's top edge; rows above it stay crisp, because
      in this app a faded row means a READ row. Stops above the tab bar. */
-  top: -104px;
+  top: -44px;
   bottom: -16px;
   /* Opaque from the pill's top edge down (80px above this box's bottom), then a
      short fade: a row must never be half-legible under the pill. Stops are in
      px, not %, because the box is a different height on desktop. The colour is
      the ROW's surface, not the page's: page colour washed a lavender band
      across the white list and ended in a hard line at the card's edge. */
-  background: linear-gradient(to top, var(--tv-surface) 0 80px, transparent 184px);
+  /* A short fade: a long one greyed the last UNSEEN row until it looked seen,
+     the one thing a row's colour must never lie about. */
+  background: linear-gradient(to top, var(--tv-surface) 0 80px, transparent 124px);
   pointer-events: none;
   z-index: -1;
 }
@@ -135,7 +137,7 @@
     left: calc(50% - var(--tv-card) / 2);
     right: calc(50% - var(--tv-card) / 2);
     bottom: -100px;
-    background: linear-gradient(to top, var(--tv-surface) 0 164px, transparent 268px);
+    background: linear-gradient(to top, var(--tv-surface) 0 164px, transparent 208px);
   }
 }
 
