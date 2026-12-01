@@ -93,10 +93,11 @@ say "building $BUNDLE_ID for simulator $UDID"
 xcodebuild "${PROJ[@]}" -scheme App -configuration Debug \
   -destination "platform=iOS Simulator,id=$UDID" -derivedDataPath "$OUT/DerivedData" \
   CODE_SIGNING_ALLOWED=NO ENABLE_DEBUG_DYLIB=NO build >"$OUT/xcodebuild.log" 2>&1 \
-  || { grep -E "error:|BUILD FAILED" "$OUT/xcodebuild.log" | head -30 >&2; fail "xcodebuild failed (log: $OUT/xcodebuild.log)"; }
+  || { grep -E "error:|BUILD FAILED" "$OUT/xcodebuild.log" | head -30 >&2 || true; fail "xcodebuild failed (log: $OUT/xcodebuild.log)"; }
 # The scheme is "App" everywhere, but the product can be named after the target
 # (e.g. "Small Crosswords.app"), so take whichever single .app the build produced.
-APP=$(find "$OUT/DerivedData/Build/Products/Debug-iphonesimulator" -maxdepth 1 -name "*.app" | head -1)
+# -print -quit, not `| head -1`: the same SIGPIPE trap under pipefail.
+APP=$(find "$OUT/DerivedData/Build/Products/Debug-iphonesimulator" -maxdepth 1 -name "*.app" -print -quit)
 [ -n "$APP" ] && [ -d "$APP" ] || fail "no app bundle under $OUT/DerivedData/Build/Products/Debug-iphonesimulator"
 # Launch what was BUILT: a Debug configuration may carry its own bundle id.
 BUILT_ID=$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$APP/Info.plist" 2>/dev/null || true)
@@ -115,7 +116,11 @@ for _ in $(seq 1 10); do
   SIMCTL_PID=$!
   for _ in 1 2 3; do
     sleep 1
-    APP_PID=$(xcrun simctl spawn "$UDID" launchctl list 2>/dev/null | awk -v l="UIKitApplication:$BUNDLE_ID" '$0 ~ l && $1 ~ /^[0-9]+$/ {print $1; exit}')
+    # awk reads ALL of launchctl's output and keeps the first match. An early
+    # `exit` closed the pipe while launchctl was still writing; launchctl died
+    # of SIGPIPE, and under `set -o pipefail` that 141 ended the whole smoke
+    # test on timing alone (it failed the deploy of d630930, a healthy build).
+    APP_PID=$(xcrun simctl spawn "$UDID" launchctl list 2>/dev/null | awk -v l="UIKitApplication:$BUNDLE_ID" '!pid && $0 ~ l && $1 ~ /^[0-9]+$/ {pid = $1} END {if (pid) print pid}')
     [ -n "$APP_PID" ] && break
     kill -0 "$SIMCTL_PID" 2>/dev/null || break
   done
