@@ -9,6 +9,11 @@ const addressLine = (a: AddressObject): string | null => {
   return parts.length ? parts.join(', ') : null;
 };
 
+/** mailparser hands a structured header as a string (or an object we have no
+ * use for); only the string form is a List-Unsubscribe line. */
+const headerText = (v: ReturnType<Awaited<ReturnType<typeof simpleParser>>['headers']['get']>) =>
+  typeof v === 'string' && v.trim() ? v.trim() : null;
+
 /** A raw RFC 822 message → the provider-neutral shape. */
 export async function parseRaw(
   uid: number,
@@ -37,5 +42,7 @@ export async function parseRaw(
     read: Boolean(flags?.has('\\Seen')),
     to: addressLine(mail.to),
     cc: addressLine(mail.cc),
+    unsubscribe: headerText(mail.headers.get('list-unsubscribe')),
+    unsubscribePost: headerText(mail.headers.get('list-unsubscribe-post')),
   };
 }

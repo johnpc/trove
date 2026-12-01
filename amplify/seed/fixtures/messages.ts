@@ -11,6 +11,9 @@ export interface MessageFixture {
   cc?: string;
   /** The sender's HTML part, when they sent one (marketing mail, newsletters). */
   bodyHtml?: string;
+  /** A mailing list's way out, as the header arrives. */
+  unsubscribe?: string;
+  unsubscribePost?: string;
   receivedAt: string;
 }
 
@@ -80,6 +83,8 @@ export const MESSAGES: MessageFixture[] = [
       '<div><p>Good morning. Here is what mattered this week, in five charts and one longer read.</p>' +
       '<ul><li>Markets closed higher.</li><li>A rocket landed itself, again.</li></ul>' +
       '<blockquote>The week in one line: everything compounds.</blockquote></div>',
+    unsubscribe:
+      '<mailto:leave@dailybrief.demo?subject=unsubscribe>, <https://dailybrief.demo/u/42>',
     receivedAt: '2026-11-29T11:00:00Z',
   },
   {

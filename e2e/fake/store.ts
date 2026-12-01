@@ -76,6 +76,8 @@ export function createStore(owner: string): Store {
       cc: m.cc ?? null,
       bodyHtml: null,
       receivedAt: m.receivedAt,
+      unsubscribe: m.unsubscribe ?? null,
+      unsubscribePost: m.unsubscribePost ?? null,
       read: false,
       remoteRead: false,
       kept: known.has(m.fromAddress.toLowerCase()),

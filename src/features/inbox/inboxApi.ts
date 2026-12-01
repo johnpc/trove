@@ -41,6 +41,8 @@ const ROW_FIELDS = [
   'remoteRead',
   'messageId',
   'threadId',
+  'unsubscribe',
+  'unsubscribePost',
   'createdAt',
   'updatedAt',
 ] as const;

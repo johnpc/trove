@@ -1,0 +1,55 @@
+import { describe, expect, it, vi } from 'vitest';
+import { sendOrLeave, type SendOrLeaveClient } from './sendOrLeave';
+
+const google = { clientId: 'c', clientSecret: 's' } as never;
+function fakeClient() {
+  return {
+    models: {
+      Mailbox: {
+        listMailboxByOwner: async () => ({
+          data: [{ id: 'mb', displayName: 'Me', address: 'me@x.io' }],
+          nextToken: null,
+        }),
+      },
+      MailboxSecret: {
+        listMailboxSecretByMailboxId: async () => ({ data: [{ id: 's1', provider: 'IMAP' }] }),
+      },
+      Message: {
+        get: async () => ({
+          data: { id: 'm1', mailboxId: 'mb', unsubscribe: '<mailto:leave@l.example>' },
+        }),
+      },
+    },
+  } as never as SendOrLeaveClient;
+}
+
+describe('sendOrLeave', () => {
+  it('unsubscribe(messageId) leaves the list through the mailbox sender', async () => {
+    const send = vi.fn(async () => undefined);
+    const deps = {
+      senderFor: vi.fn(async () => ({ send })),
+      post: vi.fn(),
+      knownSenderAddresses: vi.fn(),
+      upsertKnownSender: vi.fn(),
+    };
+    expect(
+      await sendOrLeave('unsubscribe', { messageId: 'm1' }, 'u', fakeClient(), google, deps),
+    ).toBe('');
+    expect(send).toHaveBeenCalledTimes(1);
+    expect(deps.knownSenderAddresses).not.toHaveBeenCalled();
+  });
+
+  it('sendMail sends from the mailbox and remembers the recipient', async () => {
+    const send = vi.fn(async () => undefined);
+    const deps = {
+      senderFor: vi.fn(async () => ({ send })),
+      post: vi.fn(),
+      knownSenderAddresses: vi.fn(async () => new Set<string>()),
+      upsertKnownSender: vi.fn(async () => undefined),
+    };
+    const args = { mailboxId: 'mb', to: 'ann@c.org', subject: 'hi', body: 'yo' };
+    expect(await sendOrLeave('sendMail', args, 'u', fakeClient(), google, deps)).toBe(true);
+    expect(send).toHaveBeenCalledTimes(1);
+    expect(deps.upsertKnownSender).toHaveBeenCalledWith('u', 'ann@c.org', null);
+  });
+});

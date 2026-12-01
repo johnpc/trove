@@ -40,6 +40,14 @@ Feature: Reading a message
     When I open the inbox from the tab bar
     Then a message titled "Your November statement is ready" is listed
 
+  Scenario: A mailing list's message offers the way out
+    Given I am signed in
+    When I open the message titled "Saturday: markets, a rocket, and the week in five charts"
+    Then the message offers to unsubscribe
+    When I unsubscribe
+    Then a toast says "Unsubscribed from The Daily Brief."
+    And the message says I left the list
+
   Scenario: Archiving from the detail screen returns to the inbox with Undo
     Given I am signed in
     When I open the message titled "Your November statement is ready"

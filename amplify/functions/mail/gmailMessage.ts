@@ -58,5 +58,7 @@ export function toIncoming(m: GmailMessage): IncomingMessage {
     messageId: header(m, 'Message-ID') || null,
     threadId: m.threadId ?? null,
     references: header(m, 'References') || null,
+    unsubscribe: header(m, 'List-Unsubscribe') || null,
+    unsubscribePost: header(m, 'List-Unsubscribe-Post') || null,
   };
 }

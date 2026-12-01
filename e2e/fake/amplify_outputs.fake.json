@@ -379,6 +379,20 @@
               "isRequired": false,
               "attributes": []
             },
+            "unsubscribe": {
+              "name": "unsubscribe",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false,
+              "attributes": []
+            },
+            "unsubscribePost": {
+              "name": "unsubscribePost",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false,
+              "attributes": []
+            },
             "createdAt": {
               "name": "createdAt",
               "isArray": false,
@@ -1014,6 +1028,20 @@
           "arguments": {
             "mailboxId": {
               "name": "mailboxId",
+              "isArray": false,
+              "type": "ID",
+              "isRequired": true
+            }
+          }
+        },
+        "unsubscribe": {
+          "name": "unsubscribe",
+          "isArray": false,
+          "type": "String",
+          "isRequired": false,
+          "arguments": {
+            "messageId": {
+              "name": "messageId",
               "isArray": false,
               "type": "ID",
               "isRequired": true

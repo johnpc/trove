@@ -146,6 +146,15 @@ to localStorage (`lib/persist.ts`: lists and small tables, never message bodies;
 record-shape changes; `forgetCache()` on sign-out) so a launch paints the last-known mail at once,
 then refetches.
 
+## Unsubscribe, Mail's way
+
+The sync keeps `List-Unsubscribe` / `List-Unsubscribe-Post` on the Message (`unsubscribe`,
+`unsubscribePost`); a message carrying one shows Mail's line above the paper — "This message is
+from a mailing list. Unsubscribe" (`UnsubscribeBanner`). The `unsubscribe(messageId)` mutation (mail-send
+Lambda, `unsubscribe.ts`) does what Mail does, in order: a one-click POST (RFC 8058) silently, else an
+unsubscribe email sent from the mailbox silently, else it returns the list's https page for the client
+to open; `""` means done. The fake answers `""`; the Daily Brief fixture carries a header.
+
 ## A mailbox can leave, and a bad connect is not a dead end
 
 `removeMailbox(mailboxId)` (served by the nuke Lambda, no provider built — the credentials may be

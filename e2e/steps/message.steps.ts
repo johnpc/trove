@@ -65,6 +65,20 @@ Then("the body loads the sender's image", async ({ page }) => {
   );
 });
 
+Then('the message offers to unsubscribe', async ({ page }) => {
+  await expect(visible(page).getByTestId('message-unsubscribe')).toContainText('mailing list');
+});
+
+When('I unsubscribe', async ({ page }) => {
+  await visible(page).getByTestId('message-unsubscribe-button').click();
+});
+
+Then('the message says I left the list', async ({ page }) => {
+  await expect(visible(page).getByTestId('message-unsubscribe')).toContainText(
+    'left this mailing list',
+  );
+});
+
 When('I move it to the folder {string}', async ({ page }, name) => {
   // The same folder sheet on every screen: the phone's bar and the pane's menu.
   await visible(page).getByTestId('detail-move').click();

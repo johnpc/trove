@@ -13,7 +13,7 @@ export function RemoveMailbox({ mb }: { mb: MailboxRecord }) {
   const remove = useRemoveMailbox();
   const navigate = useNavigate();
   return (
-    <IonList inset>
+    <IonList inset className="remove-mailbox">
       <IonItem
         button
         detail={false}

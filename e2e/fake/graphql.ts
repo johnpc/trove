@@ -130,6 +130,10 @@ function customMutation(
   if (/\bcountNuke\b/.test(query)) return countNuke(variables, owner, store);
   if (/\bsendMail\b/.test(query)) return send(variables, owner, store);
   if (/\bremoveMailbox\b/.test(query)) return remove(variables, owner, store);
+  // The demo lists are left silently (a one-click or an email), as a real list with a mailto is.
+  // `unsubscribe(` — the field with arguments: every list read also SELECTS a field
+  // of that name, and matching the bare word turned the inbox into an empty mutation.
+  if (/\bunsubscribe\s*\(/.test(query)) return { data: { unsubscribe: '' } };
   return null;
 }
 

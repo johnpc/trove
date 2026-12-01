@@ -98,6 +98,9 @@ const schema = a
         // where the provider currently has it, so the sync moves it once.
         folder: a.string(),
         remoteFolder: a.string(),
+        // Mailing-list headers as received: the way out of a list, Mail's "Unsubscribe".
+        unsubscribe: a.string(),
+        unsubscribePost: a.string(),
       })
       .secondaryIndexes((index) => [index('mailboxId'), index('externalId')])
       .authorization((allow) => [allow.owner()]),
@@ -202,6 +205,16 @@ const schema = a
       .returns(a.integer())
       .authorization((allow) => [allow.authenticated()])
       .handler(a.handler.function(nukeMailbox)),
+
+    /** Leave the mailing list a message came from: a one-click POST or an
+     * unsubscribe email, done here; else the list's web page, returned for the
+     * client to open ("" when done). */
+    unsubscribe: a
+      .mutation()
+      .arguments({ messageId: a.id().required() })
+      .returns(a.string())
+      .authorization((allow) => [allow.authenticated()])
+      .handler(a.handler.function(mailSend)),
 
     /** Send one message from a connected mailbox (reply, forward, or new). */
     sendMail: a

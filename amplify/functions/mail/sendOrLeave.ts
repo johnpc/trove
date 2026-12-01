@@ -1,0 +1,57 @@
+import type { GoogleApp } from './gmailAuth';
+import { fail } from './data';
+import type { SecretRow } from './handlers';
+import { rememberRecipients, runSend, type SendArgs, type SendClient } from './runSend';
+import type { MailSender } from './send';
+import { unsubscribeFrom, type UnsubscribeClient } from './unsubscribe';
+
+type Reply<T> = Promise<{ data: T; errors?: readonly { message: string }[] }>;
+/** The slice of the data client both jobs need; tests fake it. */
+export interface SendOrLeaveClient extends SendClient, UnsubscribeClient {
+  models: SendClient['models'] &
+    UnsubscribeClient['models'] & {
+      MailboxSecret: {
+        listMailboxSecretByMailboxId(key: { mailboxId: string }): Reply<SecretRow[]>;
+      };
+    };
+}
+export interface SendOrLeaveDeps {
+  senderFor(
+    secret: SecretRow | null,
+    google: GoogleApp,
+    threadId: string | null,
+  ): Promise<MailSender>;
+  post(url: string): Promise<void>;
+  knownSenderAddresses(owner: string): Promise<Set<string>>;
+  upsertKnownSender(owner: string, address: string, name: string | null): Promise<void>;
+}
+
+/** The mail-send Lambda's two jobs, by field: `unsubscribe(messageId)` leaves a
+ * list the way Mail does; anything else is `sendMail(...)`. */
+export async function sendOrLeave(
+  field: string | undefined,
+  args: Partial<SendArgs> & { messageId?: string },
+  owner: string,
+  client: SendOrLeaveClient,
+  google: GoogleApp,
+  deps: SendOrLeaveDeps,
+): Promise<boolean | string> {
+  const sender = async (mailboxId: string, threadId: string | null = null) => {
+    const secrets = await client.models.MailboxSecret.listMailboxSecretByMailboxId({ mailboxId });
+    fail(secrets.errors);
+    return deps.senderFor(secrets.data[0] ?? null, google, threadId);
+  };
+  if (field === 'unsubscribe')
+    return unsubscribeFrom(client, owner, args.messageId ?? '', {
+      post: deps.post,
+      sender: (mailboxId) => sender(mailboxId),
+    });
+  const send = args as SendArgs;
+  return runSend(client, owner, send, {
+    sender: () => sender(send.mailboxId, send.threadId ?? null),
+    noteRecipient: rememberRecipients(
+      await deps.knownSenderAddresses(owner),
+      deps.upsertKnownSender,
+    ),
+  });
+}

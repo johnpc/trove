@@ -26,6 +26,10 @@ export interface IncomingMessage {
   threadId: string | null;
   /** The References header as received: the thread so far. */
   references: string | null;
+  /** RFC 2369 List-Unsubscribe as received ("<mailto:…>, <https://…>"), and
+   * RFC 8058 List-Unsubscribe-Post when the list takes a one-click POST. */
+  unsubscribe?: string | null;
+  unsubscribePost?: string | null;
 }
 
 export interface PullResult {
