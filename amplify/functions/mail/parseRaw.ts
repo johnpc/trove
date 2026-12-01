@@ -9,10 +9,19 @@ const addressLine = (a: AddressObject): string | null => {
   return parts.length ? parts.join(', ') : null;
 };
 
-/** mailparser hands a structured header as a string (or an object we have no
- * use for); only the string form is a List-Unsubscribe line. */
-const headerText = (v: ReturnType<Awaited<ReturnType<typeof simpleParser>>['headers']['get']>) =>
-  typeof v === 'string' && v.trim() ? v.trim() : null;
+/** A header as it arrived, from mailparser's raw lines (its parsed `headers`
+ * map restructures the mailing-list ones): the name stripped, folds unfolded. */
+const headerText = (
+  lines: readonly { key: string; line: string }[],
+  key: string,
+): string | null => {
+  const raw = lines.find((h) => h.key === key)?.line;
+  const value = raw
+    ?.replace(/^[^:]+:\s*/, '')
+    .replace(/\r?\n\s+/g, ' ')
+    .trim();
+  return value || null;
+};
 
 /** A raw RFC 822 message → the provider-neutral shape. */
 export async function parseRaw(
@@ -42,7 +51,7 @@ export async function parseRaw(
     read: Boolean(flags?.has('\\Seen')),
     to: addressLine(mail.to),
     cc: addressLine(mail.cc),
-    unsubscribe: headerText(mail.headers.get('list-unsubscribe')),
-    unsubscribePost: headerText(mail.headers.get('list-unsubscribe-post')),
+    unsubscribe: headerText(mail.headerLines, 'list-unsubscribe'),
+    unsubscribePost: headerText(mail.headerLines, 'list-unsubscribe-post'),
   };
 }

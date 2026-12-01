@@ -76,7 +76,17 @@ describe('parseRaw', () => {
       threadId: null,
     });
     expect(m.receivedAt).toBe('2023-11-14T22:13:20.000Z');
+    const listed = await parseRaw(
+      10,
+      Buffer.from(
+        'From: n@list.example\r\nList-Unsubscribe: <https://list.example/u>\r\nList-Unsubscribe-Post: List-Unsubscribe=One-Click\r\n\r\nhi',
+      ),
+      undefined,
+    );
+    expect(listed.unsubscribe).toBe('<https://list.example/u>');
+    expect(listed.unsubscribePost).toBe('List-Unsubscribe=One-Click');
     const bare = await parseRaw(9, Buffer.from('From: x@y.io\r\n\r\nhi'), undefined);
+    expect(bare.unsubscribe).toBeNull();
     expect(bare.externalId).toBe('uid:9');
     expect(bare.subject).toBe('(no subject)');
     expect(bare.read).toBe(false);

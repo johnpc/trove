@@ -1,6 +1,14 @@
 import { expect } from '@playwright/test';
 import { createBdd } from 'playwright-bdd';
-import { hydratedRows, openSheet, row, rowAction, secondary, visible } from './visible';
+import {
+  hydratedRows,
+  openSheet,
+  row,
+  rowAction,
+  secondary,
+  sheetButton,
+  visible,
+} from './visible';
 
 const { When, Then } = createBdd();
 
@@ -41,7 +49,7 @@ When('I mark it unread', async ({ page }) => {
   if (await visible(page).locator('.phone-bar').isVisible()) {
     await visible(page).getByTestId('detail-reply').click();
     await expect(openSheet(page).getByRole('button', { name: 'Mark as Read' })).toBeVisible();
-    await openSheet(page).getByRole('button', { name: 'Cancel' }).click();
+    await sheetButton(page, 'Cancel');
     await expect(openSheet(page)).toHaveCount(0);
   } else {
     await expect(
@@ -82,7 +90,7 @@ Then('the message says I left the list', async ({ page }) => {
 When('I move it to the folder {string}', async ({ page }, name) => {
   // The same folder sheet on every screen: the phone's bar and the pane's menu.
   await visible(page).getByTestId('detail-move').click();
-  await openSheet(page).getByRole('button', { name, exact: true }).click();
+  await sheetButton(page, name);
   await expect(openSheet(page)).toHaveCount(0);
 });
 

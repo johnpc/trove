@@ -46,6 +46,26 @@ describe('toIncoming / bodyOf', () => {
     expect(toIncoming(msg('3', { payload: { headers: [] } })).subject).toBe('(no subject)');
   });
 
+  it('carries the mailing-list way out, when the sender gave one', () => {
+    const listed = toIncoming(
+      msg('4', {
+        payload: {
+          headers: [
+            { name: 'From', value: 'News <n@list.example>' },
+            {
+              name: 'List-Unsubscribe',
+              value: '<mailto:leave@list.example>, <https://list.example/u>',
+            },
+            { name: 'List-Unsubscribe-Post', value: 'List-Unsubscribe=One-Click' },
+          ],
+        },
+      }),
+    );
+    expect(listed.unsubscribe).toBe('<mailto:leave@list.example>, <https://list.example/u>');
+    expect(listed.unsubscribePost).toBe('List-Unsubscribe=One-Click');
+    expect(toIncoming(msg('1')).unsubscribe).toBeNull();
+  });
+
   it('keeps the sender HTML part as written, and null when there is none', () => {
     expect(toIncoming(msg('1')).bodyHtml).toBe('<p>Hello <b>you</b></p>');
     expect(htmlOf({ mimeType: 'text/plain', body: { data: b64('plain') } })).toBeNull();

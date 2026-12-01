@@ -20,6 +20,20 @@ export const hydratedRows = (page: Page) =>
  * (hidden) once dismissed, so several can exist at once. */
 export const openSheet = (page: Page) => page.locator('ion-action-sheet:not(.overlay-hidden)');
 
+/** A button of the open sheet, tapped once the sheet has finished sliding in: a
+ * tap mid-slide lands where the button WILL be, i.e. on the backdrop, which
+ * dismisses the sheet without running anything (seen on a slow CI runner). */
+export async function sheetButton(page: Page, name: string) {
+  await openSheet(page).waitFor();
+  await page.waitForFunction(() => {
+    const sheet = document.querySelector('ion-action-sheet:not(.overlay-hidden)');
+    return (
+      !!sheet && sheet.getAnimations({ subtree: true }).every((a) => a.playState !== 'running')
+    );
+  });
+  await openSheet(page).getByRole('button', { name, exact: true }).click();
+}
+
 /** The phone's message page has Apple Mail's bar: Reply, Reply All, Forward,
  * Mark as Unread and Keep sit in ONE sheet behind the reply arrow. A wide screen
  * gives each its own button. Tap whichever this screen shows. */
@@ -27,7 +41,7 @@ export async function secondary(page: Page, testId: string, sheetLabel: string) 
   const bar = visible(page).locator('.phone-bar');
   if (!(await bar.isVisible())) return visible(page).getByTestId(testId).click();
   await visible(page).getByTestId('detail-reply').click();
-  await openSheet(page).getByRole('button', { name: sheetLabel, exact: true }).click();
+  await sheetButton(page, sheetLabel);
   await expect(openSheet(page)).toHaveCount(0);
 }
 
