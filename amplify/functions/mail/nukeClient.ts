@@ -17,7 +17,12 @@ type RawRow = {
 /** The slice of the data client the nuke needs; tests fake it. */
 export interface NukeClient {
   models: {
-    Mailbox: { get(input: { id: string }): Reply<{ owner?: string | null } | null> };
+    Mailbox: {
+      list(opts: {
+        filter: { id: { eq: string }; owner: { eq: string } };
+        limit: number;
+      }): Page<{ id: string }>;
+    };
     Message: {
       listMessageByMailboxId(
         key: { mailboxId: string },

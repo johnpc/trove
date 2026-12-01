@@ -49,8 +49,11 @@ describe('runSend', () => {
   const client = (owner: string | null): SendClient => ({
     models: {
       Mailbox: {
-        get: async () => ({
-          data: owner === null ? null : { owner, displayName: 'Personal', address: 'me@x.io' },
+        list: async ({ filter }: { filter: { owner: { eq: string } } }) => ({
+          data:
+            owner !== null && filter.owner.eq === owner
+              ? [{ displayName: 'Personal', address: 'me@x.io' }]
+              : [],
         }),
       },
     },

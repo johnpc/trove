@@ -1,5 +1,6 @@
 /** The sendMail job: owner check, provider send, recipients remembered. */
-import { fail } from './data';
+
+import { ownedMailbox } from './ownedMailbox';
 import { recipientsOf, toMime, type MailSender } from './send';
 
 type Reply<T> = Promise<{ data: T; errors?: readonly { message: string }[] }>;
@@ -19,9 +20,10 @@ export interface SendArgs {
 export interface SendClient {
   models: {
     Mailbox: {
-      get(input: {
-        id: string;
-      }): Reply<{ owner?: string | null; displayName: string; address: string } | null>;
+      list(opts: {
+        filter: { id: { eq: string }; owner: { eq: string } };
+        limit: number;
+      }): Reply<{ displayName: string; address: string }[]>;
     };
   };
 }
@@ -45,15 +47,14 @@ export async function runSend(
   args: SendArgs,
   deps: SendDeps,
 ): Promise<boolean> {
-  const mb = await client.models.Mailbox.get({ id: args.mailboxId });
-  fail(mb.errors);
-  if (!mb.data || mb.data.owner !== owner) throw new Error('Mailbox not found');
+  const mailbox = await ownedMailbox(client, owner, args.mailboxId);
+  if (!mailbox) throw new Error('Mailbox not found');
   const to = dedupe(recipientsOf(args.to));
   const cc = dedupe(recipientsOf(args.cc ?? '', true)).filter(
     (c) => !to.some((t) => t.address === c.address),
   );
   const msg = {
-    from: { name: mb.data.displayName, address: mb.data.address },
+    from: { name: mailbox.displayName, address: mailbox.address },
     to,
     cc,
     subject: args.subject,

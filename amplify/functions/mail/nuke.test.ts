@@ -37,7 +37,11 @@ describe('runNuke', () => {
       update,
       client: {
         models: {
-          Mailbox: { get: async () => ({ data: owner === null ? null : { owner } }) },
+          Mailbox: {
+            list: async ({ filter }: { filter: { owner: { eq: string } } }) => ({
+              data: owner !== null && filter.owner.eq === owner ? [{ id: 'mb' }] : [],
+            }),
+          },
           Message: {
             listMessageByMailboxId: async () => {
               const i = call++;
@@ -123,7 +127,7 @@ describe('runNuke / countNuke with a provider', () => {
       update,
       client: {
         models: {
-          Mailbox: { get: async () => ({ data: { owner: 'me' } }) },
+          Mailbox: { list: async () => ({ data: [{ id: 'mb' }] }) },
           Message: {
             listMessageByMailboxId: async () => ({ data: rowsPage, nextToken: null }),
             update,

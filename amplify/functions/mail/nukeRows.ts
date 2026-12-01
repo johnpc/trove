@@ -1,4 +1,5 @@
-import { allPages, fail } from './data';
+import { allPages } from './data';
+import { ownedMailbox } from './ownedMailbox';
 import type { NukeCandidate } from './nuke';
 import type { NukeClient } from './nukeClient';
 
@@ -6,9 +7,7 @@ const PAGE = { limit: 500 } as const;
 
 /** The caller's rows for this mailbox; refuses a mailbox they do not own. */
 export async function ownRows(client: NukeClient, owner: string, mailboxId: string) {
-  const mb = await client.models.Mailbox.get({ id: mailboxId });
-  fail(mb.errors);
-  if (!mb.data || mb.data.owner !== owner) throw new Error('Mailbox not found');
+  if (!(await ownedMailbox(client, owner, mailboxId))) throw new Error('Mailbox not found');
   const rows = await allPages(
     () => client.models.Message.listMessageByMailboxId({ mailboxId }, PAGE),
     (nextToken) =>
