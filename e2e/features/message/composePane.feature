@@ -31,3 +31,19 @@ Feature: Writing beside the list on a wide screen
     When I cancel the draft
     And I delete the draft
     Then the pane reads "Re: climbing Saturday?"
+
+  Scenario: A saved draft opens beside the Drafts list, not instead of it
+    Given I am signed in
+    When I start a new message
+    And I address it to "sam@example.com" with the subject "Climbing plans"
+    And I cancel the draft
+    And I save the draft
+    And I open Drafts
+    Then the Drafts pane invites me to pick one
+    When I open that draft
+    Then that draft sits beside the Drafts list, addressed to "sam@example.com"
+    And its row reads as open
+    When I cancel the draft
+    And I save the draft
+    Then the Drafts pane invites me to pick one
+    And Drafts lists 1 draft, "Climbing plans" to "sam@example.com"

@@ -54,3 +54,22 @@ Then('the pane reads {string}', async ({ page }, subject) => {
     subject,
   );
 });
+
+Then('the Drafts pane invites me to pick one', async ({ page }) => {
+  await expect(visible(page).getByTestId('drafts-pane-empty')).toBeVisible();
+});
+
+Then(
+  'that draft sits beside the Drafts list, addressed to {string}',
+  async ({ page }, to: string) => {
+    await expect(visible(page).getByTestId('compose-pane')).toBeVisible();
+    // The list it was opened from is still there: writing never costs the
+    // reader the list they were in.
+    await expect(visible(page).getByTestId('drafts-list')).toBeVisible();
+    await expect(visible(page).getByTestId('compose-field-To')).toHaveAttribute('data-value', to);
+  },
+);
+
+Then('its row reads as open', async ({ page }) => {
+  await expect(visible(page).getByTestId('draft-row').first()).toHaveClass(/row--selected/);
+});

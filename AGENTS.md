@@ -410,6 +410,17 @@ traps, each found by measuring:
 - At the mail row's 28px lane the 20px button **crushed its own 20.8px icon to zero width** — the
   bin was there, measurable, clickable, and invisible. Draft rows take a 40px lane.
 
+A wide screen opens a draft in the **pane beside the list** (`/drafts?draft=…&compose=1`), the same
+place a reply opens from the inbox, so writing never costs the reader the list they were in. A phone
+has no pane, so a row is a page; a window narrowed under an open draft sends it to its own page
+rather than letting it vanish. Two traps here, both found by opening a REAL saved draft rather than
+a hand-seeded one:
+
+- A saved draft is keyed by **every param that seeds it** (`draftEdits.draftKey`), never by the bare
+  `?draft=` id. Comparing the id to a stored key matches nothing, so the open row never highlighted.
+- The stored search is whatever URL the draft was last written at, which on a wide screen already
+  carries `compose=1`. Appending it gave `?compose=1&compose=1`, a different draft identity.
+
 - An **action sheet's title** reads Ionic's `--ion-color-step-400`, whose fallback is #999 — 2.7:1
   on its own #F9F9F9 card, an AA failure, and the title is the message the sheet acts on. The token
   is set from `--tv-text-muted` in both themes (6.0:1 light, 6.3:1 dark); setting `--color` on the

@@ -9,7 +9,19 @@ import type { SavedDraft } from './draftStore';
  * it was put down on the top line, the subject, the first line typed. A tap
  * reopens it; the bin in the trailing lane — and a left swipe, the gesture the
  * mail lists already answer to — deletes it. */
-export function DraftItem({ d, onDelete }: { d: SavedDraft; onDelete: (key: string) => void }) {
+export function DraftItem({
+  d,
+  href,
+  selected,
+  onDelete,
+}: {
+  d: SavedDraft;
+  /** Its own page on a phone, the pane beside the list when wide. */
+  href: string;
+  /** Open in the pane right now. */
+  selected: boolean;
+  onDelete: (key: string) => void;
+}) {
   const row = draftRow(d);
   const drop = (e: MouseEvent<HTMLButtonElement>) => {
     e.preventDefault();
@@ -17,13 +29,12 @@ export function DraftItem({ d, onDelete }: { d: SavedDraft; onDelete: (key: stri
     onDelete(d.key);
   };
   return (
-    <IonItemSliding className="row row--draft" data-testid="draft-row">
-      <IonItem
-        routerLink={`/compose?${d.search}`}
-        detail={false}
-        lines="full"
-        className="row__item"
-      >
+    <IonItemSliding
+      className={`row row--draft${selected ? ' row--selected' : ''}`}
+      data-testid="draft-row"
+      aria-current={selected ? 'true' : undefined}
+    >
+      <IonItem routerLink={href} detail={false} lines="full" className="row__item">
         {/* A sender's initial has no meaning here — the row is the writer's
             own unfinished message — so the avatar carries compose's pencil. */}
         <div className="row__avatar" aria-hidden="true">
