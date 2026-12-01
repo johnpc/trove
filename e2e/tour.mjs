@@ -116,7 +116,19 @@ async function flow(page, shot) {
   await vis().getByTestId('row-subject').getByText('Q1 roadmap review').first().click();
   await vis().getByTestId('message-recipients').waitFor();
   await shot('message-recipients');
-  await vis().getByTestId('detail-reply-all').click();
+  // On a phone Reply all lives behind "More" (one toolbar, five fixed slots);
+  // elsewhere it is its own button. Shoot the sheet too: it is a screen.
+  const replyAll = vis().getByTestId('detail-reply-all');
+  if (await replyAll.isVisible()) await replyAll.click();
+  else {
+    await vis().getByTestId('detail-more').click();
+    await page.waitForTimeout(400);
+    await shot('message-more-sheet');
+    await page
+      .locator('ion-action-sheet:not(.overlay-hidden)')
+      .getByRole('button', { name: 'Reply all', exact: true })
+      .click();
+  }
   await vis().getByTestId('compose-body').waitFor();
   await page.waitForTimeout(300);
   await shot('compose-reply-all');
