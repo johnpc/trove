@@ -18,7 +18,7 @@ describe('listStatus', () => {
   });
 
   it('says when, in Mail’s words and at its thresholds', () => {
-    expect(syncedLabel(null, now)).toBe('Not updated yet');
+    expect(syncedLabel(null, now)).toBe('');
     expect(syncedLabel('2026-12-01T11:59:30Z', now)).toBe('Updated just now');
     expect(syncedLabel('2026-12-01T11:59:00Z', now)).toBe('Updated 1 minute ago');
     expect(syncedLabel('2026-12-01T11:16:00Z', now)).toBe('Updated 44 minutes ago');
@@ -32,5 +32,8 @@ describe('listStatus', () => {
     expect(countLabel(14)).toBe('14 messages');
     expect(statusLine(14, '2026-12-01T11:59:30Z', now)).toBe('14 messages · Updated just now');
     expect(statusLine(0, '2026-12-01T11:59:30Z', now)).toBe('Updated just now');
+    // Nothing synced yet: the count alone, never a line about a sync.
+    expect(statusLine(14, null, now)).toBe('14 messages');
+    expect(statusLine(0, null, now)).toBe('');
   });
 });

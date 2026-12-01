@@ -14,6 +14,7 @@ import { useDocumentTitle } from '../shell/useDocumentTitle';
 import { MessageArticle } from './MessageView';
 import { listNameFor, listPathFor } from './listPath';
 import { MessagePageHeader } from './MessagePageHeader';
+import { StateLine } from './StateLine';
 import { PhoneMessageBar } from './PhoneMessageBar';
 import { StepButtons } from './StepButtons';
 import { useAdjacent } from './useAdjacent';
@@ -59,6 +60,10 @@ export function MessageDetail() {
           {m && (
             <>
               <MessagePageHeader m={m} selves={d.selves} />
+              {/* Kept, seen, filed: the phone page said none of it, so a kept
+                  message looked like any other (Keep itself lives in the Reply
+                  sheet, where Mail keeps Flag). */}
+              <StateLine m={m} />
               <MessageArticle m={m} selves={d.selves} hideHeader />
             </>
           )}

@@ -136,26 +136,37 @@
      icon over word, 52px wide (6 × 52 + 5 × 4 = 332 < 344). Two circled
      glyphs beside four bare ones read as two kinds of thing; they are not. */
   .inbox__pane .mail__actions {
-    gap: 2px;
+    gap: 4px;
   }
   .inbox__pane .mail__actions .mail__rf,
   .inbox__pane .mail__actions .mail__decision {
     flex: 0 0 auto;
-    /* Seven (with Reply all) × 42 + 6 × 2 = 306 inside the 312 a 376px pane
-       leaves after its gutters. Any wider and Move wrapped to a second row,
-       which pushed the subject a third of the way down the screen. */
-    min-width: 42px;
+    /* Seven (with Reply all) × 44 + 6 × 4 = 332 inside the 344 a 376px pane
+       leaves after its gutters: iOS's own minimum target, and no second row
+       (which pushed the subject a third of the way down the screen). */
+    min-width: 44px;
     height: auto;
     --padding-start: 0;
     --padding-end: 0;
     --padding-top: 4px;
     --padding-bottom: 4px;
   }
-  .inbox__pane .mail__actions .mail__rf-label--long {
-    display: none;
-  }
+  /* Seven words do not fit beside each other here at any readable size
+     ("Forward" and "Unread" touched), and six icons with one worded pill read
+     as two kinds of control. So at this width every action is a bare glyph,
+     its name on the button (title + aria-label) for a pointer and for
+     assistive tech. From 1024 the words come back. */
+  .inbox__pane .mail__actions .mail__rf-label,
   .inbox__pane .mail__actions .mail__rf-label--short {
-    display: inline;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .inbox__pane .mail__actions .mail__decision ion-icon,
+  .inbox__pane .mail__actions .mail__rf ion-icon {
+    font-size: 1.35rem;
   }
   /* Ionic paints a coloured solid button's fill straight onto the native
      part, past --background; the part itself has to be told. */
@@ -383,6 +394,14 @@
   margin: 8px 0 0;
   font-size: 0.9rem;
 }
+/* On the phone page the state line sits under the header, on the gutter. */
+.message-page .mail__state {
+  max-width: var(--tv-column);
+  margin: 0 auto;
+  padding: 2px var(--tv-gutter) 0;
+  font-size: 0.85rem;
+}
+
 /* The rest of the conversation: one line per earlier (or later) message. */
 .convo {
   margin: 12px 0 0;

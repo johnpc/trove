@@ -26,6 +26,9 @@ export interface Store {
 }
 
 const STAMP = '2026-11-29T12:00:00.000Z';
+/** The fake's mailboxes have synced (a real one always has): the foot of a
+ * list says when, and a list that had never synced said nothing at all. */
+const SYNCED_AT = new Date(Date.now() - 2 * 60_000).toISOString();
 const pad = (n: number) => String(n + 1).padStart(2, '0');
 
 export function createStore(owner: string, origin = 'http://127.0.0.1:8097'): Store {
@@ -43,6 +46,8 @@ export function createStore(owner: string, origin = 'http://127.0.0.1:8097'): St
     address: m.address,
     displayName: m.displayName,
     color: m.color,
+    lastSyncedAt: SYNCED_AT,
+    syncStatus: 'READY',
   }));
   const known = new Set(KNOWN_SENDERS.map((s) => s.address.toLowerCase()));
   return {

@@ -12,7 +12,9 @@ export const lastSyncOf = (mailboxes: readonly { lastSyncedAt?: string | null }[
 /** "Updated just now" under a minute, then "Updated 4 minutes ago", then the
  * time of day, then the date — the words Mail uses, at the same thresholds. */
 export function syncedLabel(iso: string | null, now: Date = new Date()): string {
-  if (!iso) return 'Not updated yet';
+  // A mailbox whose first sync has not finished has nothing to report; saying
+  // "Not updated yet" under a list full of mail read as a failure.
+  if (!iso) return '';
   const ms = now.getTime() - new Date(iso).getTime();
   const mins = Math.floor(ms / 60_000);
   if (mins < 1) return 'Updated just now';
