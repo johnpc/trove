@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { rememberRecipients, runSend, type SendClient } from './runSend';
+import { audienceOf, rememberRecipients, runSend, type SendClient } from './runSend';
 import type { MailSender } from './send';
 import { base64url, recipientsOf, smtpHostFor, toMime } from './send';
 
@@ -21,6 +21,7 @@ describe('send helpers', () => {
           from: { name: 'Jöhn', address: 'john@trove.demo' },
           to: [{ name: null, address: 'a@b.com' }],
           cc: [{ name: 'Cy', address: 'cy@d.com' }],
+          bcc: [{ name: null, address: 'quiet@e.com' }],
           subject: 'Re: Thanksgiving 🎉',
           body: 'line 1\nline 2',
           inReplyTo: '<x@y>',
@@ -35,6 +36,20 @@ describe('send helpers', () => {
     expect(raw).toMatch(/^In-Reply-To: <x@y>$/m);
     expect(raw).toMatch(/^References: <w@y> <x@y>$/m);
     expect(raw).toContain('line 1\nline 2');
+    // Blind copies never reach the headers others read — unless the provider
+    // (Gmail's API) delivers from the header and strips it itself.
+    expect(raw).not.toMatch(/^Bcc:/m);
+    const msg = {
+      from: { name: 'J', address: 'john@trove.demo' },
+      to: [{ name: null, address: 'a@b.com' }],
+      cc: [],
+      bcc: [{ name: null, address: 'quiet@e.com' }],
+      subject: 'x',
+      body: 'y',
+      inReplyTo: null,
+      references: null,
+    };
+    expect((await toMime(msg, new Date(), true)).toString()).toMatch(/^Bcc: quiet@e.com$/m);
     expect(base64url(Buffer.from('hi?>'))).toBe('aGk_Pg');
   });
 
@@ -70,6 +85,7 @@ describe('runSend', () => {
       from: { name: 'Personal', address: 'me@x.io' },
       to: [{ name: 'Ann', address: 'ann@c.org' }],
       cc: [],
+      bcc: [],
       subject: 'Hi',
       body: 'Hello',
       inReplyTo: null,
@@ -97,6 +113,20 @@ describe('runSend', () => {
     expect(msg.cc.map((p) => p.address)).toEqual(['bob@d.io']);
   });
 
+  it('blind copies are delivered, kept out of the headers, and remembered', async () => {
+    const sendFn = vi.fn<MailSender['send']>(async () => undefined);
+    const noteRecipient = vi.fn(async () => undefined);
+    const withBcc = { ...args, cc: 'bob@d.io', bcc: 'Quiet <quiet@e.com>, bob@d.io, ann@c.org' };
+    await runSend(client('me'), 'me', withBcc, {
+      sender: async () => ({ send: sendFn }),
+      noteRecipient,
+    });
+    const [msg, raw] = sendFn.mock.calls[0];
+    expect(msg.bcc).toEqual([{ name: 'Quiet', address: 'quiet@e.com' }]);
+    expect(raw.toString()).not.toMatch(/^Bcc:/m);
+    expect(noteRecipient).toHaveBeenCalledWith('me', 'quiet@e.com', 'Quiet');
+  });
+
   it('refuses a mailbox the caller does not own and never sends', async () => {
     const send = vi.fn(async () => undefined);
     const sender = vi.fn(async () => ({ send }));
@@ -115,5 +145,27 @@ describe('runSend', () => {
     await note('me', 'NEW@x.io', 'New');
     expect(upsert).toHaveBeenCalledTimes(1);
     expect(upsert).toHaveBeenCalledWith('me', 'new@x.io', 'New');
+  });
+});
+
+describe('audienceOf', () => {
+  it('nobody is on two lines, and each line holds an address once', () => {
+    expect(
+      audienceOf({
+        to: 'ann@c.org, Ann <ann@c.org>',
+        cc: 'ann@c.org, bob@d.io, bob@d.io',
+        bcc: 'bob@d.io, ann@c.org, Quiet <quiet@e.com>, quiet@e.com',
+      }),
+    ).toEqual({
+      // The FIRST spelling of an address wins, bare or named.
+      to: [{ name: null, address: 'ann@c.org' }],
+      cc: [{ name: null, address: 'bob@d.io' }],
+      bcc: [{ name: 'Quiet', address: 'quiet@e.com' }],
+    });
+    expect(audienceOf({ to: 'a@b.co' })).toEqual({
+      to: [{ name: null, address: 'a@b.co' }],
+      cc: [],
+      bcc: [],
+    });
   });
 });

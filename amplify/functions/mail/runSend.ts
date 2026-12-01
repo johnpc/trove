@@ -8,6 +8,7 @@ export interface SendArgs {
   mailboxId: string;
   to: string;
   cc?: string | null;
+  bcc?: string | null;
   subject: string;
   body: string;
   inReplyTo?: string | null;
@@ -39,6 +40,18 @@ export interface SendDeps {
 const dedupe = <T extends { address: string }>(list: T[]) =>
   list.filter((a, i) => list.findIndex((b) => b.address === a.address) === i);
 
+/** Who the message actually goes to: each address once, and nobody on two
+ * lines — a person in To is not Cc'd, and nobody already named is blind-copied. */
+export function audienceOf(args: Pick<SendArgs, 'to' | 'cc' | 'bcc'>) {
+  const to = dedupe(recipientsOf(args.to));
+  const fresh = (seen: { address: string }[], line: string | null | undefined) =>
+    dedupe(recipientsOf(line ?? '', true)).filter(
+      (c) => !seen.some((s) => s.address === c.address),
+    );
+  const cc = fresh(to, args.cc);
+  return { to, cc, bcc: fresh([...to, ...cc], args.bcc) };
+}
+
 /** Send from the caller's mailbox, then note the recipients as people they have
  * written to, so their replies are kept by default. */
 export async function runSend(
@@ -49,14 +62,12 @@ export async function runSend(
 ): Promise<boolean> {
   const mailbox = await ownedMailbox(client, owner, args.mailboxId);
   if (!mailbox) throw new Error('Mailbox not found');
-  const to = dedupe(recipientsOf(args.to));
-  const cc = dedupe(recipientsOf(args.cc ?? '', true)).filter(
-    (c) => !to.some((t) => t.address === c.address),
-  );
+  const { to, cc, bcc } = audienceOf(args);
   const msg = {
     from: { name: mailbox.displayName, address: mailbox.address },
     to,
     cc,
+    bcc,
     subject: args.subject,
     body: args.body,
     inReplyTo: args.inReplyTo ?? null,
@@ -64,7 +75,7 @@ export async function runSend(
   };
   const sender = await deps.sender();
   await sender.send(msg, await toMime(msg));
-  for (const r of [...to, ...cc]) await deps.noteRecipient(owner, r.address, r.name);
+  for (const r of [...to, ...cc, ...bcc]) await deps.noteRecipient(owner, r.address, r.name);
   return true;
 }
 

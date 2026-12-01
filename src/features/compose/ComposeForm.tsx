@@ -23,8 +23,9 @@ export function ComposeForm({ draft, mailboxes, set, problem, error }: Props) {
   const body = useRef<HTMLTextAreaElement>(null);
   const to = useRef<HTMLDivElement>(null);
   const needsRecipient = draft.to.trim() === '';
-  // Cc stays folded until it has something to say or the writer asks for it.
-  const [showCc, setShowCc] = useState(draft.cc.trim() !== '');
+  // Cc and Bcc stay folded until one has something to say or the writer asks;
+  // Mail's "Cc/Bcc" opens both lines at once.
+  const [showCc, setShowCc] = useState(draft.cc.trim() !== '' || draft.bcc.trim() !== '');
   useEffect(() => {
     if (needsRecipient) to.current?.querySelector('textarea')?.focus();
     else {
@@ -54,13 +55,14 @@ export function ComposeForm({ draft, mailboxes, set, problem, error }: Props) {
                 onClick={() => setShowCc(true)}
                 data-testid="compose-show-cc"
               >
-                Cc
+                Cc/Bcc
               </button>
             )
           }
         />
       </div>
       {showCc && <AddressField label="Cc" value={draft.cc} onChange={(v) => set('cc', v)} />}
+      {showCc && <AddressField label="Bcc" value={draft.bcc} onChange={(v) => set('bcc', v)} />}
       <SubjectField value={draft.subject} onChange={(v) => set('subject', v)} />
       {/* Mail's body: no box, no caption — the page is the sheet of paper. */}
       <textarea

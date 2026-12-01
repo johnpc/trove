@@ -13,6 +13,7 @@ const compose = vi.hoisted(() => ({
     mailboxId: 'a',
     to: 'mom@family.demo',
     cc: '',
+    bcc: '',
     subject: 'Re: Photos',
     body: '',
     inReplyTo: null,

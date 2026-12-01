@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, it, expect, vi } from 'vitest';
 import type { Draft } from './composeDraft';
 import { ComposeForm } from './ComposeForm';
@@ -8,6 +8,7 @@ const draft = (over: Partial<Draft> = {}): Draft => ({
   mailboxId: 'a',
   to: '',
   cc: '',
+  bcc: '',
   subject: '',
   body: '',
   inReplyTo: null,
@@ -36,5 +37,19 @@ describe('ComposeForm', () => {
     // A complete entry is a chip; the line itself rides on the row.
     expect(screen.getByTestId('compose-field-Cc')).toHaveAttribute('data-value', 'Cy <cy@d.com>');
     expect(screen.getByTestId('compose-field-Cc')).toHaveTextContent('Cy');
+    // Bcc opens with it, empty, Mail's way.
+    expect(screen.getByTestId('compose-field-Bcc')).toHaveAttribute('data-value', '');
+  });
+
+  it('the Cc/Bcc pill opens both lines, and a seeded Bcc opens them too', () => {
+    const first = mount(draft());
+    expect(screen.queryByLabelText('Bcc')).toBeNull();
+    fireEvent.click(screen.getByTestId('compose-show-cc'));
+    expect(screen.getByLabelText('Cc')).toBeInTheDocument();
+    expect(screen.getByLabelText('Bcc')).toBeInTheDocument();
+    expect(screen.queryByTestId('compose-show-cc')).toBeNull();
+    first.unmount();
+    mount(draft({ bcc: 'quiet@e.com' }));
+    expect(screen.getByTestId('compose-field-Bcc')).toHaveTextContent('quiet@e.com');
   });
 });

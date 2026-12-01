@@ -156,6 +156,15 @@ Send, `recipientsOf` and the tests read it that way; the row exposes it as `data
 or Enter commits, Backspace on an empty field takes the last chip back as text, blur commits an
 address. Pane actions are icon-only ONLY in the 376px pane (768–1023); from 1024 the words return.
 
+### Bcc, and where blind copies may appear
+
+The "Cc/Bcc" pill opens both lines at once (Mail's way); `Draft.bcc` rides `sendMail(bcc)`.
+`toMime` leaves the Bcc header OUT by default — SMTP delivers blind copies from the envelope
+(`smtpSender` adds them to `envelope.to`), and a raw carrying them would show every recipient the
+list. Gmail's API is the one exception: it delivers FROM the Bcc header and strips it, so
+`gmailSender` builds its own raw with `toMime(msg, date, true)` when `msg.bcc` is non-empty
+(nodemailer's `keepBcc` is a MimeNode flag set after `compile()`, not a composer option).
+
 ## Sent is a folder of every mailbox
 
 The sync lists the provider's Sent folder first (IMAP: the `\\Sent` special-use or a conventional

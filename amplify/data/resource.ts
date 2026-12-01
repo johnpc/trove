@@ -237,6 +237,7 @@ const schema = a
         mailboxId: a.id().required(),
         to: a.string().required(),
         cc: a.string(),
+        bcc: a.string(),
         subject: a.string().required(),
         body: a.string().required(),
         inReplyTo: a.string(),

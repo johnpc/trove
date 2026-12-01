@@ -9,6 +9,7 @@ const compose = vi.hoisted(() => ({
     mailboxId: 'a',
     to: '',
     cc: '',
+    bcc: '',
     subject: '',
     body: '',
     inReplyTo: null,

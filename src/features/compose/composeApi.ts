@@ -15,6 +15,7 @@ export function useSendMail() {
           mailboxId: d.mailboxId,
           to: d.to,
           cc: d.cc || undefined,
+          bcc: d.bcc || undefined,
           subject: d.subject,
           body: d.body,
           inReplyTo: d.inReplyTo ?? undefined,
@@ -25,7 +26,7 @@ export function useSendMail() {
       return d;
     },
     onSuccess: (d) => {
-      const addresses = entriesIn(`${d.to}, ${d.cc}`).map(bareAddress);
+      const addresses = entriesIn(`${d.to}, ${d.cc}, ${d.bcc}`).map(bareAddress);
       qc.setQueryData<Set<string>>(
         KNOWN_SENDERS_KEY,
         (set) => new Set([...(set ?? []), ...addresses]),

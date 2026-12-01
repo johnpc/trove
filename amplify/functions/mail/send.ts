@@ -6,6 +6,8 @@ export interface Outgoing {
   from: { name: string; address: string };
   to: { name: string | null; address: string }[];
   cc: { name: string | null; address: string }[];
+  /** Blind copies: delivered to, never named in the headers the others see. */
+  bcc: { name: string | null; address: string }[];
   subject: string;
   /** Plain text. */
   body: string;
@@ -39,20 +41,28 @@ export function recipientsOf(to: string, optional = false): Outgoing['to'] {
 }
 
 /** The RFC 5322 message, built by nodemailer so names and subjects are
- * encoded per RFC 2047 and nothing typed can become a header. */
-export function toMime(msg: Outgoing, date: Date = new Date()): Promise<Buffer> {
-  return new MailComposer({
+ * encoded per RFC 2047 and nothing typed can become a header. The Bcc line is
+ * left OUT unless asked for: SMTP takes blind copies from the envelope, and a
+ * raw message carrying them would show every recipient the list. Gmail's API
+ * is the exception — it delivers from the header and strips it (keepBcc). */
+export function toMime(msg: Outgoing, date: Date = new Date(), keepBcc = false): Promise<Buffer> {
+  const people = (list: Outgoing['to']) =>
+    list.map((p) => ({ name: p.name ?? '', address: p.address }));
+  const message = new MailComposer({
     from: msg.from,
-    to: msg.to.map((p) => ({ name: p.name ?? '', address: p.address })),
-    cc: msg.cc.map((p) => ({ name: p.name ?? '', address: p.address })),
+    to: people(msg.to),
+    cc: people(msg.cc),
+    bcc: keepBcc ? people(msg.bcc) : undefined,
     subject: msg.subject,
     text: msg.body,
     date,
     inReplyTo: msg.inReplyTo ?? undefined,
     references: msg.references ?? msg.inReplyTo ?? undefined,
-  })
-    .compile()
-    .build();
+  }).compile();
+  // The composer drops Bcc from the headers it writes unless its node is told
+  // to keep it (a MimeNode option, not a composer one).
+  message.keepBcc = keepBcc;
+  return message.build();
 }
 
 /** Gmail's `raw` field: base64url of the message. */

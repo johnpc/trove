@@ -1106,6 +1106,12 @@
               "type": "String",
               "isRequired": false
             },
+            "bcc": {
+              "name": "bcc",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false
+            },
             "subject": {
               "name": "subject",
               "isArray": false,

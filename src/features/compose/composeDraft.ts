@@ -13,6 +13,7 @@ export interface Draft {
   mailboxId: string;
   to: string;
   cc: string;
+  bcc: string;
   subject: string;
   body: string;
   /** The Message-ID being answered and, for Gmail, the thread to join. */
@@ -46,6 +47,7 @@ export function draftFor(
     mailboxId: q.get('mailbox') ?? quoted?.mailboxId ?? defaultMailboxId,
     to: q.get('to') ?? '',
     cc: '',
+    bcc: '',
     subject: q.get('subject') ?? '',
     body: '',
     inReplyTo: null,

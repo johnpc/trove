@@ -19,6 +19,7 @@ const msg = {
   inReplyTo: null,
   references: null,
   cc: [],
+  bcc: [],
 };
 const raw = Buffer.from('Subject: Hi\r\n\r\nHello');
 
@@ -40,6 +41,11 @@ describe('senderFor', () => {
       raw: expect.stringMatching(/^[A-Za-z0-9_-]+$/),
       threadId: 't1',
     });
+    // With a blind copy, Gmail gets a raw that CARRIES the Bcc line (it
+    // delivers from it and strips it), not the header-less bytes handed in.
+    await s.send({ ...msg, bcc: [{ name: null, address: 'quiet@e.com' }] }, raw);
+    const sent = JSON.parse(String(fetchImpl.mock.calls[1][1]?.body)).raw as string;
+    expect(Buffer.from(sent, 'base64url').toString()).toMatch(/^Bcc: quiet@e.com$/m);
     fetchImpl.mockResolvedValueOnce(new Response('', { status: 403 }));
     await expect(s.send(msg, raw)).rejects.toThrow(/Reconnect this mailbox/);
     fetchImpl.mockResolvedValueOnce(new Response('{"error":{}}', { status: 400 }));
@@ -88,6 +94,13 @@ describe('senderFor', () => {
     expect(nodemailer.sendMail).toHaveBeenCalledWith({
       raw,
       envelope: { from: msg.from.address, to: msg.to.map((t) => t.address) },
+    });
+    // A blind copy rides the envelope, never the bytes everyone receives.
+    const blind = { ...msg, bcc: [{ name: null, address: 'quiet@e.com' }] };
+    await s.send(blind, raw);
+    expect(nodemailer.sendMail).toHaveBeenLastCalledWith({
+      raw,
+      envelope: { from: msg.from.address, to: ['a@b.com', 'quiet@e.com'] },
     });
     expect(append).toHaveBeenCalledWith('Sent Messages', raw, ['\\Seen']);
   });

@@ -71,6 +71,7 @@ export async function unsubscribeFrom(
       from: { name: mailbox.displayName, address: mailbox.address },
       to: [{ name: null, address: list.mailto.address }],
       cc: [],
+      bcc: [],
       subject: list.mailto.subject,
       body: 'Unsubscribe',
       inReplyTo: null,

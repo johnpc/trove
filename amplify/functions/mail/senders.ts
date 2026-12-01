@@ -1,32 +1,11 @@
 import { createTransport } from 'nodemailer';
+import { gmailSender } from './gmailSender';
 import type { SecretRow } from './handlers';
 import { refreshAccessToken, type GoogleApp } from './gmailAuth';
 import { firstExisting, SENT_FOLDERS } from './imap';
 import { openImap, withSession, type ImapSession } from './imapSession';
-import { base64url, smtpHostFor, type MailSender } from './send';
-
-const GMAIL_SEND = 'https://gmail.googleapis.com/gmail/v1/users/me/messages/send';
-const RECONNECT = 'Reconnect this mailbox to send from it.';
-
-/** Gmail: POST the raw message into the thread. 403 = the mailbox was
- * connected before Trove asked for the send scope; 401 = the grant is gone. */
-function gmailSender(
-  accessToken: string,
-  threadId: string | null,
-  fetchImpl: typeof fetch,
-): MailSender {
-  return {
-    async send(_msg, raw) {
-      const res = await fetchImpl(GMAIL_SEND, {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${accessToken}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ raw: base64url(raw), ...(threadId ? { threadId } : {}) }),
-      });
-      if (res.status === 401 || res.status === 403) throw new Error(RECONNECT);
-      if (!res.ok) throw new Error('Gmail rejected this message.');
-    },
-  };
-}
+import { smtpHostFor, type MailSender } from './send';
+import { RECONNECT } from './reconnect';
 
 /** IMAP accounts send over SMTP (STARTTLS on 587) with the same app password,
  * then file the same bytes in the Sent folder, which SMTP alone never does. */
@@ -47,7 +26,10 @@ function smtpSender(
       // recipients and refuse with EENVELOPE; hand it the envelope explicitly.
       await transport.sendMail({
         raw,
-        envelope: { from: msg.from.address, to: [...msg.to, ...msg.cc].map((t) => t.address) },
+        envelope: {
+          from: msg.from.address,
+          to: [...msg.to, ...msg.cc, ...msg.bcc].map((t) => t.address),
+        },
       });
       await withSession(open, async (c) => {
         const sent = await firstExisting(c, SENT_FOLDERS);

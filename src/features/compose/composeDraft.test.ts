@@ -87,6 +87,7 @@ describe('composeDraft', () => {
       subject: '',
       body: '',
       cc: '',
+      bcc: '',
       inReplyTo: null,
       threadId: null,
       references: null,
