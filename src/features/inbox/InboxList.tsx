@@ -4,6 +4,7 @@ import { ListStatus } from './ListStatus';
 import { OtherMatches } from './OtherMatches';
 import { MessageRow } from './MessageRow';
 import { useAddressee } from './useAddressee';
+import { useFirstPaint } from './useFirstPaint';
 import type { Selection } from './useSelection';
 import type { InboxMode, useInbox } from './useInbox';
 
@@ -33,6 +34,8 @@ export function InboxList({
   elsewhere,
 }: Props) {
   const addressee = useAddressee();
+  // A screenful on the way in, the rest once the page has arrived.
+  const painted = useFirstPaint(inbox.messages.length);
   // Only the inbox has a sweep pill under the list; the other lists end with the toast slot.
   return (
     <div className={mode === 'inbox' ? 'inbox__list' : 'inbox__list inbox__list--archive'}>
@@ -46,7 +49,7 @@ export function InboxList({
         emptyExtra={<OtherMatches {...elsewhere} />}
       >
         <IonList lines="full" data-testid="inbox-list">
-          {inbox.messages.map((m) => (
+          {inbox.messages.slice(0, painted).map((m) => (
             <MessageRow
               key={m.id}
               message={m}
