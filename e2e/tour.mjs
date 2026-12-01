@@ -103,7 +103,18 @@ async function flow(page, shot) {
   await vis().getByTestId('screen-title').filter({ hasText: 'Archive' }).waitFor();
   await vis().locator('ion-item.hydrated').first().waitFor();
   await shot('archive');
-  await vis().getByTestId('row-restore').first().click();
+  if (phone()) {
+    // A phone row carries no button: Restore is the swipe to the right (a drag
+    // from the left edge would be Ionic's swipe-back, so start inside the row).
+    const first = vis().getByTestId('message-row').first();
+    const b = await first.boundingBox();
+    await page.mouse.move(b.x + 80, b.y + b.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(b.x + b.width - 40, b.y + b.height / 2, { steps: 12 });
+    await page.mouse.up();
+    await shot('archive-row-swiped-right');
+    await first.getByTestId('row-restore-option').click();
+  } else await vis().getByTestId('row-restore').first().click();
   await page.waitForTimeout(400);
   await shot('archive-restored');
   await nav('inbox', 'tab-mail');
