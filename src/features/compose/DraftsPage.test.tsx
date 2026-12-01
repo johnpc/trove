@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { DraftsPage } from './DraftsPage';
 import { saveDraft } from './draftStore';
@@ -10,17 +10,12 @@ vi.mock('../shell/useWideLayout', () => ({
   useWideLayout: () => false,
 }));
 
-function Where() {
-  const l = useLocation();
-  return <div data-testid="where">{l.pathname + l.search}</div>;
-}
 const mount = () =>
   render(
     <MemoryRouter initialEntries={['/drafts']}>
       <Routes>
         <Route path="*" element={<DraftsPage />} />
       </Routes>
-      <Where />
     </MemoryRouter>,
   );
 const draft = (subject: string, to = 'a@b.co') => ({
@@ -55,7 +50,11 @@ describe('DraftsPage', () => {
     expect(rows[0]).toHaveTextContent('To: a@b.co');
     fireEvent.click(screen.getByLabelText('Delete draft Older'));
     expect(screen.getAllByTestId('draft-row')).toHaveLength(1);
-    fireEvent.click(screen.getByTestId('draft-row'));
-    expect(screen.getByTestId('where')).toHaveTextContent('/compose?draft=b&mode=reply&quote=m1');
+    // The row is a link, like a message row: reopening it is a navigation the
+    // browser owns, so what the row must get right is where it points.
+    expect(screen.getByTestId('draft-row').querySelector('ion-item')).toHaveAttribute(
+      'router-link',
+      '/compose?draft=b&mode=reply&quote=m1',
+    );
   });
 });

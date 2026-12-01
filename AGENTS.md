@@ -392,6 +392,24 @@ The triage loop works on a keyboard alone, and every state a tint carries is als
 - Auth, sign-up, reset and Connect-a-mailbox are **real forms**: Enter in any field submits.
 - The wide-screen rail opens with a **skip link**, and closing the compose pane puts focus back
   where it came from (`useReturnFocus.ts`).
+
+### Drafts wear the mail shell
+
+A screen reached from the same sidebar must not be a different app. Drafts is `.inbox__list` with
+`messageRow.css` rows (`DraftItem`), not an inset list: the avatar carries compose's pencil, the top
+line is the recipient and when it was put down, then the subject, then the first line typed. Three
+traps, each found by measuring:
+
+- A draft with nothing typed yet came back **16px shorter** than its neighbours, so `draftRow`
+  always returns a third line ("Nothing written yet"). A list whose rows change height by content
+  reads as broken, not as empty.
+- A mail row hides its lane button on a phone and beside a pane, because Keep has other homes.
+  Deleting a draft has only the swipe, and **a gesture is not an affordance**, so the bin stays at
+  every width (`.row.row--draft button.row__draft-bin`, specific enough to beat those media rules).
+  It costs nothing: the 44px lane is already reserved.
+- At the mail row's 28px lane the 20px button **crushed its own 20.8px icon to zero width** — the
+  bin was there, measurable, clickable, and invisible. Draft rows take a 40px lane.
+
 - An **action sheet's title** reads Ionic's `--ion-color-step-400`, whose fallback is #999 — 2.7:1
   on its own #F9F9F9 card, an AA failure, and the title is the message the sheet acts on. The token
   is set from `--tv-text-muted` in both themes (6.0:1 light, 6.3:1 dark); setting `--color` on the

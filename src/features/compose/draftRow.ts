@@ -11,6 +11,12 @@ export function draftRow(d: SavedDraft) {
   return {
     to: to ? `To: ${to}` : 'No recipient',
     subject: d.draft.subject.trim() || '(no subject)',
-    preview: typed ?? '',
+    /* Always a third line: a draft with nothing typed yet used to come back
+       16px shorter than its neighbours, and a list whose rows change height
+       by content reads as broken rather than as empty. */
+    preview: typed ?? 'Nothing written yet',
   };
 }
+
+/** The foot of the Drafts list: how many are waiting. */
+export const draftCount = (n: number): string => `${n} draft${n === 1 ? '' : 's'}`;
