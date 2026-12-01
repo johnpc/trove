@@ -43,6 +43,35 @@
   text-transform: uppercase;
   color: var(--tv-text-muted);
 }
+/* The section header IS the fold control: a chevron, the mailbox's name, and —
+   while folded — what is hidden behind it. A 44px row, so it is a thumb target. */
+.mbx__fold {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 32px;
+  padding: 6px 0;
+  margin: -6px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.mbx__fold-chevron {
+  font-size: 0.95rem;
+  flex-shrink: 0;
+}
+.mbx__fold-count {
+  margin-inline-start: auto;
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 400;
+}
 .mailboxes-page ion-badge {
   --background: var(--tv-accent-soft);
   --color: var(--tv-accent-strong);

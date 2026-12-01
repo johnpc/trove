@@ -1,4 +1,4 @@
-import { expect } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 import { createBdd } from 'playwright-bdd';
 import {
   hydratedRows,
@@ -238,4 +238,52 @@ Then('the list foot says {string}', async ({ page }, text) => {
 
 Then('the list foot says when the mail last arrived', async ({ page }) => {
   await expect(visible(page).getByTestId('list-status')).toContainText(/Updated|Not updated yet/);
+});
+
+/** The Mailboxes screen itself. Ionic keeps the inbox mounted after it, so the
+ * LAST visible page is not this one — ask for this page by name. */
+const mailboxes = (page: Page) =>
+  page.locator('.ion-page.mailboxes-page:not(.ion-page-hidden):not(.ion-page-invisible)').first();
+
+/** The mailbox id behind a display name, from the screen's own test ids. */
+async function mailboxIdFor(page: Page, label: string) {
+  const row = mailboxes(page)
+    .getByTestId(/^mailboxes-mailbox-/)
+    .filter({ hasText: label });
+  const id = await row.first().getAttribute('data-testid');
+  return (id ?? '').replace('mailboxes-mailbox-', '');
+}
+
+When('I open the Mailboxes screen', async ({ page }) => {
+  await page.goto('/mailboxes');
+  // `mailboxes-screen` is the page element itself, not a child of it.
+  await mailboxes(page).waitFor();
+  await settled(page, '.mailboxes-page');
+  await expect(mailboxes(page)).toHaveAttribute('data-testid', 'mailboxes-screen');
+  await mailboxes(page).locator('ion-item.hydrated').first().waitFor();
+});
+
+Then('the {string} folders are listed', async ({ page }, label) => {
+  const id = await mailboxIdFor(page, label);
+  await expect(mailboxes(page).getByTestId(`mailboxes-folders-${id}`)).toBeVisible();
+});
+
+When('I fold the {string} folders away', async ({ page }, label) => {
+  const id = await mailboxIdFor(page, label);
+  await mailboxes(page).getByTestId(`mailboxes-fold-${id}`).click();
+});
+
+When('I unfold the {string} folders', async ({ page }, label) => {
+  const id = await mailboxIdFor(page, label);
+  await mailboxes(page).getByTestId(`mailboxes-fold-${id}`).click();
+});
+
+Then('the {string} folders are hidden, and it says {string}', async ({ page }, label, count) => {
+  const id = await mailboxIdFor(page, label);
+  await expect(mailboxes(page).getByTestId(`mailboxes-folders-${id}`)).toHaveCount(0);
+  await expect(mailboxes(page).getByTestId(`mailboxes-fold-${id}`)).toContainText(count);
+});
+
+When('I reload the app', async ({ page }) => {
+  await page.reload();
 });

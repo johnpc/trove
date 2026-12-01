@@ -19,6 +19,7 @@ import { LogoMark } from '../shell/LogoMark';
 import { useDocumentTitle } from '../shell/useDocumentTitle';
 import { useRememberScreen } from '../shell/useRememberScreen';
 import { FolderCards } from './FolderCards';
+import { useCollapsed } from './useCollapsed';
 import { SharedRows } from './SharedRows';
 import { useMailboxGroups } from './useMailboxGroups';
 import './mailboxesScreen.css';
@@ -29,6 +30,7 @@ import './mailboxesScreen.css';
 export function MailboxesScreen() {
   const { allCount, boxes, foldersOf } = useMailboxGroups();
   const drafts = useSavedDrafts().length;
+  const fold = useCollapsed();
   useDocumentTitle('Mailboxes');
   useRememberScreen();
   return (
@@ -68,9 +70,18 @@ export function MailboxesScreen() {
           ))}
           <SharedRows drafts={drafts} />
         </IonList>
-        {boxes.map((mb) => (
-          <FolderCards key={`f-${mb.testId}`} box={mb} folders={foldersOf(mb)} />
-        ))}
+        {boxes.map((mb) => {
+          const id = mb.testId.replace('side-mailbox-', '');
+          return (
+            <FolderCards
+              key={`f-${mb.testId}`}
+              box={mb}
+              folders={foldersOf(mb)}
+              collapsed={fold.collapsed(id)}
+              onToggle={() => fold.toggle(id)}
+            />
+          );
+        })}
       </IonContent>
       <IonFooter className="phone-bar">
         <IonToolbar>

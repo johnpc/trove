@@ -99,6 +99,19 @@ Feature: Inbox and multiswipe
     Then the list foot says "14 messages"
     And the list foot says when the mail last arrived
 
+  Scenario: A mailbox's folders fold away, and stay folded after a relaunch
+    Given I am signed in
+    When I open the Mailboxes screen
+    Then the "Personal" folders are listed
+    When I fold the "Personal" folders away
+    Then the "Personal" folders are hidden, and it says "3 folders"
+    And the "Work" folders are listed
+    When I reload the app
+    And I open the Mailboxes screen
+    Then the "Personal" folders are hidden, and it says "3 folders"
+    When I unfold the "Personal" folders
+    Then the "Personal" folders are listed
+
   Scenario: A failed load offers a retry instead of a blank inbox
     Given I am signed in
     And a visitor opens the inbox with a failing network

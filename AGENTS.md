@@ -237,6 +237,15 @@ width, as Mail does on both iPhone and iPad. A row being edited drops its router
 `role="checkbox"` + `aria-checked`), suspends its swipes, and mounts none of its own actions
 (`RowActions`); the sweep pill hides, so there is one floating control at a time.
 
+## A mailbox's folders fold away
+
+On the Mailboxes screen each mailbox's folder card has its section header as the fold control
+(`FolderCards`: a chevron, the name, and while folded what is behind it — "3 folders"): a mailbox
+with ten folders should not cost ten rows of the first screen. Open is the default; the person's own
+arrangement is remembered on the device (`state/collapsed.ts`, localStorage
+`trove.collapsedMailboxes`, read once by `useCollapsed` and written on every toggle), so a relaunch
+finds the screen as they left it. `aria-expanded` says which it is.
+
 ## Sent is a folder of every mailbox
 
 The sync lists the provider's Sent folder first (IMAP: the `\\Sent` special-use or a conventional
