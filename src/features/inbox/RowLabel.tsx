@@ -8,6 +8,8 @@ interface Props {
   /** Out of the inbox (archived or filed): the kept badge drops its explanation. */
   archived: boolean;
   known: boolean;
+  /** Sent folder: who received it, in the sender's place. */
+  addressee?: string | null;
 }
 
 /** What a screen reader hears about the row's fate: the same words the state
@@ -32,7 +34,7 @@ export function RowLabel(props: Props) {
       {spoken && <span className="tv-sr-only">{spoken}</span>}
       <div className="row__top">
         <span className="row__from" data-testid="row-from">
-          {m.fromName}
+          {props.addressee ?? m.fromName}
         </span>
         <time className="row__time tv-muted" dateTime={m.receivedAt}>
           {formatReceived(m.receivedAt)}

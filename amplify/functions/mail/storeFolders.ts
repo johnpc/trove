@@ -57,7 +57,8 @@ export async function replaceFolders(client: Client, mailbox: MailboxRow, folder
   const want = new Map(folders.map((f) => [f.id, f.name]));
   await reconcileExisting(client, mailbox.id, await foldersOf(client, mailbox.id), want);
   for (const [externalId, name] of want) {
-    const input = { mailboxId: mailbox.id, owner: mailbox.owner, externalId, name };
+    const role = folders.find((f) => f.id === externalId)?.role ?? null;
+    const input = { mailboxId: mailbox.id, owner: mailbox.owner, externalId, name, role };
     fail((await client.models.Folder.create(input)).errors);
   }
 }

@@ -1,6 +1,6 @@
 /** Seed logic for the demo inbox: mailboxes → known senders → messages. */
 import { client, clearOneModel, USER } from './seedClient';
-import { MAILBOXES } from './fixtures/mailboxes';
+import { MAILBOXES, SENT_FOLDER } from './fixtures/mailboxes';
 import { KNOWN_SENDERS } from './fixtures/knownSenders';
 import { MESSAGES, type MessageFixture } from './fixtures/messages';
 
@@ -16,6 +16,13 @@ export async function clearAll(): Promise<void> {
 /** Mail from a known sender defaults to KEPT: the multiswipe never sweeps it. */
 export function defaultKept(message: MessageFixture, knownAddresses: Set<string>): boolean {
   return knownAddresses.has(message.fromAddress.toLowerCase());
+}
+
+/** A mailbox's folders: Sent first (every mailbox has one), then its own. */
+async function seedFolders(mailboxId: string, names: readonly string[]): Promise<void> {
+  await client.models.Folder.create({ mailboxId, ...SENT_FOLDER }, USER);
+  for (const name of names)
+    await client.models.Folder.create({ mailboxId, externalId: name, name }, USER);
 }
 
 /** Create the demo mailboxes; returns fixture key → created id. */
@@ -36,8 +43,7 @@ export async function seedMailboxes(): Promise<Map<string, string>> {
     );
     if (!data) throw new Error(`Mailbox ${m.key} failed: ${errors?.[0]?.message}`);
     ids.set(m.key, data.id);
-    for (const name of m.folders)
-      await client.models.Folder.create({ mailboxId: data.id, externalId: name, name }, USER);
+    await seedFolders(data.id, m.folders);
   }
   return ids;
 }

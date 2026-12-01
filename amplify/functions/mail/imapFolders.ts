@@ -17,11 +17,16 @@ const SYSTEM_FOLDERS = new Set([
   'Notes',
 ]);
 
-/** The user's own folders: anything the server does not flag or name as special. */
+/** The user's own folders — anything the server does not flag or name as
+ * special — with Sent first, as a folder of its own: what you wrote is mail
+ * you expect to find. */
 export async function foldersOnce(client: ImapSession): Promise<Folder[]> {
-  return (await client.list())
+  const all = await client.list();
+  const sent = all.find((f) => f.specialUse === '\\Sent' || SENT_FOLDERS.includes(f.path));
+  const own = all
     .filter((f) => !f.specialUse && !SYSTEM_FOLDERS.has(f.path) && !f.path.startsWith('[Gmail]'))
     .map((f) => ({ id: f.path, name: f.name ?? f.path.split(/[/.]/).pop() ?? f.path }));
+  return sent ? [{ id: sent.path, name: 'Sent', role: 'sent' }, ...own] : own;
 }
 
 /** \\Seen for every INBOX message, keyed the way we key messages (Message-ID). */

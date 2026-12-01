@@ -177,7 +177,10 @@ describe('gmailProvider · folders', () => {
       '/messages/a/modify': {},
     });
     const p = gmailProvider('tok', f);
-    expect(await p.folders()).toEqual([{ id: 'Label_7', name: 'Receipts' }]);
+    expect(await p.folders()).toEqual([
+      { id: 'SENT', name: 'Sent', role: 'sent' },
+      { id: 'Label_7', name: 'Receipts' },
+    ]);
     await p.move(['a'], null, 'Label_7');
     expect(calls.find((c) => c.url.includes('/messages/a/modify'))?.body).toBe(
       JSON.stringify({ addLabelIds: ['Label_7'], removeLabelIds: ['INBOX'] }),

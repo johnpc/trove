@@ -73,6 +73,10 @@ Then("the body loads the sender's image", async ({ page }) => {
   );
 });
 
+Then('the first row is addressed {string}', async ({ page }, line) => {
+  await expect(visible(page).getByTestId('row-from').first()).toHaveText(line);
+});
+
 Then('the message offers to unsubscribe', async ({ page }) => {
   await expect(visible(page).getByTestId('message-unsubscribe')).toContainText('mailing list');
 });

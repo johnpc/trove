@@ -1,6 +1,7 @@
 import { IonList } from '@ionic/react';
 import { LoadState } from '../shell/LoadState';
 import { MessageRow } from './MessageRow';
+import { useAddressee } from './useAddressee';
 import type { InboxMode, useInbox } from './useInbox';
 
 interface Props {
@@ -15,6 +16,7 @@ interface Props {
 
 /** The message list column, in every mode and at every width. */
 export function InboxList({ inbox, mode, known, observe, hrefFor, selected, empty }: Props) {
+  const addressee = useAddressee();
   // Only the inbox has a sweep pill under the list; the other lists end with the toast slot.
   return (
     <div className={mode === 'inbox' ? 'inbox__list' : 'inbox__list inbox__list--archive'}>
@@ -31,6 +33,7 @@ export function InboxList({ inbox, mode, known, observe, hrefFor, selected, empt
               message={m}
               status={mode === 'archive' ? 'archived' : inbox.statusOf(m)}
               known={known.has(m.fromAddress.toLowerCase())}
+              addressee={addressee(m)}
               href={hrefFor(m.id)}
               selected={m.id === selected}
               observe={observe}

@@ -124,6 +124,8 @@ const schema = a
         owner: a.string().authorization((allow) => [allow.owner().to(['read'])]),
         externalId: a.string().required(),
         name: a.string().required(),
+        // "sent": the mailbox's Sent folder, shown addressed to the recipient.
+        role: a.string(),
         // Where this folder's own pull resumes (mail can arrive straight here),
         // and when it last ran, so every folder gets its turn.
         syncCursor: a.string(),

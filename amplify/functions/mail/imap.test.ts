@@ -202,6 +202,7 @@ describe('imapProvider · folders', () => {
     });
     const p = imapProvider(() => s);
     expect(await p.folders()).toEqual([
+      { id: 'Sent Messages', name: 'Sent', role: 'sent' },
       { id: 'Receipts', name: 'Receipts' },
       { id: 'Travel/2026', name: '2026' },
     ]);

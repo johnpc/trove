@@ -1,10 +1,11 @@
-import { IonItem, IonItemSliding } from '@ionic/react';
+import { IonItemSliding } from '@ionic/react';
 import type { MessageStatus } from '../../state/message';
 import { HoverArchive } from './HoverArchive';
 import { RowAction } from './RowAction';
-import { RowLabel } from './RowLabel';
+import { RowBody } from './RowBody';
+import { rowFlags } from './rowStatus';
 import { EndOptions, StartOptions } from './RowOptions';
-import { initialOf, type InboxMessage } from './triage';
+import type { InboxMessage } from './triage';
 import './messageRow.css';
 
 interface Props {
@@ -13,6 +14,8 @@ interface Props {
   status: MessageStatus;
   /** Sender is someone the user has written to (explains the default keep). */
   known: boolean;
+  /** A Sent-folder row: "To Mom" takes the sender's place. */
+  addressee?: string | null;
   /** Where a tap goes: its own page on phones, `?m=<id>` beside the list when wide. */
   href: string;
   /** Open in the reading pane right now (wide screens). */
@@ -35,6 +38,7 @@ export function MessageRow({
   message: m,
   status,
   known,
+  addressee = null,
   href,
   selected = false,
   observe,
@@ -43,11 +47,7 @@ export function MessageRow({
   onArchive,
   onRestore,
 }: Props) {
-  const seen = status === 'seen';
-  // Archived and filed rows are out of the inbox: one action brings them back.
-  const archived = status === 'archived' || status === 'filed';
-  // Such a row keeps its own flag, so the outcome of bringing it back is legible.
-  const kept = status === 'kept' || (archived && m.kept === true);
+  const { seen, archived, kept, restoreLabel } = rowFlags(status, m.kept);
 
   return (
     <IonItemSliding
@@ -60,23 +60,21 @@ export function MessageRow({
     >
       <StartOptions
         archived={archived}
-        restoreLabel={status === 'filed' ? 'To inbox' : 'Restore'}
+        restoreLabel={restoreLabel}
         kept={kept}
         onRestore={() => onRestore?.(m.id)}
         onToggleKept={() => onToggleKept(m.id)}
       />
-      <IonItem
-        routerLink={href}
-        detail={false}
-        lines="full"
-        className="row__item"
-        onClick={() => onOpen(m.id)}
-      >
-        <div className="row__avatar" aria-hidden="true">
-          {initialOf(m.fromName)}
-        </div>
-        <RowLabel m={m} seen={seen} kept={kept} archived={archived} known={known} />
-      </IonItem>
+      <RowBody
+        m={m}
+        href={href}
+        seen={seen}
+        kept={kept}
+        archived={archived}
+        known={known}
+        addressee={addressee}
+        onOpen={onOpen}
+      />
       {/* Beside the link, not inside it: Ionic slots the end slot into the
           item's own anchor, and a button nested in a link is ambiguous to
           assistive tech and to the keyboard. */}

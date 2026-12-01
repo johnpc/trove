@@ -61,7 +61,10 @@ describe('seedInbox', () => {
     expect(ids.get('work')).toBe('mb-work');
     expect(mocks.mailboxCreate).toHaveBeenCalledTimes(MAILBOXES.length);
     // Each demo mailbox gets its folders, owned by the user like the mailbox.
-    expect(mocks.folderCreate).toHaveBeenCalledTimes(MAILBOXES.flatMap((m) => m.folders).length);
+    // Every mailbox gets its Sent folder, then its own folders.
+    expect(mocks.folderCreate).toHaveBeenCalledTimes(
+      MAILBOXES.flatMap((m) => m.folders).length + MAILBOXES.length,
+    );
     expect(mocks.folderCreate).toHaveBeenCalledWith(
       { mailboxId: 'mb-personal', externalId: 'Receipts', name: 'Receipts' },
       { authMode: 'userPool' },

@@ -146,6 +146,15 @@ to localStorage (`lib/persist.ts`: lists and small tables, never message bodies;
 record-shape changes; `forgetCache()` on sign-out) so a launch paints the last-known mail at once,
 then refetches.
 
+## Sent is a folder of every mailbox
+
+The sync lists the provider's Sent folder first (IMAP: the `\\Sent` special-use or a conventional
+name; Gmail: the `SENT` label) as a Folder with `role: 'sent'`; its mail is pulled like any folder's
+and shows under the mailbox on the Mailboxes screen, the sidebar and the mailbox page. In that list a
+row's first line is who received it ("To Mom", `useAddressee` — everyone on To but you), since the
+sender is always you. What Trove sends lands there on the next pull (Gmail labels it SENT itself;
+SMTP appends a Sent copy).
+
 ## Unsubscribe, Mail's way
 
 The sync keeps `List-Unsubscribe` / `List-Unsubscribe-Post` on the Message (`unsubscribe`,

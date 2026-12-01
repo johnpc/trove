@@ -2,6 +2,10 @@ import { describe, it, expect } from 'vitest';
 import { handleGraphql } from './graphql';
 import { obj, type JsonValue } from './json';
 import { createStore } from './store';
+import { MESSAGES } from '../../amplify/seed/fixtures/messages';
+
+/** Every seeded row, the one filed under Sent included. */
+const ALL = MESSAGES.length;
 
 const items = (data: JsonValue | null | undefined, field: string): JsonValue[] => {
   const v = obj(obj(data ?? {})[field]).items;
@@ -17,7 +21,7 @@ describe('fake graphql', () => {
       'me',
       store,
     );
-    expect(items(all.data, 'listMessages')).toHaveLength(14);
+    expect(items(all.data, 'listMessages')).toHaveLength(ALL);
     const other = handleGraphql(
       'query listMessages { listMessages { items { id } } }',
       {},
@@ -50,7 +54,7 @@ describe('fake graphql', () => {
       'me',
       store,
     );
-    expect(items(live.data, 'listMessages')).toHaveLength(13);
+    expect(items(live.data, 'listMessages')).toHaveLength(ALL - 1);
     handleGraphql(
       'mutation updateMessage { updateMessage }',
       { input: { id, archivedAt: null } },
@@ -63,7 +67,7 @@ describe('fake graphql', () => {
       'me',
       store,
     );
-    expect(items(back.data, 'listMessages')).toHaveLength(14);
+    expect(items(back.data, 'listMessages')).toHaveLength(ALL);
     const got = handleGraphql(
       'query getMessage($id: ID!) { getMessage(id: $id) { id } }',
       { id },

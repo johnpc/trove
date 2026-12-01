@@ -40,6 +40,13 @@ Feature: Reading a message
     When I open the inbox from the tab bar
     Then a message titled "Your November statement is ready" is listed
 
+  Scenario: What I sent is a folder of its mailbox, addressed to who received it
+    Given I am signed in
+    When I open the You tab
+    And I open the mailbox "Personal"
+    And I open the folder "Sent"
+    Then the first row is addressed "To Mom"
+
   Scenario: A mailing list's message offers the way out
     Given I am signed in
     When I open the message titled "Saturday: markets, a rocket, and the week in five charts"

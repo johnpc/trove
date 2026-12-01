@@ -6,10 +6,13 @@ export interface MessagePlace {
   folder: string | null;
 }
 
-/** A place mail can be filed: the provider's id (label id / IMAP path) and a name. */
+/** A place mail can be filed: the provider's id (label id / IMAP path) and a
+ * name. `role` marks the folders every mailbox has by nature — so far Sent,
+ * which the list shows addressed to whoever received the mail. */
 export interface Folder {
   id: string;
   name: string;
+  role?: 'sent' | null;
 }
 
 /** A folder as the sync tracks it: the provider's id, and where its own pull

@@ -29,10 +29,12 @@ export async function inboxReadOnce(call: Call): Promise<Map<string, boolean>> {
   return new Map([...inbox].map((id) => [id, !unread.has(id)]));
 }
 
-/** The user's own labels, in Gmail's order; system labels are not folders. */
+/** Sent first (the one system label that is a place you look), then the
+ * user's own labels in Gmail's order; the other system labels are not folders. */
 export async function labelsOnce(call: Call): Promise<Folder[]> {
   const res = await call<{ labels?: { id: string; name: string; type?: string }[] }>('/labels');
-  return (res.labels ?? [])
+  const own = (res.labels ?? [])
     .filter((l) => l.type === 'user')
     .map((l) => ({ id: l.id, name: l.name }));
+  return [{ id: 'SENT', name: 'Sent', role: 'sent' as const }, ...own];
 }

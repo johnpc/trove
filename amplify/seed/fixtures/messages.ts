@@ -14,6 +14,8 @@ export interface MessageFixture {
   /** A mailing list's way out, as the header arrives. */
   unsubscribe?: string;
   unsubscribePost?: string;
+  /** Filed under a folder of the mailbox (the Sent folder, for mail you wrote). */
+  folder?: string;
   receivedAt: string;
 }
 
@@ -160,5 +162,16 @@ export const MESSAGES: MessageFixture[] = [
       'Saw the PR. That is exactly the kind of boring fix that keeps pagers quiet. Thank you.',
     body: 'Saw the PR. That is exactly the kind of boring fix that keeps pagers quiet. Thank you.\n\nPriya',
     receivedAt: '2026-11-27T15:15:00Z',
+  },
+  {
+    mailbox: 'personal',
+    fromName: 'John',
+    fromAddress: 'john@trove.demo',
+    to: 'Mom <mom@family.demo>',
+    subject: 'Re: Thanksgiving photos',
+    snippet: 'Framing the one with the dog. Call you Saturday?',
+    body: 'Framing the one with the dog. Call you Saturday?\n\nJohn',
+    folder: 'Sent',
+    receivedAt: '2026-11-29T15:10:00Z',
   },
 ];

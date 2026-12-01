@@ -8,6 +8,9 @@ export interface MailboxFixture {
   folders: string[];
 }
 
+/** The folder every mailbox has by nature: what you sent, addressed to who got it. */
+export const SENT_FOLDER = { externalId: 'Sent', name: 'Sent', role: 'sent' } as const;
+
 export const MAILBOXES: MailboxFixture[] = [
   {
     key: 'personal',
