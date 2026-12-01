@@ -54,11 +54,11 @@ Feature: Writing mail
     When I start a new message
     And I address it to "sam@example.com" with the subject "Climbing"
     And I cancel the draft
-    Then I am asked whether to discard the message
+    Then I am asked whether to keep the draft
     When I keep writing
     Then the draft is addressed to "sam@example.com" with the subject "Climbing"
     When I cancel the draft
-    And I discard the message
+    And I delete the draft
     Then I am on the inbox
 
   Scenario: A new message needs a recipient before it can go
@@ -68,3 +68,20 @@ Feature: Writing mail
     When I address it to "sam@example.com" with the subject "Climbing"
     And I write "Saturday still on?" and send
     Then a toast says "Sent"
+
+  Scenario: A draft put down with Save Draft waits in Drafts and reopens as it was
+    Given I am signed in
+    When I start a new message
+    And I address it to "sam@example.com" with the subject "Climbing plans"
+    And I cancel the draft
+    And I save the draft
+    Then I am on the inbox
+    When I open Drafts
+    Then Drafts lists 1 draft, "Climbing plans" to "sam@example.com"
+    When I open that draft
+    Then the draft is addressed to "sam@example.com" with the subject "Climbing plans"
+    When I cancel the draft
+    And I delete the draft
+    And I open Drafts
+    Then Drafts is empty
+

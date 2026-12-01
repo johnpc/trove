@@ -29,7 +29,7 @@ export function ComposePane() {
         {/* On the form's own column, so Cancel and Send stand on the same
             edges as From / To / Subject under them. */}
         <div className="compose-pane__bar-inner">
-          <CancelButton dirty={c.dirty} onLeave={c.leave} escape busy={c.busy} />
+          <CancelButton dirty={c.dirty} onLeave={c.leave} onSave={c.park} escape busy={c.busy} />
           <h2 className="compose-pane__title" data-testid="compose-title">
             {title}
           </h2>

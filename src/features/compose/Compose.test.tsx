@@ -32,6 +32,7 @@ const compose = vi.hoisted(() => ({
   retry: vi.fn(),
   dirty: false,
   leave: vi.fn(),
+  park: vi.fn(),
 }));
 vi.mock('./useCompose', () => ({ useCompose: () => compose }));
 vi.mock('../shell/Sidebar', () => ({ Sidebar: () => null }));
@@ -122,8 +123,11 @@ describe('Compose', () => {
       buttons: { text: string; handler?: () => void }[];
     };
     expect(alert.isOpen).toBe(true);
-    alert.buttons.find((b) => b.text === 'Discard')?.handler?.();
+    alert.buttons.find((b) => b.text === 'Delete Draft')?.handler?.();
     expect(compose.leave).toHaveBeenCalledTimes(2);
+    // Save Draft keeps it (already saved as typed) and only goes back.
+    alert.buttons.find((b) => b.text === 'Save Draft')?.handler?.();
+    expect(compose.park).toHaveBeenCalledTimes(1);
   });
 
   it('on a wide screen the page hands the draft to the inbox pane, params intact', () => {

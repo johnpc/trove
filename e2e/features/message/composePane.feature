@@ -29,5 +29,5 @@ Feature: Writing beside the list on a wide screen
     And I click the row "Re: climbing Saturday?"
     Then the draft is still open
     When I cancel the draft
-    And I discard the message
+    And I delete the draft
     Then the pane reads "Re: climbing Saturday?"

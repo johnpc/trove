@@ -29,7 +29,7 @@ export function Compose() {
       <IonHeader>
         <IonToolbar>
           <IonButtons slot="start">
-            <CancelButton dirty={c.dirty} onLeave={c.leave} busy={c.busy} />
+            <CancelButton dirty={c.dirty} onLeave={c.leave} onSave={c.park} busy={c.busy} />
           </IonButtons>
           <IonTitle data-testid="screen-title">{title}</IonTitle>
           <IonButtons slot="end">

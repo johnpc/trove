@@ -13,11 +13,13 @@ import {
   IonTitle,
   IonToolbar,
 } from '@ionic/react';
-import { archiveOutline, createOutline, personCircleOutline } from 'ionicons/icons';
+import { createOutline, personCircleOutline } from 'ionicons/icons';
+import { useSavedDrafts } from '../compose/useSavedDrafts';
 import { LogoMark } from '../shell/LogoMark';
 import { useDocumentTitle } from '../shell/useDocumentTitle';
 import { useRememberScreen } from '../shell/useRememberScreen';
 import { FolderCards } from './FolderCards';
+import { SharedRows } from './SharedRows';
 import { useMailboxGroups } from './useMailboxGroups';
 import './mailboxesScreen.css';
 
@@ -26,6 +28,7 @@ import './mailboxesScreen.css';
  * this job from 768px, so this screen exists only below it. */
 export function MailboxesScreen() {
   const { allCount, boxes, foldersOf } = useMailboxGroups();
+  const drafts = useSavedDrafts().length;
   useDocumentTitle('Mailboxes');
   useRememberScreen();
   return (
@@ -63,12 +66,7 @@ export function MailboxesScreen() {
               {!!mb.count && <IonBadge slot="end">{mb.count}</IonBadge>}
             </IonItem>
           ))}
-          <IonItem routerLink="/archive" detail data-testid="mailboxes-archive">
-            <span className="mbx__slot" slot="start" aria-hidden="true">
-              <IonIcon icon={archiveOutline} />
-            </span>
-            <IonLabel>Archive</IonLabel>
-          </IonItem>
+          <SharedRows drafts={drafts} />
         </IonList>
         {boxes.map((mb) => (
           <FolderCards key={`f-${mb.testId}`} box={mb} folders={foldersOf(mb)} />

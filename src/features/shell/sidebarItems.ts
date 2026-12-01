@@ -1,8 +1,9 @@
 import type { FolderRecord, MailboxRecord } from '../../lib/dataClient';
+import { folderItem, mainItems } from './sidebarMain';
 import type { UnreadCounts } from './unreadCounts';
 
 export interface SidebarItem {
-  kind: 'inbox' | 'archive' | 'mailbox' | 'folder' | 'you';
+  kind: 'inbox' | 'archive' | 'drafts' | 'mailbox' | 'folder' | 'you';
   label: string;
   to: string;
   testId: string;
@@ -24,24 +25,13 @@ const isList = (pathname: string) =>
 /** The sidebar's links and which one is current, from the route alone. A
  * mailbox link keeps the message list and narrows it (`?mailbox=`); "Inbox"
  * is current only with no mailbox chosen, so exactly one item lights up. */
-/** The sidebar link for one folder: `/folder/<mailbox>/<id>`, lit while open. */
-function folderItem(f: Pick<FolderRecord, 'mailboxId' | 'externalId' | 'name'>, pathname: string) {
-  const to = `/folder/${f.mailboxId}/${encodeURIComponent(f.externalId)}`;
-  return {
-    kind: 'folder' as const,
-    label: f.name,
-    to,
-    testId: `side-folder-${f.mailboxId}-${f.externalId}`,
-    active: pathname === to,
-  };
-}
-
 export function sidebarItems(
   mailboxes: Pick<MailboxRecord, 'id' | 'displayName' | 'color'>[],
   pathname: string,
   search: string,
   unread: UnreadCounts = { total: 0, byMailbox: {} },
   folders: Pick<FolderRecord, 'mailboxId' | 'externalId' | 'name'>[] = [],
+  drafts = 0,
 ): { main: SidebarItem[]; mailboxes: SidebarItem[]; end: SidebarItem[] } {
   const chosen = new URLSearchParams(search).get('mailbox');
   const onList = isList(pathname);
@@ -49,23 +39,7 @@ export function sidebarItems(
   // A mailbox narrows whichever list is open; from anywhere else it opens the inbox.
   const listPath = onArchive ? '/archive' : '/inbox';
   return {
-    main: [
-      {
-        kind: 'inbox',
-        label: 'Inbox',
-        to: '/inbox',
-        testId: 'side-inbox',
-        active: onList && !chosen,
-        count: unread.total,
-      },
-      {
-        kind: 'archive',
-        label: 'Archive',
-        to: '/archive',
-        testId: 'side-archive',
-        active: onArchive && !chosen,
-      },
-    ],
+    main: mainItems({ onList, onArchive, chosen, pathname, unread: unread.total, drafts }),
     // Each mailbox, then its folders right under it.
     mailboxes: mailboxes.flatMap((mb) => [
       {

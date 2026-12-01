@@ -3,6 +3,7 @@ import { createOutline } from 'ionicons/icons';
 import { useLocation } from 'react-router-dom';
 import { useFolders } from '../inbox/folderApi';
 import { useInboxMessages } from '../inbox/inboxApi';
+import { useSavedDrafts } from '../compose/useSavedDrafts';
 import { useMailboxes } from '../settings/mailboxApi';
 import { link } from './SidebarLink';
 import { sidebarItems } from './sidebarItems';
@@ -29,6 +30,7 @@ function SidebarBody() {
     search,
     unreadCounts(inbox.data ?? []),
     folders.data ?? [],
+    useSavedDrafts().length,
   );
   return (
     <aside className="sidebar" aria-label="Primary" data-testid="sidebar">

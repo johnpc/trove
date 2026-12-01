@@ -3,6 +3,7 @@ import type { JSX } from 'react';
 import { Route } from 'react-router-dom';
 import { AuthCallback } from './features/auth/AuthCallback';
 import { Compose } from './features/compose/Compose';
+import { DraftsPage } from './features/compose/DraftsPage';
 import { RequireAuth } from './features/auth/RequireAuth';
 import { ResetPassword } from './features/auth/ResetPassword';
 import { SignIn } from './features/auth/SignIn';
@@ -24,6 +25,7 @@ const PRIVATE: [string, JSX.Element][] = [
   ['/archive', <Inbox mode="archive" />],
   ['/folder/:mailboxId/:folderId', <Inbox mode="folder" />],
   ['/compose', <Compose />],
+  ['/drafts', <DraftsPage />],
   ['/mailboxes/:id', <MailboxPage />],
   ['/mail/:id', <MessageDetail />],
   ['/settings', <Settings />],

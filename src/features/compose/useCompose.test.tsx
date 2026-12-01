@@ -142,6 +142,8 @@ describe('useCompose', () => {
     await waitFor(() => expect(result.current.draft).not.toBeNull());
     await act(() => result.current.submit());
     await waitFor(() => expect(result.current.error).toMatch(/Gmail needs permission/));
-    expect(navigate).not.toHaveBeenCalled();
+    // The only navigation is the draft being given its id on arrival; a failed
+    // send leaves the screen where it is.
+    expect(navigate.mock.calls.filter(([to]) => !/[?&]draft=/.test(String(to)))).toEqual([]);
   });
 });

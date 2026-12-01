@@ -146,6 +146,19 @@ to localStorage (`lib/persist.ts`: lists and small tables, never message bodies;
 record-shape changes; `forgetCache()` on sign-out) so a launch paints the last-known mail at once,
 then refetches.
 
+## Drafts: put down, kept, reopened as they were
+
+Every compose URL carries `draft=<id>` (given on arrival by `useCompose`, only while the URL IS a
+compose URL — Ionic keeps the page mounted through the transition away, when the location is already
+the list's). The id is part of `draftKey`, so two new messages are two drafts. A dirty draft is saved
+WHOLE as it is typed (`useDraft.set` → `draftStore.saveDraft`, localStorage `trove.drafts`, the
+search stored without its `?`); `recallEdits` falls back to the saved snapshot, so a relaunch reopens
+it as it was. Cancel on a dirty draft asks Mail's question — Delete Draft / Save Draft / Cancel —
+Save only goes back (`park`), Delete forgets (`leave`); a send forgets too. `/drafts` (`DraftsPage`,
+`useSavedDrafts` over `onDrafts`) lists them newest first with `draftRow` (recipient, subject, the
+first line the writer typed — never the quote); Drafts sits under Archive on the Mailboxes screen and
+in the sidebar with its count.
+
 ## Recipients are chips
 
 To and Cc show Mail's chips: every complete entry on the line is a chip (name, else address; the

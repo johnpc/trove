@@ -1,12 +1,13 @@
 import { IonIcon, IonRouterLink } from '@ionic/react';
 import type { CSSProperties } from 'react';
-import { archiveOutline, folderOutline, personOutline } from 'ionicons/icons';
+import { archiveOutline, documentTextOutline, folderOutline, personOutline } from 'ionicons/icons';
 import { LogoMark } from './LogoMark';
 import type { SidebarItem } from './sidebarItems';
 
 const ICONS = {
   inbox: null,
   archive: archiveOutline,
+  drafts: documentTextOutline,
   mailbox: null,
   folder: folderOutline,
   you: personOutline,

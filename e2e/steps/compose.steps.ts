@@ -1,6 +1,6 @@
 import { expect, type Page } from '@playwright/test';
 import { createBdd } from 'playwright-bdd';
-import { secondary, visible } from './visible';
+import { navigate, secondary, visible } from './visible';
 
 const { When, Then } = createBdd();
 
@@ -83,16 +83,41 @@ When('I cancel the draft', async ({ page }) => {
   await visible(page).getByTestId('compose-cancel').click();
 });
 
-Then('I am asked whether to discard the message', async ({ page }) => {
-  await expect(page.locator('ion-alert')).toContainText('Discard this message?');
+Then('I am asked whether to keep the draft', async ({ page }) => {
+  await expect(page.locator('ion-alert')).toContainText('Keep this draft?');
 });
 
 When('I keep writing', async ({ page }) => {
-  await page.locator('ion-alert').getByRole('button', { name: 'Keep writing' }).click();
+  await page.locator('ion-alert').getByRole('button', { name: 'Cancel' }).click();
   // A controlled ion-alert stays mounted (hidden) once dismissed.
   await expect(page.locator('ion-alert')).toBeHidden();
 });
 
-When('I discard the message', async ({ page }) => {
-  await page.locator('ion-alert').getByRole('button', { name: 'Discard' }).click();
+When('I delete the draft', async ({ page }) => {
+  await page.locator('ion-alert').getByRole('button', { name: 'Delete Draft' }).click();
+});
+
+When('I save the draft', async ({ page }) => {
+  await page.locator('ion-alert').getByRole('button', { name: 'Save Draft' }).click();
+});
+
+When('I open Drafts', async ({ page }) => {
+  await navigate(page, 'side-drafts', 'mailboxes-drafts');
+  await expect(visible(page).getByTestId('screen-title')).toHaveText('Drafts');
+});
+
+Then('Drafts lists {int} draft, {string} to {string}', async ({ page }, n, subject, to) => {
+  const rows = visible(page).getByTestId('draft-row');
+  await expect(rows).toHaveCount(n);
+  await expect(rows.first()).toContainText(subject);
+  await expect(rows.first()).toContainText(to);
+});
+
+When('I open that draft', async ({ page }) => {
+  await visible(page).getByTestId('draft-row').first().click();
+  await expect(visible(page).getByTestId('compose-field-To')).toBeVisible();
+});
+
+Then('Drafts is empty', async ({ page }) => {
+  await expect(visible(page).getByTestId('drafts-empty')).toBeVisible();
 });

@@ -2,7 +2,7 @@ import { useCallback } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 
 /** The draft's own URL params; the list's (`mailbox`, `q`, `m`) are not ours to drop. */
-const DRAFT_PARAMS = ['compose', 'mode', 'quote', 'to', 'subject'];
+const DRAFT_PARAMS = ['compose', 'draft', 'mode', 'quote', 'to', 'subject'];
 
 /** Leave the compose screen without sending. In the reading pane the list
  * stays and the pane empties; on its own page, back where it was opened from,

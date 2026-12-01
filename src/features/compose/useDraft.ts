@@ -2,6 +2,11 @@ import { useCallback, useMemo, useState } from 'react';
 import type { InboxMessage } from '../inbox/triage';
 import { draftFor, type Draft } from './composeDraft';
 import { draftKey, forgetEdits, recallEdits, rememberEdits } from './draftEdits';
+import { saveDraft } from './draftStore';
+
+/** Something typed that the seed did not already say: worth a "keep this draft?" */
+const differs = (seed: Draft, edits: Partial<Draft>) =>
+  (Object.keys(edits) as (keyof Draft)[]).some((k) => edits[k] !== seed[k]);
 
 /** The draft on screen = the seed the URL and quoted message imply + what the
  * user has typed since. Deriving it (instead of copying the seed into state)
@@ -27,13 +32,14 @@ export function useDraft(
       setEdits((e) => {
         const next = { ...e, [field]: value };
         rememberEdits(key, next);
+        // Saved as it is typed (Mail's Drafts), whole, so it reopens as it was.
+        if (seed) saveDraft(key, search, { ...seed, ...next });
         return next;
       }),
-    [key],
+    [key, seed, search],
   );
   /** Sent or discarded: nothing to pick up later. */
   const forget = useCallback(() => forgetEdits(key), [key]);
-  /** Something typed that the seed did not already say: worth a "discard?" */
-  const dirty = !!seed && (Object.keys(edits) as (keyof Draft)[]).some((k) => edits[k] !== seed[k]);
+  const dirty = !!seed && differs(seed, edits);
   return { draft, set, dirty, forget };
 }

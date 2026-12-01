@@ -11,6 +11,7 @@ import {
 import type { LoadStatus } from '../../state/load';
 import { useSendMail } from './composeApi';
 import { draftProblem } from './draftProblem';
+import { useDraftId } from './useDraftId';
 import { sendDraft } from './sendDraft';
 import { useDraft } from './useDraft';
 import { useIdentities } from './useIdentities';
@@ -22,6 +23,7 @@ import { useQuoted } from './useQuoted';
  * dispatches to it and derives the draft's text. */
 export function useCompose() {
   const { search } = useLocation();
+  useDraftId();
   const [state, dispatch] = useReducer(composeTransition, initialCompose);
   const me = useIdentities();
   const send = useSendMail();
@@ -50,11 +52,13 @@ export function useCompose() {
 
   const problem = draft ? draftProblem(draft) : 'Loading…';
   const back = useLeave();
-  /** Leaving, sent or not, is the end of this draft. */
+  /** Sent or deleted: the end of this draft. */
   const leave = useCallback(() => {
     forget();
     back();
   }, [forget, back]);
+  /** Put down for later: it stays in Drafts, saved as it was typed. */
+  const park = back;
 
   const submit = useCallback(async () => {
     if (!draft || problem || !isWritable(state)) return;
@@ -74,6 +78,7 @@ export function useCompose() {
     set: edit,
     dirty,
     leave,
+    park,
     mailboxes: me.mailboxes,
     problem,
     error: sendError(state),

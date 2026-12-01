@@ -1,7 +1,7 @@
 /** Where a wide screen composes: the list the reader was on stays, the draft
  * takes the pane. The draft's params (mode, quote, to…) travel along;
  * `compose=1` opens it. The list's own params (mailbox filter, search) stay. */
-const DRAFT_PARAMS = ['mode', 'quote', 'to', 'subject'];
+const DRAFT_PARAMS = ['draft', 'mode', 'quote', 'to', 'subject'];
 
 /** Whether a path is one of this list page's own routes. */
 export function isListPath(mode: 'inbox' | 'archive' | 'folder', pathname: string): boolean {
