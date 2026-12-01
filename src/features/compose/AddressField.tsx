@@ -45,7 +45,14 @@ export function AddressField({
       <label className="compose__label" htmlFor={id}>
         {label}
       </label>
-      <div className="compose__chips">
+      {/* The field collapses to a sliver when empty (see compose.css), so the
+          row itself is the target: a tap anywhere in it starts typing. */}
+      <div
+        className="compose__chips"
+        onMouseDown={(e) => {
+          if (e.target === e.currentTarget) ref.current?.focus();
+        }}
+      >
         {chips.map((entry, i) => (
           <AddressChip
             key={`${entry}-${i}`}
@@ -69,6 +76,8 @@ export function AddressField({
           autoComplete="off"
           autoCapitalize="off"
           spellCheck={false}
+          placeholder=" "
+
           value={typing}
           onChange={(e) => type(e.target.value)}
           onKeyDown={onKey}

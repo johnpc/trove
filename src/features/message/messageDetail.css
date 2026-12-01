@@ -128,29 +128,42 @@
   }
 }
 @media (min-width: 768px) and (max-width: 1023px) {
-  /* One row before the subject. A 376px pane cannot hold the pills AND five
-     worded buttons, and a second row pushed the subject a third of the way
-     down the screen; here the secondaries are icons with their names as
-     tooltips (and for assistive tech), the one place that trade is made. */
+  /* One row before the subject, every button named. A 376px pane cannot hold
+     two pills beside four worded buttons, so here ALL six take the same shape:
+     icon over word, 52px wide (6 × 52 + 5 × 4 = 332 < 344). Two circled
+     glyphs beside four bare ones read as two kinds of thing; they are not. */
   .inbox__pane .mail__actions {
     gap: 4px;
   }
   .inbox__pane .mail__actions .mail__rf,
   .inbox__pane .mail__actions .mail__decision {
     flex: 0 0 auto;
-    min-width: 44px;
-    --padding-start: 8px;
-    --padding-end: 8px;
+    min-width: 52px;
+    height: auto;
+    --padding-start: 2px;
+    --padding-end: 2px;
+    --padding-top: 4px;
+    --padding-bottom: 4px;
   }
-  .inbox__pane .mail__actions--stackable .mail__rf-label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
+  /* Ionic paints a coloured solid button's fill straight onto the native
+     part, past --background; the part itself has to be told. */
+  .inbox__pane .mail__actions .mail__decision::part(native) {
+    background: transparent;
+    color: var(--tv-accent-strong);
+    border: 0;
+    box-shadow: none;
   }
-  .inbox__pane .mail__actions--stackable .mail__rf-stack {
-    gap: 0;
+  .inbox__pane .mail__actions .mail__decision .mail__rf-stack {
+    flex-direction: column;
+    gap: 2px;
+  }
+  .inbox__pane .mail__actions .mail__decision ion-icon {
+    font-size: 1.25rem;
+  }
+  .inbox__pane .mail__actions .mail__decision .mail__rf-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    white-space: nowrap;
   }
 }
 

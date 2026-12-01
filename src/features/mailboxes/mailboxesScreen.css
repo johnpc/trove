@@ -24,6 +24,16 @@
   border-radius: 50%;
   background: var(--tv-accent);
 }
+/* An account's colour was picked on white; on a dark surface a navy dot all
+   but vanished. A pale ring gives every colour an edge there. */
+:root[data-theme='dark'] .mbx__dot {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--tv-text) 45%, transparent);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .mbx__dot {
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--tv-text) 45%, transparent);
+  }
+}
 /* An account's folders: its name as a small grey section header ABOVE the card. */
 .mbx__section {
   margin: 20px 32px 6px;

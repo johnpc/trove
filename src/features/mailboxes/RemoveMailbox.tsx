@@ -17,6 +17,7 @@ export function RemoveMailbox({ mb }: { mb: MailboxRecord }) {
       <IonItem
         button
         detail={false}
+        lines="none"
         disabled={remove.isPending}
         onClick={() => setAsking(true)}
         data-testid="mailbox-remove"

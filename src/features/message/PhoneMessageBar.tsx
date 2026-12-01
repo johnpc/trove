@@ -90,6 +90,7 @@ export function PhoneMessageBar(p: Props) {
         open={sheet}
         onClose={() => setSheet(null)}
         reply={reply}
+        subject={p.m.subject}
         move={moveButtons(p.m, p.folders, p.onMove)}
       />
     </IonFooter>

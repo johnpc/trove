@@ -21,7 +21,7 @@ export function NukePanel({ nuke }: { nuke: ReturnType<typeof useNuke> }) {
   return (
     <IonList inset className="nuke" data-testid="nuke-panel">
       <p className="nuke__lead" id="nuke-lead">
-        Archive everything in this mailbox older than
+        Archive mail older than
       </p>
       <IonSegment
         value={state.preset}

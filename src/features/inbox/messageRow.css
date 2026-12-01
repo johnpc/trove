@@ -204,6 +204,21 @@
 .row__keep--on {
   color: var(--tv-keep-text);
 }
+/* An outline bookmark on EVERY row is clutter and steals subject width. Where
+   there is a pointer it appears on hover, focus, or the selected row — like
+   the archive beside it; a kept row's filled mark always shows, and on touch
+   every row keeps its glyph (there is no hover to reveal it with). */
+@media (hover: hover) {
+  .row__keep:not(.row__keep--on):not(.row__keep--pill) ion-icon {
+    opacity: 0;
+    transition: opacity 120ms ease;
+  }
+  .row__item:hover ~ .row__keep ion-icon,
+  .row:focus-within .row__keep ion-icon,
+  .row--selected .row__keep ion-icon {
+    opacity: 1;
+  }
+}
 .row__keep--pill {
   border-radius: 999px;
   border: 1px solid var(--tv-keep);

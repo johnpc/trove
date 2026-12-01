@@ -120,7 +120,8 @@
 }
 .compose__cc-toggle {
   flex: 0 0 auto;
-  align-self: center;
+  /* On the FIRST line of chips: centred, it floated lower-right once To wrapped. */
+  align-self: flex-start;
   min-height: 26px;
   padding: 0 10px;
   border: none;
@@ -146,6 +147,14 @@
 .compose__chips .compose__address-input {
   flex: 1 1 8ch;
   min-width: 8ch;
+}
+/* Empty and not being typed in, the field asks for nothing, so one long chip
+   and the Cc pill keep their line instead of leaving a blank one under them
+   (238 + 20 did not fit in 259). Focus, or a letter, gives it room again. A
+   tap anywhere in the row focuses it, so a 1ch target is never the way in. */
+.compose__chips .compose__address-input:placeholder-shown:not(:focus) {
+  flex-basis: 1ch;
+  min-width: 1ch;
 }
 .compose__chip {
   display: inline-flex;

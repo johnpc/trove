@@ -40,3 +40,11 @@
 .settings ion-list.list-inset.remove-mailbox {
   margin-top: 24px;
 }
+/* Two lines of text need air below them, like every other card's row. */
+.remove-mailbox ion-item {
+  --padding-top: 6px;
+  --padding-bottom: 6px;
+}
+.remove-mailbox ion-label p {
+  white-space: normal;
+}

@@ -11,16 +11,21 @@ export function BarSheets({
   onClose,
   reply,
   move,
+  subject,
 }: {
   open: 'reply' | 'move' | null;
   onClose: () => void;
   reply: Buttons;
   move: Buttons;
+  /** What the sheet's actions will act on; a sheet with no title is a list of
+   * verbs with no object. */
+  subject?: string;
 }) {
   return (
     <>
       <IonActionSheet
         isOpen={open === 'reply'}
+        header={subject}
         onDidDismiss={onClose}
         buttons={reply}
         data-testid="reply-sheet"

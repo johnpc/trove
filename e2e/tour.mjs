@@ -137,6 +137,7 @@ async function flow(page, shot) {
   await vis().locator('ion-item.hydrated').first().waitFor();
   await vis().getByTestId('row-subject').getByText('Thanksgiving photos').first().click();
   await vis().getByTestId('message-detail').waitFor();
+  await toastGone(page);
   await shot('message-detail');
   // The phone's bar is Apple Mail's: Reply opens a sheet (Reply / Forward /
   // Mark as Unread / Keep); shoot it, it is a screen. Then the draft.
@@ -226,7 +227,8 @@ async function flow(page, shot) {
   // judge the reading pane, a message or a draft in dark at all.
   await vis().getByTestId('row-subject').first().click();
   await vis().getByTestId('message-detail').waitFor();
-  await page.waitForTimeout(300);
+  // Mid-slide, the header still carried the leaving page's cloned buttons.
+  await settled(page);
   await shot('message-dark');
   await vis().getByTestId('detail-reply').click();
   if (await hasBar())
@@ -298,6 +300,16 @@ async function swipeOpen(page, item, side) {
     await page.waitForTimeout(250);
   }
   throw new Error(`row options (${side}) did not open after 3 swipes`);
+}
+
+/** Let a toast expire before the next still: one left over from two screens
+ * ago reads as a bug in the evidence (it is not — see state/toast.ts). */
+async function toastGone(page) {
+  await page
+    .locator('.tv-toast')
+    .first()
+    .waitFor({ state: 'detached', timeout: 8000 })
+    .catch(() => undefined);
 }
 
 /** Wait until no Ionic page is still animating in, then a beat. */
