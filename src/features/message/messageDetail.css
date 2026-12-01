@@ -224,20 +224,36 @@
    finger pans the overflow; a double-tap toggles fit and natural size. The
    browser keeps panning (pan-x pan-y) and leaves the pinch to us. */
 .mail__zoom {
-  overflow: auto;
+  /* At fit there is nothing to pan to: the shell is exactly the size the body
+     ends up, so sideways scrolling would be into empty space. Zoomed in, the
+     pane becomes the panning surface. */
+  overflow: hidden;
   touch-action: pan-x pan-y;
   -webkit-overflow-scrolling: touch;
+  /* One finger pans here; the page itself must not slide along. */
+  overscroll-behavior-x: contain;
+}
+.mail__zoom--panning {
+  overflow: auto;
+}
+.mail__zoom-shell {
+  /* Sized by ZoomPane to the body's ON-SCREEN size once it is scaled. */
+  position: relative;
 }
 .mail__zoomed {
   transform-origin: 0 0;
+  /* The sender's layout, measured as it wants to be — not squeezed into the
+     phone, which is what made a wide mail wrap into a column of fragments. */
+  width: max-content;
+  min-width: 100%;
+  max-width: none;
 }
-/* A lone picture wider than the paper still shrinks to it (a 1200px photo
-   would otherwise make the whole mail a third of its size); laid-out boxes
-   keep their width and the pane scales them. */
-.mail__html img {
-  max-width: 100%;
-  height: auto;
-}
+/* The body is laid out at the width the SENDER chose and the pane scales the
+   whole thing to fit (ZoomPane): so nothing here caps a width. Capping images
+   at 100% was what broke the mails that "do not fit" — the picture shrank to
+   the phone while the 600px table around it did not, and the two no longer
+   agreed. A floor on the fit (zoom.ts MIN_FIT) keeps a stray 2000px image
+   from turning the text into a smudge; the rest pans. */
 .mail__html img {
   height: auto;
 }

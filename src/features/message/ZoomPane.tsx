@@ -1,52 +1,46 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import { distance, pinchZoom, toggleZoom } from './zoom';
+import { useCallback, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { fitScale, toggleZoom } from './zoom';
+import { usePinch } from './usePinch';
 
-/** Measure with the transform off: how wide the content wants to be against its box. */
-function fitFactor(el: HTMLElement): number {
-  el.style.transform = '';
-  el.style.width = '';
-  const natural = el.scrollWidth;
-  const room = el.clientWidth;
-  return natural > room + 1 && room > 0 ? room / natural : 1;
+/** What the body wants to be, and the scale that fits it. A transform is a
+ * paint-time thing: it never changes `scrollWidth`, so the box can be measured
+ * while it is scaled — and must NOT have its style cleared to measure, which
+ * is how the scale came to be wiped the moment it was applied (the resize
+ * observer saw the change, measured, cleared it, and the mail stayed clipped).
+ * The room comes from the PANE: the box is laid out at the sender's width
+ * (`width: max-content`), so it is always exactly as wide as its content. */
+function measureBox(el: HTMLElement): { fit: number; width: number; height: number } {
+  const room = el.parentElement?.parentElement?.clientWidth ?? 0;
+  const width = el.scrollWidth;
+  const height = el.scrollHeight;
+  return { fit: fitScale(width, room), width, height };
 }
 
-/** Two fingers on the pane scale it; the browser keeps one-finger panning
- * (touch-action: pan-x pan-y in CSS). Native listeners: React's touch events
- * are passive and could not stop the page from pinching along. */
-function usePinch(
-  pane: { current: HTMLElement | null },
-  fit: number,
-  setZoom: (f: (z: number) => number) => void,
-) {
-  useEffect(() => {
-    const el = pane.current;
+/** Everything that can change how wide the body wants to be: the pane's own
+ * size, the box's content settling, and — the one that mattered — an image
+ * arriving. A newsletter whose width comes from a 600px image measures as
+ * fitting while that image is still loading, and overflowed ever after. */
+function useRemeasure(box: { current: HTMLElement | null }, measure: () => void) {
+  useLayoutEffect(() => {
+    const el = box.current;
     if (!el) return;
-    let start: { dist: number; zoom: number } | null = null;
-    let zoom = 1;
-    const begin = (e: TouchEvent) => {
-      if (e.touches.length === 2) start = { dist: distance(e.touches[0], e.touches[1]), zoom };
-    };
-    const move = (e: TouchEvent) => {
-      if (!start || e.touches.length !== 2) return;
-      e.preventDefault();
-      const next = pinchZoom(start.zoom, start.dist, distance(e.touches[0], e.touches[1]), fit);
-      zoom = next;
-      setZoom(() => next);
-    };
-    const end = () => {
-      start = null;
-    };
-    el.addEventListener('touchstart', begin, { passive: true });
-    el.addEventListener('touchmove', move, { passive: false });
-    el.addEventListener('touchend', end);
-    el.addEventListener('touchcancel', end);
+    measure();
+    const onLoad = () => measure();
+    // Capture: `load` on an <img> does not bubble.
+    el.addEventListener('load', onLoad, true);
+    el.addEventListener('error', onLoad, true);
+    const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => measure());
+    if (ro) {
+      ro.observe(el);
+      const pane = el.parentElement?.parentElement;
+      if (pane) ro.observe(pane);
+    }
     return () => {
-      el.removeEventListener('touchstart', begin);
-      el.removeEventListener('touchmove', move);
-      el.removeEventListener('touchend', end);
-      el.removeEventListener('touchcancel', end);
+      el.removeEventListener('load', onLoad, true);
+      el.removeEventListener('error', onLoad, true);
+      ro?.disconnect();
     };
-  }, [pane, fit, setZoom]);
+  }, [box, measure]);
 }
 
 /** The body at the size you want, as in Mail: a wide layout is scaled to fit
@@ -55,34 +49,42 @@ function usePinch(
 export function ZoomPane({ children }: { children: ReactNode }) {
   const pane = useRef<HTMLDivElement>(null);
   const box = useRef<HTMLDivElement>(null);
-  const [fit, setFit] = useState(1);
+  const [size, setSize] = useState({ fit: 1, width: 0, height: 0 });
   const [zoom, setZoom] = useState(1);
-  useLayoutEffect(() => {
+  const measure = useCallback(() => {
     const el = box.current;
-    if (!el) return;
-    const measure = () => setFit(fitFactor(el));
-    measure();
-    if (typeof ResizeObserver === 'undefined') return;
-    const ro = new ResizeObserver(measure);
-    ro.observe(el.parentElement ?? el);
-    return () => ro.disconnect();
+    if (el) setSize(measureBox(el));
   }, []);
-  usePinch(pane, fit, setZoom);
-  const scale = fit * zoom;
+  useRemeasure(box, measure);
+  usePinch(pane, size.fit, setZoom);
+  const scale = size.fit * zoom;
+  const scaled = scale !== 1 && size.height > 0;
   return (
     <div
       ref={pane}
-      className="mail__zoom"
+      className={`mail__zoom${zoom > 1 ? ' mail__zoom--panning' : ''}`}
       data-testid="message-zoom"
       data-scale={scale.toFixed(2)}
-      onDoubleClick={() => setZoom((z) => toggleZoom(z, fit))}
+      onDoubleClick={() => setZoom((z) => toggleZoom(z, size.fit))}
     >
+      {/* The shell is the size the body ends up on screen, so a body shrunk to
+          fit leaves no blank band under it and nothing to scroll sideways
+          into; the box inside keeps the sender's own layout width. */}
       <div
-        ref={box}
-        className="mail__zoomed"
-        style={scale !== 1 ? { transform: `scale(${scale})`, width: `${100 / scale}%` } : undefined}
+        className="mail__zoom-shell"
+        style={
+          scaled
+            ? { height: `${size.height * scale}px`, width: `${size.width * scale}px` }
+            : undefined
+        }
       >
-        {children}
+        <div
+          ref={box}
+          className="mail__zoomed"
+          style={scale !== 1 ? { transform: `scale(${scale})` } : undefined}
+        >
+          {children}
+        </div>
       </div>
     </div>
   );

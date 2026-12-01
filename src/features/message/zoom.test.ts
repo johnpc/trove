@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MAX_SCALE, distance, pinchZoom, toggleZoom } from './zoom';
+import { MAX_SCALE, MIN_FIT, distance, fitScale, pinchZoom, toggleZoom } from './zoom';
 
 describe('zoom', () => {
   it('measures a pinch', () => {
@@ -21,5 +21,20 @@ describe('zoom', () => {
     expect(toggleZoom(2, 0.5)).toBe(1);
     expect(toggleZoom(1, 1)).toBe(2);
     expect(toggleZoom(1.5, 1)).toBe(1);
+  });
+});
+
+describe('fitScale', () => {
+  it('leaves what fits alone and shrinks what does not', () => {
+    expect(fitScale(361, 361)).toBe(1);
+    expect(fitScale(300, 361)).toBe(1);
+    expect(fitScale(600, 361)).toBeCloseTo(361 / 600, 5);
+  });
+
+  it('never shrinks past the floor, and says 1 until both widths are known', () => {
+    expect(fitScale(4000, 361)).toBe(MIN_FIT);
+    expect(fitScale(0, 361)).toBe(1);
+    expect(fitScale(600, 0)).toBe(1);
+    expect(fitScale(Number.NaN, 361)).toBe(1);
   });
 });

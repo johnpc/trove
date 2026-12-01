@@ -18,4 +18,18 @@ describe('ZoomPane', () => {
     fireEvent.doubleClick(pane);
     expect(pane).toHaveAttribute('data-scale', '1.00');
   });
+
+  it('pans only once zoomed past fit', () => {
+    render(
+      <ZoomPane>
+        <p>hello</p>
+      </ZoomPane>,
+    );
+    const pane = screen.getByTestId('message-zoom');
+    expect(pane).not.toHaveClass('mail__zoom--panning');
+    fireEvent.doubleClick(pane);
+    expect(pane).toHaveClass('mail__zoom--panning');
+    fireEvent.doubleClick(pane);
+    expect(pane).not.toHaveClass('mail__zoom--panning');
+  });
 });

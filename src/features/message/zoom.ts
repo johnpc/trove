@@ -3,6 +3,20 @@
  * `zoom` multiplier on top (≥ 1). Mail's gestures: pinch to zoom, double-tap
  * to toggle between fit and natural size. */
 export const MAX_SCALE = 3;
+/** How small a body may be shrunk to fit. A sender's 600px layout on a 361px
+ * phone is 0.6; a stray 2000px image would be 0.18, which is a grey smudge —
+ * past this floor the body stays readable and the extra width pans instead. */
+export const MIN_FIT = 0.45;
+
+/** The scale that fits a laid-out width into the room there is: 1 when it
+ * already fits, never below MIN_FIT, and nothing at all until both are known
+ * (an image that has not loaded reports no width, and measuring then once was
+ * how a wide mail came to overflow silently). */
+export function fitScale(natural: number, room: number): number {
+  if (!(natural > 0) || !(room > 0)) return 1;
+  if (natural <= room + 1) return 1;
+  return Math.max(MIN_FIT, room / natural);
+}
 
 export const distance = (
   a: { clientX: number; clientY: number },

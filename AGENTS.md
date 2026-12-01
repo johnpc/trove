@@ -394,8 +394,17 @@ toolbar (`useAdjacent`), the body on one paper (`MessageArticle hideHeader`), an
 (`PhoneMessageBar`): Archive (or Restore), Move (folder sheet, `moveButtons`), Reply (ONE sheet:
 Reply · Reply All · Forward · Mark as Unread · Keep — Keep sits where Mail has Flag), New message.
 Every body, HTML or plain text, sits on one edge-to-edge paper inside a **ZoomPane**
-(`zoom.ts`): laid out at the sender's width and scaled to fit, pinch to zoom (one finger pans),
-double-tap toggles fit / natural size — Mail's gestures; `.mail__html img` is the only width cap.
+(`zoom.ts`, `usePinch.ts`): laid out at the sender's own width (`.mail__zoomed { width: max-content }`
+— nothing caps a width, since capping images at 100% while a 600px table kept its own was exactly
+what made a mail "not fit") and **scaled to fit** (`fitScale`, floored at `MIN_FIT` 0.45 so a stray
+2000px image cannot smudge the text). A shell sized to the body's ON-SCREEN size means fit leaves no
+blank band and nothing to scroll sideways into; the pane only pans (`overflow: auto`) once zoomed
+past fit. Pinch zooms, one finger pans, double-tap toggles fit / natural size — Mail's gestures.
+Two things learned live: the fit must be measured AGAIN when an image arrives (a newsletter sized by
+a 600px image measures as fitting while that image loads, then overflows for good — hence the
+`load`-capture listener and the ResizeObserver in `useRemeasure`), and the box must NOT have its
+transform cleared to be measured (a transform never changes `scrollWidth`; clearing it let the
+resize observer wipe the scale the instant React applied it).
 **A launch resumes where you left off** (`state/lastScreen.ts`, written by every list screen,
 read by `Home` and `redirectFor`; dropped on sign-out). From 768px (`useRailLayout`) a **sidebar** (New message, Inbox, Archive, every mailbox
 as the filter, You) is the navigation — a compact icon rail (`--tv-rail` 72px) until 1200px, then
