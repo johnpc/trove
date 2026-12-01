@@ -50,6 +50,7 @@ export function useListScreen(mode: InboxMode) {
     rail,
     showSearch: rail || searchOpen || !!search.value,
     toggleSearch: () => setSearchOpen((o) => !o),
+    closeSearch: () => setSearchOpen(false),
     composing,
     inbox,
     mailboxes,

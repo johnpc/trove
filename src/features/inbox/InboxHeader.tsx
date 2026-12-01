@@ -1,18 +1,11 @@
-import {
-  IonBackButton,
-  IonButtons,
-  IonHeader,
-  IonSearchbar,
-  IonTitle,
-  IonToolbar,
-} from '@ionic/react';
-import { useEffect, useRef } from 'react';
+import { IonBackButton, IonButtons, IonHeader, IonTitle, IonToolbar } from '@ionic/react';
 import type { MailboxRecord } from '../../lib/dataClient';
 import { useRailLayout } from '../shell/useWideLayout';
 import { EditEnd, EditStart } from './EditButtons';
 import { OfflineNote } from './OfflineNote';
 import { useFolderRoute } from './folderRoute';
 import { headingFor } from './headingFor';
+import { ListSearch } from './ListSearch';
 import type { InboxMode } from './useInbox';
 import type { Selection } from './useSelection';
 
@@ -27,13 +20,9 @@ interface Props {
   selection: Selection;
   /** Beside a sidebar there is no pull-down: the header carries the refresh. */
   refresh?: { fetching: boolean; onRefresh: () => void };
+  /** The phone's search field is modal to the list: Cancel puts the rows back. */
+  closeSearch: () => void;
 }
-
-const SEARCH: Record<InboxMode, string> = {
-  inbox: 'Search mail',
-  archive: 'Search the archive',
-  folder: 'Search this folder',
-};
 
 /** The way back: "‹ Mailboxes" on a phone (Apple Mail's), "‹ Inbox" / "‹ Back"
  * beside a sidebar for the archive and a folder, nothing for the inbox itself. */
@@ -42,7 +31,10 @@ function ListBack({ mode, rail, owner }: { mode: InboxMode; rail: boolean; owner
   if (mode === 'inbox') return null;
   // A folder came from its mailbox's page: the way back says that page's name.
   return (
-    <IonBackButton defaultHref="/inbox" text={mode === 'folder' ? (owner ?? 'Back') : 'Inbox'} />
+    <IonBackButton
+      defaultHref="/inbox"
+      text={mode === 'folder' ? (owner ?? 'Back') : 'All Inboxes'}
+    />
   );
 }
 
@@ -58,12 +50,9 @@ export function InboxHeader({
   showSearch,
   selection,
   refresh,
+  closeSearch,
 }: Props) {
   const rail = useRailLayout();
-  const bar = useRef<HTMLIonSearchbarElement>(null);
-  useEffect(() => {
-    if (showSearch && !rail) void bar.current?.setFocus();
-  }, [showSearch, rail]);
   const chosen = mailboxes.find((m) => m.id === filter.selected)?.displayName;
   const route = useFolderRoute();
   const owner = mailboxes.find((m) => m.id === route.mailboxId)?.displayName;
@@ -78,19 +67,17 @@ export function InboxHeader({
           </IonButtons>
         )}
         <IonTitle data-testid="screen-title">
-          {selection.active ? selection.title : headingFor(mode, rail, chosen, title)}
+          {selection.active ? selection.title : headingFor(mode, chosen, title)}
         </IonTitle>
         <EditEnd selection={selection} refresh={refresh} />
       </IonToolbar>
       {showSearch && (
-        <IonSearchbar
-          ref={bar}
-          className="inbox__search"
-          placeholder={SEARCH[mode]}
-          value={search.value ?? ''}
-          debounce={150}
-          onIonInput={(e) => search.set(e.detail.value?.trim() || null)}
-          data-testid="inbox-search"
+        <ListSearch
+          mode={mode}
+          rail={rail}
+          value={search.value}
+          onSearch={search.set}
+          onClose={closeSearch}
         />
       )}
       <OfflineNote />

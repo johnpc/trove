@@ -27,7 +27,7 @@ describe('useMove', () => {
     act(() => result.current([m], receipts));
     expect(move.mutateAsync).toHaveBeenCalledWith({ rows: [m], to: 'Receipts' });
     expect(showToast).toHaveBeenCalledWith(
-      'Moved 1 email to Receipts',
+      'Moved 1 message to Receipts',
       expect.objectContaining({ label: 'Undo' }),
       10_000,
     );
@@ -42,7 +42,7 @@ describe('useMove', () => {
   });
 
   it('back to the inbox reads as such; nothing happens for no rows', () => {
-    expect(movedLabel(2, null)).toBe('Moved 2 emails to Inbox');
+    expect(movedLabel(2, null)).toBe('Moved 2 messages to Inbox');
     const { result } = renderHook(() => useMove());
     act(() => result.current([], receipts));
     expect(move.mutateAsync).not.toHaveBeenCalled();

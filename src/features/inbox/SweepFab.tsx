@@ -64,7 +64,7 @@ export function SweepFab({ count, onSweep }: { count: number; onSweep: () => voi
           type="button"
           className="sweep__handle"
           style={{ transform: `translateX(${dx}px)` }}
-          aria-label={disabled ? 'Nothing to archive yet' : `Archive ${shown} seen emails`}
+          aria-label={disabled ? 'Nothing to archive yet' : `Archive ${shown} seen messages`}
           aria-disabled={disabled}
           data-testid="sweep-handle"
           {...handlers}

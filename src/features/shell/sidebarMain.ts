@@ -29,7 +29,7 @@ export function mainItems(a: {
   return [
     {
       kind: 'inbox',
-      label: 'Inbox',
+      label: 'All Inboxes',
       to: '/inbox',
       testId: 'side-inbox',
       active: a.onList && !a.chosen,

@@ -427,6 +427,36 @@ a hand-seeded one:
   11 of 14 subjects were cut. The avatar goes there, as in Mail's own iPad list (the unread dot and
   the edge bar already say what the row is), the lane is 32px and the top line's gap 8px: 252px for
   text, no sender clipped.
+
+### One noun, one verb, one name
+
+- The thing in a row is a **message**, everywhere the app speaks (`triage.messages`). Toasts said
+  "emails" while the foot of the same list said "messages" and the sweep said "seen".
+- **Keep** is a toggle whose word never changes; `aria-pressed` and the filled bookmark carry the
+  state. It used to rename itself "Kept" and become a solid purple pill — the loudest thing on the
+  page was a state, not a verb, and a button that renames itself is two buttons to a screen reader.
+  "Unkeep" is gone: nobody's hands know that word.
+- The unified list is **All Inboxes** at every width (`headingFor` no longer takes `rail`). It was
+  "Inbox" beside a sidebar and "All Inboxes" on a phone: the same list, two names, and a reader's
+  vocabulary changing with the device.
+- A pane action spells its verb in full ("Mark unread"), with the short form only where seven
+  buttons share 344px.
+
+### A seen row keeps its dot, dimmed
+
+The badge on the mailbox counts unread mail whether or not you have glanced at it. Dropping the dot
+from a seen row while keeping the tally gave a list with 6 dots under a badge saying 14 — measured,
+and the one combination that reads as a bug. The dot stays and loses its colour (`--tv-unread-dim`,
+2.4:1 on the read tint against the fresh dot's 3.3:1). In the **Archive** the dot goes entirely and
+the sender drops to 600: that is where done mail lands, so it must not be the loudest list in the app.
+
+### The phone's search field is modal
+
+It takes the rows' room, so it carries Cancel (`cancelMode`) — the x only clears the words, which
+left the field holding 70px of list with no way to give it back. Beside a sidebar the field is
+permanent furniture and has none. Ionic's searchbar props do NOT reach the DOM in jsdom (the same
+trap as `disabled`), so the decision is tested as a pure helper and the behaviour in a real browser.
+
 - An **action sheet's title** reads Ionic's `--ion-color-step-400`, whose fallback is #999 — 2.7:1
   on its own #F9F9F9 card, an AA failure, and the title is the message the sheet acts on. The token
   is set from `--tv-text-muted` in both themes (6.0:1 light, 6.3:1 dark); setting `--color` on the

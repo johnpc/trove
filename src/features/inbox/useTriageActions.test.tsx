@@ -58,11 +58,11 @@ describe('useTriageActions', () => {
     const now = new Date('2026-11-29T12:00:00Z');
     act(() => result.current.archiveMany(rows, now));
     expect(api.archive).toHaveBeenCalledWith({ rows, at: now.toISOString() });
-    expect(showToast).toHaveBeenCalledWith('Archived 2 emails', expect.anything(), UNDO_MS);
+    expect(showToast).toHaveBeenCalledWith('Archived 2 messages', expect.anything(), UNDO_MS);
     showToast.mock.calls[0][1].run();
     expect(api.restore).toHaveBeenCalledWith({ rows, after: expect.any(Promise) });
     expect(session.unsee).toHaveBeenCalledWith(rows.map((r) => r.id));
-    expect(showToast).toHaveBeenLastCalledWith('Restored 2 emails', undefined, 4000);
+    expect(showToast).toHaveBeenLastCalledWith('Restored 2 messages', undefined, 4000);
     // A failed archive must not block Undo: the gate resolves either way.
     await expect(api.restore.mock.calls[0][0].after).resolves.toBeUndefined();
   });
@@ -75,7 +75,7 @@ describe('useTriageActions', () => {
     const t0 = new Date('2026-12-01T12:00:00Z');
     act(() => result.current.archiveMany(first, t0));
     act(() => result.current.archiveMany(second, new Date(t0.getTime() + 3000)));
-    expect(showToast).toHaveBeenLastCalledWith('Archived 3 emails', expect.anything(), UNDO_MS);
+    expect(showToast).toHaveBeenLastCalledWith('Archived 3 messages', expect.anything(), UNDO_MS);
     showToast.mock.calls.at(-1)?.[1].run();
     expect(api.restore).toHaveBeenCalledWith({
       rows: [...first, ...second],
@@ -83,7 +83,7 @@ describe('useTriageActions', () => {
     });
     // Past the window, a new archive starts a batch of its own.
     act(() => result.current.archiveMany(first, new Date(t0.getTime() + 60_000)));
-    expect(showToast).toHaveBeenLastCalledWith('Archived 1 email', expect.anything(), UNDO_MS);
+    expect(showToast).toHaveBeenLastCalledWith('Archived 1 message', expect.anything(), UNDO_MS);
   });
 
   it('an Undo ends its batch: the next archive counts only itself', () => {
@@ -97,7 +97,7 @@ describe('useTriageActions', () => {
     api.restore.mockClear();
     // Still inside the ten seconds, but those three are already back.
     act(() => result.current.archiveMany(later, new Date(t0.getTime() + 2000)));
-    expect(showToast).toHaveBeenLastCalledWith('Archived 1 email', expect.anything(), UNDO_MS);
+    expect(showToast).toHaveBeenLastCalledWith('Archived 1 message', expect.anything(), UNDO_MS);
     act(() => showToast.mock.calls.at(-1)?.[1].run());
     expect(api.restore).toHaveBeenCalledWith({ rows: later, after: expect.any(Promise) });
   });

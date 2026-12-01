@@ -40,13 +40,15 @@ describe('nukeRange', () => {
     expect(nukePreview('date', null, null)).toMatch(/Pick a date/);
     expect(nukePreview('week', cutoff, null)).toBe('Counting…');
     expect(nukePreview('week', cutoff, { count: 6, keptStays: 0 })).toBe(
-      '6 messages in this mailbox arrived more than a week ago and would go.',
+      '6 messages arrived more than a week ago and would be archived.',
     );
+    // The kept ones are named as OUTSIDE the count: "6 would go, 2 kept stay"
+    // read as 6 of which 2 stay.
     expect(nukePreview('date', cutoff, { count: 1, keptStays: 2 })).toMatch(
-      /^1 message in this mailbox arrived before Nov 2[23], 2026 and would go\. 2 kept messages from then stay\.$/,
+      /^1 message arrived before Nov 2[23], 2026 and would be archived\. 2 kept messages from the same time are not counted and stay\.$/,
     );
     expect(nukePreview('week', cutoff, { count: 0, keptStays: 1 })).toBe(
-      'Nothing here arrived more than a week ago. 1 kept message from then stays.',
+      'Nothing here arrived more than a week ago. 1 kept message from the same time is not counted and stays.',
     );
     expect(nukeButtonLabel(1)).toBe('Archive 1 message');
     expect(nukeButtonLabel(4)).toBe('Archive 4 messages');

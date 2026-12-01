@@ -56,7 +56,7 @@ describe('useSelection', () => {
     act(() => result.current.all());
     act(() => result.current.keep());
     expect(mutate.mock.calls.map(([v]) => v.id)).toEqual(['a', 'c']);
-    expect(showToast).toHaveBeenCalledWith('Kept 2 emails');
+    expect(showToast).toHaveBeenCalledWith('Kept 2 messages');
     mutate.mockClear();
     showToast.mockClear();
     act(() => result.current.edit());

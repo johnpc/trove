@@ -16,6 +16,7 @@
   --tv-avatar: #e9dff1; /* the sender disc: visible as a shape, not just its initial */
   --tv-keep-text: #664897;
   --tv-unread: #1d8fb3; /* left bar on fresh mail: 3.6:1 on white, 3.1:1 on the read tint */
+  --tv-unread-dim: #6ea3b5; /* the same dot on a SEEN row: still counted, no longer calling (2.4:1 on the read tint; the fresh dot is 3.3:1) */
   --tv-danger: #c0404f; /* 5.0:1 on white */
   --tv-danger-fill: #c0404f; /* white on it: 5.0:1 */
 
@@ -96,6 +97,7 @@ html.md.ion-palette-dark {
     --tv-keep-soft: #2f2740;
     --tv-avatar: #332b47;
     --tv-keep-text: #c9aae8;
+    --tv-unread-dim: #3e6e7c; /* the seen row's dot in the dark */
     --tv-bg: #0f0c15; /* a clear step under the surface, so cards and columns have edges */
     --tv-surface: #231e30;
     --tv-surface-read: #2b2439; /* seen rows LIFT a touch in the dark: sinking lost the cue */
@@ -126,6 +128,7 @@ html.md.ion-palette-dark {
   --tv-keep-soft: #2f2740;
   --tv-avatar: #332b47;
   --tv-keep-text: #c9aae8;
+  --tv-unread-dim: #3e6e7c; /* the seen row's dot in the dark */
   --tv-bg: #0f0c15; /* a clear step under the surface, so cards and columns have edges */
   --tv-surface: #231e30;
   --tv-surface-read: #2b2439; /* seen rows LIFT a touch in the dark: sinking lost the cue */

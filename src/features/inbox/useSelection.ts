@@ -1,7 +1,8 @@
 import { useCallback, useMemo, useReducer } from 'react';
 import { chosenCount, initialSelect, selectTitle, selectTransition } from '../../state/select';
 import { showToast } from '../shell/toastBus';
-import type { InboxMessage } from './triage';
+// The hook's own argument is named `messages`; the noun helper takes another name.
+import { messages as countOf, type InboxMessage } from './triage';
 import { unsee } from './seenSession';
 import { useTriageActions } from './useTriageActions';
 import { useTriageMessage } from './triageApi';
@@ -50,7 +51,7 @@ export function useSelection(messages: readonly InboxMessage[]) {
         each(
           'KEEP',
           (m) => !m.kept,
-          (n) => (n === 1 ? 'Kept 1 email' : `Kept ${n} emails`),
+          (n) => `Kept ${countOf(n)}`,
         ),
       [each],
     ),

@@ -57,7 +57,7 @@ describe('useNuke', () => {
     await waitFor(() =>
       expect((qc.getQueryData(INBOX_KEY) as { id: string }[]).map((m) => m.id)).toContain(old.id),
     );
-    expect(toast.showToast).toHaveBeenLastCalledWith('Restored 1 email', undefined, 4000);
+    expect(toast.showToast).toHaveBeenLastCalledWith('Restored 1 message', undefined, 4000);
     expect(result.current.state.status).toBe('picking'); // the clean-up is on offer again
   });
 

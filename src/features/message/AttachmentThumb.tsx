@@ -26,6 +26,13 @@ export function AttachmentThumb({
         alt=""
         loading="lazy"
         onError={() => setBroken(true)}
+        /* A 1×1 tracking pixel is a real attachment and a real image; shown
+           as a 28px square it is a flat tile that reads as broken. Anything
+           smaller than a glyph shows its kind instead. */
+        onLoad={(e) => {
+          const img = e.currentTarget;
+          if (img.naturalWidth < 8 || img.naturalHeight < 8) setBroken(true);
+        }}
         data-testid="attachment-thumb"
       />
     );

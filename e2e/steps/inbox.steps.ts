@@ -41,7 +41,7 @@ Then('the message from {string} is kept because I have emailed them', async ({ p
   await expect(row(page, from).first()).toContainText('you have emailed them');
 });
 
-Then('the sweep handle counts at least {int} read email', async ({ page }, n) => {
+Then('the sweep handle counts at least {int} read message', async ({ page }, n) => {
   // Rows that sit on screen for the dwell time become "seen" — once the person
   // has shown up (a nudge of the wheel counts); the handle's badge is the live
   // count of what one swipe will archive.
@@ -85,7 +85,7 @@ Then('the inbox lists {int} messages', async ({ page }, n) => {
 
 Then('the sweep handle has nothing to archive', async ({ page }) => {
   // Undo brings mail back UNREAD, so the next sweep cannot take it by habit.
-  await expect(visible(page).getByTestId('sweep-label')).toHaveText('Nothing seen yet');
+  await expect(visible(page).getByTestId('sweep-label')).toHaveText('Nothing seen to sweep yet');
 });
 
 /** Prove the write reached the server: reload and count again from a cold cache
@@ -175,6 +175,14 @@ When('I search for {string}', async ({ page }, words) => {
   const field = visible(page).getByTestId('inbox-search');
   if (!(await field.isVisible())) await visible(page).getByTestId('list-search').click();
   await field.locator('input').fill(words);
+});
+
+When('I cancel the search', async ({ page }) => {
+  await visible(page).getByTestId('inbox-search').getByRole('button', { name: 'Cancel' }).click();
+});
+
+Then('the search field is gone', async ({ page }) => {
+  await expect(visible(page).getByTestId('inbox-search')).toHaveCount(0);
 });
 
 When('I clear the search', async ({ page }) => {

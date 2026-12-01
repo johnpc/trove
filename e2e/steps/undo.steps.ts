@@ -29,8 +29,8 @@ function restoresAcknowledged(page: Page, n: number): Promise<void> {
 /** Undo the last archive and wait until every restored row is acknowledged. */
 When('I undo', async ({ page }) => {
   const toast = page.getByTestId('app-toast');
-  await expect(toast).toContainText(/Archived (\d+) email/);
-  const n = Number(((await toast.textContent()) ?? '').match(/Archived (\d+) email/)?.[1] ?? 1);
+  await expect(toast).toContainText(/Archived (\d+) message/);
+  const n = Number(((await toast.textContent()) ?? '').match(/Archived (\d+) message/)?.[1] ?? 1);
   const acknowledged = restoresAcknowledged(page, n);
   await page.getByTestId('app-toast-action').click();
   await acknowledged;

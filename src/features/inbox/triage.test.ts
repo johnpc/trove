@@ -34,9 +34,9 @@ describe('triage', () => {
   });
 
   it('writes the toast and handle labels with correct plurals', () => {
-    expect(archivedLabel(1)).toBe('Archived 1 email');
-    expect(archivedLabel(4)).toBe('Archived 4 emails');
-    expect(sweepLabel(0)).toBe('Nothing seen yet');
+    expect(archivedLabel(1)).toBe('Archived 1 message');
+    expect(archivedLabel(4)).toBe('Archived 4 messages');
+    expect(sweepLabel(0)).toBe('Nothing seen to sweep yet');
     expect(sweepLabel(1)).toBe('Slide to archive 1 seen');
     expect(sweepLabel(7)).toBe('Slide to archive 7 seen');
     expect(releaseLabel(3)).toBe('Archive 3');
@@ -75,8 +75,8 @@ describe('triage', () => {
 
 describe('restoredLabel', () => {
   it('names the count and that the rows are unread again', () => {
-    expect(restoredLabel(1)).toBe('Restored 1 email');
-    expect(restoredLabel(3)).toBe('Restored 3 emails');
+    expect(restoredLabel(1)).toBe('Restored 1 message');
+    expect(restoredLabel(3)).toBe('Restored 3 messages');
   });
 
   it('matching narrows by every typed word across sender, address, subject and preview', () => {

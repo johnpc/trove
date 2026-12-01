@@ -19,7 +19,7 @@ Feature: Inbox and multiswipe
   Scenario: One swipe archives everything I have read, and Undo brings it back
     Given I am signed in
     Then the inbox lists 14 messages
-    And the sweep handle counts at least 1 read email
+    And the sweep handle counts at least 1 read message
     When I swipe the sweep handle across its track
     Then an undo toast says "Archived"
     And no read-and-unkept rows remain
@@ -74,7 +74,7 @@ Feature: Inbox and multiswipe
     When I archive the chosen messages
     Then no message from "Jira" is listed
     And no message from "Northwind Outfitters" is listed
-    And an undo toast says "Archived 2 emails"
+    And an undo toast says "Archived 2 messages"
     When I undo
     Then a message from "Jira" titled "[ACME-2291] Sync worker retries exhausted — reopened" is listed
 
@@ -133,3 +133,13 @@ Feature: Inbox and multiswipe
     Given I am signed in
     And a visitor opens the inbox with a failing network
     Then the inbox shows a retry, not a blank list
+
+  Scenario: The search field can be cancelled, and the rows come back
+    Given I am signed in
+    When I search for "Mom"
+    Then the inbox lists 1 messages
+    # The field takes the rows' room on a phone, so there has to be a way to
+    # give them back; the x only clears the words.
+    When I cancel the search
+    Then the inbox lists 14 messages
+    And the search field is gone

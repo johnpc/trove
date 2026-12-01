@@ -43,17 +43,22 @@ export function MessageActions({ m, onKeep, onArchive, onRestore, ...rest }: Act
   }
   return (
     <div className="mail__actions mail__actions--stackable">
+      {/* A toggle: the word stays "Keep" and aria-pressed carries the state
+          (a pressed button that renames itself is two buttons to a screen
+          reader). The filled bookmark and a soft tint say "on"; the solid
+          purple pill it used to become was the loudest thing on the page,
+          and it was a state, not a verb. */}
       <IonButton
-        className="mail__decision"
-        fill={m.kept ? 'solid' : 'outline'}
+        className={`mail__decision${m.kept ? ' mail__decision--on' : ''}`}
+        fill="outline"
         color="primary"
         onClick={onKeep}
-        aria-pressed={!!m.kept}
+        aria-pressed={m.kept ? 'true' : 'false'}
         data-testid="detail-keep"
       >
         <span className="mail__rf-stack">
           <IonIcon icon={m.kept ? bookmark : bookmarkOutline} aria-hidden="true" />
-          <span className="mail__rf-label">{m.kept ? 'Kept' : 'Keep'}</span>
+          <span className="mail__rf-label">Keep</span>
         </span>
       </IonButton>
       {!m.folder && (

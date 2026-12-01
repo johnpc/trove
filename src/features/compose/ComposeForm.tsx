@@ -75,6 +75,9 @@ export function ComposeForm({ draft, mailboxes, set, problem, error, draftId }: 
         ref={body}
         className="compose__text"
         aria-label="Message"
+        /* Only shows while empty, so a new message has a writing area that says
+           so instead of a blank sheet; a reply already holds its quote. */
+        placeholder="Message"
         value={draft.body}
         onChange={(e) => set('body', e.target.value)}
         rows={12}

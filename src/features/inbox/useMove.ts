@@ -2,12 +2,12 @@ import { useCallback } from 'react';
 import type { FolderRecord } from '../../lib/dataClient';
 import { showToast } from '../shell/toastBus';
 import { useMoveMessages } from './moveApi';
-import type { InboxMessage } from './triage';
+import { messages, type InboxMessage } from './triage';
 import { UNDO_MS } from './useTriageActions';
 
 /** Toast copy after a move. */
 export const movedLabel = (count: number, to: FolderRecord | null) => {
-  const what = count === 1 ? '1 email' : `${count} emails`;
+  const what = messages(count);
   return `Moved ${what} to ${to ? to.name : 'Inbox'}`;
 };
 

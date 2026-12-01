@@ -191,9 +191,6 @@
   }
 }
 
-/* Keyboard shortcuts are advertised only where a keyboard is the norm. */
-@media (hover: none) {
-  .inbox__pane-keys {
-    display: none;
-  }
-}
+/* The key hints show wherever the keys are bound (every split layout): an
+   iPad with a keyboard is the commonest tablet-with-keyboard there is, and
+   hiding the one line that teaches the triage loop from it taught nothing. */

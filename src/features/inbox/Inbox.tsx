@@ -31,6 +31,7 @@ export function Inbox({ mode = 'inbox' }: { mode?: InboxMode }) {
         showSearch={s.showSearch}
         selection={s.selection}
         refresh={s.refresh}
+        closeSearch={s.closeSearch}
       />
       <IonContent scrollY={!s.wide}>
         {!s.wide && <PullToRefresh onRefresh={() => s.inbox.refetch().then(() => undefined)} />}

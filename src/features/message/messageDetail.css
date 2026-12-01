@@ -92,6 +92,18 @@
 .mail__decision .mail__rf-stack {
   gap: 8px;
 }
+/* Keep, when on: a soft tint and the filled bookmark, not a solid pill. Two
+   classes, to out-rank Ionic's own `.button-outline` host rule, which sets the
+   same variables and otherwise wins by order. */
+.mail__decision.mail__decision--on {
+  --border-color: var(--tv-keep);
+  --color: var(--tv-keep-text);
+}
+/* The outline button paints its own transparent background inside the shadow
+   root, past any --background we set on the host; ::part(native) reaches it. */
+.mail__decision.mail__decision--on::part(native) {
+  background: var(--tv-keep-soft);
+}
 /* The secondaries stack the word UNDER the icon everywhere: five bare glyphs
    (two of them the same arrow) were unguessable, and five worded rows do not
    fit beside two labelled pills at any width. One treatment, every screen. */

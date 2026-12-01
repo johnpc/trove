@@ -40,16 +40,16 @@ describe('Toast', () => {
 
   it('a toast shown by the action survives the action click', () => {
     mount();
-    const run = vi.fn(() => showToast('Restored 2 emails as unread', undefined, 4000));
-    act(() => showToast('Archived 2 emails', { label: 'Undo', run }));
+    const run = vi.fn(() => showToast('Restored 2 messages as unread', undefined, 4000));
+    act(() => showToast('Archived 2 messages', { label: 'Undo', run }));
     act(() => screen.getByTestId('app-toast-action').click());
-    expect(screen.getByTestId('app-toast')).toHaveTextContent('Restored 2 emails as unread');
+    expect(screen.getByTestId('app-toast')).toHaveTextContent('Restored 2 messages as unread');
   });
 
   it('runs the action and dismisses; the close button dismisses too', () => {
     mount();
     const run = vi.fn();
-    act(() => showToast('Archived 3 emails', { label: 'Undo', run }));
+    act(() => showToast('Archived 3 messages', { label: 'Undo', run }));
     fireEvent.click(screen.getByTestId('app-toast-action'));
     expect(run).toHaveBeenCalledOnce();
     expect(screen.queryByTestId('app-toast')).toBeNull();
@@ -62,7 +62,7 @@ describe('Toast', () => {
   it('Undo takes focus, the clock pauses while focus stays on the toast, and Escape dismisses', () => {
     vi.useFakeTimers();
     mount();
-    act(() => showToast('Archived 1 email', { label: 'Undo', run: vi.fn() }, 1000));
+    act(() => showToast('Archived 1 message', { label: 'Undo', run: vi.fn() }, 1000));
     expect(document.activeElement).toBe(screen.getByTestId('app-toast-action'));
     // Focused: no deadline runs out underneath the person.
     act(() => vi.advanceTimersByTime(5000));
@@ -81,9 +81,9 @@ describe('Toast', () => {
   it('a route change drops a stale toast but keeps one shown moments before', () => {
     vi.useFakeTimers();
     mount();
-    act(() => showToast('Archived 1 email', undefined, 10000));
+    act(() => showToast('Archived 1 message', undefined, 10000));
     fireEvent.click(screen.getByText('go'));
-    expect(screen.getByTestId('app-toast')).toHaveTextContent('Archived 1 email');
+    expect(screen.getByTestId('app-toast')).toHaveTextContent('Archived 1 message');
     act(() => vi.advanceTimersByTime(2000));
     act(() => showToast('Old news', undefined, 10000));
     act(() => vi.advanceTimersByTime(2000));

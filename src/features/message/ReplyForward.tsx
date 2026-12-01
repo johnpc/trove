@@ -1,13 +1,8 @@
 import { IonButton, IonIcon } from '@ionic/react';
-import {
-  arrowRedoOutline,
-  arrowUndoOutline,
-  mailOpenOutline,
-  mailOutline,
-  returnUpBackOutline,
-} from 'ionicons/icons';
+import { arrowRedoOutline, arrowUndoOutline, returnUpBackOutline } from 'ionicons/icons';
 import { composeHref } from '../compose/composeDraft';
 import type { InboxMessage } from '../inbox/triage';
+import { ReadToggle } from './ReadToggle';
 
 /** Reply and Forward lead to the compose screen with the message quoted; Mark
  * unread hands the message back to the provider as new. On narrow phones the
@@ -74,24 +69,7 @@ export function ReplyForward({
           <span className="mail__rf-label">Forward</span>
         </span>
       </IonButton>
-      {onToggleRead && (
-        <IonButton
-          className="mail__rf mail__rf--read"
-          fill="clear"
-          color="primary"
-          onClick={onToggleRead}
-          aria-label={m.read ? 'Mark unread' : 'Mark read'}
-          title={m.read ? 'Mark unread' : 'Mark read'}
-          data-testid="detail-toggle-read"
-        >
-          <span className="mail__rf-stack">
-            {/* A closed envelope to mark unread, an open one to mark read. */}
-            <IonIcon icon={m.read ? mailOutline : mailOpenOutline} aria-hidden="true" />
-            {/* The word under the icon; the full "Mark unread" is the button's name. */}
-            <span className="mail__rf-label">{m.read ? 'Unread' : 'Read'}</span>
-          </span>
-        </IonButton>
-      )}
+      {onToggleRead && <ReadToggle read={!!m.read} onToggle={onToggleRead} />}
     </>
   );
 }

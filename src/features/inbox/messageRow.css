@@ -71,8 +71,23 @@
 }
 /* A seen row drops the dot: it is done, whatever the provider still thinks,
    and a faded dot modelled a state no one's hands know. */
+/* Dimmed, not gone: the badge on the mailbox still counts this row, and a
+   list showing four dots under a badge saying fourteen read as a bug (it was
+   measured: 13 unread rows, 6 dots). The dot stays and loses its colour. */
 .row--seen.row--unread .row__item::part(native) {
+  background-image: radial-gradient(
+    circle at 14px 50%,
+    var(--tv-unread-dim) 0 4px,
+    transparent 4.5px
+  );
+}
+/* The Archive is where done mail lands: it does not wear the inbox's new-mail
+   dot and bold, or the quietest list in the app is the loudest. */
+.row--archived.row--unread .row__item::part(native) {
   background-image: none;
+}
+.row--archived.row--unread .row__item .row__label .row__from {
+  font-weight: 600;
 }
 /* Unread is also said in weight, never by colour alone: Mail's bold sender. */
 .row--unread .row__item .row__label .row__from {

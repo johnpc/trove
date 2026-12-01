@@ -30,13 +30,15 @@ export const sortByReceived = (list: InboxMessage[]): InboxMessage[] =>
 export const withoutIds = (list: InboxMessage[], ids: Set<string>): InboxMessage[] =>
   list.filter((m) => !ids.has(m.id));
 
+/** One noun for the thing in a row, everywhere the app speaks: a MESSAGE. The
+ * toasts said "emails" while the foot of the same list said "messages". */
+export const messages = (n: number): string => (n === 1 ? '1 message' : `${n} messages`);
+
 /** Toast copy after a sweep or single archive. */
-export const archivedLabel = (count: number): string =>
-  count === 1 ? 'Archived 1 email' : `Archived ${count} emails`;
+export const archivedLabel = (count: number): string => `Archived ${messages(count)}`;
 
 /** Toast copy after Undo: the rows are back and unseen, so a sweep won't retake them. */
-export const restoredLabel = (count: number): string =>
-  count === 1 ? 'Restored 1 email' : `Restored ${count} emails`;
+export const restoredLabel = (count: number): string => `Restored ${messages(count)}`;
 
 /** Label while the handle is being dragged: what letting go will do. Short on
  * purpose — it rides beside the handle in whatever room is left of a 288px
@@ -45,7 +47,9 @@ export const releaseLabel = (count: number): string => `Archive ${count}`;
 
 /** Label on the sweep handle's track; the same words on every input. */
 export const sweepLabel = (count: number): string => {
-  if (count === 0) return 'Nothing seen yet';
+  // Idle, this is a new reader's first look at the app's one idea: say that
+  // there IS a sweep and what feeds it, not only that nothing has happened.
+  if (count === 0) return 'Nothing seen to sweep yet';
   return `Slide to archive ${count} seen`;
 };
 

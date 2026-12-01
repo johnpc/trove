@@ -43,14 +43,14 @@ Feature: Reading a message
     Given I am signed in
     When I open the message titled "Your November statement is ready"
     And I move it to the folder "Receipts"
-    Then a toast says "Moved 1 email to Receipts"
+    Then a toast says "Moved 1 message to Receipts"
     And no message titled "Your November statement is ready" is listed
     When I open the You tab
     And I open the mailbox "Personal"
     And I open the folder "Receipts"
     Then a message titled "Your November statement is ready" is listed
     When I send the message from "City Power & Light" back to the inbox
-    Then a toast says "Moved 1 email to Inbox"
+    Then a toast says "Moved 1 message to Inbox"
     And no message from "City Power & Light" is listed
     When I open the inbox from the tab bar
     Then a message titled "Your November statement is ready" is listed
@@ -74,7 +74,7 @@ Feature: Reading a message
     Given I am signed in
     When I open the message titled "Your November statement is ready"
     And I archive it from the detail screen
-    Then an undo toast says "Archived 1 email"
+    Then an undo toast says "Archived 1 message"
     And no message titled "Your November statement is ready" is listed
     When I undo
     Then a message titled "Your November statement is ready" is listed

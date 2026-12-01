@@ -23,7 +23,7 @@ export function KeepButton({
       type="button"
       className={`row__keep${kept ? ' row__keep--on' : ''}`}
       aria-pressed={kept}
-      aria-label={kept ? `Unkeep ${subject}` : `Keep ${subject}`}
+      aria-label={`Keep ${subject}`}
       data-testid="row-keep"
       onClick={onClick}
     >

@@ -38,7 +38,9 @@ describe('ReadingPane', () => {
     view.message = makeMessage({ subject: 'Hello there', kept: true });
     render(<ReadingPane id="m1" status="kept" {...props} />);
     expect(screen.getByTestId('message-subject')).toHaveTextContent('Hello there');
-    expect(screen.getByTestId('detail-keep')).toHaveTextContent('Kept');
+    // A toggle keeps its name; the pressed state carries "kept".
+    expect(screen.getByTestId('detail-keep')).toHaveTextContent('Keep');
+    expect(screen.getByTestId('detail-keep')).toHaveAttribute('aria-pressed', 'true');
     expect(screen.getByTestId('pane-state')).toHaveTextContent(
       'Kept · the sweep leaves this alone',
     );
