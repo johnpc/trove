@@ -24,30 +24,3 @@ if (existsSync(envLocal)) {
     if (m && !process.env[m[1]]) process.env[m[1]] = m[2];
   }
 }
-
-/** Minimal shape of an Amplify model needed to wipe it generically. */
-export interface ClearableModel {
-  list: (opts: {
-    limit: number;
-    nextToken?: string;
-    authMode: typeof USER.authMode;
-  }) => Promise<{ data: ({ id: string } | null)[]; nextToken?: string | null }>;
-  delete: (id: { id: string }, opts: typeof USER) => Promise<{ data: { id: string } | null }>;
-}
-
-/**
- * Delete every row of one model the signed-in user owns, paginating through
- * ALL pages (a single list() returns only the first page).
- */
-export async function clearOneModel(model: ClearableModel): Promise<number> {
-  let removed = 0;
-  let token: string | undefined;
-  do {
-    const { data, nextToken } = await model.list({ limit: 1000, nextToken: token, ...USER });
-    const rows = data.filter((row): row is { id: string } => !!row?.id);
-    await Promise.all(rows.map((row) => model.delete({ id: row.id }, USER)));
-    removed += rows.length;
-    token = nextToken ?? undefined;
-  } while (token);
-  return removed;
-}

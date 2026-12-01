@@ -1,16 +1,17 @@
 /** Seed logic for the demo inbox: mailboxes → known senders → messages. */
-import { client, clearOneModel, USER } from './seedClient';
+import { client, USER } from './seedClient';
 import { MAILBOXES, SENT_FOLDER } from './fixtures/mailboxes';
 import { KNOWN_SENDERS } from './fixtures/knownSenders';
 import { MESSAGES, type MessageFixture } from './fixtures/messages';
 
-/** Wipe every model the signed-in user owns (children first). */
+/** Wipe everything the signed-in user owns. A client may not DELETE rows of
+ * these models (the read-only `owner` field rule turns every delete into "Not
+ * Authorized"; seen live: three seeds, forty-six messages), so the purge is the
+ * data side of `deleteAccount`, which the Lambda runs over IAM. The sign-in
+ * stays: only the client's own deleteUser removes that. */
 export async function clearAll(): Promise<void> {
-  await clearOneModel(client.models.MessageBody);
-  await clearOneModel(client.models.Message);
-  await clearOneModel(client.models.Folder);
-  await clearOneModel(client.models.KnownSender);
-  await clearOneModel(client.models.Mailbox);
+  const { errors } = await client.mutations.deleteAccount(USER);
+  if (errors?.length) throw new Error(errors.map((e) => e.message).join('; '));
 }
 
 /** Mail from a known sender defaults to KEPT: the multiswipe never sweeps it. */
@@ -66,13 +67,18 @@ export async function seedMessages(
   for (const msg of MESSAGES) {
     const mailboxId = mailboxIds.get(msg.mailbox);
     if (!mailboxId) throw new Error(`Unknown mailbox key ${msg.mailbox}`);
-    const { mailbox: _mailbox, body, bodyHtml, ...fields } = msg;
-    const { data } = await client.models.Message.create(
-      { ...fields, body: '', mailboxId, read: false, kept: defaultKept(msg, knownAddresses) },
+    const { mailbox: _mailbox, ...fields } = msg;
+    // The body rides on the Message row here: a signed-in client may not create a
+    // row with an id of its choosing (the owner rule answers "Unauthorized on
+    // [id]"), so a MessageBody keyed by the message's id is the sync workers'
+    // (IAM) to write. The message page reads Message.body when no body row
+    // exists, and the demo mailboxes are small enough for the list to carry it.
+    const { data, errors } = await client.models.Message.create(
+      { ...fields, mailboxId, read: false, kept: defaultKept(msg, knownAddresses) },
       USER,
     );
+    if (errors?.length) throw new Error(errors.map((e) => e.message).join('; '));
     if (!data) continue;
-    await client.models.MessageBody.create({ id: data.id, body, bodyHtml: bodyHtml ?? null }, USER);
     created += 1;
   }
   return created;
