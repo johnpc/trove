@@ -21,6 +21,7 @@ Hooks dispatch events; components render by `status`. Nothing in a component dec
 | `quote`                                                               | none \| waiting → found (sticky) \| missing         | `useQuoted`: the message a reply quotes                                    |
 | `inflight`                                                            | a set of keys in flight                             | `Attachments`: every file opening, not only the last                       |
 | `resume`                                                              | (pure) `bootPath` → the URL a launch opens at       | `main.tsx`, before the router mounts                                       |
+| `firstPaint`                                                          | entering (a screenful) → arrived (every row)        | `useFirstPaint` in `InboxList`: the first open slides in ~100 ms sooner    |
 | `select`, `nuke`, `collapsed`, `seen`, `dwell`, `route`, `lastScreen` | see each file                                       | lists, clean-up, folds, the seen set                                       |
 
 Rules: transitions are total (every event in every state returns a state), impossible
