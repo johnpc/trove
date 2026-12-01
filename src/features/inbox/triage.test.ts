@@ -39,7 +39,7 @@ describe('triage', () => {
     expect(sweepLabel(0)).toBe('Nothing seen yet');
     expect(sweepLabel(1)).toBe('Slide to archive 1 seen');
     expect(sweepLabel(7)).toBe('Slide to archive 7 seen');
-    expect(releaseLabel(3)).toBe('Let go: archive 3');
+    expect(releaseLabel(3)).toBe('Archive 3');
   });
 
   it('formats today as a time and other days as a short date', () => {

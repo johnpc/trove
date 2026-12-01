@@ -38,8 +38,10 @@ export const archivedLabel = (count: number): string =>
 export const restoredLabel = (count: number): string =>
   count === 1 ? 'Restored 1 email' : `Restored ${count} emails`;
 
-/** Label while the handle is being dragged: what letting go will do. */
-export const releaseLabel = (count: number): string => `Let go: archive ${count}`;
+/** Label while the handle is being dragged: what letting go will do. Short on
+ * purpose — it rides beside the handle in whatever room is left of a 288px
+ * track on an iPad, where "Let go: archive 7" ran out of room and ellipsized. */
+export const releaseLabel = (count: number): string => `Archive ${count}`;
 
 /** Label on the sweep handle's track; the same words on every input. */
 export const sweepLabel = (count: number): string => {

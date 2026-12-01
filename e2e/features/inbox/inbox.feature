@@ -78,6 +78,14 @@ Feature: Inbox and multiswipe
     When I undo
     Then a message from "Jira" titled "[ACME-2291] Sync worker retries exhausted — reopened" is listed
 
+  Scenario: Going offline is said in place, and the list stays
+    Given I am signed in
+    When the network goes away
+    Then the list says it is offline
+    And the inbox lists 14 messages
+    When the network comes back
+    Then the list no longer says it is offline
+
   Scenario: A failed load offers a retry instead of a blank inbox
     Given I am signed in
     And a visitor opens the inbox with a failing network

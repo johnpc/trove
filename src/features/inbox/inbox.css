@@ -1,3 +1,19 @@
+/* No network: one line under the header, on the header's own surface. */
+.offline-note {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 0;
+  padding: 6px var(--tv-gutter);
+  font-size: 0.85rem;
+  color: var(--tv-text-muted);
+  background: var(--tv-surface);
+  border-bottom: 1px solid var(--tv-border);
+}
+.offline-note ion-icon {
+  font-size: 1rem;
+}
 .inbox__list {
   max-width: var(--tv-column);
   margin: 0 auto;

@@ -165,6 +165,13 @@ list. Gmail's API is the one exception: it delivers FROM the Bcc header and stri
 `gmailSender` builds its own raw with `toMime(msg, date, true)` when `msg.bcc` is non-empty
 (nodemailer's `keepBcc` is a MimeNode flag set after `compile()`, not a composer option).
 
+## Offline is said in place
+
+`useOnline` follows the browser's online / offline events (false is reliable, true only means "not
+known to be off"); `OfflineNote` puts one quiet line under the list header while there is no network
+— the list is what was last synced (the persisted cache), and a write made now is rolled back with a
+toast. Writes are not queued; the note says so before the first tap, instead of the toast after it.
+
 ## Choosing several messages (Mail's Edit)
 
 `state/select.ts` is the machine (off / active + chosen ids; `ALL` on a full list clears it, on an

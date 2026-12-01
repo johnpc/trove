@@ -10,6 +10,7 @@ import { useEffect, useRef } from 'react';
 import type { MailboxRecord } from '../../lib/dataClient';
 import { useRailLayout } from '../shell/useWideLayout';
 import { EditEnd, EditStart } from './EditButtons';
+import { OfflineNote } from './OfflineNote';
 import { useFolderRoute } from './folderRoute';
 import { headingFor } from './headingFor';
 import type { InboxMode } from './useInbox';
@@ -89,6 +90,7 @@ export function InboxHeader({
           data-testid="inbox-search"
         />
       )}
+      <OfflineNote />
     </IonHeader>
   );
 }

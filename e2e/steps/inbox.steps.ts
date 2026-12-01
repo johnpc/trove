@@ -210,3 +210,19 @@ When('I archive the chosen messages', async ({ page }) => {
   // The mode is spent once the verb runs: Edit is back.
   await expect(visible(page).getByTestId('select-edit')).toBeVisible();
 });
+
+When('the network goes away', async ({ context }) => {
+  await context.setOffline(true);
+});
+
+When('the network comes back', async ({ context }) => {
+  await context.setOffline(false);
+});
+
+Then('the list says it is offline', async ({ page }) => {
+  await expect(visible(page).getByTestId('offline-note')).toContainText('offline');
+});
+
+Then('the list no longer says it is offline', async ({ page }) => {
+  await expect(visible(page).getByTestId('offline-note')).toHaveCount(0);
+});

@@ -35,12 +35,12 @@ export function SweepFab({ count, onSweep }: { count: number; onSweep: () => voi
   const className = ['sweep', disabled && 'sweep--idle', dragging && 'sweep--dragging']
     .filter(Boolean)
     .join(' ');
-  // While dragging the label rides beside the handle: to its right until the
-  // handle passes the middle, then to its left in the filled track — one copy,
+  // While dragging the label rides beside the handle, on whichever side has
+  // more room — to its right early, in the filled track later — one copy,
   // full strength, never under the handle.
   const labelStyle: CSSProperties = !dragging
     ? {}
-    : progress < 0.5
+    : progress < 0.55
       ? { left: dx + HANDLE_GAP, right: 16, textAlign: 'center' }
       : { left: 16, right: `calc(100% - ${dx}px + 8px)`, textAlign: 'center' };
 
