@@ -18,6 +18,11 @@ export function fitScale(natural: number, room: number): number {
   return Math.max(MIN_FIT, room / natural);
 }
 
+/** Whether the body is still wider than its room at this scale — a fit held at
+ * MIN_FIT does not fit, and the rest of it has to be pannable. */
+export const overflows = (natural: number, room: number, scale: number) =>
+  natural > 0 && room > 0 && natural * scale > room + 1;
+
 export const distance = (
   a: { clientX: number; clientY: number },
   b: { clientX: number; clientY: number },

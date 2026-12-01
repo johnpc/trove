@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MAX_SCALE, MIN_FIT, distance, fitScale, pinchZoom, toggleZoom } from './zoom';
+import { MAX_SCALE, MIN_FIT, distance, fitScale, overflows, pinchZoom, toggleZoom } from './zoom';
 
 describe('zoom', () => {
   it('measures a pinch', () => {
@@ -36,5 +36,13 @@ describe('fitScale', () => {
     expect(fitScale(0, 361)).toBe(1);
     expect(fitScale(600, 0)).toBe(1);
     expect(fitScale(Number.NaN, 361)).toBe(1);
+  });
+
+  it('says when a body is still wider than its room at the scale in hand', () => {
+    expect(overflows(600, 361, 361 / 600)).toBe(false);
+    // Floored: 4000 × 0.45 is 1800 in 361 of room, so there is panning to do.
+    expect(overflows(4000, 361, MIN_FIT)).toBe(true);
+    expect(overflows(300, 361, 1)).toBe(false);
+    expect(overflows(0, 361, 1)).toBe(false);
   });
 });

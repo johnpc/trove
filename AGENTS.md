@@ -398,8 +398,9 @@ Every body, HTML or plain text, sits on one edge-to-edge paper inside a **ZoomPa
 — nothing caps a width, since capping images at 100% while a 600px table kept its own was exactly
 what made a mail "not fit") and **scaled to fit** (`fitScale`, floored at `MIN_FIT` 0.45 so a stray
 2000px image cannot smudge the text). A shell sized to the body's ON-SCREEN size means fit leaves no
-blank band and nothing to scroll sideways into; the pane only pans (`overflow: auto`) once zoomed
-past fit. Pinch zooms, one finger pans, double-tap toggles fit / natural size — Mail's gestures.
+blank band and nothing to scroll sideways into; the pane pans (`overflow: auto`) once zoomed past
+fit — or when the fit is HELD at the floor (`overflows()`): a 3000px body at 0.45 is still wider than
+the phone, and clipping it with no way in would be the same bug again. Pinch zooms, one finger pans, double-tap toggles fit / natural size — Mail's gestures.
 Two things learned live: the fit must be measured AGAIN when an image arrives (a newsletter sized by
 a 600px image measures as fitting while that image loads, then overflows for good — hence the
 `load`-capture listener and the ResizeObserver in `useRemeasure`), and the box must NOT have its
