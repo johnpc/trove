@@ -12,15 +12,16 @@ export async function getMessage(id: string): Promise<InboxMessage | null> {
   return settleOne(unwrap(await dataClient.models.Message.get({ id })));
 }
 
-/** One message by id. Reads straight from the inbox cache when the row is
- * there (instant open, and triage patches show immediately); otherwise fetches. */
+/** One message by id. The inbox row (when there) opens the page at once with
+ * the header and the live triage state; the body — which list reads leave out
+ * — comes from its own fetch, cached per message. */
 export function useMessage(id: string) {
   const qc = useQueryClient();
   const fromInbox = qc.getQueryData<InboxMessage[]>(INBOX_KEY)?.find((m) => m.id === id);
   const q = useQuery({
     queryKey: messageKey(id),
     queryFn: () => getMessage(id),
-    enabled: !fromInbox,
+    staleTime: 10 * 60 * 1000,
   });
   // Observe the inbox cache for live triage patches. Disabled, but with the
   // REAL queryFn: an observer's options become the query's, so a placeholder
@@ -30,8 +31,14 @@ export function useMessage(id: string) {
     enabled: false,
     queryFn: listInbox,
   }).data?.find((m) => m.id === id);
+  const row = inboxNow ?? null;
+  const full = q.data ?? null;
+  // The row's triage state (optimistic, instant) over the fetched body.
+  const message = row
+    ? { ...row, body: full?.body ?? row.body, bodyHtml: full?.bodyHtml ?? row.bodyHtml }
+    : full;
   return {
-    message: inboxNow ?? q.data ?? null,
+    message,
     isLoading: !fromInbox && q.isLoading,
     isError: !fromInbox && q.isError,
     refetch: q.refetch,

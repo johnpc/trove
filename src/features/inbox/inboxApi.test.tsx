@@ -52,7 +52,8 @@ describe('inboxApi', () => {
     const m = makeMessage();
     models.Message.list.mockResolvedValue({ data: [m], nextToken: null });
     const { result } = renderHook(() => useInboxMessages(), { wrapper: queryWrapper() });
-    await waitFor(() => expect(result.current.data).toEqual([m]));
+    // A list row says bodyHtml: null outright (list reads carry no bodies).
+    await waitFor(() => expect(result.current.data).toEqual([{ ...m, bodyHtml: null }]));
   });
 
   it('listArchived asks for archived rows only', async () => {

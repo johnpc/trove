@@ -48,6 +48,17 @@ describe('triage', () => {
     expect(formatReceived(today.toISOString(), now)).toMatch(/\d/);
     expect(formatReceived(today.toISOString(), now)).not.toMatch(/Nov/);
     expect(formatReceived('2026-11-02T12:00:00Z', now)).toMatch(/Nov/);
+    // Mail's words for the recent past.
+    const local = (d: string) => new Date(d).toISOString();
+    expect(formatReceived(local('2026-11-28T12:00:00'), new Date('2026-11-29T20:00:00'))).toBe(
+      'Yesterday',
+    );
+    expect(formatReceived(local('2026-11-25T12:00:00'), new Date('2026-11-29T20:00:00'))).toBe(
+      'Wednesday',
+    );
+    expect(formatReceived(local('2026-11-20T12:00:00'), new Date('2026-11-29T20:00:00'))).toMatch(
+      /Nov 20/,
+    );
   });
 
   it('formats the reading-view timestamp as Today or a short weekday date', () => {

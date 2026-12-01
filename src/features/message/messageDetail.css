@@ -186,17 +186,24 @@
 .mail__paper {
   flex: 1 0 auto;
 }
-.mail__html {
-  overflow-x: hidden;
+/* The zoom pane, Mail's: the body is laid out at the width the sender chose and
+   scaled to fit the paper (ZoomPane measures it); a pinch zooms in and one
+   finger pans the overflow; a double-tap toggles fit and natural size. The
+   browser keeps panning (pan-x pan-y) and leaves the pinch to us. */
+.mail__zoom {
+  overflow: auto;
+  touch-action: pan-x pan-y;
+  -webkit-overflow-scrolling: touch;
 }
-/* Nothing in the mail may be wider than the paper: a 600px receipt on a 360px
-   phone scales down instead of clipping or scrolling sideways. Widths come as
-   attributes and inline styles alike, so the cap is on every box. */
-.mail__html *,
+.mail__zoomed {
+  transform-origin: 0 0;
+}
+/* A lone picture wider than the paper still shrinks to it (a 1200px photo
+   would otherwise make the whole mail a third of its size); laid-out boxes
+   keep their width and the pane scales them. */
 .mail__html img {
-  max-width: 100% !important;
-  min-width: 0 !important;
-  box-sizing: border-box;
+  max-width: 100%;
+  height: auto;
 }
 .mail__html img {
   height: auto;

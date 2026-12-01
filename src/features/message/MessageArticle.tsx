@@ -2,6 +2,7 @@ import { namesOn } from '../compose/addressLine';
 import { formatFull } from '../inbox/triage';
 import type { InboxMessage } from '../inbox/triage';
 import { HtmlBody } from './HtmlBody';
+import { ZoomPane } from './ZoomPane';
 
 /** The message itself: subject, sender, time, body. */
 export function MessageArticle({
@@ -41,14 +42,16 @@ export function MessageArticle({
       )}
       {/* One paper for every body, HTML or text: two reading surfaces read as two apps. */}
       <div className={m.bodyHtml ? 'mail__paper' : 'mail__paper mail__paper--text'}>
-        {m.bodyHtml ? (
-          // Keyed: the fit measurement belongs to ONE message, never the next.
-          <HtmlBody key={m.id} html={m.bodyHtml} />
-        ) : (
-          <pre className="mail__body" data-testid="message-body">
-            {m.body}
-          </pre>
-        )}
+        {/* Keyed: the fit and the zoom belong to ONE message, never the next. */}
+        <ZoomPane key={m.id}>
+          {m.bodyHtml ? (
+            <HtmlBody html={m.bodyHtml} />
+          ) : (
+            <pre className="mail__body" data-testid="message-body">
+              {m.body}
+            </pre>
+          )}
+        </ZoomPane>
       </div>
     </article>
   );

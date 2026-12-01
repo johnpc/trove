@@ -18,6 +18,33 @@ export interface ListFilter {
   mailboxId?: { eq: string };
 }
 
+/** Everything a row needs; never the bodies. A body can run to 150 KB and the
+ * list had been pulling every one of them (the launch "takes a while" the owner
+ * felt). The message page fetches its own body by id. */
+const ROW_FIELDS = [
+  'id',
+  'mailboxId',
+  'owner',
+  'fromName',
+  'fromAddress',
+  'subject',
+  'snippet',
+  'to',
+  'cc',
+  'receivedAt',
+  'read',
+  'kept',
+  'archivedAt',
+  'folder',
+  'externalId',
+  'remoteArchived',
+  'remoteRead',
+  'messageId',
+  'threadId',
+  'createdAt',
+  'updatedAt',
+] as const;
+
 export async function listWhere(filter: ListFilter): Promise<InboxMessage[]> {
   const out: InboxMessage[] = [];
   let nextToken: string | null | undefined;
@@ -26,8 +53,15 @@ export async function listWhere(filter: ListFilter): Promise<InboxMessage[]> {
       filter,
       limit: 500,
       nextToken: nextToken ?? undefined,
+      selectionSet: ROW_FIELDS,
     });
-    out.push(...unwrap(res));
+    // A row carries no body (the empty string says so); one that came anyway stays.
+    out.push(
+      ...unwrap(res).map((r) => {
+        const row = r as Partial<InboxMessage>;
+        return { ...r, body: row.body ?? '', bodyHtml: row.bodyHtml ?? null } as InboxMessage;
+      }),
+    );
     nextToken = res.nextToken;
   } while (nextToken);
   // Our un-echoed decisions ride over whatever this read answered.

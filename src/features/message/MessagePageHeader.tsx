@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { namesOn } from '../compose/addressLine';
-import { formatFull, initialOf, type InboxMessage } from '../inbox/triage';
+import { formatFull, formatReceived, initialOf, type InboxMessage } from '../inbox/triage';
 
 /** Apple Mail's message header: a disc with the initial, the sender's NAME,
  * the time at the right, and a "To: me ›" line that opens the full addresses
@@ -36,13 +36,15 @@ export function MessagePageHeader({
           </button>
         </div>
         <time className="mp__time tv-muted" dateTime={m.receivedAt}>
-          {formatFull(m.receivedAt)}
+          {formatReceived(m.receivedAt)}
         </time>
       </div>
       {details && (
         <dl className="mp__details" data-testid="message-details">
           <dt>From</dt>
           <dd>{m.fromAddress}</dd>
+          <dt>Date</dt>
+          <dd>{formatFull(m.receivedAt)}</dd>
           {m.to && (
             <>
               <dt>To</dt>

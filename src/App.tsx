@@ -1,6 +1,7 @@
 import { IonApp, setupIonicReact } from '@ionic/react';
 import { IonReactRouter } from '@ionic/react-router';
-import { QueryClientProvider } from '@tanstack/react-query';
+import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
+import { persistOptions } from './lib/persist';
 import { queryClient } from './lib/queryClient';
 import { AuthProvider } from './features/auth/AuthProvider';
 import { AuthRedirects } from './features/auth/AuthRedirects';
@@ -30,7 +31,7 @@ setupIonicReact({ mode: 'ios' });
 
 const App: React.FC = () => (
   <IonApp>
-    <QueryClientProvider client={queryClient}>
+    <PersistQueryClientProvider client={queryClient} persistOptions={persistOptions}>
       <ThemeProvider>
         <AuthProvider>
           <IonReactRouter>
@@ -42,7 +43,7 @@ const App: React.FC = () => (
           </IonReactRouter>
         </AuthProvider>
       </ThemeProvider>
-    </QueryClientProvider>
+    </PersistQueryClientProvider>
   </IonApp>
 );
 

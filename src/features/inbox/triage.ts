@@ -52,11 +52,18 @@ const sameDay = (a: Date, b: Date) =>
   a.getMonth() === b.getMonth() &&
   a.getDate() === b.getDate();
 
-/** Short, inbox-row-friendly timestamp: time of day for today, else "Nov 28". */
+const DAY = 24 * 60 * 60 * 1000;
+
+/** Short, inbox-row-friendly timestamp, Mail's: time of day for today,
+ * "Yesterday", the weekday within the week, else "Nov 28". */
 export function formatReceived(iso: string, now: Date = new Date()): string {
   const d = new Date(iso);
   if (sameDay(d, now))
     return d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  const daysAgo = Math.ceil((startOfToday - d.getTime()) / DAY);
+  if (daysAgo === 1) return 'Yesterday';
+  if (daysAgo > 1 && daysAgo < 7) return d.toLocaleDateString(undefined, { weekday: 'long' });
   return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
 }
 

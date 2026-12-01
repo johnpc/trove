@@ -1,6 +1,7 @@
 import { IonIcon, IonItem, IonLabel, IonList, IonListHeader } from '@ionic/react';
 import { folderOutline } from 'ionicons/icons';
 import { foldersOf, useFolders } from '../inbox/folderApi';
+import './mailboxesScreen.css';
 
 /** The mailbox's folders, each a way into what is filed there. On phones and
  * the compact rail this is how folders are reached; the full sidebar lists
@@ -20,7 +21,9 @@ export function FolderList({ mailboxId }: { mailboxId: string }) {
             routerLink={`/folder/${mailboxId}/${encodeURIComponent(f.externalId)}`}
             data-testid="folder-row"
           >
-            <IonIcon slot="start" icon={folderOutline} aria-hidden="true" />
+            <span className="mbx__slot" slot="start" aria-hidden="true">
+              <IonIcon icon={folderOutline} />
+            </span>
             <IonLabel>{f.name}</IonLabel>
           </IonItem>
         ))}

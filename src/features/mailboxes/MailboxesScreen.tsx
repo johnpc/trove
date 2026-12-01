@@ -16,6 +16,7 @@ import {
 import { archiveOutline, createOutline, personCircleOutline } from 'ionicons/icons';
 import { LogoMark } from '../shell/LogoMark';
 import { useDocumentTitle } from '../shell/useDocumentTitle';
+import { useRememberScreen } from '../shell/useRememberScreen';
 import { FolderCards } from './FolderCards';
 import { useMailboxGroups } from './useMailboxGroups';
 import './mailboxesScreen.css';
@@ -26,6 +27,7 @@ import './mailboxesScreen.css';
 export function MailboxesScreen() {
   const { allCount, boxes, foldersOf } = useMailboxGroups();
   useDocumentTitle('Mailboxes');
+  useRememberScreen();
   return (
     <IonPage className="mailboxes-page" data-testid="mailboxes-screen">
       <IonHeader>

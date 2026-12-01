@@ -16,7 +16,9 @@ export function redirectFor(
   status: AuthState['status'],
   pathname: string,
   phone = false,
+  remembered: string | null = null,
 ): string | null {
   if (status !== 'authenticated' || !isEntryPath(pathname)) return null;
-  return phone ? '/mailboxes' : '/inbox';
+  // Where they left off beats the default: Mail resumes, it does not restart.
+  return remembered ?? (phone ? '/mailboxes' : '/inbox');
 }

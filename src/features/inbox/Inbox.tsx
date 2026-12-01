@@ -5,6 +5,7 @@ import { ListFooter } from './ListFooter';
 import { asKind } from './kinds';
 import { useState } from 'react';
 import { useDocumentTitle } from '../shell/useDocumentTitle';
+import { useRememberScreen } from '../shell/useRememberScreen';
 import { useRailLayout, useWideLayout } from '../shell/useWideLayout';
 import { InboxHeader } from './InboxHeader';
 import { InboxList } from './InboxList';
@@ -45,6 +46,7 @@ export function Inbox({ mode = 'inbox' }: { mode?: InboxMode }) {
   const rows = listTargets(wide, composing, open);
   const copy = useListCopy(mode);
   useDocumentTitle(copy.title);
+  useRememberScreen();
   const cls = inboxClasses(mode, wide);
   if (composing.pageFor) return <Navigate to={composing.pageFor} replace />;
 

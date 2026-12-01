@@ -131,6 +131,15 @@ re-pushed the lot. Duplicate rows (two syncs overlapping once) are folded, not m
 `dedupe.ts` keeps the copy carrying the most decisions and moves the others' Keep / archive / read /
 folder onto it, so a decision never disappears with the row it was made on.
 
+## Reads are light and remembered
+
+List reads (`listWhere`) select **row fields only — never `body` / `bodyHtml`** (a body can be
+150 KB; the launch was pulling every one). The message page fetches its own body by id
+(`useMessage` merges the row's live triage state over it). The react-query cache is **persisted**
+to localStorage (`lib/persist.ts`: lists and small tables, never message bodies; `buster` bumps on
+record-shape changes; `forgetCache()` on sign-out) so a launch paints the last-known mail at once,
+then refetches.
+
 ## Functions and the data layer (learned live, keep these)
 
 - **A function cannot read `Mailbox.owner`.** The field's rule is owner-only, so an IAM reader gets
@@ -233,7 +242,11 @@ name, "To: me ›" (a tap unfolds From / To / Cc — `MessagePageHeader`), ↑/�
 toolbar (`useAdjacent`), the body on one paper (`MessageArticle hideHeader`), and a bottom bar
 (`PhoneMessageBar`): Archive (or Restore), Move (folder sheet, `moveButtons`), Reply (ONE sheet:
 Reply · Reply All · Forward · Mark as Unread · Keep — Keep sits where Mail has Flag), New message.
-Every body, HTML or plain text, sits on one edge-to-edge paper. From 768px (`useRailLayout`) a **sidebar** (New message, Inbox, Archive, every mailbox
+Every body, HTML or plain text, sits on one edge-to-edge paper inside a **ZoomPane**
+(`zoom.ts`): laid out at the sender's width and scaled to fit, pinch to zoom (one finger pans),
+double-tap toggles fit / natural size — Mail's gestures; `.mail__html img` is the only width cap.
+**A launch resumes where you left off** (`state/lastScreen.ts`, written by every list screen,
+read by `Home` and `redirectFor`; dropped on sign-out). From 768px (`useRailLayout`) a **sidebar** (New message, Inbox, Archive, every mailbox
 as the filter, You) is the navigation — a compact icon rail (`--tv-rail` 72px) until 1200px, then
 labels (240px). From 1024px (`useWideLayout`) the inbox splits into the **list column** (`--tv-list`,
 400px, 440px from 1200px) and a **reading pane**; a row opens as `?m=<id>` beside the list
