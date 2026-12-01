@@ -1,6 +1,6 @@
 # Trove
 
-**Trove is email that clears itself.** It assumes every message you've read is done. One swipe on the
+**Trove is email that clears itself.** It assumes every message you've seen is done. One swipe on the
 handle at the bottom archives everything you've seen and didn't explicitly keep; mail from anyone
 you've ever written to is kept by default. Multiple mailboxes, one sign-in on every device, iOS first
 but great on every screen and the web.

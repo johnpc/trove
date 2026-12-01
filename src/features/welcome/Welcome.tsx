@@ -17,7 +17,7 @@ export function Welcome() {
           <h1 className="welcome__title tv-heading">Trove</h1>
           <p className="welcome__tagline">Email that clears itself.</p>
           <p className="welcome__pitch tv-muted">
-            Every message you’ve read is done. One sweep archives all of it; you keep only what
+            Every message you’ve seen is done. One sweep archives all of it; you keep only what
             matters.
           </p>
           <SocialSignIn />

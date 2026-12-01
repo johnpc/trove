@@ -9,7 +9,7 @@
 
 # Trove
 
-**Email that clears itself.** Trove assumes every message you've read is done. One swipe archives all
+**Email that clears itself.** Trove assumes every message you've seen is done. One swipe archives all
 of it; you only ever act on what you want to _keep_. Mail from anyone you've written to stays by
 default. Every inbox in one place, one sign-in on every device, built iOS-first and great on the web.
 

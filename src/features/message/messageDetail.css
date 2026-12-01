@@ -146,16 +146,23 @@
   }
 }
 @media (min-width: 1024px) and (max-width: 1199px) {
-  .inbox__pane .mail__break {
-    display: block;
-    flex-basis: 100%;
-    height: 0;
-  }
-  /* Grouped at the left under the pills, natural width: spread edge to edge
-     across a 1000px pane they read as a phone's tab bar. */
+  /* One row before the subject. A 512px pane cannot hold the pills AND five
+     worded buttons, and a second row pushed the subject a third of the way
+     down the screen; here the secondaries are icons with their names as
+     tooltips (and for assistive tech), the one place that trade is made. */
   .inbox__pane .mail__actions .mail__rf {
     flex: 0 0 auto;
-    min-width: 64px;
+    min-width: 44px;
+  }
+  .inbox__pane .mail__actions--stackable .mail__rf-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+  }
+  .inbox__pane .mail__actions--stackable .mail__rf-stack {
+    gap: 0;
   }
 }
 
