@@ -237,9 +237,9 @@ ion-header ion-toolbar:first-of-type {
 /* The split: list column + reading pane. The pill and the toast belong to the
    list column; the sidebar carries the mailbox filter, the way into the
    Archive and the way back, so the list header sheds them. */
-@media (min-width: 1024px) {
+@media (min-width: 768px) {
   :root {
-    --tv-list: 400px;
+    --tv-list: 320px; /* an iPad in portrait: 72 rail + 320 list leaves a 376px pane */
   }
   .sweep {
     left: calc(var(--tv-rail) + var(--tv-list) / 2);
@@ -263,6 +263,12 @@ ion-header ion-toolbar:first-of-type {
     )
     .tv-toast {
     width: calc(var(--tv-list) - 32px);
+  }
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --tv-list: 400px;
   }
 }
 

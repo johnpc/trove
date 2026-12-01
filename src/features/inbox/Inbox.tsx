@@ -2,7 +2,7 @@ import { IonContent, IonPage } from '@ionic/react';
 import { useMailboxes } from '../settings/mailboxApi';
 import { Sidebar } from '../shell/Sidebar';
 import { ListFooter } from './ListFooter';
-import { asKind } from './kinds';
+import { PullToRefresh } from './PullToRefresh';
 import { useState } from 'react';
 import { useDocumentTitle } from '../shell/useDocumentTitle';
 import { useRememberScreen } from '../shell/useRememberScreen';
@@ -20,6 +20,7 @@ import { useComposing } from '../compose/useComposing';
 import { inboxClasses } from './inboxClasses';
 import { listTargets } from './listTargets';
 import { useSearchParam } from './searchParam';
+import { useListKind } from './useListKind';
 import { usePane } from './usePane';
 import { useSeenObserver } from './useSeenObserver';
 import './inbox.css';
@@ -30,8 +31,7 @@ import './inbox.css';
 export function Inbox({ mode = 'inbox' }: { mode?: InboxMode }) {
   const filter = useMailboxFilter();
   const search = useSearchParam('q');
-  const kindParam = useSearchParam('f');
-  const kind = asKind(kindParam.value);
+  const { kind, setKind } = useListKind();
   const wide = useWideLayout();
   const rail = useRailLayout();
   // The phone hides the search field until asked (Apple Mail's shape); a query
@@ -62,6 +62,7 @@ export function Inbox({ mode = 'inbox' }: { mode?: InboxMode }) {
         showSearch={rail || searchOpen || !!search.value}
       />
       <IonContent scrollY={!wide}>
+        {!wide && <PullToRefresh onRefresh={() => inbox.refetch().then(() => undefined)} />}
         <div className={cls.layout}>
           <InboxList
             inbox={inbox}
@@ -87,11 +88,7 @@ export function Inbox({ mode = 'inbox' }: { mode?: InboxMode }) {
           its own page, where this list is not rendered at all.) */}
       {mode === 'inbox' && <SweepFab count={inbox.pending.length} onSweep={inbox.sweep} />}
       {!rail && (
-        <ListFooter
-          kind={kind}
-          onKind={(k) => kindParam.set(k === 'all' ? null : k)}
-          onSearch={() => setSearchOpen((o) => !o)}
-        />
+        <ListFooter kind={kind} onKind={setKind} onSearch={() => setSearchOpen((o) => !o)} />
       )}
     </IonPage>
   );

@@ -16,22 +16,8 @@
   background: transparent;
 }
 
-/* Tablets in one column: the list is a bordered card in a reading column. */
+/* From the sidebar up: list column + reading pane, each scrolling on its own. */
 @media (min-width: 768px) {
-  .inbox-page:not(.inbox-page--wide) .inbox__list {
-    padding-inline: var(--tv-gutter);
-  }
-  .inbox-page:not(.inbox-page--wide) .inbox__list ion-list {
-    /* A card edge the seen tint cannot dissolve (it sits above the page now, but
-       the line should not depend on it). */
-    border: 1px solid var(--tv-border-strong);
-    border-radius: var(--tv-radius);
-    overflow: hidden; /* swipe actions stay inside the rounded card */
-  }
-}
-
-/* Wide screens: list column + reading pane, each scrolling on its own. */
-@media (min-width: 1024px) {
   /* The header belongs to the list and the pane alike, so it paints in their
      colour: page colour left a lavender stripe over the white pane in light
      mode and a two-tone seam at the column divider in dark. */
@@ -133,7 +119,7 @@
     padding-inline-start: calc(var(--tv-rail) + var(--tv-gutter));
   }
 }
-@media (min-width: 1024px) {
+@media (min-width: 768px) {
   .inbox-page--wide .inbox__search {
     /* Over the list column only. */
     max-width: none;

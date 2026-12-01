@@ -121,20 +121,26 @@
 .mail__break {
   display: none;
 }
-@media (max-width: 1023px), (min-width: 1024px) and (max-width: 1199px) {
+@media (max-width: 1199px) {
   .mail__actions--stackable,
   .inbox__pane .mail__actions--stackable {
     gap: 8px 6px;
   }
 }
-@media (min-width: 1024px) and (max-width: 1199px) {
-  /* One row before the subject. A 512px pane cannot hold the pills AND five
+@media (min-width: 768px) and (max-width: 1199px) {
+  /* One row before the subject. A 376–512px pane cannot hold the pills AND five
      worded buttons, and a second row pushed the subject a third of the way
      down the screen; here the secondaries are icons with their names as
      tooltips (and for assistive tech), the one place that trade is made. */
-  .inbox__pane .mail__actions .mail__rf {
+  .inbox__pane .mail__actions {
+    gap: 4px;
+  }
+  .inbox__pane .mail__actions .mail__rf,
+  .inbox__pane .mail__actions .mail__decision {
     flex: 0 0 auto;
     min-width: 44px;
+    --padding-start: 8px;
+    --padding-end: 8px;
   }
   .inbox__pane .mail__actions--stackable .mail__rf-label {
     position: absolute;

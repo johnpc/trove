@@ -8,7 +8,7 @@ describe('SweepFab', () => {
     const onSweep = vi.fn();
     render(<SweepFab count={3} onSweep={onSweep} />);
     expect(screen.getByTestId('sweep-count')).toHaveTextContent('3');
-    expect(screen.getByTestId('sweep-label')).toHaveTextContent('Slide to archive 3 seen emails');
+    expect(screen.getByTestId('sweep-label')).toHaveTextContent('Slide to archive 3 seen');
     fireEvent.keyDown(screen.getByTestId('sweep-handle'), { key: 'Enter' });
     expect(onSweep).toHaveBeenCalledOnce();
   });

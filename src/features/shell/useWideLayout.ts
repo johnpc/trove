@@ -2,8 +2,10 @@ import { useSyncExternalStore } from 'react';
 
 /** The sidebar replaces the tab bar (a compact rail on tablets). */
 export const RAIL_QUERY = '(min-width: 768px)';
-/** The inbox splits into a list column and a reading pane. */
-export const WIDE_QUERY = '(min-width: 1024px)';
+/** The inbox splits into a list column and a reading pane — from the same
+ * width as the sidebar: an iPad in portrait is a mail client, not a phone
+ * with a rail (the list column is narrower there, see --tv-list). */
+export const WIDE_QUERY = '(min-width: 768px)';
 
 const query = (q: string) =>
   typeof window === 'undefined' || typeof window.matchMedia !== 'function'
@@ -25,7 +27,7 @@ function useMediaQuery(q: string): boolean {
   );
 }
 
-/** True when the inbox shows list + reading pane (≥1024px). */
+/** True when the inbox shows list + reading pane (≥768px). */
 export const useWideLayout = () => useMediaQuery(WIDE_QUERY);
 /** True when the sidebar (or its compact rail) is the navigation (≥768px). */
 export const useRailLayout = () => useMediaQuery(RAIL_QUERY);

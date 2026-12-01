@@ -37,7 +37,7 @@ async function flow(page, shot) {
   // Wide screens navigate with the sidebar. A phone has none: its first screen
   // is Mailboxes (Apple Mail's shape), which holds the same destinations.
   const phone = () => page.viewportSize().width < 768;
-  // Below the reading pane (1024px) a message has Mail's bottom bar, whose Reply
+  // Below the reading pane (768px) a message has Mail's bottom bar, whose Reply
   // is a sheet; a tablet with a sidebar has it too, so ask the screen, not the width.
   const hasBar = () => vis().locator('.phone-bar').isVisible();
   async function nav(side, phoneId, label) {

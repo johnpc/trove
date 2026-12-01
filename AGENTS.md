@@ -120,7 +120,7 @@ Writing has a lifecycle of its own — the `compose` machine (`src/state/compose
 the quoted message and the identities resolve, `writing` (with the last send's error, if any),
 `sending`, `sent`, or `unavailable` when the quote cannot be read. Whether anything was _typed_ is
 the draft's own question (`useDraft` compares what it holds to the seed its URL implies), and those
-edits outlive a remount (`draftEdits.ts`) so a tablet rotating past 1024px keeps the draft.
+edits outlive a remount (`draftEdits.ts`) so a tablet rotating keeps the draft.
 
 The lifecycle is the `message` machine (`src/state/message.ts`); list helpers live in
 `src/features/inbox/triage.ts`. Nothing in a component decides.
@@ -248,12 +248,12 @@ double-tap toggles fit / natural size — Mail's gestures; `.mail__html img` is 
 **A launch resumes where you left off** (`state/lastScreen.ts`, written by every list screen,
 read by `Home` and `redirectFor`; dropped on sign-out). From 768px (`useRailLayout`) a **sidebar** (New message, Inbox, Archive, every mailbox
 as the filter, You) is the navigation — a compact icon rail (`--tv-rail` 72px) until 1200px, then
-labels (240px). From 1024px (`useWideLayout`) the inbox splits into the **list column** (`--tv-list`,
-400px, 440px from 1200px) and a **reading pane**; a row opens as `?m=<id>` beside the list
+labels (240px). From 768px too (`useWideLayout`) the inbox splits into the **list column** (`--tv-list`, 320px;
+400px from 1024px, 440px from 1200px) and a **reading pane**; a row opens as `?m=<id>` beside the list
 (`useSelectedMessage`), so the list never leaves; **writing** happens there too (`/compose` redirects
 to `/inbox?compose=1&…`, `ComposePane` takes the pane, the keyboard sleeps while a draft is open).
-Between 768 and 1023 the list is one column and a
-message opens on its own page, like a phone, because a 340px pane is not a reading column. The sweep pill and the toast belong to the list column. The same
+An iPad in portrait (768–1023) is the same split with a 320px list and the icon rail
+(Dec-1: it had been a phone layout with a rail, and read as one). The sweep pill and the toast belong to the list column. The same
 `MessageArticle` / `MessageActions` render on the page and in the pane; `useMessageView` is the one
 hook behind both; `usePane` owns selection, the keyboard (↑/↓ e k Esc) and auto-close, and only the
 page whose route is current reacts (Ionic keeps previous pages mounted).

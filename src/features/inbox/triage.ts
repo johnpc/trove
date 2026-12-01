@@ -44,7 +44,7 @@ export const releaseLabel = (count: number): string => `Let go: archive ${count}
 /** Label on the sweep handle's track; the same words on every input. */
 export const sweepLabel = (count: number): string => {
   if (count === 0) return 'Nothing seen yet';
-  return count === 1 ? 'Slide to archive 1 seen email' : `Slide to archive ${count} seen emails`;
+  return `Slide to archive ${count} seen`;
 };
 
 const sameDay = (a: Date, b: Date) =>

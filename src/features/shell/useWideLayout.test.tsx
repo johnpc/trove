@@ -42,7 +42,8 @@ describe('useWideLayout', () => {
     expect(listeners.size).toBe(0);
   });
 
-  it('the rail query is the wider of the two breakpoints to fire', () => {
+  it('the sidebar and the split arrive together: one breakpoint, two names', () => {
+    expect(WIDE_QUERY).toBe(RAIL_QUERY);
     window.matchMedia = vi.fn((q: string) => ({
       matches: q === RAIL_QUERY,
       media: q,
@@ -54,7 +55,7 @@ describe('useWideLayout', () => {
       removeEventListener: () => undefined,
     }));
     expect(renderHook(() => useRailLayout()).result.current).toBe(true);
-    expect(renderHook(() => useWideLayout()).result.current).toBe(false);
+    expect(renderHook(() => useWideLayout()).result.current).toBe(true);
   });
 
   it('is false where matchMedia does not exist', () => {
