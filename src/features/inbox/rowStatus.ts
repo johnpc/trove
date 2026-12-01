@@ -12,3 +12,20 @@ export function rowFlags(status: MessageStatus, kept: boolean | null | undefined
     restoreLabel: status === 'filed' ? 'To inbox' : 'Restore',
   };
 }
+
+/** The row's classes: its status, plus unread (the provider's), selected (open
+ * in the pane) and selecting (the list is being edited) when they apply. */
+export function rowClassName(
+  status: MessageStatus,
+  flags: { read?: boolean | null; selected?: boolean; selecting?: boolean },
+) {
+  return [
+    'row',
+    `row--${status}`,
+    !flags.read && 'row--unread',
+    flags.selected && 'row--selected',
+    flags.selecting && 'row--selecting',
+  ]
+    .filter(Boolean)
+    .join(' ');
+}

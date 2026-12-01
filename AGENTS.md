@@ -165,6 +165,19 @@ list. Gmail's API is the one exception: it delivers FROM the Bcc header and stri
 `gmailSender` builds its own raw with `toMime(msg, date, true)` when `msg.bcc` is non-empty
 (nodemailer's `keepBcc` is a MimeNode flag set after `compile()`, not a composer option).
 
+## Choosing several messages (Mail's Edit)
+
+`state/select.ts` is the machine (off / active + chosen ids; `ALL` on a full list clears it, on an
+empty one does nothing), `useSelection` the hook: it holds the reducer and the bulk verbs — Archive
+hands every chosen row to the ONE undoable `archiveMany` (so a ten-row archive is one toast with one
+Undo), Keep skips what is kept already, Unread skips what is unread and un-sees the rest. Each verb
+leaves select mode, because the list under it has changed. "Edit" sits in the header at every width
+(`EditEnd`), with "All"/"None" replacing the back button and the count replacing the title; the verbs
+sit in a bottom bar (`SelectBar`, `ListBottom` chooses it over the phone's filter bar) at every
+width, as Mail does on both iPhone and iPad. A row being edited drops its routerLink (a tap picks it,
+`role="checkbox"` + `aria-checked`), suspends its swipes, and mounts none of its own actions
+(`RowActions`); the sweep pill hides, so there is one floating control at a time.
+
 ## Sent is a folder of every mailbox
 
 The sync lists the provider's Sent folder first (IMAP: the `\\Sent` special-use or a conventional

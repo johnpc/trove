@@ -1,3 +1,4 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 
@@ -62,11 +63,15 @@ vi.mock('../shell/Sidebar', () => ({ Sidebar: () => null }));
 
 import { Inbox } from './Inbox';
 
+// Select mode's verbs are real optimistic mutations, so the screen needs a
+// client even though every read here is mocked.
 const renderInbox = (mode?: 'inbox' | 'archive') =>
   render(
-    <MemoryRouter>
-      <Inbox mode={mode} />
-    </MemoryRouter>,
+    <QueryClientProvider client={new QueryClient()}>
+      <MemoryRouter>
+        <Inbox mode={mode} />
+      </MemoryRouter>
+    </QueryClientProvider>,
   );
 
 describe('Inbox', () => {
@@ -97,9 +102,11 @@ describe('Inbox', () => {
     const m = makeMessage();
     inbox.messages = [m];
     render(
-      <MemoryRouter initialEntries={[`/inbox?mailbox=a&m=${m.id}`]}>
-        <Inbox />
-      </MemoryRouter>,
+      <QueryClientProvider client={new QueryClient()}>
+        <MemoryRouter initialEntries={[`/inbox?mailbox=a&m=${m.id}`]}>
+          <Inbox />
+        </MemoryRouter>
+      </QueryClientProvider>,
     );
     expect(screen.getByTestId('reading-pane')).toHaveTextContent(`${m.id}:seen`);
     expect(screen.getByTestId('message-row')).toHaveClass('row--selected');
@@ -114,9 +121,11 @@ describe('Inbox', () => {
     wide.value = true;
     inbox.messages = [makeMessage()];
     render(
-      <MemoryRouter initialEntries={['/inbox?compose=1&mode=new']}>
-        <Inbox />
-      </MemoryRouter>,
+      <QueryClientProvider client={new QueryClient()}>
+        <MemoryRouter initialEntries={['/inbox?compose=1&mode=new']}>
+          <Inbox />
+        </MemoryRouter>
+      </QueryClientProvider>,
     );
     expect(screen.getByTestId('compose-pane')).toBeInTheDocument();
     expect(screen.queryByTestId('reading-pane')).toBeNull();
@@ -127,12 +136,14 @@ describe('Inbox', () => {
   it('a narrow screen has no pane: ?compose=1 goes to the compose page with the draft params', () => {
     wide.value = false;
     render(
-      <MemoryRouter initialEntries={['/inbox?mailbox=a&compose=1&mode=reply&quote=q1']}>
-        <Routes>
-          <Route path="/inbox" element={<Inbox />} />
-          <Route path="/compose" element={<Probe />} />
-        </Routes>
-      </MemoryRouter>,
+      <QueryClientProvider client={new QueryClient()}>
+        <MemoryRouter initialEntries={['/inbox?mailbox=a&compose=1&mode=reply&quote=q1']}>
+          <Routes>
+            <Route path="/inbox" element={<Inbox />} />
+            <Route path="/compose" element={<Probe />} />
+          </Routes>
+        </MemoryRouter>
+      </QueryClientProvider>,
     );
     expect(screen.getByTestId('probe')).toHaveTextContent('?mode=reply&quote=q1');
   });
@@ -142,12 +153,14 @@ describe('Inbox', () => {
     inbox.messages = []; // the archive list does not hold the open inbox message
     inbox.status = 'empty';
     render(
-      <MemoryRouter initialEntries={['/archive']}>
-        <Routes>
-          <Route path="*" element={<Inbox mode="archive" />} />
-        </Routes>
-        <Probe />
-      </MemoryRouter>,
+      <QueryClientProvider client={new QueryClient()}>
+        <MemoryRouter initialEntries={['/archive']}>
+          <Routes>
+            <Route path="*" element={<Inbox mode="archive" />} />
+          </Routes>
+          <Probe />
+        </MemoryRouter>
+      </QueryClientProvider>,
     );
     fireEvent.click(screen.getByText('go')); // the user opens /inbox?m=m1; this page stays mounted
     expect(screen.getByTestId('probe')).toHaveTextContent('?m=m1');
@@ -159,12 +172,14 @@ describe('Inbox', () => {
     inbox.messages = [];
     inbox.status = 'empty';
     render(
-      <MemoryRouter initialEntries={['/inbox?m=m1']}>
-        <Routes>
-          <Route path="*" element={<Inbox />} />
-        </Routes>
-        <Probe />
-      </MemoryRouter>,
+      <QueryClientProvider client={new QueryClient()}>
+        <MemoryRouter initialEntries={['/inbox?m=m1']}>
+          <Routes>
+            <Route path="*" element={<Inbox />} />
+          </Routes>
+          <Probe />
+        </MemoryRouter>
+      </QueryClientProvider>,
     );
     expect(screen.getByTestId('probe')).toHaveTextContent('');
     wide.value = false;

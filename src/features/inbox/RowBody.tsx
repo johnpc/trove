@@ -1,4 +1,5 @@
 import { IonItem } from '@ionic/react';
+import { RowCheck, type RowSelect } from './RowCheck';
 import { RowLabel } from './RowLabel';
 import { initialOf, type InboxMessage } from './triage';
 
@@ -14,6 +15,7 @@ export function RowBody({
   known,
   addressee,
   onOpen,
+  select,
 }: {
   m: InboxMessage;
   href: string;
@@ -23,15 +25,22 @@ export function RowBody({
   known: boolean;
   addressee: string | null;
   onOpen: (id: string) => void;
+  /** Set while the list is being edited: a tap picks the row, and there is no
+   * link to follow — a routerLink would navigate under the tick. */
+  select?: RowSelect;
 }) {
   return (
     <IonItem
-      routerLink={href}
+      routerLink={select ? undefined : href}
+      button={!!select}
       detail={false}
       lines="full"
       className="row__item"
-      onClick={() => onOpen(m.id)}
+      aria-checked={select ? (select.chosen ? 'true' : 'false') : undefined}
+      role={select ? 'checkbox' : undefined}
+      onClick={() => (select ? select.toggle(m.id) : onOpen(m.id))}
     >
+      {select && <RowCheck chosen={select.chosen} />}
       <div className="row__avatar" aria-hidden="true">
         {initialOf(m.fromName)}
       </div>

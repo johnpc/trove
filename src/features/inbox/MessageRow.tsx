@@ -1,10 +1,9 @@
 import { IonItemSliding } from '@ionic/react';
 import type { MessageStatus } from '../../state/message';
-import { HoverArchive } from './HoverArchive';
-import { RowAction } from './RowAction';
 import { RowBody } from './RowBody';
-import { rowFlags } from './rowStatus';
-import { EndOptions, StartOptions } from './RowOptions';
+import type { RowSelect } from './RowCheck';
+import { RowActions } from './RowActions';
+import { rowClassName, rowFlags } from './rowStatus';
 import type { InboxMessage } from './triage';
 import './messageRow.css';
 
@@ -27,6 +26,8 @@ interface Props {
   onArchive: (id: string) => void;
   /** Archive view only: bring the row back to the inbox. */
   onRestore?: (id: string) => void;
+  /** Set while the list is being edited (see RowBody). */
+  select?: RowSelect;
 }
 
 /** One inbox row. Swipe right → Keep, swipe left → Archive, tap → open. The row
@@ -46,25 +47,22 @@ export function MessageRow({
   onToggleKept,
   onArchive,
   onRestore,
+  select,
 }: Props) {
   const { seen, archived, kept, restoreLabel } = rowFlags(status, m.kept);
 
   return (
     <IonItemSliding
-      className={`row row--${status}${m.read ? '' : ' row--unread'}${selected ? ' row--selected' : ''}`}
+      // Editing suspends the swipes: the bar below is where the verbs are, and
+      // a half-open row under a tick is two decisions at once.
+      disabled={!!select}
+      className={rowClassName(status, { read: m.read, selected, selecting: !!select })}
       data-testid="message-row"
       data-message-id={m.id}
       aria-current={selected ? 'true' : undefined}
       data-status={status}
       ref={observe}
     >
-      <StartOptions
-        archived={archived}
-        restoreLabel={restoreLabel}
-        kept={kept}
-        onRestore={() => onRestore?.(m.id)}
-        onToggleKept={() => onToggleKept(m.id)}
-      />
       <RowBody
         m={m}
         href={href}
@@ -74,19 +72,20 @@ export function MessageRow({
         known={known}
         addressee={addressee}
         onOpen={onOpen}
+        select={select}
       />
-      {/* Beside the link, not inside it: Ionic slots the end slot into the
-          item's own anchor, and a button nested in a link is ambiguous to
-          assistive tech and to the keyboard. */}
-      <RowAction
-        subject={m.subject}
-        status={status}
-        kept={kept}
-        onToggleKept={() => onToggleKept(m.id)}
-        onRestore={() => onRestore?.(m.id)}
-      />
-      {!archived && <HoverArchive subject={m.subject} onArchive={() => onArchive(m.id)} />}
-      {!archived && <EndOptions onArchive={() => onArchive(m.id)} />}
+      {!select && (
+        <RowActions
+          subject={m.subject}
+          status={status}
+          kept={kept}
+          archived={archived}
+          restoreLabel={restoreLabel}
+          onToggleKept={() => onToggleKept(m.id)}
+          onRestore={() => onRestore?.(m.id)}
+          onArchive={() => onArchive(m.id)}
+        />
+      )}
     </IonItemSliding>
   );
 }

@@ -73,6 +73,21 @@
 .row--unread .row__item .row__label .row__from {
   font-weight: 700;
 }
+/* A row being edited: the circle leads it, and the lane at the trailing edge
+   is given back (nothing is mounted there while the bar below holds the verbs). */
+.row__check {
+  font-size: 1.45rem;
+  margin-inline-end: 10px;
+  flex-shrink: 0;
+  color: var(--tv-border-strong);
+}
+.row__check--on {
+  color: var(--ion-color-primary);
+}
+.row--selecting .row__item .row__label {
+  margin-inline-end: 0;
+}
+
 /* Swipe actions: the brand fill with a readable label, never Ionic's palette. */
 .row ion-item-option {
   --background: var(--tv-accent-fill);

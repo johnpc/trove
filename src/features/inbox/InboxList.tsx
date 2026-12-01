@@ -2,10 +2,12 @@ import { IonList } from '@ionic/react';
 import { LoadState } from '../shell/LoadState';
 import { MessageRow } from './MessageRow';
 import { useAddressee } from './useAddressee';
+import type { Selection } from './useSelection';
 import type { InboxMode, useInbox } from './useInbox';
 
 interface Props {
   inbox: ReturnType<typeof useInbox>;
+  selection: Selection;
   mode: InboxMode;
   known: Set<string>;
   observe: (el: HTMLElement | null) => void;
@@ -15,7 +17,16 @@ interface Props {
 }
 
 /** The message list column, in every mode and at every width. */
-export function InboxList({ inbox, mode, known, observe, hrefFor, selected, empty }: Props) {
+export function InboxList({
+  inbox,
+  selection,
+  mode,
+  known,
+  observe,
+  hrefFor,
+  selected,
+  empty,
+}: Props) {
   const addressee = useAddressee();
   // Only the inbox has a sweep pill under the list; the other lists end with the toast slot.
   return (
@@ -41,6 +52,11 @@ export function InboxList({ inbox, mode, known, observe, hrefFor, selected, empt
               onToggleKept={inbox.toggleKept}
               onArchive={inbox.archive}
               onRestore={inbox.restore}
+              select={
+                selection.active
+                  ? { chosen: selection.has(m.id), toggle: selection.toggle }
+                  : undefined
+              }
             />
           ))}
         </IonList>

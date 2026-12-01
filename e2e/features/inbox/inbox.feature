@@ -64,6 +64,20 @@ Feature: Inbox and multiswipe
     When I pick the "All" mailbox chip
     Then the inbox lists 14 messages
 
+  Scenario: Several messages can be chosen at once and archived together
+    Given I am signed in
+    When I start choosing messages
+    Then nothing can be done to a message yet
+    When I choose the message from "Jira"
+    And I choose the message from "Northwind Outfitters"
+    Then the list says "2 selected"
+    When I archive the chosen messages
+    Then no message from "Jira" is listed
+    And no message from "Northwind Outfitters" is listed
+    And an undo toast says "Archived 2 emails"
+    When I undo
+    Then a message from "Jira" titled "[ACME-2291] Sync worker retries exhausted — reopened" is listed
+
   Scenario: A failed load offers a retry instead of a blank inbox
     Given I am signed in
     And a visitor opens the inbox with a failing network

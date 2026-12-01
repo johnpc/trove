@@ -9,9 +9,11 @@ import {
 import { useEffect, useRef } from 'react';
 import type { MailboxRecord } from '../../lib/dataClient';
 import { useRailLayout } from '../shell/useWideLayout';
+import { EditEnd, EditStart } from './EditButtons';
 import { useFolderRoute } from './folderRoute';
 import { headingFor } from './headingFor';
 import type { InboxMode } from './useInbox';
+import type { Selection } from './useSelection';
 
 interface Props {
   mode: InboxMode;
@@ -21,6 +23,7 @@ interface Props {
   search: { value: string | null; set: (q: string | null) => void };
   /** The field is on screen (the phone hides it until the Search button). */
   showSearch: boolean;
+  selection: Selection;
 }
 
 const SEARCH: Record<InboxMode, string> = {
@@ -43,7 +46,15 @@ function ListBack({ mode, rail, owner }: { mode: InboxMode; rail: boolean; owner
 /** The list screen's header, Apple Mail's: "‹ Mailboxes" at the left on a
  * phone, the mailbox's own name as the title ("All Inboxes" when every mailbox
  * is in the list), and the search field under it when asked for. */
-export function InboxHeader({ mode, title, mailboxes, filter, search, showSearch }: Props) {
+export function InboxHeader({
+  mode,
+  title,
+  mailboxes,
+  filter,
+  search,
+  showSearch,
+  selection,
+}: Props) {
   const rail = useRailLayout();
   const bar = useRef<HTMLIonSearchbarElement>(null);
   useEffect(() => {
@@ -55,10 +66,17 @@ export function InboxHeader({ mode, title, mailboxes, filter, search, showSearch
   return (
     <IonHeader>
       <IonToolbar>
-        <IonButtons slot="start">
-          <ListBack mode={mode} rail={rail} owner={owner} />
-        </IonButtons>
-        <IonTitle data-testid="screen-title">{headingFor(mode, rail, chosen, title)}</IonTitle>
+        {selection.active ? (
+          <EditStart selection={selection} />
+        ) : (
+          <IonButtons slot="start">
+            <ListBack mode={mode} rail={rail} owner={owner} />
+          </IonButtons>
+        )}
+        <IonTitle data-testid="screen-title">
+          {selection.active ? selection.title : headingFor(mode, rail, chosen, title)}
+        </IonTitle>
+        <EditEnd selection={selection} />
       </IonToolbar>
       {showSearch && (
         <IonSearchbar

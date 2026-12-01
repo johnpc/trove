@@ -1,6 +1,16 @@
 import { expect } from '@playwright/test';
 import { createBdd } from 'playwright-bdd';
-import { isPhone, navigate, row, rowAction, rows, settled, swipeRow, visible } from './visible';
+import {
+  hydratedRows,
+  isPhone,
+  navigate,
+  row,
+  rowAction,
+  rows,
+  settled,
+  swipeRow,
+  visible,
+} from './visible';
 
 const { Given, When, Then } = createBdd();
 
@@ -173,4 +183,30 @@ When('I clear the search', async ({ page }) => {
 
 Then('the inbox shows {string}', async ({ page }, title) => {
   await expect(visible(page).getByTestId('load-empty')).toContainText(title);
+});
+
+When('I start choosing messages', async ({ page }) => {
+  await hydratedRows(page);
+  await visible(page).getByTestId('select-edit').click();
+  await expect(visible(page).getByTestId('select-done')).toBeVisible();
+});
+
+Then('nothing can be done to a message yet', async ({ page }) => {
+  for (const id of ['select-keep', 'select-unread', 'select-archive'])
+    await expect(visible(page).getByTestId(id)).toHaveAttribute('aria-disabled', 'true');
+});
+
+When('I choose the message from {string}', async ({ page }, from) => {
+  await row(page, from).click();
+  await expect(row(page, from).getByTestId('row-check-on')).toBeVisible();
+});
+
+Then('the list says {string}', async ({ page }, text) => {
+  await expect(visible(page).getByTestId('screen-title')).toHaveText(text);
+});
+
+When('I archive the chosen messages', async ({ page }) => {
+  await visible(page).getByTestId('select-archive').click();
+  // The mode is spent once the verb runs: Edit is back.
+  await expect(visible(page).getByTestId('select-edit')).toBeVisible();
 });
