@@ -3,7 +3,7 @@ import { act, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { dataClient } from '../../lib/dataClient';
 import { showToast } from '../shell/toastBus';
-import { useOpenAttachment } from './attachmentApi';
+import { useAttachmentLink, useOpenAttachment } from './attachmentApi';
 
 vi.mock('../../lib/dataClient', () => ({
   dataClient: { queries: { attachmentUrl: vi.fn() } },
@@ -58,5 +58,23 @@ describe('useOpenAttachment', () => {
     );
     expect(tab.go).not.toHaveBeenCalled();
     expect(tab.abandon).toHaveBeenCalled();
+  });
+
+  it('the link for a thumbnail is fetched once and cached per message and part', async () => {
+    vi.mocked(dataClient.queries.attachmentUrl).mockResolvedValue({ data: 'https://x/t' } as never);
+    const client = new QueryClient();
+    const wrap = ({ children }: { children: React.ReactNode }) => (
+      <QueryClientProvider client={client}>{children}</QueryClientProvider>
+    );
+    const { result } = renderHook(() => useAttachmentLink('m1', FILE, true), { wrapper: wrap });
+    await waitFor(() => expect(result.current.data).toBe('https://x/t'));
+    renderHook(() => useAttachmentLink('m1', FILE, true), { wrapper: wrap });
+    expect(dataClient.queries.attachmentUrl).toHaveBeenCalledTimes(1);
+    // Not an image, or too far down the list: nothing is asked for.
+    const off = renderHook(() => useAttachmentLink('m1', { ...FILE, part: 'B' }, false), {
+      wrapper: wrap,
+    });
+    expect(off.result.current.data).toBeUndefined();
+    expect(dataClient.queries.attachmentUrl).toHaveBeenCalledTimes(1);
   });
 });

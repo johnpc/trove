@@ -5,8 +5,10 @@ import { Attachments } from './Attachments';
 
 const mutate = vi.fn();
 let pending: { part: string } | null = null;
+const link = vi.hoisted(() => ({ data: undefined as string | undefined }));
 vi.mock('./attachmentApi', () => ({
   useOpenAttachment: () => ({ mutate, isPending: !!pending, variables: pending }),
+  useAttachmentLink: () => ({ data: link.data }),
 }));
 
 const msg = (attachments: string | null) =>
@@ -34,5 +36,18 @@ describe('Attachments', () => {
     expect(a).toBeDisabled();
     expect(b).not.toBeDisabled();
     pending = null;
+  });
+
+  it('shows an image as itself and names everything else', () => {
+    link.data = 'https://s3/signed/a.jpg';
+    render(<Attachments m={msg(TWO)} />);
+    const [image, pdf] = screen.getAllByTestId('message-attachment');
+    expect(image.querySelector('[data-testid="attachment-thumb"]')).toHaveAttribute(
+      'src',
+      'https://s3/signed/a.jpg',
+    );
+    // A PDF is not previewable: it keeps its glyph.
+    expect(pdf.querySelector('[data-testid="attachment-thumb"]')).toBeNull();
+    link.data = undefined;
   });
 });

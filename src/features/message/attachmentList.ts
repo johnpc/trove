@@ -21,6 +21,15 @@ export function formatBytes(n: number): string {
   return `${(n / (1024 * 1024)).toFixed(1)} MB`;
 }
 
+/** How many images a message previews. Each one costs a Lambda call and an S3
+ * put, so a photo dump shows its first few and names the rest. */
+const PREVIEW_LIMIT = 4;
+
+/** Whether this file is worth showing rather than naming, and early enough in
+ * the list to be worth the fetch. */
+export const previewable = (file: Attachment, index: number) =>
+  file.mime.startsWith('image/') && index < PREVIEW_LIMIT;
+
 /** The glyph for a file's kind. */
 export function iconFor(mime: string): string {
   if (mime.startsWith('image/')) return imageOutline;

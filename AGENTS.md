@@ -277,7 +277,10 @@ The sync writes the files that came with a message as JSON text on the Message (
 `[{name, size, mime, part}]`, `attachments.ts`); the bytes stay at the provider. `part` is what finds
 them again — Gmail's `attachmentId`, or the attachment's index in the parsed IMAP message. The list
 row shows Mail's paperclip (`row-clip`), the message shows Mail's file chips under the header
-(`Attachments.tsx`: glyph, name, size). A tap calls the `attachmentUrl(messageId, part)` query
+(`Attachments.tsx`: glyph, name, size). An image shows ITSELF: `AttachmentThumb` puts the signed link in an `<img>` for the first four image attachments (`useAttachmentLink`, cached 45 min per message + part, the
+link lasting an hour — so the thumbnail costs nothing a tap would not have cost, and a photo dump
+names the rest rather than fetching twenty). Bytes that will not load fall back to the glyph.
+A tap calls the `attachmentUrl(messageId, part)` query
 (mail-send Lambda, `attachmentUrl.ts`): the owned message, the named file, the bytes from the
 provider (`attachmentBytes.ts` — Gmail's attachment endpoint; IMAP re-reads the message where the
 provider has it, by Message-ID, and parses it), parked in the `troveAttachments` bucket under a

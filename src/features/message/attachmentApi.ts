@@ -1,4 +1,4 @@
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { dataClient, unwrap } from '../../lib/dataClient';
 import { showToast } from '../shell/toastBus';
 import type { Attachment } from './attachmentList';
@@ -19,6 +19,20 @@ const browserOpener: Opener = {
     };
   },
 };
+
+/** The link to one attachment, for showing it in place (an image thumbnail).
+ * Cached per message and part: the link lasts an hour, so reopening the
+ * message reuses it instead of fetching the bytes again. */
+export function useAttachmentLink(messageId: string, file: Attachment, enabled: boolean) {
+  return useQuery({
+    queryKey: ['attachmentLink', messageId, file.part],
+    queryFn: async () =>
+      unwrap(await dataClient.queries.attachmentUrl({ messageId, part: file.part })),
+    enabled,
+    staleTime: 45 * 60 * 1000,
+    retry: false,
+  });
+}
 
 /** Fetch one attachment's link and show the file in the tab opened for it. */
 export function useOpenAttachment(messageId: string, opener: Opener = browserOpener) {

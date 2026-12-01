@@ -1,7 +1,7 @@
-import { IonIcon } from '@ionic/react';
 import type { InboxMessage } from '../inbox/triage';
 import { useOpenAttachment } from './attachmentApi';
-import { attachmentsOf, formatBytes, iconFor, type Attachment } from './attachmentList';
+import { AttachmentThumb } from './AttachmentThumb';
+import { attachmentsOf, formatBytes, previewable, type Attachment } from './attachmentList';
 
 /** Mail's row of files under the header: a glyph, the name, the size. A tap
  * opens the file in its own tab. Mounts nothing on a message without any. */
@@ -15,7 +15,7 @@ function FileRow({ id, files }: { id: string; files: Attachment[] }) {
   const busy = open.isPending ? open.variables?.part : null;
   return (
     <ul className="mail__files" data-testid="message-attachments" aria-label="Attachments">
-      {files.map((f) => (
+      {files.map((f, i) => (
         <li key={f.part}>
           <button
             type="button"
@@ -24,7 +24,7 @@ function FileRow({ id, files }: { id: string; files: Attachment[] }) {
             disabled={busy === f.part}
             data-testid="message-attachment"
           >
-            <IonIcon icon={iconFor(f.mime)} aria-hidden="true" className="mail__file-icon" />
+            <AttachmentThumb messageId={id} file={f} preview={previewable(f, i)} />
             <span className="mail__file-name">{f.name}</span>
             <span className="mail__file-size tv-muted">
               {busy === f.part ? 'Opening…' : formatBytes(f.size)}
