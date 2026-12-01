@@ -44,6 +44,7 @@ export function ComposePane() {
             set={c.set}
             problem={c.problem}
             error={c.error}
+            draftId={c.draftId}
           />
         )}
       </LoadState>

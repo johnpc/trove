@@ -4,6 +4,7 @@ import { bareAddress, entriesIn } from './addressLine';
 export const PROBLEM_ID = 'compose-problem';
 
 import type { Draft } from './composeDraft';
+import { decodeFiles, filesProblem } from './outgoingFiles';
 
 /** One address of the `local@domain.tld` shape; the server checks the same. */
 const ADDRESS = /^[^\s@<>",;:\\]+@[^\s@<>",;:\\]+\.[A-Za-z0-9-]{2,}$/;
@@ -19,5 +20,5 @@ export function draftProblem(d: Draft): string | null {
   const bad = [...addresses, ...addressesOf(d.cc)].find((a) => !ADDRESS.test(a));
   if (bad) return `That address does not look right: ${bad}`;
   if (!d.subject.trim() && !d.body.trim()) return 'Write a subject or a message.';
-  return null;
+  return filesProblem(decodeFiles(d.attachments));
 }

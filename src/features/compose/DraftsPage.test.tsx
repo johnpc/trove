@@ -29,6 +29,7 @@ const draft = (subject: string, to = 'a@b.co') => ({
   to,
   cc: '',
   bcc: '',
+  attachments: '',
   subject,
   body: 'hello there',
   inReplyTo: null,

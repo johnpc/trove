@@ -12,6 +12,7 @@ const saved = (over: Partial<SavedDraft['draft']>): SavedDraft => ({
     to: '',
     cc: '',
     bcc: '',
+    attachments: '',
     subject: '',
     body: '',
     inReplyTo: null,

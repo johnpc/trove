@@ -8,5 +8,11 @@ export const storage = defineStorage({
   name: 'troveAttachments',
   access: (allow) => ({
     'attachments/*': [allow.resource(mailSend).to(['read', 'write'])],
+    // What a draft attaches on the way OUT: the writer's own folder (by their
+    // Cognito identity), read by the mail function when the message is sent.
+    'outgoing/{entity_id}/*': [
+      allow.entity('identity').to(['read', 'write', 'delete']),
+      allow.resource(mailSend).to(['read', 'delete']),
+    ],
   }),
 });

@@ -14,6 +14,7 @@ const compose = vi.hoisted(() => ({
     to: 'mom@family.demo',
     cc: '',
     bcc: '',
+    attachments: '',
     subject: 'Re: Photos',
     body: '',
     inReplyTo: null,

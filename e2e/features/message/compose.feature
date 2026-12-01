@@ -85,3 +85,12 @@ Feature: Writing mail
     And I open Drafts
     Then Drafts is empty
 
+  Scenario: A file can be attached to a draft and taken back off
+    Given I am signed in
+    When I start a new message
+    And I address it to "sam@example.com" with the subject "Photos"
+    And I attach the file "notes.txt"
+    Then the draft lists the attachment "notes.txt"
+    When I remove the attachment "notes.txt"
+    Then the draft lists no attachments
+

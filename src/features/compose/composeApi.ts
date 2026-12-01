@@ -16,6 +16,7 @@ export function useSendMail() {
           to: d.to,
           cc: d.cc || undefined,
           bcc: d.bcc || undefined,
+          attachments: d.attachments || undefined,
           subject: d.subject,
           body: d.body,
           inReplyTo: d.inReplyTo ?? undefined,

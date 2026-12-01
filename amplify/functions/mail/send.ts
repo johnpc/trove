@@ -1,6 +1,7 @@
 /** Sending: one outgoing message, provider-neutral. */
 import MailComposer from 'nodemailer/lib/mail-composer';
 import { parseAddressList } from './address';
+import type { MailFile } from './outgoing';
 
 export interface Outgoing {
   from: { name: string; address: string };
@@ -15,6 +16,8 @@ export interface Outgoing {
   inReplyTo: string | null;
   /** The thread so far: the quoted message's References plus its Message-ID. */
   references: string | null;
+  /** The files going along. */
+  attachments?: MailFile[];
 }
 
 /** What a provider must offer to send. */
@@ -55,6 +58,7 @@ export function toMime(msg: Outgoing, date: Date = new Date(), keepBcc = false):
     bcc: keepBcc ? people(msg.bcc) : undefined,
     subject: msg.subject,
     text: msg.body,
+    attachments: msg.attachments,
     date,
     inReplyTo: msg.inReplyTo ?? undefined,
     references: msg.references ?? msg.inReplyTo ?? undefined,

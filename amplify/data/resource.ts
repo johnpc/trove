@@ -238,6 +238,9 @@ const schema = a
         to: a.string().required(),
         cc: a.string(),
         bcc: a.string(),
+        // The files to send along, as JSON text [{key, name, mime, size}]:
+        // keys under outgoing/ in the storage bucket, put there by the client.
+        attachments: a.string(),
         subject: a.string().required(),
         body: a.string().required(),
         inReplyTo: a.string(),

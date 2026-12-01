@@ -1,7 +1,13 @@
 import type { GoogleApp } from './gmailAuth';
 import { fail } from './data';
 import type { SecretRow } from './handlers';
-import { rememberRecipients, runSend, type SendArgs, type SendClient } from './runSend';
+import {
+  rememberRecipients,
+  runSend,
+  type SendArgs,
+  type SendClient,
+  type SendDeps,
+} from './runSend';
 import type { MailSender } from './send';
 import { unsubscribeFrom, type UnsubscribeClient } from './unsubscribe';
 
@@ -26,6 +32,8 @@ export interface SendOrLeaveDeps {
   upsertKnownSender(owner: string, address: string, name: string | null): Promise<void>;
   /** attachmentUrl(messageId, part): a signed link to one file (attachmentUrl.ts). */
   attachment(owner: string, messageId: string, part: string): Promise<string>;
+  /** The files a draft attached (outgoing.ts). */
+  files?: SendDeps['files'];
 }
 
 /** The mail-send Lambda's jobs, by field: `unsubscribe(messageId)` leaves a
@@ -58,5 +66,6 @@ export async function sendOrLeave(
       await deps.knownSenderAddresses(owner),
       deps.upsertKnownSender,
     ),
+    files: deps.files,
   });
 }

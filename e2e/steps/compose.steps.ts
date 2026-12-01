@@ -121,3 +121,25 @@ When('I open that draft', async ({ page }) => {
 Then('Drafts is empty', async ({ page }) => {
   await expect(visible(page).getByTestId('drafts-empty')).toBeVisible();
 });
+
+When('I attach the file {string}', async ({ page }, name) => {
+  // The fake backend's storage stand-in keeps the bytes in memory (see
+  // e2e/fake/storage.ts), so this is the same path production takes.
+  await visible(page)
+    .getByTestId('compose-file-input')
+    .setInputFiles({ name, mimeType: 'text/plain', buffer: Buffer.from('a note') });
+});
+
+Then('the draft lists the attachment {string}', async ({ page }, name) => {
+  await expect(visible(page).getByTestId('draft-file')).toContainText(name);
+});
+
+When('I remove the attachment {string}', async ({ page }, name) => {
+  await visible(page)
+    .getByRole('button', { name: `Remove ${name}` })
+    .click();
+});
+
+Then('the draft lists no attachments', async ({ page }) => {
+  await expect(visible(page).getByTestId('draft-files')).toHaveCount(0);
+});

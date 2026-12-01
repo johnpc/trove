@@ -4,7 +4,9 @@ import { dataClient } from '../mail/data';
 import { googleApp, runtimeEnv } from '../mail/env';
 import { ownerOf } from '../mail/handlers';
 import type { SendArgs } from '../mail/runSend';
-import { park, sample } from '../mail/s3Park';
+import { S3Client } from '@aws-sdk/client-s3';
+import { decodeOutgoing, dropOutgoing, fetchOutgoing } from '../mail/outgoing';
+import { bucketName, park, sample } from '../mail/s3Park';
 import { senderFor } from '../mail/senders';
 import { sendOrLeave } from '../mail/sendOrLeave';
 import { makeStore } from '../mail/store';
@@ -28,6 +30,7 @@ export const handler = async (event: SendEvent): Promise<boolean | string> => {
   const client = await dataClient(env);
   const store = makeStore(client);
   const google = googleApp(env);
+  const s3 = new S3Client({});
   return sendOrLeave(
     event.fieldName ?? event.info?.fieldName,
     event.arguments,
@@ -50,6 +53,10 @@ export const handler = async (event: SendEvent): Promise<boolean | string> => {
             sample,
           },
         ),
+      files: {
+        fetch: (text) => fetchOutgoing(decodeOutgoing(text), s3, bucketName()),
+        drop: (text) => dropOutgoing(decodeOutgoing(text), s3, bucketName()),
+      },
     },
   );
 };

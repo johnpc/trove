@@ -24,6 +24,7 @@ import { useQuoted } from './useQuoted';
 export function useCompose() {
   const { search } = useLocation();
   useDraftId();
+  const draftId = new URLSearchParams(search).get('draft') ?? '';
   const [state, dispatch] = useReducer(composeTransition, initialCompose);
   const me = useIdentities();
   const send = useSendMail();
@@ -77,6 +78,7 @@ export function useCompose() {
     draft,
     set: edit,
     dirty,
+    draftId,
     leave,
     park,
     mailboxes: me.mailboxes,

@@ -146,6 +146,20 @@ to localStorage (`lib/persist.ts`: lists and small tables, never message bodies;
 record-shape changes; `forgetCache()` on sign-out) so a launch paints the last-known mail at once,
 then refetches.
 
+## A draft can attach files
+
+The paperclip sits at the end of the From line (`AttachButton`, a real file input behind the glyph so
+the platform picker — and a phone's camera roll — opens). Each pick uploads as it is chosen to
+`outgoing/{entity_id}/<draftId>/<ts>-<name>` in the storage bucket (`useAttachFiles`; the writer's own
+folder by Cognito identity, the mail function may read and delete), and the draft names it in
+`attachments` as JSON text `[{key, name, mime, size}]` — so a saved draft keeps its files too.
+`DraftFiles` shows them as the received message's chips with a way off (removing one deletes the
+object). Over 20 MB total, `draftProblem` says by how much instead of letting the provider refuse.
+`sendMail(attachments)` passes the text; the Lambda reads each object (`outgoing.ts`), hands the
+bytes to the MIME builder, and deletes them once the mail is away. A one-week lifecycle rule on
+`outgoing/` means a forgotten draft leaves nothing behind. In the fake backend a Vite alias swaps
+`aws-amplify/storage` for `e2e/fake/storage.ts` (bytes in memory), so CI attaches files with zero AWS.
+
 ## Drafts: put down, kept, reopened as they were
 
 Every compose URL carries `draft=<id>` (given on arrival by `useCompose`, only while the URL IS a

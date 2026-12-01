@@ -9,6 +9,7 @@ const draft = (over: Partial<Draft> = {}): Draft => ({
   to: '',
   cc: '',
   bcc: '',
+  attachments: '',
   subject: '',
   body: '',
   inReplyTo: null,
@@ -17,7 +18,9 @@ const draft = (over: Partial<Draft> = {}): Draft => ({
   ...over,
 });
 const mount = (d: Draft) =>
-  render(<ComposeForm draft={d} mailboxes={[]} set={vi.fn()} problem={null} error={null} />);
+  render(
+    <ComposeForm draft={d} mailboxes={[]} set={vi.fn()} problem={null} error={null} draftId="d1" />,
+  );
 
 describe('ComposeForm', () => {
   it('focuses To while it is empty (new message, forward), else the top of the body', () => {

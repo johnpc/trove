@@ -14,6 +14,8 @@ export interface Draft {
   to: string;
   cc: string;
   bcc: string;
+  /** The files to send along, as JSON text (outgoingFiles.ts). */
+  attachments: string;
   subject: string;
   body: string;
   /** The Message-ID being answered and, for Gmail, the thread to join. */
@@ -48,6 +50,7 @@ export function draftFor(
     to: q.get('to') ?? '',
     cc: '',
     bcc: '',
+    attachments: '',
     subject: q.get('subject') ?? '',
     body: '',
     inReplyTo: null,

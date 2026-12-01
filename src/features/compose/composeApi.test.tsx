@@ -15,6 +15,7 @@ const draft: Draft = {
   kind: 'new',
   mailboxId: 'mb',
   bcc: '',
+  attachments: '',
   to: 'Ann <ann@c.org>, bob@d.com',
   subject: 'Hi',
   cc: 'Cy <cy@d.com>',

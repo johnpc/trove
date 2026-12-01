@@ -16,6 +16,8 @@ export interface Row {
 export interface Store {
   /** Where this fake serves files from (attachment links point here). */
   origin: string;
+  /** Every message sendMail took, so a test can see what was sent. */
+  sent: { to: string; attachments: string }[];
   Mailbox: Row[];
   MessageBody: Row[];
   Folder: Row[];
@@ -45,6 +47,7 @@ export function createStore(owner: string, origin = 'http://127.0.0.1:8097'): St
   const known = new Set(KNOWN_SENDERS.map((s) => s.address.toLowerCase()));
   return {
     origin,
+    sent: [],
     Mailbox: mailboxes,
     Folder: MAILBOXES.flatMap((m, i) => [
       {

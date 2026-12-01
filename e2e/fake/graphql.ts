@@ -4,7 +4,7 @@
 import { obj, str, type JsonObject } from './json';
 import type { Row, Store } from './store';
 
-type Model = Exclude<keyof Store, 'origin'>;
+type Model = Exclude<keyof Store, 'origin' | 'sent'>;
 const MODELS: Model[] = ['MessageBody', 'Message', 'Mailbox', 'Folder', 'KnownSender'];
 
 export interface GraphqlReply {
@@ -103,6 +103,9 @@ function send(variables: JsonObject, owner: string, store: Store): GraphqlReply 
         name: null,
       });
   }
+  // What the draft attached (the real backend reads the bytes from S3; the
+  // fake only proves the argument travelled).
+  store.sent.push({ to, attachments: str(variables.attachments) });
   return { data: { sendMail: true } };
 }
 

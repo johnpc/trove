@@ -1,7 +1,9 @@
 /** The sendMail job: owner check, provider send, recipients remembered. */
 
 import { ownedMailbox } from './ownedMailbox';
-import { recipientsOf, toMime, type MailSender } from './send';
+import { audienceOf } from './audience';
+import type { MailFile } from './outgoing';
+import { toMime, type MailSender } from './send';
 
 type Reply<T> = Promise<{ data: T; errors?: readonly { message: string }[] }>;
 export interface SendArgs {
@@ -9,6 +11,8 @@ export interface SendArgs {
   to: string;
   cc?: string | null;
   bcc?: string | null;
+  /** JSON text naming the files put under outgoing/ (outgoing.ts). */
+  attachments?: string | null;
   subject: string;
   body: string;
   inReplyTo?: string | null;
@@ -34,22 +38,11 @@ export interface SendDeps {
   sender(): Promise<MailSender>;
   /** Remember someone the user wrote to. */
   noteRecipient(owner: string, address: string, name: string | null): Promise<void>;
-}
-
-/** Each address once (a Cc repeated, or in To as well, would be delivered twice). */
-const dedupe = <T extends { address: string }>(list: T[]) =>
-  list.filter((a, i) => list.findIndex((b) => b.address === a.address) === i);
-
-/** Who the message actually goes to: each address once, and nobody on two
- * lines — a person in To is not Cc'd, and nobody already named is blind-copied. */
-export function audienceOf(args: Pick<SendArgs, 'to' | 'cc' | 'bcc'>) {
-  const to = dedupe(recipientsOf(args.to));
-  const fresh = (seen: { address: string }[], line: string | null | undefined) =>
-    dedupe(recipientsOf(line ?? '', true)).filter(
-      (c) => !seen.some((s) => s.address === c.address),
-    );
-  const cc = fresh(to, args.cc);
-  return { to, cc, bcc: fresh([...to, ...cc], args.bcc) };
+  /** The bytes of the files the draft attached, and their removal once sent. */
+  files?: {
+    fetch(text: string | null | undefined): Promise<MailFile[]>;
+    drop(text: string | null | undefined): Promise<void>;
+  };
 }
 
 /** Send from the caller's mailbox, then note the recipients as people they have
@@ -72,9 +65,11 @@ export async function runSend(
     body: args.body,
     inReplyTo: args.inReplyTo ?? null,
     references: args.references ?? null,
+    attachments: (await deps.files?.fetch(args.attachments)) ?? [],
   };
   const sender = await deps.sender();
   await sender.send(msg, await toMime(msg));
+  await deps.files?.drop(args.attachments);
   for (const r of [...to, ...cc, ...bcc]) await deps.noteRecipient(owner, r.address, r.name);
   return true;
 }

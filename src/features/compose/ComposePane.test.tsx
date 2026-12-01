@@ -10,6 +10,7 @@ const compose = vi.hoisted(() => ({
     to: '',
     cc: '',
     bcc: '',
+    attachments: '',
     subject: '',
     body: '',
     inReplyTo: null,

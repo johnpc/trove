@@ -1,5 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
-import { audienceOf, rememberRecipients, runSend, type SendClient } from './runSend';
+import { audienceOf } from './audience';
+import { rememberRecipients, runSend, type SendClient } from './runSend';
 import type { MailSender } from './send';
 import { base64url, recipientsOf, smtpHostFor, toMime } from './send';
 
@@ -90,6 +91,7 @@ describe('runSend', () => {
       body: 'Hello',
       inReplyTo: null,
       references: null,
+      attachments: [],
     });
     expect(raw.toString()).toMatch(/^Subject: Hi$/m);
     expect(msg.cc).toEqual([]);
@@ -167,5 +169,42 @@ describe('audienceOf', () => {
       cc: [],
       bcc: [],
     });
+  });
+});
+
+describe('runSend with files', () => {
+  const client = (): SendClient => ({
+    models: {
+      Mailbox: {
+        listMailboxByOwner: async () => ({
+          data: [{ id: 'mb', displayName: 'Personal', address: 'me@x.io' }],
+        }),
+      },
+    },
+  });
+
+  it('attaches the files the draft named, writes them into the MIME, and drops them once sent', async () => {
+    const sendFn = vi.fn<MailSender['send']>(async () => undefined);
+    const files = {
+      fetch: vi.fn(async () => [
+        { filename: 'note.txt', content: Buffer.from('hello'), contentType: 'text/plain' },
+      ]),
+      drop: vi.fn(async () => undefined),
+    };
+    const text = JSON.stringify([
+      { key: 'outgoing/i/1-note.txt', name: 'note.txt', mime: 'text/plain', size: 5 },
+    ]);
+    await runSend(
+      client(),
+      'me',
+      { mailboxId: 'mb', to: 'a@b.co', subject: 'Hi', body: 'see attached', attachments: text },
+      { sender: async () => ({ send: sendFn }), noteRecipient: async () => undefined, files },
+    );
+    expect(files.fetch).toHaveBeenCalledWith(text);
+    const [, raw] = sendFn.mock.calls[0];
+    expect(raw.toString()).toMatch(/Content-Type: multipart\/mixed/);
+    expect(raw.toString()).toMatch(/Content-Disposition: attachment; filename=note.txt/);
+    expect(raw.toString()).toContain(Buffer.from('hello').toString('base64'));
+    expect(files.drop).toHaveBeenCalledWith(text);
   });
 });

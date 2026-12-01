@@ -16,6 +16,9 @@ const backend = defineBackend({ auth, data, storage });
 backend.storage.resources.cfnResources.cfnBucket.lifecycleConfiguration = {
   rules: [
     { id: 'attachments-expire', prefix: 'attachments/', status: 'Enabled', expirationInDays: 1 },
+    // A draft's files wait at most a week for their send; a draft deleted or
+    // forgotten leaves nothing behind.
+    { id: 'outgoing-expire', prefix: 'outgoing/', status: 'Enabled', expirationInDays: 7 },
   ],
 };
 

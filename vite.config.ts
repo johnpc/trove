@@ -7,12 +7,17 @@ import { defineConfig } from 'vitest/config';
 // E2E_FAKE=1 points the app at the loopback fake backend (e2e/fake) instead of
 // whatever amplify_outputs.json is on disk — CI runs the whole app with zero AWS.
 const fakeOutputs = fileURLToPath(new URL('./e2e/fake/amplify_outputs.fake.json', import.meta.url));
+const fakeStorage = fileURLToPath(new URL('./e2e/fake/storage.ts', import.meta.url));
 
 // https://vitejs.dev/config/
 export default defineConfig({
   resolve: {
     alias: process.env.E2E_FAKE
-      ? [{ find: /^\.\.\/\.\.\/amplify_outputs\.json$/, replacement: fakeOutputs }]
+      ? [
+          { find: /^\.\.\/\.\.\/amplify_outputs\.json$/, replacement: fakeOutputs },
+          // A real upload needs AWS credentials the fake backend has none of.
+          { find: 'aws-amplify/storage', replacement: fakeStorage },
+        ]
       : [],
   },
   build: {

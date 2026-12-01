@@ -8,6 +8,7 @@ const draft = (subject: string): Draft => ({
   to: 'a@b.co',
   cc: '',
   bcc: '',
+  attachments: '',
   subject,
   body: 'hi',
   inReplyTo: null,
