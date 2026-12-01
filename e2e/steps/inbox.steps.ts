@@ -306,6 +306,13 @@ When('I open All Inboxes', async ({ page }) => {
   await mailboxes(page).getByText('All Inboxes', { exact: true }).click();
 });
 
+Then('Mailboxes is beneath the list', async ({ page }) => {
+  // Mounted and hidden behind the list: what Ionic's swipe-back slides in.
+  await expect(
+    page.locator('ion-router-outlet > .ion-page.mailboxes-page.ion-page-hidden'),
+  ).toHaveCount(1);
+});
+
 When('I go back to Mailboxes', async ({ page }) => {
   await visible(page)
     .getByRole('button', { name: /Mailboxes/ })

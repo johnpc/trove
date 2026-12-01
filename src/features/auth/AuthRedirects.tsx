@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { forgetCache } from '../../lib/persist';
 import { forgetScreen, recallScreen } from '../../state/lastScreen';
+import { forgetBeneath } from '../../state/resume';
 import { redirectFor } from '../../state/route';
 import { useRailLayout } from '../shell/useWideLayout';
 import { useAuth } from './useAuth';
@@ -20,6 +21,7 @@ export function AuthRedirects() {
   useEffect(() => {
     if (status === 'unauthenticated') {
       forgetScreen();
+      forgetBeneath();
       forgetCache();
     }
     // Resuming a launch is NOT done here: it happens before the router mounts

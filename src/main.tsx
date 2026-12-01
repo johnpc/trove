@@ -5,8 +5,8 @@ import App from './App';
 import { registerServiceWorker } from './lib/registerServiceWorker';
 import { resumeAtBoot } from './state/resume';
 
-// Before the router exists: a launch opens where the person left off without
-// a navigation that Ionic could drop (see state/resume.ts).
+// Before the router exists: plan where a launch opens (state/resume.ts) — on a
+// phone, Mailboxes with the remembered list to push over it once it is up.
 resumeAtBoot();
 
 const container = document.getElementById('root');

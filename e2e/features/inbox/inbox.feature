@@ -153,6 +153,8 @@ Feature: Inbox and multiswipe
     # URL said the inbox, Mailboxes stayed on screen, and this tap did nothing.
     When I relaunch the app
     Then the inbox lists 14 messages
+    # Apple Mail always has Mailboxes under a mailbox: the edge swipe goes back to it.
+    And Mailboxes is beneath the list
     When I go back to Mailboxes
     And I open All Inboxes
     Then the inbox lists 14 messages

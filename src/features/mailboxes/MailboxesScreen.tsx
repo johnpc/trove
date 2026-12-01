@@ -22,6 +22,7 @@ import { FolderCards } from './FolderCards';
 import { useCollapsed } from './useCollapsed';
 import { SharedRows } from './SharedRows';
 import { useMailboxGroups } from './useMailboxGroups';
+import { useOpenBeneath } from './useOpenBeneath';
 import './mailboxesScreen.css';
 
 /** The phone's first screen, shaped like Apple Mail's Mailboxes: All Inboxes,
@@ -33,6 +34,7 @@ export function MailboxesScreen() {
   const fold = useCollapsed();
   useDocumentTitle('Mailboxes');
   useRememberScreen();
+  useOpenBeneath();
   return (
     <IonPage className="mailboxes-page" data-testid="mailboxes-screen">
       <IonHeader>
