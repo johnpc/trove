@@ -1,3 +1,11 @@
+/* Mail's line at the foot of a list: the count and the last sync. */
+.inbox__status {
+  margin: 0;
+  padding: 14px var(--tv-gutter) 6px;
+  text-align: center;
+  font-size: 0.82rem;
+}
+
 /* No network: one line under the header, on the header's own surface. */
 .offline-note {
   display: flex;

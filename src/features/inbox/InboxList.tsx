@@ -1,5 +1,6 @@
 import { IonList } from '@ionic/react';
 import { LoadState } from '../shell/LoadState';
+import { ListStatus } from './ListStatus';
 import { MessageRow } from './MessageRow';
 import { useAddressee } from './useAddressee';
 import type { Selection } from './useSelection';
@@ -61,6 +62,7 @@ export function InboxList({
             />
           ))}
         </IonList>
+        <ListStatus count={inbox.messages.length} />
       </LoadState>
     </div>
   );

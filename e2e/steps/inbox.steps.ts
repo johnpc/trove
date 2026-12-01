@@ -231,3 +231,11 @@ When('I mark the message from {string} unread by swiping it left', async ({ page
   // The read action rides the SAME left swipe as Archive, beside it.
   await swipeRow(page, row(page, from).first(), 'left', 'row-read-option');
 });
+
+Then('the list foot says {string}', async ({ page }, text) => {
+  await expect(visible(page).getByTestId('list-status')).toContainText(text);
+});
+
+Then('the list foot says when the mail last arrived', async ({ page }) => {
+  await expect(visible(page).getByTestId('list-status')).toContainText(/Updated|Not updated yet/);
+});

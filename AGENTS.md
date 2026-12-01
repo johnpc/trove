@@ -177,6 +177,15 @@ prefixes with someone in common, which is how Mail threads without References. `
 pools the inbox, the archive and the mailbox's Sent folder (a thread is half one's own replies).
 Fixtures: Mom's photos + John's Sent reply, John's Sent "climbing Saturday?" + Sam's reply.
 
+## The foot of a list says where the mail stands
+
+`ListStatus` ends every list with Mail's own line — "14 messages · Updated just now" — built by
+`listFoot.ts` (`lastSyncOf` takes the newest `lastSyncedAt` across the mailboxes in view;
+`syncedLabel` uses Mail's thresholds: just now under a minute, minutes under an hour, the time of
+day today, the date before that). It is the one place the app says the sync is alive, and it reads
+as the end of the list rather than a banner. (The helper file is `listFoot.ts`, not `listStatus.ts`:
+a case-insensitive filesystem cannot hold that beside `ListStatus.tsx`.)
+
 ## Offline is said in place
 
 `useOnline` follows the browser's online / offline events (false is reliable, true only means "not

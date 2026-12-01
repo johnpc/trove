@@ -94,6 +94,11 @@ Feature: Inbox and multiswipe
     When I mark the message from "Mom" unread by swiping it left
     Then the message from "Mom" is unread
 
+  Scenario: The foot of the list says how much mail there is and when it arrived
+    Given I am signed in
+    Then the list foot says "14 messages"
+    And the list foot says when the mail last arrived
+
   Scenario: A failed load offers a retry instead of a blank inbox
     Given I am signed in
     And a visitor opens the inbox with a failing network
