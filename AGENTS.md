@@ -407,8 +407,10 @@ traps, each found by measuring:
   Deleting a draft has only the swipe, and **a gesture is not an affordance**, so the bin stays at
   every width (`.row.row--draft button.row__draft-bin`, specific enough to beat those media rules).
   It costs nothing: the 44px lane is already reserved.
-- At the mail row's 28px lane the 20px button **crushed its own 20.8px icon to zero width** — the
-  bin was there, measurable, clickable, and invisible. Draft rows take a 40px lane.
+- The lane button had 10px of side padding, so at a 28px lane its 20px box left the 20.8px glyph
+  **zero width**, and a flex child with no minimum obliged — the bin, and every desktop row's KEPT
+  BOOKMARK, were there, measurable, clickable, and invisible. The lane is now 32px, the button has
+  no side padding, and the glyph is `flex-shrink: 0`: if it does not fit, the lane is wrong.
 
 A wide screen opens a draft in the **pane beside the list** (`/drafts?draft=…&compose=1`), the same
 place a reply opens from the inbox, so writing never costs the reader the list they were in. A phone
@@ -421,6 +423,10 @@ a hand-seeded one:
 - The stored search is whatever URL the draft was last written at, which on a wide screen already
   carries `compose=1`. Appending it gave `?compose=1&compose=1`, a different draft identity.
 
+- **iPad portrait list (768–1023)**: measured before the fix, text had 192 of the 320px column and
+  11 of 14 subjects were cut. The avatar goes there, as in Mail's own iPad list (the unread dot and
+  the edge bar already say what the row is), the lane is 32px and the top line's gap 8px: 252px for
+  text, no sender clipped.
 - An **action sheet's title** reads Ionic's `--ion-color-step-400`, whose fallback is #999 — 2.7:1
   on its own #F9F9F9 card, an AA failure, and the title is the message the sheet acts on. The token
   is set from `--tv-text-muted` in both themes (6.0:1 light, 6.3:1 dark); setting `--color` on the

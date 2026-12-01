@@ -5,11 +5,12 @@
    touch path), so they do not pay for it. Plus an 8px gutter, because a date
    ending flush against a pill's border reads as clipped. */
 .row {
-  /* 28px: the glyph and its 8px gutter. The labelled pill (Restore / To inbox)
-     is only on archived and filed rows, and only those pay for it — on a
-     440px desktop list a 52px lane everywhere cost every subject its last
-     four words. */
-  --tv-row-lane: 28px;
+  /* 32px: the glyph (21px) and its gutter. The labelled pill (Restore / To
+     inbox) is only on archived and filed rows, and only those pay for it — on
+     a 440px desktop list a 52px lane everywhere cost every subject its last
+     four words. Not narrower: the button is the lane less 8px, and at 28px
+     the bookmark it holds was measured at ZERO width. */
+  --tv-row-lane: 32px;
   --tv-row-archive: 0px;
 }
 .row--archived,
@@ -231,10 +232,17 @@
   gap: 5px;
   background: none;
   border: none;
-  padding: 6px 10px;
+  /* No side padding: the lane IS the gutter. With 10px a side, a 20px button
+     left its glyph 0px of room, and a flex child with no minimum simply
+     obliged — the kept mark went missing on every desktop row. */
+  padding: 6px 0;
   font-size: 1.3rem;
   color: var(--tv-text-muted);
   cursor: pointer;
+}
+.row__keep ion-icon {
+  /* A glyph is not something to shrink: if it does not fit, the lane is wrong. */
+  flex-shrink: 0;
 }
 .row__keep--on {
   color: var(--tv-keep-text);
@@ -355,9 +363,12 @@
   }
 }
 
-/* A 320px list beside a pane (an iPad in portrait): the row's buttons go — Keep is
-   the swipe to the right and the pane's own button, Restore the pane's — and the
-   avatar lane tightens, so a sender and a subject get their words. */
+/* A 320px list beside a pane (an iPad in portrait). Measured before this
+   block: text had 192 of the 320px, and 11 of 14 subjects were cut. So the
+   row's buttons go — Keep is the swipe to the right and the pane's own
+   button, Restore the pane's — and so does the avatar, as in Mail's own iPad
+   list: the unread dot and the edge bar already say what the row is, and a
+   letter in a circle is not worth a third of a subject. Text gets 252px. */
 @media (min-width: 768px) and (max-width: 1023px) {
   .row__keep:not(.row__keep--on),
   .row__keep--pill {
@@ -367,6 +378,12 @@
     pointer-events: none;
   }
   .row {
-    --tv-row-lane: 40px;
+    --tv-row-lane: 32px;
+  }
+  .row__avatar {
+    display: none;
+  }
+  .row__top {
+    gap: 8px;
   }
 }

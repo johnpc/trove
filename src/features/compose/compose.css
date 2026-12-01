@@ -174,12 +174,6 @@
    only the swipe, and a gesture is not an affordance, so the bin stays at
    every width. It costs nothing: the 44px lane is already reserved, and a
    draft row has no bookmark or unread dot to put in it. */
-.row.row--draft {
-  /* Wider than a mail row's 28px glyph lane: the bin is the row's only button
-     and must be a target, not a mark. At 28px the 20px box crushed a 20.8px
-     icon to zero width — the bin was there, measurable, and invisible. */
-  --tv-row-lane: 40px;
-}
 .row.row--draft button.row__draft-bin {
   display: inline-flex;
   justify-content: center;
