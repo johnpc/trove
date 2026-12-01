@@ -172,18 +172,16 @@ async function flow(page, shot) {
   await vis().getByTestId('message-detail').waitFor();
   await page.goBack();
 
-  // A message the sender wrote in HTML: held-back images, then loaded.
+  // A message the sender wrote in HTML, images and all.
   await vis().locator('ion-item.hydrated').first().waitFor();
   await vis()
     .getByTestId('row-subject')
     .getByText('Last chance: 40% off everything ends tonight')
     .first()
     .click();
-  await vis().getByTestId('message-images-blocked').waitFor();
-  await shot('message-html-images-held');
-  await vis().getByTestId('message-show-images').click();
+  await vis().getByTestId('message-body').locator('img').first().waitFor();
   await page.waitForTimeout(400);
-  await shot('message-html-images-shown');
+  await shot('message-html');
   await page.goBack();
 
   await nav('you', 'tab-you');

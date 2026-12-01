@@ -18,14 +18,11 @@ Feature: Reading a message
     And I go back
     Then the message from "Mom" is read
 
-  Scenario: A message written in HTML reads as the sender wrote it, images held back
+  Scenario: A message written in HTML reads as the sender wrote it, images and all
     Given I am signed in
     When I open the message titled "Last chance: 40% off everything ends tonight"
     Then the message detail shows "Free shipping over $50" in the body
-    And the body says "1 image hidden"
-    When I show the images
-    Then the body loads the sender's image
-    And the body says nothing about hidden images
+    And the body loads the sender's image
 
   Scenario: A message can be filed in a folder and brought back to the inbox
     Given I am signed in

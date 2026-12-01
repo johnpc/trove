@@ -55,27 +55,13 @@ function hookLinks() {
   });
 }
 
-/** Inline data is the only image that loads without telling anyone. */
-const isInline = (src: string | null) => /^data:image\//i.test(src ?? '');
 /** A `cid:` reference points at an attachment this view never has. */
 const isUnresolvable = (src: string | null) => /^cid:/i.test(src ?? '');
 
-/** A held image becomes a labelled chip (an <img> without src paints a broken
- * glyph). */
-function holdImage(img: HTMLImageElement) {
-  const chip = img.ownerDocument.createElement('span');
-  chip.className = 'mail__held';
-  chip.setAttribute('role', 'img');
-  const alt = img.getAttribute('alt')?.trim() || 'Image';
-  chip.setAttribute('aria-label', `${alt} (hidden)`);
-  chip.textContent = alt;
-  img.replaceWith(chip);
-}
-
 /** The sender's HTML, safe to render: scripts and styling stripped, links
- * neutered, and remote images held back (they report read receipts) until the
- * reader asks for them. `blocked` is how many are being held. */
-export function sanitizeHtml(raw: string, showImages: boolean) {
+ * neutered, images as sent (the owner's call: they load by default, as in Mail),
+ * minus the `cid:` ones that would only ever paint a broken glyph. */
+export function sanitizeHtml(raw: string): string {
   hookLinks();
   const clean = DOMPurify.sanitize(raw, {
     FORBID_TAGS,
@@ -85,15 +71,8 @@ export function sanitizeHtml(raw: string, showImages: boolean) {
     ALLOW_ARIA_ATTR: false,
   });
   const doc = new DOMParser().parseFromString(clean, 'text/html');
-  const imgs = [...doc.querySelectorAll('img')];
-  imgs.filter((i) => isUnresolvable(i.getAttribute('src'))).forEach((i) => i.remove());
-  const remote = imgs.filter((i) => {
-    const src = i.getAttribute('src');
-    return !isInline(src) && !isUnresolvable(src);
-  });
-  if (!showImages) remote.forEach(holdImage);
-  return { html: doc.body.innerHTML, blocked: showImages ? 0 : remote.length };
+  [...doc.querySelectorAll('img')]
+    .filter((i) => isUnresolvable(i.getAttribute('src')))
+    .forEach((i) => i.remove());
+  return doc.body.innerHTML;
 }
-
-export const imagesBlockedLabel = (n: number) =>
-  n === 1 ? '1 image hidden' : `${n} images hidden`;

@@ -1,32 +1,14 @@
-import { IonButton } from '@ionic/react';
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { imagesBlockedLabel, sanitizeHtml } from './mailHtml';
+import { sanitizeHtml } from './mailHtml';
 
-/** A mail body the sender wrote in HTML. Sanitized before it renders, and
- * remote images stay hidden until the reader asks — loading one tells the
- * sender the mail was opened. */
+/** A mail body the sender wrote in HTML, sanitized before it renders. Images
+ * load as sent — the owner's call, as in Mail. */
 export function HtmlBody({ html }: { html: string }) {
-  const [showImages, setShowImages] = useState(false);
-  const safe = useMemo(() => sanitizeHtml(html, showImages), [html, showImages]);
+  const safe = useMemo(() => sanitizeHtml(html), [html]);
   const box = useRef<HTMLDivElement>(null);
-  const scale = useFitScale(box, safe.html);
+  const scale = useFitScale(box, safe);
   return (
     <div className="mail__body mail__body--html" data-testid="message-body">
-      {safe.blocked > 0 && (
-        <div className="mail__images" data-testid="message-images-blocked">
-          <span className="tv-muted">{imagesBlockedLabel(safe.blocked)}</span>
-          <IonButton
-            size="small"
-            fill="clear"
-            color="primary"
-            title="Loading images tells the sender you opened this."
-            onClick={() => setShowImages(true)}
-            data-testid="message-show-images"
-          >
-            Show images
-          </IonButton>
-        </div>
-      )}
       {/* Sanitized above: scripts, styles and event handlers are gone. A body
           laid out wider than the paper (a 600px template on a phone) is scaled
           to fit, the way Mail shows it, instead of clipping at the edge. */}
@@ -34,7 +16,7 @@ export function HtmlBody({ html }: { html: string }) {
         ref={box}
         className="mail__html"
         style={scale < 1 ? { transform: `scale(${scale})`, width: `${100 / scale}%` } : undefined}
-        dangerouslySetInnerHTML={{ __html: safe.html }}
+        dangerouslySetInnerHTML={{ __html: safe }}
       />
     </div>
   );

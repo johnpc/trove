@@ -102,8 +102,8 @@ echo "https://files.jpc.io/d/${HASH}-${FILENAME}"   # PERMANENT — the 307 on c
    declaration in `mailCss.ts` to layout, type and colour — nothing that positions out of flow or
    fetches; presentational attributes like `bgcolor`/`width` kept; links forced to
    `target=_blank rel=noopener`), renders it on its own light paper in both themes (senders write
-   for white), then holds **remote images** back — loading one tells the sender
-   the mail was opened — behind a "Show images" button. Plain-text mail keeps the `<pre>` body.
+   for white). **Images load as sent** — the owner's call (Dec-1): a "Show images" tap on
+   every HTML mail was friction, not privacy they wanted. Plain-text mail keeps the `<pre>` body.
 
 8. **Folders**: every synced mailbox lists its folders (Gmail: user labels; IMAP: the user's
    own folders) as `Folder` rows, refreshed each sync. **Move** on a message (page or pane) files

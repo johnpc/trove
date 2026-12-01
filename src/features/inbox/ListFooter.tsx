@@ -1,11 +1,4 @@
-import {
-  IonActionSheet,
-  IonButton,
-  IonButtons,
-  IonFooter,
-  IonIcon,
-  IonToolbar,
-} from '@ionic/react';
+import { IonActionSheet, IonButton, IonFooter, IonIcon, IonToolbar } from '@ionic/react';
 import { createOutline, funnel, funnelOutline, searchOutline } from 'ionicons/icons';
 import { useState } from 'react';
 import { KINDS, type Kind } from './kinds';
@@ -24,8 +17,10 @@ export function ListFooter({ kind, onKind, onSearch }: Props) {
   return (
     <IonFooter className="phone-bar">
       <IonToolbar>
-        <IonButtons slot="start">
+        {/* One row, three thumbs' worth of targets: filter, search, compose. */}
+        <div className="phone-bar__row">
           <IonButton
+            fill="clear"
             onClick={() => setOpen(true)}
             aria-label={kind === 'all' ? 'Filter' : `Filter: ${KINDS[kind]}`}
             aria-pressed={kind !== 'all' ? 'true' : 'false'}
@@ -33,17 +28,18 @@ export function ListFooter({ kind, onKind, onSearch }: Props) {
           >
             <IonIcon slot="icon-only" icon={kind === 'all' ? funnelOutline : funnel} />
           </IonButton>
-        </IonButtons>
-        <IonButtons className="phone-bar__centre">
-          <IonButton onClick={onSearch} aria-label="Search" data-testid="list-search">
+          <IonButton fill="clear" onClick={onSearch} aria-label="Search" data-testid="list-search">
             <IonIcon slot="icon-only" icon={searchOutline} />
           </IonButton>
-        </IonButtons>
-        <IonButtons slot="end">
-          <IonButton routerLink="/compose" aria-label="New message" data-testid="open-compose">
+          <IonButton
+            fill="clear"
+            routerLink="/compose"
+            aria-label="New message"
+            data-testid="open-compose"
+          >
             <IonIcon slot="icon-only" icon={createOutline} />
           </IonButton>
-        </IonButtons>
+        </div>
       </IonToolbar>
       <IonActionSheet
         isOpen={open}

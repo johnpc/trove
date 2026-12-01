@@ -42,7 +42,7 @@ export function MessageArticle({
       {/* One paper for every body, HTML or text: two reading surfaces read as two apps. */}
       <div className={m.bodyHtml ? 'mail__paper' : 'mail__paper mail__paper--text'}>
         {m.bodyHtml ? (
-          // Keyed: the "Show images" choice belongs to ONE message, never the next.
+          // Keyed: the fit measurement belongs to ONE message, never the next.
           <HtmlBody key={m.id} html={m.bodyHtml} />
         ) : (
           <pre className="mail__body" data-testid="message-body">

@@ -58,23 +58,11 @@ Then('the message from {string} is read', async ({ page }, from) => {
   await expect(row(page, from).first()).not.toHaveClass(/row--unread/);
 });
 
-Then('the body says {string}', async ({ page }, text) => {
-  await expect(visible(page).getByTestId('message-images-blocked')).toHaveText(new RegExp(text));
-});
-
-When('I show the images', async ({ page }) => {
-  await visible(page).getByTestId('message-show-images').click();
-});
-
 Then("the body loads the sender's image", async ({ page }) => {
   await expect(visible(page).getByTestId('message-body').locator('img').first()).toHaveAttribute(
     'src',
     /^https?:/,
   );
-});
-
-Then('the body says nothing about hidden images', async ({ page }) => {
-  await expect(visible(page).getByTestId('message-images-blocked')).toHaveCount(0);
 });
 
 When('I move it to the folder {string}', async ({ page }, name) => {

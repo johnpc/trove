@@ -17,22 +17,38 @@
   --color: var(--tv-accent-strong);
   font-weight: 700;
 }
-/* The phone's bottom bar: Apple Mail's 44pt toolbar, on the surface. */
+/* The phone's bottom bar, Apple Mail's: a 50px toolbar on the surface with a
+   hairline above, accent-coloured glyphs on 44px targets, a little air at the
+   edges. The footer adds the home-indicator inset itself. */
+.phone-bar {
+  border-top: 1px solid var(--tv-border-strong);
+}
 .phone-bar ion-toolbar {
   --background: var(--tv-surface);
+  --border-width: 0;
+  /* Buttons in a toolbar take the toolbar's colour, not their own. */
+  --ion-toolbar-color: var(--tv-accent-strong);
+  --color: var(--tv-accent-strong);
   --border-color: var(--tv-border);
   --min-height: 50px;
+  --padding-start: 6px;
+  --padding-end: 6px;
+  --padding-top: 0;
+  --padding-bottom: 0;
 }
 .phone-bar ion-button {
   --color: var(--tv-accent-strong);
-  font-size: 1.1rem;
+  --padding-start: 10px;
+  --padding-end: 10px;
+  height: 44px;
+  min-width: 44px;
+  margin: 0;
 }
 .phone-bar ion-icon {
-  font-size: 1.35rem;
+  font-size: 24px;
 }
-.phone-bar__centre {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
+.phone-bar__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
 }

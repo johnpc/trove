@@ -38,7 +38,7 @@ Mail from people you've emailed arrives already kept — the badge says so, one 
 | Desktop layout: sidebar, list, reading pane       | ✅     |
 | Compose, reply, reply all, Cc, forward            | ✅     |
 | Search (sender, address, subject, preview)        | ✅     |
-| HTML mail, sanitized, remote images held back     | ✅     |
+| HTML mail, sanitized, images as sent              | ✅     |
 | Folders: move messages, browse what is filed      | ✅     |
 | Mark unread; read state synced both ways          | ✅     |
 | Unread counts per mailbox in the sidebar          | ✅     |
