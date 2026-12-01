@@ -6,6 +6,8 @@ import { OfflineNote } from './OfflineNote';
 import { useFolderRoute } from './folderRoute';
 import { headingFor } from './headingFor';
 import { ListSearch } from './ListSearch';
+import { KindNote, KindSegment } from './KindFilter';
+import type { Kind } from './kinds';
 import type { InboxMode } from './useInbox';
 import type { Selection } from './useSelection';
 
@@ -22,6 +24,9 @@ interface Props {
   refresh?: { fetching: boolean; onRefresh: () => void };
   /** The phone's search field is modal to the list: Cancel puts the rows back. */
   closeSearch: () => void;
+  /** All / Unread / Kept / Seen: a segment beside a sidebar, a note on a phone. */
+  kind: Kind;
+  onKind: (k: Kind) => void;
 }
 
 /** The way back: "‹ Mailboxes" on a phone (Apple Mail's), "‹ Inbox" / "‹ Back"
@@ -51,6 +56,8 @@ export function InboxHeader({
   selection,
   refresh,
   closeSearch,
+  kind,
+  onKind,
 }: Props) {
   const rail = useRailLayout();
   const chosen = mailboxes.find((m) => m.id === filter.selected)?.displayName;
@@ -79,6 +86,11 @@ export function InboxHeader({
           onSearch={search.set}
           onClose={closeSearch}
         />
+      )}
+      {rail ? (
+        <KindSegment kind={kind} onKind={onKind} />
+      ) : (
+        <KindNote kind={kind} onKind={onKind} />
       )}
       <OfflineNote />
     </IonHeader>

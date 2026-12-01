@@ -156,3 +156,11 @@ Feature: Inbox and multiswipe
     When I go back to Mailboxes
     And I open All Inboxes
     Then the inbox lists 14 messages
+
+  Scenario: A filter on a phone says so under the header, with the way back
+    Given I am signed in
+    When I filter the list to "Kept"
+    Then the list says it is showing kept only
+    And every listed message is kept
+    When I show all again
+    Then the inbox lists 14 messages

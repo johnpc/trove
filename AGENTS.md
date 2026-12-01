@@ -211,6 +211,26 @@ sidebar that cannot work — the list column scrolls on its own and the refreshe
 768px the header carries a `RefreshButton` beside Edit, spinning on `useInbox().fetching` while the
 read is in flight. Before this a wide screen had no way to ask for mail at all.
 
+## The filter is on screen at every width
+
+All / Unread / Kept / Seen is `?f=`, and it filters at every width, so it is shown at every width:
+a segment over the list column beside the sidebar (`KindSegment`), and on a phone, where the
+control is the bottom bar's sheet, a line under the header while one is on, with Show all
+(`KindNote`). It used to exist only on a phone, so a filtered link opened on a laptop showed 4 of 14
+messages with nothing on screen to say why. In the 288px iPad-portrait column Ionic's own segment
+padding cut "Unread" to "Unre…"; the words get that room instead. Ionic's `ionChange` does not
+reach React in jsdom: the value mapping is `pickedKind`, tested pure, and the click is an e2e step.
+
+## A reply's quote is a quote
+
+The writing field holds only what you type; the message being answered shows under it with a rule
+down its side and its words in grey (`ComposeBody`, `quoteSplit`). The draft still stores ONE body,
+the typed part then the quote byte for byte, so sending and saving are unchanged. The quote is fixed
+when the draft opens and peeled off the body's end (`typedPart`) rather than re-split per keystroke:
+a fresh split reads blank lines typed at the end as the quote's own and drops them from the field
+mid-typing. "Edit quoted text" folds the quote back into the field, markers and all. A body with
+writing under the quote (bottom-posting) is left whole.
+
 ## Search is the way back
 
 The field narrows the list in hand (`matching()` on sender, address, subject and preview; the words

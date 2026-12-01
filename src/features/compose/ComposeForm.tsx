@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { AddressField } from './AddressField';
 import type { MailboxRecord } from '../../lib/dataClient';
 import type { Draft } from './composeDraft';
+import { ComposeBody } from './ComposeBody';
 import { ComposeNote } from './ComposeNote';
 import { AttachButton } from './AttachButton';
 import { DraftFiles } from './DraftFiles';
@@ -70,19 +71,7 @@ export function ComposeForm({ draft, mailboxes, set, problem, error, draftId }: 
       {showCc && <AddressField label="Bcc" value={draft.bcc} onChange={(v) => set('bcc', v)} />}
       <SubjectField value={draft.subject} onChange={(v) => set('subject', v)} />
       <DraftFiles files={attach.files} onDrop={(key) => void attach.drop(key)} />
-      {/* Mail's body: no box, no caption — the page is the sheet of paper. */}
-      <textarea
-        ref={body}
-        className="compose__text"
-        aria-label="Message"
-        /* Only shows while empty, so a new message has a writing area that says
-           so instead of a blank sheet; a reply already holds its quote. */
-        placeholder="Message"
-        value={draft.body}
-        onChange={(e) => set('body', e.target.value)}
-        rows={12}
-        data-testid="compose-body"
-      />
+      <ComposeBody value={draft.body} onChange={(v) => set('body', v)} fieldRef={body} />
       <ComposeNote problem={problem} error={error} />
     </form>
   );

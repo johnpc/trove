@@ -49,7 +49,9 @@ Then(
 );
 
 Then('the draft quotes {string}', async ({ page }, text) => {
-  await expect(visible(page).getByTestId('compose-body')).toHaveValue(new RegExp(`> .*${text}`));
+  // The quote is shown as a quote under the writing area, not as "> " lines in it.
+  await expect(visible(page).getByTestId('compose-quote')).toContainText(text);
+  await expect(visible(page).getByTestId('compose-body')).not.toHaveValue(/^> /m);
 });
 
 Then('the draft cannot be sent yet because {string}', async ({ page }, why) => {

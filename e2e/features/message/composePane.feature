@@ -47,3 +47,10 @@ Feature: Writing beside the list on a wide screen
     And I save the draft
     Then the Drafts pane invites me to pick one
     And Drafts lists 1 draft, "Climbing plans" to "sam@example.com"
+
+  Scenario: The list's filter is on screen beside the sidebar too
+    Given I am signed in
+    When I open the "Kept" view from the list header
+    Then every listed message is kept
+    When I open the "All" view from the list header
+    Then the inbox lists 14 messages

@@ -275,3 +275,42 @@
   min-height: 24px;
   cursor: pointer;
 }
+
+/* A reply's quote under the writing area: a rule down its side and the
+   original's words in grey, the way Mail shows it — not "> " in the field. */
+.compose__text--above-quote {
+  min-height: 7.5em;
+}
+.compose__quote {
+  margin: 4px 0 16px;
+  font-size: 0.95rem;
+}
+.compose__quote-header {
+  margin: 0 0 6px;
+  color: var(--tv-text-muted);
+  font-size: 0.85rem;
+}
+.compose__quote-body {
+  margin: 0;
+  padding: 2px 0 2px 12px;
+  border-left: 3px solid var(--tv-border-strong);
+  color: var(--tv-text-muted);
+  overflow-wrap: anywhere;
+}
+.compose__quote-body p {
+  margin: 0;
+  line-height: 1.45;
+  white-space: pre-wrap;
+}
+.compose__quote-edit {
+  margin-top: 6px;
+  padding: 10px 0;
+  min-height: 44px;
+  border: 0;
+  background: none;
+  color: var(--tv-accent-strong);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}

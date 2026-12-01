@@ -11,6 +11,11 @@ export const KINDS: Record<Kind, string> = {
 
 export const asKind = (v: string | null): Kind => (v && v in KINDS ? (v as Kind) : 'all');
 
+/** What a segment change means: Ionic hands over its value loosely typed, and a
+ * value we do not know reads as "all". */
+export const pickedKind = (value: string | number | null | undefined): Kind =>
+  asKind(value == null ? 'all' : String(value));
+
 /** The rows a kind keeps. "Seen" is this session's, like the sweep's. */
 export function ofKind(list: InboxMessage[], kind: Kind, seen: ReadonlySet<string>) {
   switch (kind) {

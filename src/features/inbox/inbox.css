@@ -54,6 +54,40 @@
 .offline-note ion-icon {
   font-size: 1rem;
 }
+/* A filter on, on a phone: the same quiet line, with its way back. */
+.kind-note__all {
+  margin-inline-start: 4px;
+  padding: 10px 6px;
+  border: 0;
+  background: none;
+  color: var(--tv-accent-strong);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.kind-note {
+  padding-block: 0;
+}
+/* Beside a sidebar: the filter over the list column, under its search. Four
+   words in a 288px column (an iPad in portrait): Ionic's own button padding
+   cut "Unread" to "Unre…", so the words get the room instead. */
+.inbox__kinds {
+  margin: 0 var(--tv-gutter) 8px;
+  width: auto;
+}
+.inbox__kinds ion-segment-button {
+  --padding-start: 2px;
+  --padding-end: 2px;
+  min-width: 0;
+  min-height: 32px;
+  font-size: 0.85rem;
+}
+@media (min-width: 768px) {
+  .inbox-page--wide .inbox__kinds {
+    margin-inline: calc(var(--tv-rail) + var(--tv-gutter)) var(--tv-gutter);
+    width: calc(var(--tv-list) - 2 * var(--tv-gutter));
+  }
+}
 .inbox__list {
   max-width: var(--tv-column);
   margin: 0 auto;
