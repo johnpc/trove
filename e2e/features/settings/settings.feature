@@ -47,3 +47,13 @@ Feature: You — appearance, mailboxes, account
     And the mailbox "Work" is no longer listed
     When I open the inbox from the tab bar
     Then the inbox lists 8 messages
+
+  Scenario: Deleting the account takes everything with it
+    Given I am signed in
+    When I open the You tab
+    And I delete my account
+    Then they land on the welcome screen
+    When I am signed in
+    Then the inbox shows "Inbox clear"
+    When I open the You tab
+    Then no mailboxes are listed

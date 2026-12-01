@@ -83,6 +83,7 @@ const HANDLERS: Record<string, Handler> = {
   RespondToAuthChallenge: respondToAuthChallenge,
   GetUser: getUser,
   GlobalSignOut: empty,
+  DeleteUser: empty,
   RevokeToken: empty,
   ConfirmSignUp: empty,
   ConfirmForgotPassword: empty,

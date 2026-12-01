@@ -122,6 +122,13 @@ function remove(variables: JsonObject, owner: string, store: Store): GraphqlRepl
   return { data: { removeMailbox: true } };
 }
 
+/** deleteAccount(): everything of the caller's leaves the store. The fake's one
+ * user can still sign in (Cognito's DeleteUser is a stub here), to an empty Trove. */
+function wipe(owner: string, store: Store): GraphqlReply {
+  for (const model of MODELS) store[model] = store[model].filter((r) => r.owner !== owner);
+  return { data: { deleteAccount: true } };
+}
+
 /** The custom mutations the Lambdas back in production. */
 function customMutation(
   query: string,
@@ -133,6 +140,7 @@ function customMutation(
   if (/\bcountNuke\b/.test(query)) return countNuke(variables, owner, store);
   if (/\bsendMail\b/.test(query)) return send(variables, owner, store);
   if (/\bremoveMailbox\b/.test(query)) return remove(variables, owner, store);
+  if (/\bdeleteAccount\b/.test(query)) return wipe(owner, store);
   // The demo lists are left silently (a one-click or an email), as a real list with a mailto is.
   // `unsubscribe(` — the field with arguments: every list read also SELECTS a field
   // of that name, and matching the bare word turned the inbox into an empty mutation.

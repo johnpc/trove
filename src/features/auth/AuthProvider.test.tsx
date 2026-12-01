@@ -9,6 +9,7 @@ const client = vi.hoisted(() => ({
   resetPassword: vi.fn(),
   confirmResetPassword: vi.fn(),
   signOut: vi.fn(),
+  deleteAccount: vi.fn(),
   signInWithProvider: vi.fn(),
 }));
 vi.mock('./authClient', () => client);
@@ -24,6 +25,7 @@ function Probe() {
       <span data-testid="email">{a.email ?? 'none'}</span>
       <button onClick={() => a.signIn('a@b.com', 'pw')}>signin</button>
       <button onClick={() => a.signOut()}>signout</button>
+      <button onClick={() => a.deleteAccount()}>delete</button>
       <button onClick={() => a.refresh()}>refresh</button>
       <button onClick={() => a.signInWithProvider('Google')}>provider</button>
     </div>
@@ -78,5 +80,14 @@ describe('AuthProvider', () => {
     });
     await waitFor(() => expect(screen.getByTestId('email')).toHaveTextContent('g@b.com'));
     expect(client.signInWithProvider).toHaveBeenCalledWith('Google');
+  });
+
+  it('deleteAccount ends the session once the user is gone', async () => {
+    client.currentEmail.mockResolvedValue('a@b.com');
+    renderProbe();
+    await waitFor(() => expect(screen.getByTestId('status')).toHaveTextContent('authenticated'));
+    await act(async () => void screen.getByText('delete').click());
+    expect(client.deleteAccount).toHaveBeenCalled();
+    expect(screen.getByTestId('status')).toHaveTextContent('unauthenticated');
   });
 });

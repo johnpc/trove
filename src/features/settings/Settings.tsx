@@ -13,6 +13,7 @@ import { Sidebar } from '../shell/Sidebar';
 import { PhoneBack } from '../shell/PhoneBack';
 import { ThemePicker } from '../theme/ThemePicker';
 import { useDocumentTitle } from '../shell/useDocumentTitle';
+import { DeleteAccount } from './DeleteAccount';
 import { MailboxList } from './MailboxList';
 import { useSettings } from './useSettings';
 import './settings.css';
@@ -62,6 +63,7 @@ export function Settings() {
             >
               <IonLabel color="danger">Sign out</IonLabel>
             </IonItem>
+            <DeleteAccount email={email ?? ''} />
           </IonList>
           <p className="tv-muted settings__version">Trove v0.0.1</p>
         </div>

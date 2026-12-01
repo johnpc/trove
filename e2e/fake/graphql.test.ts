@@ -209,4 +209,19 @@ describe('fake graphql', () => {
     );
     expect(stranger.errors).toBeDefined();
   });
+
+  it('deleteAccount() empties the caller out of every table and nobody else', () => {
+    const store = createStore('me');
+    const before = store.Message.length;
+    const stranger = handleGraphql('mutation deleteAccount { deleteAccount }', {}, 'other', store);
+    expect(obj(stranger.data ?? {}).deleteAccount).toBe(true);
+    expect(store.Message).toHaveLength(before);
+    const mine = handleGraphql('mutation deleteAccount { deleteAccount }', {}, 'me', store);
+    expect(obj(mine.data ?? {}).deleteAccount).toBe(true);
+    expect(store.Mailbox).toHaveLength(0);
+    expect(store.Message).toHaveLength(0);
+    expect(store.MessageBody).toHaveLength(0);
+    expect(store.Folder).toHaveLength(0);
+    expect(store.KnownSender).toHaveLength(0);
+  });
 });

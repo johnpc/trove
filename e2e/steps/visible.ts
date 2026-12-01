@@ -100,7 +100,8 @@ export async function landInInbox(page: Page) {
     await expect(page).toHaveURL(/\/inbox$/);
   }
   await settled(page, '.inbox-page');
-  await hydratedRows(page);
+  // An inbox with nothing in it (an account just emptied) has no row to wait for.
+  await visible(page).locator('ion-item.hydrated, [data-testid=load-empty]').first().waitFor();
 }
 
 /** Drag a row sideways to reveal its sliding option, then tap that option.

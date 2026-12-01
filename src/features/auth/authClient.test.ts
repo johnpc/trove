@@ -8,6 +8,7 @@ const mocks = vi.hoisted(() => ({
   resetPassword: vi.fn(),
   confirmResetPassword: vi.fn(),
   signOut: vi.fn(),
+  deleteUser: vi.fn(),
 }));
 const social = vi.hoisted(() => ({
   isNativeShell: vi.fn(() => false),
@@ -45,6 +46,8 @@ describe('authClient', () => {
     expect(mocks.signIn).toHaveBeenCalledWith({ username: 'a@b.com', password: 'pw' });
     await authClient.signOut();
     expect(mocks.signOut).toHaveBeenCalled();
+    await authClient.deleteAccount();
+    expect(mocks.deleteUser).toHaveBeenCalled();
   });
 
   it('signUp reports needsConfirmation from the next step', async () => {

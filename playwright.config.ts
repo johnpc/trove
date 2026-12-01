@@ -25,6 +25,8 @@ if (existsSync('.env.local')) {
  */
 const FAKE = !!process.env.E2E_FAKE;
 const FAKE_PORT = process.env.E2E_FAKE_PORT ?? '8097';
+// A second checkout (a worktree) runs its own app beside the first one's.
+const PORT = process.env.E2E_PORT ?? '5173';
 if (FAKE) {
   process.env.TEST_USERNAME ??= 'e2e@trove.fake';
   process.env.TEST_PASSWORD ??= 'Trove-fake-password-1!';
@@ -48,7 +50,7 @@ export default defineConfig({
   timeout: 60_000,
   expect: { timeout: 15_000 },
   use: {
-    baseURL: 'http://localhost:5173',
+    baseURL: `http://localhost:${PORT}`,
     trace: 'on-first-retry',
     actionTimeout: 15_000,
     navigationTimeout: 30_000,
@@ -81,8 +83,8 @@ export default defineConfig({
         ]
       : []),
     {
-      command: 'npm run dev -- --port 5173 --strictPort',
-      url: 'http://localhost:5173',
+      command: `npm run dev -- --port ${PORT} --strictPort`,
+      url: `http://localhost:${PORT}`,
       reuseExistingServer: !process.env.CI,
       timeout: 120_000,
       env: FAKE ? { E2E_FAKE: '1' } : {},

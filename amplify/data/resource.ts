@@ -203,6 +203,14 @@ const schema = a
       .returns(a.boolean())
       .authorization((allow) => [allow.authenticated()])
       .handler(a.handler.function(nukeMailbox)),
+    /** Delete the caller's account: every mailbox with its mail, folders and
+     * credentials, and their known senders leave Trove. The sign-in itself is
+     * deleted by the client right after (Cognito's own DeleteUser). */
+    deleteAccount: a
+      .mutation()
+      .returns(a.boolean())
+      .authorization((allow) => [allow.authenticated()])
+      .handler(a.handler.function(nukeMailbox)),
     /** How many the clean-up would archive — the provider's own count. */
     countNuke: a
       .query()

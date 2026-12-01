@@ -7,6 +7,8 @@ const nuke = vi.hoisted(() => ({
 vi.mock('../mail/nuke', () => nuke);
 const remove = vi.hoisted(() => ({ removeMailbox: vi.fn(async () => true) }));
 vi.mock('../mail/removeMailbox', () => remove);
+const account = vi.hoisted(() => ({ deleteAccount: vi.fn(async () => true) }));
+vi.mock('../mail/deleteAccount', () => account);
 vi.mock('../mail/data', () => ({ dataClient: async () => ({}) }));
 vi.mock('../mail/env', () => ({ runtimeEnv: () => ({}), googleApp: () => ({}) }));
 vi.mock('../mail/handlers', () => ({ ownerOf: () => 'me' }));
@@ -38,6 +40,14 @@ describe('nuke handler', () => {
     provider.providerOf.mockClear();
     expect(await handler({ ...base, fieldName: 'removeMailbox' })).toBe(true);
     expect(remove.removeMailbox).toHaveBeenCalledWith({}, 'me', 'mb');
+    expect(provider.providerOf).not.toHaveBeenCalled();
+  });
+
+  it('deletes the account from the caller alone: no mailbox, no provider', async () => {
+    provider.providerOf.mockClear();
+    const event: NukeEvent = { arguments: {}, identity: base.identity, fieldName: 'deleteAccount' };
+    expect(await handler(event)).toBe(true);
+    expect(account.deleteAccount).toHaveBeenCalledWith({}, 'me');
     expect(provider.providerOf).not.toHaveBeenCalled();
   });
 });
