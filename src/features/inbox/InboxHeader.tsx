@@ -10,7 +10,7 @@ import {
 } from '@ionic/react';
 import { archiveOutline, createOutline } from 'ionicons/icons';
 import type { MailboxRecord } from '../../lib/dataClient';
-import { MailboxChips } from './MailboxChips';
+import { MailboxPicker } from './MailboxPicker';
 import type { InboxMode } from './useInbox';
 
 interface Props {
@@ -27,8 +27,9 @@ const SEARCH: Record<InboxMode, string> = {
   folder: 'Search this folder',
 };
 
-/** The list screen's header: title, the way into (or back out of) the Archive,
- * and the mailbox chips. The chosen mailbox follows into the Archive view. */
+/** The list screen's header: the title (which is the mailbox picker on phones,
+ * the way Apple Mail names the mailbox you are in), and the way into (or back
+ * out of) the Archive. The chosen mailbox follows into the Archive view. */
 export function InboxHeader({ mode, title, mailboxes, filter, search }: Props) {
   const archiveHref = filter.selected ? `/archive?mailbox=${filter.selected}` : '/archive';
   return (
@@ -39,7 +40,18 @@ export function InboxHeader({ mode, title, mailboxes, filter, search }: Props) {
             <IonBackButton defaultHref="/inbox" text={mode === 'folder' ? 'Back' : 'Inbox'} />
           </IonButtons>
         )}
-        <IonTitle data-testid="screen-title">{title}</IonTitle>
+        <IonTitle data-testid="screen-title">
+          {mode === 'folder' ? (
+            title
+          ) : (
+            <MailboxPicker
+              title={title}
+              mailboxes={mailboxes}
+              selected={filter.selected}
+              onSelect={filter.select}
+            />
+          )}
+        </IonTitle>
         <IonButtons slot="end">
           <IonButton routerLink="/compose" aria-label="New message" data-testid="open-compose">
             <IonIcon slot="icon-only" icon={createOutline} />
@@ -59,9 +71,6 @@ export function InboxHeader({ mode, title, mailboxes, filter, search }: Props) {
         onIonInput={(e) => search.set(e.detail.value?.trim() || null)}
         data-testid="inbox-search"
       />
-      {mode !== 'folder' && (
-        <MailboxChips mailboxes={mailboxes} selected={filter.selected} onSelect={filter.select} />
-      )}
     </IonHeader>
   );
 }

@@ -41,12 +41,13 @@ describe('MessageRow', () => {
     expect(row).not.toHaveClass('row--unread');
     expect(screen.getByText('preview text')).toBeInTheDocument();
     expect(screen.getByTestId('row-keep').getAttribute('aria-label')).toMatch(/^Keep /);
-    expect(screen.queryByTestId('row-kept-badge')).toBeNull();
+    expect(screen.getByTestId('message-row')).not.toHaveTextContent('Kept');
   });
 
   it('explains a default keep from a known sender', () => {
     renderRow({ message: makeMessage({ kept: true }), status: 'kept', known: true });
-    expect(screen.getByTestId('row-kept-badge')).toHaveTextContent('you’ve emailed them');
+    // No caption (a growing row moves under the thumb); assistive tech still hears why.
+    expect(screen.getByTestId('message-row')).toHaveTextContent('you have emailed them');
     expect(screen.getByTestId('message-row')).toHaveClass('row--kept');
   });
 

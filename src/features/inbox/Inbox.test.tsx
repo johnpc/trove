@@ -85,7 +85,9 @@ describe('Inbox', () => {
     expect(screen.getAllByTestId('message-row')).toHaveLength(2);
     expect(screen.getByTestId('sweep-count')).toHaveTextContent('1');
     expect(screen.getByTestId('tab-mail')).toHaveAttribute('aria-current', 'page');
-    expect(screen.getByTestId('row-kept-badge')).toHaveTextContent('you’ve emailed them');
+    const kept = screen.getAllByTestId('message-row')[1];
+    expect(kept).toHaveClass('row--kept');
+    expect(kept).toHaveTextContent('you have emailed them');
   });
 
   it('wide screens open rows beside the list: ?m= links, a selected row, the pane', () => {
@@ -192,22 +194,21 @@ describe('Inbox', () => {
     expect(screen.queryByTestId('open-archive')).toBeNull();
   });
 
-  it('shows mailbox chips only with two or more mailboxes, and selects through the URL filter', () => {
+  it('the title is the mailbox picker only with two or more mailboxes; it names the chosen one', () => {
     inbox.messages = [];
     inbox.status = 'empty';
     mailboxes.data = [{ id: 'a', displayName: 'Personal' }];
     const { unmount } = renderInbox();
-    expect(screen.queryByTestId('mailbox-chips')).toBeNull();
+    expect(screen.queryByTestId('mailbox-picker')).toBeNull();
+    expect(screen.getByTestId('screen-title')).toHaveTextContent('Inbox');
     unmount();
     mailboxes.data = [
       { id: 'a', displayName: 'Personal' },
       { id: 'b', displayName: 'Work' },
     ];
+    filter.selected = 'b';
     renderInbox();
-    fireEvent.click(screen.getByTestId('chip-b'));
-    expect(filter.select).toHaveBeenCalledWith('b');
-    fireEvent.click(screen.getByTestId('chip-all'));
-    expect(filter.select).toHaveBeenCalledWith(null);
-    expect(screen.getByTestId('open-archive')).toHaveAttribute('router-link', '/archive');
+    expect(screen.getByTestId('mailbox-picker')).toHaveTextContent('Work');
+    expect(screen.getByTestId('open-archive')).toHaveAttribute('router-link', '/archive?mailbox=b');
   });
 });

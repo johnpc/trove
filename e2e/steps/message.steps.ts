@@ -1,6 +1,6 @@
 import { expect } from '@playwright/test';
 import { createBdd } from 'playwright-bdd';
-import { hydratedRows, row, visible } from './visible';
+import { hydratedRows, openSheet, row, secondary, visible } from './visible';
 
 const { When, Then } = createBdd();
 
@@ -36,9 +36,8 @@ Then('after a reload a message titled {string} is listed', async ({ page }, subj
 });
 
 When('I mark it unread', async ({ page }) => {
-  await visible(page).getByTestId('detail-toggle-read').click();
-  // Ionic moves aria-label onto its inner shadow button and blanks the host, so
-  // assert the button's own label text (hidden by CSS on phones, still present).
+  await secondary(page, 'detail-toggle-read', 'Mark unread');
+  // The toggle now offers the opposite (its label is CSS-hidden on phones, still present).
   await expect(
     visible(page).getByTestId('detail-toggle-read').locator('.mail__rf-label'),
   ).toHaveText('Read');
@@ -72,9 +71,15 @@ Then('the body says nothing about hidden images', async ({ page }) => {
 });
 
 When('I move it to the folder {string}', async ({ page }, name) => {
-  await visible(page).getByTestId('detail-move').click();
-  await page.locator('ion-action-sheet').getByRole('button', { name, exact: true }).click();
-  await expect(page.locator('ion-action-sheet')).toHaveCount(0);
+  const direct = visible(page).getByTestId('detail-move');
+  if (await direct.isVisible()) {
+    await direct.click();
+    await openSheet(page).getByRole('button', { name, exact: true }).click();
+    await expect(page.locator('ion-action-sheet:not(.overlay-hidden)')).toHaveCount(0);
+    return;
+  }
+  // Phones: Move lives behind More, each folder its own line.
+  await secondary(page, 'detail-move', `Move to ${name}`);
 });
 
 When('I open the folder {string}', async ({ page }, name) => {

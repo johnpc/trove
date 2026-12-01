@@ -40,7 +40,7 @@ export function ReplyForward({
       </IonButton>
       {canReplyAll && (
         <IonButton
-          className="mail__rf"
+          className="mail__rf mail__rf--reply-all"
           fill="clear"
           color="primary"
           routerLink={composeHref('replyAll', m)}

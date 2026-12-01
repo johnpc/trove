@@ -1,6 +1,6 @@
 import { expect, type Page } from '@playwright/test';
 import { createBdd } from 'playwright-bdd';
-import { visible } from './visible';
+import { secondary, visible } from './visible';
 
 const { When, Then } = createBdd();
 
@@ -19,7 +19,7 @@ When('I start a reply', async ({ page }) => {
 });
 
 When('I start a reply to all', async ({ page }) => {
-  await visible(page).getByTestId('detail-reply-all').click();
+  await secondary(page, 'detail-reply-all', 'Reply all');
   await composeTitled(page, 'Reply all');
 });
 

@@ -12,11 +12,12 @@ interface Props {
 
 /** What a screen reader hears about the row's fate: the same words the state
  * line shows sighted readers, since the tint and the missing preview say nothing aloud. */
-function spokenState({ m, seen, kept, archived }: Props): string {
+function spokenState({ m, seen, kept, archived, known }: Props): string {
   const parts: string[] = [];
   if (!m.read) parts.push('Unread.');
   if (archived) return parts.join(' ');
-  if (kept) parts.push('Kept: the sweep leaves this alone.');
+  if (kept)
+    parts.push(known ? 'Kept: you have emailed them.' : 'Kept: the sweep leaves this alone.');
   else if (seen) parts.push('Seen: the next sweep archives this unless you keep it.');
   return parts.join(' ');
 }
@@ -24,7 +25,7 @@ function spokenState({ m, seen, kept, archived }: Props): string {
 /** The row's text: sender and time, subject, preview, kept badge. The same
  * lines in every state — a seen row dims, it does not shrink. */
 export function RowLabel(props: Props) {
-  const { m, kept, archived, known } = props;
+  const { m } = props;
   const spoken = spokenState(props);
   return (
     <IonLabel className="row__label">
@@ -41,14 +42,9 @@ export function RowLabel(props: Props) {
         {m.subject}
       </h3>
       <p className="row__snippet tv-muted">{m.snippet}</p>
-      {/* Out of the inbox there is no sweep to be left alone by: the filled
-          bookmark says what Restore would bring back; the words would contradict
-          the only definition of Kept the reader has. */}
-      {kept && !archived && (
-        <span className="row__badge" data-testid="row-kept-badge">
-          {known ? 'Kept · you’ve emailed them' : 'Kept'}
-        </span>
-      )}
+      {/* No caption: a row that grew a fourth line on Keep moved under the
+          thumb, the one thing a row's state must never do. The purple edge bar
+          and the filled bookmark say kept; the detail page explains why. */}
     </IonLabel>
   );
 }

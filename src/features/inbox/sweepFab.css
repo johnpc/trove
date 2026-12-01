@@ -57,27 +57,9 @@
   white-space: nowrap;
   text-overflow: ellipsis;
 }
-/* A soft scrim behind the pill so rows fade under it instead of being chopped. */
-.sweep::before {
-  content: '';
-  position: absolute;
-  left: calc(50% - 50vw);
-  right: calc(50% - 50vw);
-  /* A short fade from the pill's top edge; rows above it stay crisp, because
-     in this app a faded row means a READ row. Stops above the tab bar. */
-  top: -44px;
-  bottom: -16px;
-  /* Opaque from the pill's top edge down (80px above this box's bottom), then a
-     short fade: a row must never be half-legible under the pill. Stops are in
-     px, not %, because the box is a different height on desktop. The colour is
-     the ROW's surface, not the page's: page colour washed a lavender band
-     across the white list and ended in a hard line at the card's edge. */
-  /* A short fade: a long one greyed the last UNSEEN row until it looked seen,
-     the one thing a row's colour must never lie about. */
-  background: linear-gradient(to top, var(--tv-surface) 0 80px, transparent 124px);
-  pointer-events: none;
-  z-index: -1;
-}
+/* No scrim. A fade under the pill greyed the last FRESH row until it read as
+   seen — the one lie a row's colour must never tell. The pill floats on its
+   shadow, like the toast, and the list keeps room below its last row. */
 .sweep__handle {
   position: absolute;
   left: 4px;
@@ -123,29 +105,4 @@
   color: var(--tv-text-muted);
   cursor: default;
   box-shadow: none;
-}
-
-@media (min-width: 768px) {
-  /* No tab bar on desktop: the scrim runs to the bottom edge. From here the
-     list is a card narrower than the window, so the scrim stays inside it
-     (bleeding a little past the pill) instead of striping the whole width. */
-  .sweep::before {
-    /* Exactly the list card (the pill shares its centre): the card is
-       min(the width beside the rail, the reading column) less its gutters. A
-       wider scrim painted a white slab across the lavender page. */
-    --tv-card: calc(min(100vw - var(--tv-rail), var(--tv-column)) - 2 * var(--tv-gutter));
-    left: calc(50% - var(--tv-card) / 2);
-    right: calc(50% - var(--tv-card) / 2);
-    bottom: -100px;
-    background: linear-gradient(to top, var(--tv-surface) 0 164px, transparent 208px);
-  }
-}
-
-@media (min-width: 1024px) {
-  /* The pill sits in the list column (16px in from each side) and the scrim
-     covers exactly that column — not the pane's edge beside it. */
-  .sweep::before {
-    left: -16px;
-    right: -16px;
-  }
 }

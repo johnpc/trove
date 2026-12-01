@@ -64,12 +64,10 @@
 .row--unread .row__item::part(native) {
   background-image: radial-gradient(circle at 14px 50%, var(--tv-unread) 0 4px, transparent 4.5px);
 }
+/* A seen row drops the dot: it is done, whatever the provider still thinks,
+   and a faded dot modelled a state no one's hands know. */
 .row--seen.row--unread .row__item::part(native) {
-  background-image: radial-gradient(
-    circle at 14px 50%,
-    color-mix(in srgb, var(--tv-unread) 55%, transparent) 0 4px,
-    transparent 4.5px
-  );
+  background-image: none;
 }
 /* Unread is also said in weight, never by colour alone. */
 .row--unread .row__item .row__label .row__subject {
@@ -163,17 +161,6 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-.row__badge {
-  display: block;
-  max-width: 100%;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  margin-top: 6px;
-  font-size: 0.72rem;
-  font-weight: 600;
-  color: var(--tv-keep-text);
 }
 .row__keep {
   /* One trailing column for every row variant — bookmark, Keep, Restore — so

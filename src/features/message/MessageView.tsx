@@ -2,8 +2,7 @@ import { IonButton, IonIcon } from '@ionic/react';
 import { archiveOutline, arrowUndoOutline, bookmark, bookmarkOutline } from 'ionicons/icons';
 import type { InboxMessage } from '../inbox/triage';
 import type { FolderRecord } from '../../lib/dataClient';
-import { MoveMenu } from './MoveMenu';
-import { ReplyForward } from './ReplyForward';
+import { Secondary } from './Secondary';
 
 interface ActionProps {
   m: InboxMessage;
@@ -26,9 +25,17 @@ export function MessageActions({ m, onKeep, onArchive, onRestore, ...rest }: Act
   if (m.archivedAt && onRestore) {
     return (
       <div className="mail__actions mail__actions--stackable">
-        <IonButton fill="outline" color="primary" onClick={onRestore} data-testid="detail-restore">
-          <IonIcon slot="start" icon={arrowUndoOutline} />
-          Restore
+        <IonButton
+          className="mail__decision"
+          fill="outline"
+          color="primary"
+          onClick={onRestore}
+          data-testid="detail-restore"
+        >
+          <span className="mail__rf-stack">
+            <IonIcon icon={arrowUndoOutline} aria-hidden="true" />
+            <span className="mail__rf-label">Restore</span>
+          </span>
         </IonButton>
         <Secondary m={m} {...rest} />
       </div>
@@ -37,39 +44,33 @@ export function MessageActions({ m, onKeep, onArchive, onRestore, ...rest }: Act
   return (
     <div className="mail__actions mail__actions--stackable">
       <IonButton
+        className="mail__decision"
         fill={m.kept ? 'solid' : 'outline'}
         color="primary"
         onClick={onKeep}
         aria-pressed={!!m.kept}
         data-testid="detail-keep"
       >
-        <IonIcon slot="start" icon={m.kept ? bookmark : bookmarkOutline} />
-        {m.kept ? 'Kept' : 'Keep'}
+        <span className="mail__rf-stack">
+          <IonIcon icon={m.kept ? bookmark : bookmarkOutline} aria-hidden="true" />
+          <span className="mail__rf-label">{m.kept ? 'Kept' : 'Keep'}</span>
+        </span>
       </IonButton>
       {!m.folder && (
-        <IonButton fill="outline" color="medium" onClick={onArchive} data-testid="detail-archive">
-          <IonIcon slot="start" icon={archiveOutline} />
-          Archive
+        <IonButton
+          className="mail__decision"
+          fill="outline"
+          color="primary"
+          onClick={onArchive}
+          data-testid="detail-archive"
+        >
+          <span className="mail__rf-stack">
+            <IonIcon icon={archiveOutline} aria-hidden="true" />
+            <span className="mail__rf-label">Archive</span>
+          </span>
         </IonButton>
       )}
       <Secondary m={m} {...rest} />
     </div>
-  );
-}
-
-function Secondary({
-  m,
-  onToggleRead,
-  folders,
-  onMove,
-  canReplyAll,
-}: Pick<ActionProps, 'm' | 'onToggleRead' | 'folders' | 'onMove' | 'canReplyAll'>) {
-  return (
-    <>
-      {/* Phones: the secondaries take their own row under Keep / Archive. */}
-      <span className="mail__break" aria-hidden="true" />
-      <ReplyForward m={m} onToggleRead={onToggleRead} canReplyAll={canReplyAll} />
-      {onMove && !m.archivedAt && <MoveMenu m={m} folders={folders ?? []} onMove={onMove} />}
-    </>
   );
 }

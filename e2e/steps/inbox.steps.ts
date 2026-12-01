@@ -1,6 +1,6 @@
 import { expect } from '@playwright/test';
 import { createBdd } from 'playwright-bdd';
-import { row, rows, visible } from './visible';
+import { openSheet, row, rows, visible } from './visible';
 
 const { Given, When, Then } = createBdd();
 
@@ -26,9 +26,9 @@ Then('a message from {string} titled {string} is listed', async ({ page }, from,
 });
 
 Then('the message from {string} is kept because I have emailed them', async ({ page }, from) => {
-  await expect(row(page, from).first().getByTestId('row-kept-badge')).toContainText(
-    'you’ve emailed them',
-  );
+  // The row says why to assistive tech; the eye gets the purple edge bar and the filled bookmark.
+  await expect(row(page, from).first()).toHaveClass(/row--kept/);
+  await expect(row(page, from).first()).toContainText('you have emailed them');
 });
 
 Then('the sweep handle counts at least {int} read email', async ({ page }, n) => {
@@ -90,11 +90,15 @@ When('I tap keep on the message from {string}', async ({ page }, from) => {
 });
 
 Then('the message from {string} shows the kept badge', async ({ page }, from) => {
-  await expect(row(page, from).first().getByTestId('row-kept-badge')).toBeVisible();
+  await expect(row(page, from).first()).toHaveClass(/row--kept/);
+  await expect(row(page, from).first().getByTestId('row-keep')).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
 });
 
 Then('the message from {string} shows no kept badge', async ({ page }, from) => {
-  await expect(row(page, from).first().getByTestId('row-kept-badge')).toHaveCount(0);
+  await expect(row(page, from).first()).not.toHaveClass(/row--kept/);
 });
 
 When('I archive the message from {string} by swiping it left', async ({ page }, from) => {
@@ -133,7 +137,10 @@ When('I go back to the inbox', async ({ page }) => {
 });
 
 When('I pick the {string} mailbox chip', async ({ page }, label) => {
-  await visible(page).getByTestId('mailbox-chips').getByRole('button', { name: label }).click();
+  // The filter is the title (tap it for the mailbox sheet), like Apple Mail.
+  await visible(page).getByTestId('mailbox-picker').click();
+  await openSheet(page).getByRole('button', { name: label, exact: true }).click();
+  await expect(page.locator('ion-action-sheet:not(.overlay-hidden)')).toHaveCount(0);
 });
 
 Then('every listed message belongs to the {string} mailbox', async ({ page }, label) => {
@@ -141,9 +148,7 @@ Then('every listed message belongs to the {string} mailbox', async ({ page }, la
   const count = await rows(page).count();
   expect(count).toBeGreaterThan(0);
   expect(count).toBeLessThan(14);
-  await expect(
-    visible(page).getByTestId('mailbox-chips').getByRole('button', { name: label }),
-  ).toHaveAttribute('aria-pressed', 'true');
+  await expect(visible(page).getByTestId('mailbox-picker')).toContainText(label);
 });
 
 When('I search for {string}', async ({ page }, words) => {

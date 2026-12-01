@@ -25,8 +25,8 @@
 .mail__state {
   max-width: var(--tv-column);
   margin: 0 auto;
-  padding: 10px var(--tv-gutter) 0;
-  font-size: 0.85rem;
+  padding: 6px var(--tv-gutter) 0;
+  font-size: 0.78rem;
 }
 .inbox__pane-actions .mail__state {
   margin: 0;
@@ -103,6 +103,9 @@
   align-items: center;
   gap: 6px;
 }
+.mail__decision .mail__rf-stack {
+  gap: 8px;
+}
 /* The secondaries stack the word UNDER the icon everywhere: five bare glyphs
    (two of them the same arrow) were unguessable, and five worded rows do not
    fit beside two labelled pills at any width. One treatment, every screen. */
@@ -116,9 +119,16 @@
 }
 /* Ionic lays its slots out in an inner flex ROW that no ::part reaches, so the
    icon and the word share ONE slotted element, which stacks them. */
-.mail__actions--stackable .mail__rf-stack {
+.mail__actions--stackable .mail__rf .mail__rf-stack,
+.mail__actions--stackable .mail__rf--more .mail__rf-stack {
   flex-direction: column;
   gap: 2px;
+}
+@media (max-width: 479px) {
+  .mail__actions--stackable .mail__decision .mail__rf-stack {
+    flex-direction: column;
+    gap: 2px;
+  }
 }
 .mail__actions--stackable .mail__rf ion-icon {
   font-size: 1.25rem;
@@ -129,9 +139,10 @@
   font-weight: 600;
   white-space: nowrap;
 }
-/* Two rows, on purpose, where five stacked buttons will not sit beside the two
-   pills: every page narrower than the split, and the 1024–1199 pane. An
-   accidental wrap stranded "Move" alone; a deliberate break spreads them. */
+/* "More" exists for the phone's five-slot bar alone. */
+.mail__rf--more {
+  display: none;
+}
 .mail__break {
   display: none;
 }
@@ -141,7 +152,9 @@
     gap: 8px 6px;
   }
 }
-@media (max-width: 1023px) {
+/* Tablet portrait: two rows, on purpose — the pills on top, the secondaries
+   spread beneath; an accidental wrap stranded "Move" alone. */
+@media (min-width: 480px) and (max-width: 1023px) {
   .mail__break {
     display: block;
     flex-basis: 100%;
@@ -150,6 +163,44 @@
   .mail__actions .mail__rf {
     flex: 1 1 0;
     max-width: 120px;
+  }
+}
+/* Phones: ONE row of five, the same five on every message — Keep, Archive,
+   Reply, Forward, More — like Apple Mail's toolbar. Two stacked bars (pills
+   above a row of icons that changed from message to message) took a third of
+   the screen and gave the thumb nothing to learn. */
+@media (max-width: 479px) {
+  .mail__actions--stackable {
+    flex-wrap: nowrap;
+    gap: 0;
+    padding: 2px 4px;
+  }
+  .mail__actions--stackable .mail__decision,
+  .mail__actions--stackable .mail__rf {
+    flex: 1 1 0;
+    min-width: 0;
+    margin: 0;
+    --border-width: 0;
+    --background: transparent;
+    --background-hover: transparent;
+    --color: var(--tv-accent-strong);
+    --padding-start: 2px;
+    --padding-end: 2px;
+  }
+  .mail__actions--stackable .mail__decision ion-icon {
+    font-size: 1.25rem;
+  }
+  .mail__actions--stackable .mail__decision .mail__rf-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+  .mail__rf--more {
+    display: inline-block;
+  }
+  .mail__rf--reply-all,
+  .mail__rf--read,
+  .mail__rf--move {
+    display: none;
   }
 }
 @media (min-width: 1024px) and (max-width: 1199px) {
@@ -179,25 +230,39 @@
   white-space: normal;
   font-family: inherit;
 }
-.mail__html {
-  /* The sender's own paper: HTML mail is written for white, and under dark
-     mode its colours still meet the background they were designed against. */
+/* The paper every body sits on, HTML or text, EDGE TO EDGE like a mail client:
+   senders write for white, and under dark mode their colours still meet the
+   background they were designed against. No frame, no gutter — a card inside
+   the page read as a card inside a card. */
+.mail__paper {
   background: var(--tv-paper);
   color: var(--tv-paper-text);
   color-scheme: light;
-  border-radius: var(--tv-radius-sm);
-  padding: 8px;
-  overflow-x: auto;
+  margin: 12px calc(-1 * var(--tv-gutter)) 0;
 }
+.mail__paper--text {
+  padding: 12px var(--tv-gutter);
+}
+.mail__paper .mail__body {
+  color: var(--tv-paper-text);
+}
+.mail__html {
+  overflow-x: hidden;
+}
+/* Nothing in the mail may be wider than the paper: a 600px receipt on a 360px
+   phone scales down instead of clipping or scrolling sideways. Widths come as
+   attributes and inline styles alike, so the cap is on every box. */
+.mail__html *,
 .mail__html img {
-  max-width: 100%;
-  height: auto;
-}
-/* A 600px table on a 360px phone: it shrinks to the paper instead of scrolling
-   off it. min-width would otherwise beat max-width and overflow. */
-.mail__html table {
   max-width: 100% !important;
   min-width: 0 !important;
+  box-sizing: border-box;
+}
+.mail__html img {
+  height: auto;
+}
+.mail__html table {
+  table-layout: auto;
 }
 .mail__html .mail__held {
   display: inline-block;

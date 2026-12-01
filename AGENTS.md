@@ -220,7 +220,12 @@ The triage loop works on a keyboard alone, and every state a tint carries is als
 ## Layout
 
 Phones (<768px): one column, a bottom tab bar (Mail, You), a message opens on its own page
-(`/mail/:id`). From 768px (`useRailLayout`) a **sidebar** (New message, Inbox, Archive, every mailbox
+(`/mail/:id`). The phone is judged against Apple Mail and Gmail for iOS, because that is what the
+owner's hands know: the **title is the mailbox picker** (`MailboxPicker`, a sheet of mailboxes —
+no chip row under the search field), and the message page has **one toolbar of five fixed slots**
+— Keep · Archive · Reply · Forward · More — the same five on every message; what varies (Reply all,
+Mark unread, Move to…) lives behind More (`MoreMenu`, an action sheet). Every body, HTML or plain
+text, sits on one edge-to-edge paper. The sweep pill floats on its shadow with no scrim. From 768px (`useRailLayout`) a **sidebar** (New message, Inbox, Archive, every mailbox
 as the filter, You) replaces the tab bar — a compact icon rail (`--tv-rail` 72px) until 1200px, then
 labels (240px). From 1024px (`useWideLayout`) the inbox splits into the **list column** (`--tv-list`,
 400px, 440px from 1200px) and a **reading pane**; a row opens as `?m=<id>` beside the list
