@@ -12,6 +12,9 @@ export const storage = defineStorage({
     // Cognito identity), read by the mail function when the message is sent.
     'outgoing/{entity_id}/*': [
       allow.entity('identity').to(['read', 'write', 'delete']),
+      // A member of a group signs in on the GROUP's role, which the entity rule
+      // does not cover (the seeded test user is an editor); the group's rule does.
+      allow.groups(['editors']).to(['read', 'write', 'delete']),
       allow.resource(mailSend).to(['read', 'delete']),
     ],
   }),

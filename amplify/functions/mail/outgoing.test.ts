@@ -31,8 +31,14 @@ describe('outgoing', () => {
     ]);
   });
 
-  it('says which file is gone when the bucket has nothing', async () => {
-    const s3 = { send: async () => ({ Body: undefined }) } as Partial<S3Client> as S3Client;
-    await expect(fetchOutgoing([file], s3, 'b')).rejects.toThrow('a.txt is no longer there');
+  it('says which file is gone when the bucket has nothing, or refuses', async () => {
+    const empty = { send: async () => ({ Body: undefined }) } as Partial<S3Client> as S3Client;
+    await expect(fetchOutgoing([file], empty, 'b')).rejects.toThrow('a.txt is no longer there');
+    const gone = {
+      send: async () => {
+        throw new Error('The specified key does not exist.');
+      },
+    } as Partial<S3Client> as S3Client;
+    await expect(fetchOutgoing([file], gone, 'b')).rejects.toThrow('a.txt is no longer there');
   });
 });

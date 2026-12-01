@@ -46,8 +46,12 @@ export async function fetchOutgoing(
 ): Promise<MailFile[]> {
   const out: MailFile[] = [];
   for (const f of files) {
-    const got = await s3.send(new GetObjectCommand({ Bucket: bucket, Key: f.key }));
-    const bytes = await got.Body?.transformToByteArray();
+    // S3's NoSuchKey (a draft's week ran out, or it was removed) reads as the
+    // file, by name, not as a key.
+    const got = await s3
+      .send(new GetObjectCommand({ Bucket: bucket, Key: f.key }))
+      .catch(() => null);
+    const bytes = await got?.Body?.transformToByteArray();
     if (!bytes) throw new Error(`The attachment ${f.name} is no longer there.`);
     out.push({ filename: f.name, content: Buffer.from(bytes), contentType: f.mime });
   }
