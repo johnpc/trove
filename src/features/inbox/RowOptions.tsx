@@ -1,5 +1,5 @@
 import { IonIcon, IonItemOption, IonItemOptions } from '@ionic/react';
-import { archiveOutline } from 'ionicons/icons';
+import { archiveOutline, mailOpenOutline, mailOutline } from 'ionicons/icons';
 
 /** Swipe right reveals Keep/Unkeep (or Restore in the Archive view). */
 export function StartOptions({
@@ -30,10 +30,28 @@ export function StartOptions({
   );
 }
 
-/** Swipe left reveals Archive. */
-export function EndOptions({ onArchive }: { onArchive: () => void }) {
+/** Swipe left reveals Archive, and — as Mail's left swipe also offers — the
+ * read state. Archive sits at the far edge, where the thumb lands on a long
+ * swipe, so a full swipe still archives and nothing else can be hit by accident. */
+export function EndOptions({
+  onArchive,
+  read,
+  onToggleRead,
+}: {
+  onArchive: () => void;
+  read: boolean;
+  onToggleRead: () => void;
+}) {
   return (
     <IonItemOptions side="end">
+      <IonItemOption
+        className="row__option--quiet"
+        onClick={onToggleRead}
+        data-testid="row-read-option"
+      >
+        <IonIcon slot="top" icon={read ? mailOutline : mailOpenOutline} aria-hidden="true" />
+        {read ? 'Unread' : 'Read'}
+      </IonItemOption>
       <IonItemOption onClick={onArchive} data-testid="row-archive-option">
         <IonIcon slot="top" icon={archiveOutline} aria-hidden="true" />
         Archive

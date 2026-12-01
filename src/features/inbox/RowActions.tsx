@@ -14,18 +14,22 @@ export function RowActions({
   kept,
   archived,
   restoreLabel,
+  read,
   onToggleKept,
   onRestore,
   onArchive,
+  onToggleRead,
 }: {
   subject: string;
   status: MessageStatus;
   kept: boolean;
   archived: boolean;
   restoreLabel: string;
+  read: boolean;
   onToggleKept: () => void;
   onRestore: () => void;
   onArchive: () => void;
+  onToggleRead: () => void;
 }) {
   return (
     <>
@@ -47,7 +51,7 @@ export function RowActions({
         onRestore={onRestore}
       />
       {!archived && <HoverArchive subject={subject} onArchive={onArchive} />}
-      {!archived && <EndOptions onArchive={onArchive} />}
+      {!archived && <EndOptions onArchive={onArchive} read={read} onToggleRead={onToggleRead} />}
     </>
   );
 }

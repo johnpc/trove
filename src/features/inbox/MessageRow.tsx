@@ -24,6 +24,8 @@ interface Props {
   onOpen: (id: string) => void;
   onToggleKept: (id: string) => void;
   onArchive: (id: string) => void;
+  /** Mark read / unread from the row's own swipe. */
+  onToggleRead: (id: string) => void;
   /** Archive view only: bring the row back to the inbox. */
   onRestore?: (id: string) => void;
   /** Set while the list is being edited (see RowBody). */
@@ -46,6 +48,7 @@ export function MessageRow({
   onOpen,
   onToggleKept,
   onArchive,
+  onToggleRead,
   onRestore,
   select,
 }: Props) {
@@ -81,9 +84,11 @@ export function MessageRow({
           kept={kept}
           archived={archived}
           restoreLabel={restoreLabel}
+          read={!!m.read}
           onToggleKept={() => onToggleKept(m.id)}
           onRestore={() => onRestore?.(m.id)}
           onArchive={() => onArchive(m.id)}
+          onToggleRead={() => onToggleRead(m.id)}
         />
       )}
     </IonItemSliding>

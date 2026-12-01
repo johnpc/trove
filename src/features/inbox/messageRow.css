@@ -95,11 +95,17 @@
   }
 }
 
-/* Swipe actions: the brand fill with a readable label, never Ionic's palette. */
+/* Swipe actions: the brand fill with a readable label, never Ionic's palette.
+   The second action of a side is quieter, so the one at the edge — the one a
+   long swipe commits to — is the one the eye lands on. */
 .row ion-item-option {
   --background: var(--tv-accent-fill);
   --color: var(--tv-accent-contrast);
   font-weight: 600;
+}
+.row ion-item-option.row__option--quiet {
+  --background: var(--tv-surface-raised);
+  --color: var(--tv-accent-strong);
 }
 .row__avatar,
 .row__label,

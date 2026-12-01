@@ -186,6 +186,10 @@ toast. Writes are not queued; the note says so before the first tap, instead of 
 
 ## Choosing several messages (Mail's Edit)
 
+The left swipe carries TWO actions, as Mail's does: the read state and Archive, with Archive at the
+far edge so a long swipe still archives and nothing else can be hit by accident (the second action of
+a side is painted quieter for the same reason). The right swipe is Keep / Restore.
+
 `state/select.ts` is the machine (off / active + chosen ids; `ALL` on a full list clears it, on an
 empty one does nothing), `useSelection` the hook: it holds the reducer and the bulk verbs — Archive
 hands every chosen row to the ONE undoable `archiveMany` (so a ten-row archive is one toast with one

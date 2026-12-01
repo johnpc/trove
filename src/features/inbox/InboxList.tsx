@@ -51,6 +51,7 @@ export function InboxList({
               onOpen={inbox.open}
               onToggleKept={inbox.toggleKept}
               onArchive={inbox.archive}
+              onToggleRead={inbox.toggleRead}
               onRestore={inbox.restore}
               select={
                 selection.active

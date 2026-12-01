@@ -86,6 +86,14 @@ Feature: Inbox and multiswipe
     When the network comes back
     Then the list no longer says it is offline
 
+  Scenario: The left swipe also marks a message unread
+    Given I am signed in
+    When I open the message titled "Thanksgiving photos"
+    And I go back to the inbox
+    Then the message from "Mom" is read
+    When I mark the message from "Mom" unread by swiping it left
+    Then the message from "Mom" is unread
+
   Scenario: A failed load offers a retry instead of a blank inbox
     Given I am signed in
     And a visitor opens the inbox with a failing network

@@ -14,6 +14,7 @@ const renderRow = (props: Partial<Parameters<typeof MessageRow>[0]> = {}) => {
     onOpen: vi.fn(),
     onToggleKept: vi.fn(),
     onArchive: vi.fn(),
+    onToggleRead: vi.fn(),
   };
   const all = { ...base, ...props };
   render(
@@ -69,5 +70,21 @@ describe('MessageRow', () => {
     expect(screen.getByTestId('row-keep-option')).toHaveTextContent('Unkeep');
     fireEvent.click(screen.getByTestId('row-archive-option'));
     expect(p.onArchive).toHaveBeenCalledWith(m.id);
+  });
+
+  it("the left swipe also offers the read state, with Archive at the thumb's edge", () => {
+    const m = makeMessage({ read: true });
+    const p = renderRow({ message: m });
+    const options = screen.getByTestId('row-read-option').parentElement;
+    expect([...(options?.children ?? [])].map((e) => e.getAttribute('data-testid'))).toEqual([
+      'row-read-option',
+      'row-archive-option',
+    ]);
+    expect(screen.getByTestId('row-read-option')).toHaveTextContent('Unread');
+    fireEvent.click(screen.getByTestId('row-read-option'));
+    expect(p.onToggleRead).toHaveBeenCalledWith(m.id);
+    // An unread row offers the other direction.
+    renderRow({ message: makeMessage({ read: false }) });
+    expect(screen.getAllByTestId('row-read-option')[1]).toHaveTextContent('Read');
   });
 });

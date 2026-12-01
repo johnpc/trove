@@ -226,3 +226,8 @@ Then('the list says it is offline', async ({ page }) => {
 Then('the list no longer says it is offline', async ({ page }) => {
   await expect(visible(page).getByTestId('offline-note')).toHaveCount(0);
 });
+
+When('I mark the message from {string} unread by swiping it left', async ({ page }, from) => {
+  // The read action rides the SAME left swipe as Archive, beside it.
+  await swipeRow(page, row(page, from).first(), 'left', 'row-read-option');
+});

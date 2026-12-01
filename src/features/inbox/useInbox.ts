@@ -29,7 +29,7 @@ export function useInbox(
   const filed = useFolderMessages(route.mailboxId, route.folderId, mode === 'folder');
   const q = mode === 'archive' ? archived : mode === 'folder' ? filed : live;
   const seen = useSeen();
-  const { markSeen, markRead, toggleKept, archiveMany } = useTriageActions();
+  const { markSeen, markRead, toggleRead, toggleKept, archiveMany } = useTriageActions();
   const restoreOne = useRestoreFromArchive();
   const move = useMove();
 
@@ -80,6 +80,8 @@ export function useInbox(
       markRead(m);
     }),
     toggleKept: withRow(toggleKept),
+    /** The row's own "Unread" swipe; a message marked unread is also un-seen. */
+    toggleRead: withRow(toggleRead),
     archive: withRow((m) => archiveMany([m])),
     // In a folder, "restore" means back to the inbox (with its own Undo).
     restore: withRow((m) => {
