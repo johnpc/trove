@@ -1,16 +1,37 @@
-.mbx__mark {
+/* One leading slot for every row — a mark, a mailbox's colour, a glyph — so
+   the labels share a column, as iOS grouped lists do. */
+.mbx__slot {
   display: inline-flex;
-  width: 22px;
-  height: 22px;
-  margin-inline-end: 16px;
+  width: 28px;
+  height: 28px;
+  align-items: center;
+  justify-content: center;
+  margin-inline-end: 12px;
+  color: var(--tv-accent-strong);
+  font-size: 22px;
+}
+.mbx__slot ion-icon {
+  color: var(--tv-accent-strong);
+}
+/* Mail's message bar spreads its four actions across the width. */
+.phone-bar__row--spread {
+  justify-content: space-around;
 }
 .mbx__dot {
   display: inline-block;
   width: 12px;
   height: 12px;
   border-radius: 50%;
-  margin-inline-end: 20px;
   background: var(--tv-accent);
+}
+/* An account's folders: its name as a small grey section header ABOVE the card. */
+.mbx__section {
+  margin: 20px 32px 6px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--tv-text-muted);
 }
 .mailboxes-page ion-badge {
   --background: var(--tv-accent-soft);

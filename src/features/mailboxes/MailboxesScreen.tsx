@@ -9,14 +9,14 @@ import {
   IonItem,
   IonLabel,
   IonList,
-  IonListHeader,
   IonPage,
   IonTitle,
   IonToolbar,
 } from '@ionic/react';
-import { archiveOutline, createOutline, folderOutline, personCircleOutline } from 'ionicons/icons';
+import { archiveOutline, createOutline, personCircleOutline } from 'ionicons/icons';
 import { LogoMark } from '../shell/LogoMark';
 import { useDocumentTitle } from '../shell/useDocumentTitle';
+import { FolderCards } from './FolderCards';
 import { useMailboxGroups } from './useMailboxGroups';
 import './mailboxesScreen.css';
 
@@ -41,7 +41,7 @@ export function MailboxesScreen() {
       <IonContent>
         <IonList inset data-testid="mailboxes-list">
           <IonItem routerLink="/inbox" detail data-testid="tab-mail">
-            <span className="mbx__mark" slot="start" aria-hidden="true">
+            <span className="mbx__slot" slot="start" aria-hidden="true">
               <LogoMark size={22} />
             </span>
             <IonLabel>All Inboxes</IonLabel>
@@ -54,35 +54,23 @@ export function MailboxesScreen() {
               detail
               data-testid={mb.testId.replace('side-', 'mailboxes-')}
             >
-              <span className="mbx__dot" slot="start" style={{ background: mb.color }} />
+              <span className="mbx__slot" slot="start" aria-hidden="true">
+                <span className="mbx__dot" style={{ background: mb.color }} />
+              </span>
               <IonLabel>{mb.label}</IonLabel>
               {!!mb.count && <IonBadge slot="end">{mb.count}</IonBadge>}
             </IonItem>
           ))}
           <IonItem routerLink="/archive" detail data-testid="mailboxes-archive">
-            <IonIcon slot="start" icon={archiveOutline} aria-hidden="true" />
+            <span className="mbx__slot" slot="start" aria-hidden="true">
+              <IonIcon icon={archiveOutline} />
+            </span>
             <IonLabel>Archive</IonLabel>
           </IonItem>
         </IonList>
-        {boxes.map((mb) => {
-          const fs = foldersOf(mb);
-          return fs.length ? (
-            <IonList inset key={`f-${mb.testId}`}>
-              <IonListHeader>{mb.label}</IonListHeader>
-              {fs.map((f) => (
-                <IonItem
-                  key={f.testId}
-                  routerLink={f.to}
-                  detail
-                  data-testid={f.testId.replace('side-', 'mailboxes-')}
-                >
-                  <IonIcon slot="start" icon={folderOutline} aria-hidden="true" />
-                  <IonLabel>{f.label}</IonLabel>
-                </IonItem>
-              ))}
-            </IonList>
-          ) : null;
-        })}
+        {boxes.map((mb) => (
+          <FolderCards key={`f-${mb.testId}`} box={mb} folders={foldersOf(mb)} />
+        ))}
       </IonContent>
       <IonFooter className="phone-bar">
         <IonToolbar>

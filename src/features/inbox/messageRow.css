@@ -69,8 +69,8 @@
 .row--seen.row--unread .row__item::part(native) {
   background-image: none;
 }
-/* Unread is also said in weight, never by colour alone. */
-.row--unread .row__item .row__label .row__subject {
+/* Unread is also said in weight, never by colour alone: Mail's bold sender. */
+.row--unread .row__item .row__label .row__from {
   font-weight: 700;
 }
 /* Swipe actions: the brand fill with a readable label, never Ionic's palette. */
@@ -149,7 +149,7 @@
 .row__subject {
   margin: 2px 0 0;
   font-size: 0.95rem;
-  font-weight: 500;
+  font-weight: 400;
   color: var(--tv-text);
   white-space: nowrap;
   overflow: hidden;

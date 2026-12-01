@@ -42,7 +42,11 @@ async function flow(page, shot) {
   const hasBar = () => vis().locator('.phone-bar').isVisible();
   async function nav(side, phoneId, label) {
     if (!phone()) return arrive(page, () => vis().getByTestId(`side-${side}`).click());
-    await page.goto(`${BASE}/mailboxes`);
+    // Back to Mailboxes the way a thumb goes: "‹" until it is on screen. (A page
+    // load would do, but it empties the session's seen set — false evidence.)
+    for (let i = 0; i < 3 && !(await page.getByTestId('mailboxes-screen').isVisible()); i++) {
+      await arrive(page, () => vis().locator('ion-back-button').first().click());
+    }
     await page.getByTestId('mailboxes-screen').waitFor();
     await settled(page);
     await vis().locator('ion-item.hydrated').first().waitFor();

@@ -33,6 +33,7 @@
   font: inherit;
   font-size: 1rem;
   color: var(--tv-text);
+  text-overflow: ellipsis;
 }
 .auth__body--center {
   align-items: center;

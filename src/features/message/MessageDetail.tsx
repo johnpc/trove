@@ -12,7 +12,7 @@ import { Sidebar } from '../shell/Sidebar';
 import { useWideLayout } from '../shell/useWideLayout';
 import { useDocumentTitle } from '../shell/useDocumentTitle';
 import { MessageArticle } from './MessageView';
-import { listPathFor } from './listPath';
+import { listNameFor, listPathFor } from './listPath';
 import { MessagePageHeader } from './MessagePageHeader';
 import { PhoneMessageBar } from './PhoneMessageBar';
 import { StepButtons } from './StepButtons';
@@ -45,7 +45,7 @@ export function MessageDetail() {
       <IonHeader>
         <IonToolbar>
           <IonButtons slot="start">
-            <IonBackButton defaultHref="/inbox" text="Inbox" />
+            <IonBackButton defaultHref={listPathFor(m)} text={listNameFor(m)} />
           </IonButtons>
           <StepButtons prev={prev} next={next} onStep={step} />
         </IonToolbar>

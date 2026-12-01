@@ -224,10 +224,15 @@
 }
 
 /* Apple Mail's message header on the phone page. */
+/* Mail's header: on the same canvas as the body, a hairline under it. */
+.message-page ion-content {
+  --background: var(--tv-surface);
+}
 .mp {
   max-width: var(--tv-column);
   margin: 0 auto;
-  padding: 12px var(--tv-gutter) 0;
+  padding: 12px var(--tv-gutter) 12px;
+  border-bottom: 1px solid var(--tv-border);
 }
 .mp__who {
   display: flex;

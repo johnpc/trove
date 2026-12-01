@@ -1,11 +1,4 @@
-import {
-  IonActionSheet,
-  IonButton,
-  IonButtons,
-  IonFooter,
-  IonIcon,
-  IonToolbar,
-} from '@ionic/react';
+import { IonButton, IonFooter, IonIcon, IonToolbar } from '@ionic/react';
 import {
   archiveOutline,
   arrowUndoOutline,
@@ -17,6 +10,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import type { FolderRecord } from '../../lib/dataClient';
 import type { InboxMessage } from '../inbox/triage';
+import { BarSheets } from './BarSheets';
 import { moveButtons } from './moveButtons';
 import { replyButtons } from './replyButtons';
 import '../mailboxes/mailboxesScreen.css';
@@ -44,47 +38,59 @@ export function PhoneMessageBar(p: Props) {
   return (
     <IonFooter className="phone-bar">
       <IonToolbar>
-        <IonButtons slot="start">
+        <div className="phone-bar__row phone-bar__row--spread">
           {gone ? (
-            <IonButton onClick={p.onRestore} aria-label="Restore" data-testid="detail-restore">
+            <IonButton
+              fill="clear"
+              onClick={p.onRestore}
+              aria-label="Restore"
+              data-testid="detail-restore"
+            >
               <IonIcon slot="icon-only" icon={arrowUndoOutline} />
             </IonButton>
           ) : (
-            <IonButton onClick={p.onArchive} aria-label="Archive" data-testid="detail-archive">
+            <IonButton
+              fill="clear"
+              onClick={p.onArchive}
+              aria-label="Archive"
+              data-testid="detail-archive"
+            >
               <IonIcon slot="icon-only" icon={archiveOutline} />
             </IonButton>
           )}
           {!gone && (
-            <IonButton onClick={() => setSheet('move')} aria-label="Move" data-testid="detail-move">
+            <IonButton
+              fill="clear"
+              onClick={() => setSheet('move')}
+              aria-label="Move"
+              data-testid="detail-move"
+            >
               <IonIcon slot="icon-only" icon={folderOutline} />
             </IonButton>
           )}
-        </IonButtons>
-        <IonButtons slot="end">
           <IonButton
+            fill="clear"
             onClick={() => setSheet('reply')}
             aria-label="Reply"
             data-testid="detail-reply"
           >
             <IonIcon slot="icon-only" icon={returnUpBackOutline} />
           </IonButton>
-          <IonButton routerLink="/compose" aria-label="New message" data-testid="detail-compose">
+          <IonButton
+            fill="clear"
+            routerLink="/compose"
+            aria-label="New message"
+            data-testid="detail-compose"
+          >
             <IonIcon slot="icon-only" icon={createOutline} />
           </IonButton>
-        </IonButtons>
+        </div>
       </IonToolbar>
-      <IonActionSheet
-        isOpen={sheet === 'reply'}
-        onDidDismiss={() => setSheet(null)}
-        buttons={reply}
-        data-testid="reply-sheet"
-      />
-      <IonActionSheet
-        isOpen={sheet === 'move'}
-        header="Move to"
-        onDidDismiss={() => setSheet(null)}
-        buttons={moveButtons(p.m, p.folders, p.onMove)}
-        data-testid="move-sheet"
+      <BarSheets
+        open={sheet}
+        onClose={() => setSheet(null)}
+        reply={reply}
+        move={moveButtons(p.m, p.folders, p.onMove)}
       />
     </IonFooter>
   );
