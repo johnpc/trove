@@ -1,4 +1,4 @@
-import { htmlToText, keepHtml, parseAddress, snippetOf } from './address';
+import { htmlToText, keepHtml, parseAddress, previewOf } from './address';
 import type { GmailMessage, GmailPart } from './gmailTypes';
 import type { IncomingMessage } from './types';
 
@@ -42,12 +42,13 @@ export const htmlOf = (part: GmailPart | undefined): string | null =>
 export function toIncoming(m: GmailMessage): IncomingMessage {
   const from = parseAddress(header(m, 'From'));
   const body = bodyOf(m.payload);
+  const subject = header(m, 'Subject') || '(no subject)';
   return {
     externalId: m.id,
     fromName: from.name,
     fromAddress: from.address,
-    subject: header(m, 'Subject') || '(no subject)',
-    snippet: m.snippet?.trim() || snippetOf(body),
+    subject,
+    snippet: m.snippet?.trim() || previewOf(body, { subject, fromName: from.name ?? undefined }),
     body,
     bodyHtml: keepHtml(htmlOf(m.payload)),
     receivedAt: new Date(Number(m.internalDate ?? Date.now())).toISOString(),

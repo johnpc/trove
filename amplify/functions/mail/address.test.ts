@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { htmlToText, parseAddress, parseAddressList, snippetOf } from './address';
+import { htmlToText, parseAddress, parseAddressList, previewOf, snippetOf } from './address';
 
 describe('parseAddress', () => {
   it('splits display name and address, lower-casing the address', () => {
@@ -27,6 +27,22 @@ describe('parseAddressList', () => {
         { name: 'bob', address: 'bob@y.io' },
       ],
     );
+  });
+});
+
+describe('previewOf', () => {
+  it('peels the sender, the subject and link boilerplate off the front of the body', () => {
+    const body =
+      'Tailscale Inc. (https://tailscale.com) Tailscale Inc. Your receipt #28 Receipt from Tailscale Inc. $5.00 Paid';
+    expect(previewOf(body, { fromName: 'Tailscale Inc.', subject: 'Your receipt #28' })).toBe(
+      'Receipt from Tailscale Inc. $5.00 Paid',
+    );
+    expect(previewOf('View this email in your browser. Hi John, only 24 days', {})).toBe(
+      'Hi John, only 24 days',
+    );
+    // A body that IS only its subject still previews as something, not as nothing.
+    expect(previewOf('Hello', { subject: 'Hello' })).toBe('Hello');
+    expect(previewOf('  Just the message.  ', { fromName: 'A' })).toBe('Just the message.');
   });
 });
 

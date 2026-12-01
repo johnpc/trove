@@ -18,10 +18,10 @@ type RawRow = {
 export interface NukeClient {
   models: {
     Mailbox: {
-      list(opts: {
-        filter: { id: { eq: string }; owner: { eq: string } };
-        limit: number;
-      }): Page<{ id: string }>;
+      listMailboxByOwner(
+        key: { owner: string },
+        opts: { limit: number; nextToken?: string },
+      ): Page<{ id: string }>;
     };
     Message: {
       listMessageByMailboxId(

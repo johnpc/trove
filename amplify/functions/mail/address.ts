@@ -46,6 +46,30 @@ export function snippetOf(text: string, max = 160): string {
   return one.length > max ? `${one.slice(0, max - 1)}…` : one;
 }
 
+/** Boilerplate a text body tends to open with, none of it the message. */
+const LEAD_NOISE = [
+  /^view (this (email|message) )?(in|on) (your |a )?(web )?browser[.:]?\s*/i,
+  /^\(?https?:\/\/\S+\)?\s*/i,
+];
+const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/** The row's preview: the body's first words with the sender's name, the
+ * subject and link boilerplate peeled off the front — "Tailscale Inc.
+ * (https://tailscale.com) Tailscale Inc. Receipt from…" said nothing a reader
+ * did not already have in the row. */
+export function previewOf(text: string, about: { subject?: string; fromName?: string }): string {
+  let one = text.replace(/\s+/g, ' ').trim();
+  const leads = [about.fromName, about.subject]
+    .filter((s): s is string => !!s && s.trim().length > 1)
+    .map((s) => new RegExp(`^${escapeRe(s.trim())}[\\s.:,\\-–—|]*`, 'i'));
+  for (let pass = 0; pass < 4; pass++) {
+    const before = one;
+    for (const re of [...leads, ...LEAD_NOISE]) one = one.replace(re, '');
+    if (one === before) break;
+  }
+  return snippetOf(one || text);
+}
+
 /** DynamoDB holds 400 KB per item; a signature of inlined logos can pass that
  * on its own. Above this, the reader gets the text body only. */
 const HTML_LIMIT = 150_000;

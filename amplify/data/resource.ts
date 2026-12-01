@@ -46,6 +46,10 @@ const schema = a
         syncStatus: a.enum(['CONNECTING', 'SYNCING', 'READY', 'ERROR']),
         syncError: a.string(),
       })
+      // Functions check ownership by QUERYING this index. A filtered list is a
+      // scan, and DynamoDB applies `limit` BEFORE the filter: `limit: 1` with an
+      // owner filter answered "not found" to every owner (seen live).
+      .secondaryIndexes((index) => [index('owner')])
       .authorization((allow) => [allow.owner()]),
 
     Message: a

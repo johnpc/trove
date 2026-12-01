@@ -1,3 +1,4 @@
+import { allPages } from './data';
 import { makeStore, type Client } from './store';
 import type { GoogleApp } from './gmailAuth';
 import { providerFor, type SecretInput } from './handlers';
@@ -7,13 +8,15 @@ import type { MailboxRow } from './types';
 const errorsOf = (r: { errors?: readonly { message: string }[] }) =>
   r.errors?.map((e) => e.message).join('; ');
 
-/** The user's existing mailbox for this address, if they are reconnecting. */
+/** The user's existing mailbox for this address, if they are reconnecting.
+ * Through the owner index: a filtered list is a scan that applies its limit
+ * before the filter, and would have missed it. */
 async function existingMailbox(client: Client, owner: string, address: string) {
-  const found = await client.models.Mailbox.list({
-    filter: { owner: { eq: owner }, address: { eq: address } },
-    limit: 10,
-  });
-  return found.data[0] ?? null;
+  const mine = await allPages(
+    () => client.models.Mailbox.listMailboxByOwner({ owner }, { limit: 100 }),
+    (nextToken) => client.models.Mailbox.listMailboxByOwner({ owner }, { limit: 100, nextToken }),
+  );
+  return mine.find((m) => m.address === address) ?? null;
 }
 
 /** New credentials for a reconnected mailbox replace the stored ones. */

@@ -15,6 +15,13 @@
 .mail__from {
   font-weight: 600;
 }
+.mail__address {
+  display: block;
+  font-size: 0.85rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 .mail__state {
   max-width: var(--tv-column);
   margin: 0 auto;

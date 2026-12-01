@@ -1,5 +1,5 @@
 import { simpleParser } from 'mailparser';
-import { htmlToText, keepHtml, snippetOf } from './address';
+import { htmlToText, keepHtml, previewOf } from './address';
 import type { IncomingMessage } from './types';
 
 type AddressObject = { text: string } | { text: string }[] | undefined;
@@ -27,7 +27,7 @@ export async function parseRaw(
     fromName: from?.name || address.split('@')[0] || 'Unknown',
     fromAddress: address,
     subject: mail.subject || '(no subject)',
-    snippet: snippetOf(body),
+    snippet: previewOf(body, { subject: mail.subject, fromName: from?.name }),
     body,
     bodyHtml: keepHtml(typeof mail.html === 'string' ? mail.html : null),
     references: Array.isArray(mail.references)

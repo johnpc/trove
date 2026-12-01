@@ -40,7 +40,7 @@ const imapSecret: SecretRow = {
 function fakeClient(
   secrets: SecretRow[],
   mailboxes: Record<string, object | null>,
-  existing: { id: string; syncCursor?: string | null }[] = [],
+  existing: { id: string; address?: string; syncCursor?: string | null }[] = [],
 ) {
   const calls: string[] = [];
   const client = {
@@ -61,7 +61,7 @@ function fakeClient(
       },
       Mailbox: {
         get: async ({ id }: { id: string }) => ({ data: mailboxes[id] ?? null }),
-        list: async () => ({ data: existing }),
+        listMailboxByOwner: async () => ({ data: existing }),
         create: async (input: object) => {
           calls.push('mailbox.create');
           return { data: { ...input, id: 'mb-new' } };
@@ -171,7 +171,7 @@ describe('connectMailbox', () => {
     const { client, calls } = fakeClient(
       [gmailSecret],
       { 'mb-old': { id: 'mb-old', provider: 'GMAIL', syncStatus: 'READY' } },
-      [{ id: 'mb-old', syncCursor: 'h-9' }],
+      [{ id: 'mb-old', address: 'a@b.c', syncCursor: 'h-9' }],
     );
     const out = await connectMailbox(
       client,

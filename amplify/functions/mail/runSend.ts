@@ -20,10 +20,10 @@ export interface SendArgs {
 export interface SendClient {
   models: {
     Mailbox: {
-      list(opts: {
-        filter: { id: { eq: string }; owner: { eq: string } };
-        limit: number;
-      }): Reply<{ displayName: string; address: string }[]>;
+      listMailboxByOwner(
+        key: { owner: string },
+        opts: { limit: number; nextToken?: string },
+      ): Reply<{ id: string; displayName: string; address: string }[]>;
     };
   };
 }

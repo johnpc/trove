@@ -18,7 +18,9 @@ export function MessageArticle({
       </h1>
       <p className="mail__meta">
         <span className="mail__from">{m.fromName}</span>
-        <span className="tv-muted"> · {m.fromAddress}</span>
+        {/* One quiet line, cut with an ellipsis: a relay address is sixty
+            characters of nothing a reader needs three lines of. */}
+        <span className="mail__address tv-muted">{m.fromAddress}</span>
       </p>
       <time className="mail__time tv-muted" dateTime={m.receivedAt}>
         {formatFull(m.receivedAt)}
