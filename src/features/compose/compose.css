@@ -132,3 +132,45 @@
   font-weight: 600;
   cursor: pointer;
 }
+
+/* Recipients as Mail shows them: a soft chip per person, the one being typed
+   as text in the same line; the line wraps as a whole, never inside an address. */
+.compose__chips {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.compose__chips .compose__address-input {
+  flex: 1 1 8ch;
+  min-width: 8ch;
+}
+.compose__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  max-width: 100%;
+  padding: 1px 4px 1px 10px;
+  border-radius: 999px;
+  background: var(--tv-accent-soft);
+  color: var(--tv-accent-strong);
+  font-size: 0.95rem;
+  line-height: 1.4;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.compose__chip-x {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 1.1rem;
+  line-height: 1;
+  padding: 0 4px;
+  min-width: 24px;
+  min-height: 24px;
+  cursor: pointer;
+}

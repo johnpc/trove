@@ -52,7 +52,8 @@ describe('Compose', () => {
   it('shows the draft, the From picker when there is a choice, and sends', () => {
     mount();
     expect(screen.getByTestId('screen-title')).toHaveTextContent('Reply');
-    expect(screen.getByLabelText('To')).toHaveValue('mom@family.demo');
+    expect(screen.getByTestId('compose-field-To')).toHaveAttribute('data-value', 'mom@family.demo');
+    expect(screen.getByTestId('compose-chip')).toHaveTextContent('mom@family.demo');
     // Cc is folded until asked for (or seeded).
     expect(screen.queryByLabelText('Cc')).toBeNull();
     fireEvent.click(screen.getByTestId('compose-show-cc'));

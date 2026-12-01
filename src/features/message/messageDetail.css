@@ -127,8 +127,8 @@
     gap: 8px 6px;
   }
 }
-@media (min-width: 768px) and (max-width: 1199px) {
-  /* One row before the subject. A 376–512px pane cannot hold the pills AND five
+@media (min-width: 768px) and (max-width: 1023px) {
+  /* One row before the subject. A 376px pane cannot hold the pills AND five
      worded buttons, and a second row pushed the subject a third of the way
      down the screen; here the secondaries are icons with their names as
      tooltips (and for assistive tech), the one place that trade is made. */

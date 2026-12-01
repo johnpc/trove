@@ -146,6 +146,16 @@ to localStorage (`lib/persist.ts`: lists and small tables, never message bodies;
 record-shape changes; `forgetCache()` on sign-out) so a launch paints the last-known mail at once,
 then refetches.
 
+## Recipients are chips
+
+To and Cc show Mail's chips: every complete entry on the line is a chip (name, else address; the
+bare address as its title; × removes), only the text being typed is the field's own
+(`AddressField` + `addressChips.ts`). The draft still holds the line as ONE string — the quote,
+Send, `recipientsOf` and the tests read it that way; the row exposes it as `data-value` on
+`compose-field-To` / `-Cc`, which is what the e2e steps assert (a chip has no `value`). A comma
+or Enter commits, Backspace on an empty field takes the last chip back as text, blur commits an
+address. Pane actions are icon-only ONLY in the 376px pane (768–1023); from 1024 the words return.
+
 ## Sent is a folder of every mailbox
 
 The sync lists the provider's Sent folder first (IMAP: the `\\Sent` special-use or a conventional

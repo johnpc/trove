@@ -33,6 +33,8 @@ describe('ComposeForm', () => {
     expect(screen.queryByLabelText('Cc')).toBeNull();
     first.unmount();
     mount(draft({ kind: 'replyAll', to: 'a@b.co', cc: 'Cy <cy@d.com>' }));
-    expect(screen.getByLabelText('Cc')).toHaveValue('Cy <cy@d.com>');
+    // A complete entry is a chip; the line itself rides on the row.
+    expect(screen.getByTestId('compose-field-Cc')).toHaveAttribute('data-value', 'Cy <cy@d.com>');
+    expect(screen.getByTestId('compose-field-Cc')).toHaveTextContent('Cy');
   });
 });

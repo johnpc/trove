@@ -17,7 +17,7 @@ When('I open the message {string} beside the list', async ({ page }, subject) =>
 Then('the draft sits beside the list, addressed to {string}', async ({ page }, to) => {
   const pane = visible(page).getByTestId('compose-pane');
   await expect(pane.getByTestId('compose-title')).toHaveText('Reply');
-  await expect(pane.getByLabel('To', { exact: true })).toHaveValue(to);
+  await expect(pane.getByTestId('compose-field-To')).toHaveAttribute('data-value', to);
   await expect(visible(page).getByTestId('message-row').first()).toBeVisible();
   await expect(page).toHaveURL(/\/inbox\?.*compose=1/);
 });

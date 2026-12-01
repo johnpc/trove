@@ -1,35 +1,13 @@
-import { useEffect, useId, useRef, type ReactNode } from 'react';
+import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { AddressChip } from './AddressChip';
+import { useFit } from './useFitField';
+import { chipsOf, keyAction, lineOf, splitTyped } from './addressChips';
 
-/** Browsers that size a field to its content need no help — and an inline
- * height set by script would TAKE OVER from them (that is how the Cc line on a
- * phone ended up one line tall with its second line cut off). */
-const browserSizes = () =>
-  typeof CSS !== 'undefined' && !!CSS.supports && CSS.supports('field-sizing', 'content');
-
-/** Grow to fit the lines where the browser does not (older WebKit — iOS is the
- * product's first platform). Measured again whenever the field's width changes,
- * since the number of lines depends on it. */
-function fit(el: HTMLTextAreaElement | null) {
-  if (!el || browserSizes()) return;
-  el.style.height = 'auto';
-  el.style.height = `${el.scrollHeight}px`;
-}
-
-function useFit(ref: { current: HTMLTextAreaElement | null }, value: string) {
-  useEffect(() => fit(ref.current), [ref, value]);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || browserSizes() || typeof ResizeObserver === 'undefined') return;
-    const ro = new ResizeObserver(() => fit(el));
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, [ref]);
-}
-
-/** A To / Cc line: a one-line field that grows as the list wraps, so every
- * recipient stays readable before Send (a clipped <input> hides the tail).
- * Label and field are linked by id: a label wrapping a textarea would take the
- * typed addresses into its own name. */
+/** A To / Cc line, Mail's: the people already named sit as chips, the one
+ * being typed is text; a comma or Enter makes a chip, Backspace on an empty
+ * field takes the last one back to edit, × removes one. The draft holds the
+ * line as one string throughout; only the text being typed is this field's own.
+ * Label and field are linked by id. */
 export function AddressField({
   label,
   value,
@@ -44,24 +22,59 @@ export function AddressField({
 }) {
   const id = useId();
   const ref = useRef<HTMLTextAreaElement>(null);
-  useFit(ref, value);
+  const [typing, setTyping] = useState('');
+  const chips = chipsOf(value, typing);
+  useFit(ref, typing);
+  const type = (text: string) => {
+    const { committed, typing: rest } = splitTyped(text.replace(/\n/g, ' '));
+    setTyping(rest);
+    onChange(lineOf(committed ? [...chips, committed] : chips, rest));
+  };
+  const onKey = (e: KeyboardEvent<HTMLTextAreaElement>) => {
+    const next = keyAction(e.key, typing, chips);
+    if (!next) return;
+    e.preventDefault();
+    setTyping(next.typing);
+  };
   return (
-    <div className="compose__row compose__addresses">
+    <div
+      className="compose__row compose__addresses"
+      data-testid={`compose-field-${label}`}
+      data-value={value}
+    >
       <label className="compose__label" htmlFor={id}>
         {label}
       </label>
-      <textarea
-        ref={ref}
-        id={id}
-        className="compose__input compose__address-input"
-        rows={1}
-        inputMode="email"
-        autoComplete="off"
-        autoCapitalize="off"
-        spellCheck={false}
-        value={value}
-        onChange={(e) => onChange(e.target.value.replace(/\n/g, ' '))}
-      />
+      <div className="compose__chips">
+        {chips.map((entry, i) => (
+          <AddressChip
+            key={`${entry}-${i}`}
+            entry={entry}
+            onRemove={() =>
+              onChange(
+                lineOf(
+                  chips.filter((_, j) => j !== i),
+                  typing,
+                ),
+              )
+            }
+          />
+        ))}
+        <textarea
+          ref={ref}
+          id={id}
+          className="compose__input compose__address-input"
+          rows={1}
+          inputMode="email"
+          autoComplete="off"
+          autoCapitalize="off"
+          spellCheck={false}
+          value={typing}
+          onChange={(e) => type(e.target.value)}
+          onKeyDown={onKey}
+          onBlur={() => typing.includes('@') && setTyping('')}
+        />
+      </div>
       {trailing}
     </div>
   );

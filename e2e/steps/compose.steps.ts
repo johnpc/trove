@@ -24,7 +24,7 @@ When('I start a reply to all', async ({ page }) => {
 });
 
 Then('the draft copies {string}', async ({ page }, cc) => {
-  await expect(visible(page).getByLabel('Cc', { exact: true })).toHaveValue(cc);
+  await expect(visible(page).getByTestId('compose-field-Cc')).toHaveAttribute('data-value', cc);
 });
 
 When('I start a forward', async ({ page }) => {
@@ -43,7 +43,7 @@ When('I start a new message', async ({ page }) => {
 Then(
   'the draft is addressed to {string} with the subject {string}',
   async ({ page }, to, subject) => {
-    await expect(visible(page).getByLabel('To', { exact: true })).toHaveValue(to);
+    await expect(visible(page).getByTestId('compose-field-To')).toHaveAttribute('data-value', to);
     await expect(visible(page).getByLabel('Subject', { exact: true })).toHaveValue(subject);
   },
 );
