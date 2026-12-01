@@ -133,9 +133,15 @@ folder onto it, so a decision never disappears with the row it was made on.
 
 ## Reads are light and remembered
 
-List reads (`listWhere`) select **row fields only — never `body` / `bodyHtml`** (a body can be
-150 KB; the launch was pulling every one). The message page fetches its own body by id
-(`useMessage` merges the row's live triage state over it). The react-query cache is **persisted**
+**Bodies live in their own table.** `MessageBody` (same id as the Message) holds `body` /
+`bodyHtml`; a `Message` row is small, so a list read (a DynamoDB scan in 1 MB pages) answers in
+one page instead of six (150 KB bodies had made a 147-row inbox a 5.8 s launch). The sync writes
+the body row right after the Message (`storeBodies.ts`; a body the table refuses is trimmed to
+50 KB text) and **moves old bodies across 40 rows per pass** (`splitBodies`, idempotent) until
+none are left; `Message.body` is optional and empty once moved. List reads (`listWhere`) still
+select row fields only; the message page fetches `Message` + `MessageBody` together
+(`getMessage`), and `useMessage` keeps the row's live triage state over the fetched body. A reply
+quotes the fetched message, never a body-less list row (`useQuoted`). The react-query cache is **persisted**
 to localStorage (`lib/persist.ts`: lists and small tables, never message bodies; `buster` bumps on
 record-shape changes; `forgetCache()` on sign-out) so a launch paints the last-known mail at once,
 then refetches.

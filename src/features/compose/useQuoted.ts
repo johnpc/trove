@@ -14,13 +14,17 @@ interface Quoted {
   refetch: () => void;
 }
 
-/** The message as some cache already holds it: the inbox list, the archive
- * list, or the message page's own query. */
+/** The message as some cache already holds it WITH its body: the message
+ * page's own query first; a list row only when it still carries a body (list
+ * reads leave bodies out, and a reply must not quote an empty letter). */
 function cachedMessage(qc: QueryClient, id: string | null): InboxMessage | undefined {
   if (!id) return undefined;
+  const full = qc.getQueryData<InboxMessage>(messageKey(id));
+  if (full) return full;
   const inList = (key: readonly string[]) =>
     qc.getQueryData<InboxMessage[]>(key)?.find((m) => m.id === id);
-  return inList(INBOX_KEY) ?? inList(ARCHIVE_KEY) ?? qc.getQueryData<InboxMessage>(messageKey(id));
+  const row = inList(INBOX_KEY) ?? inList(ARCHIVE_KEY);
+  return row && (row.body || row.bodyHtml) ? row : undefined;
 }
 
 /** The message a reply or forward quotes: from whichever cache holds it (inbox,

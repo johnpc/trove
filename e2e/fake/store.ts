@@ -15,6 +15,7 @@ export interface Row {
 
 export interface Store {
   Mailbox: Row[];
+  MessageBody: Row[];
   Folder: Row[];
   KnownSender: Row[];
   Message: Row[];
@@ -57,6 +58,11 @@ export function createStore(owner: string): Store {
       name: s.name,
       lastSentAt: s.lastSentAt,
     })),
+    MessageBody: MESSAGES.map((m, i) => ({
+      ...meta('MessageBody', `message-${pad(i)}`),
+      body: m.body,
+      bodyHtml: m.bodyHtml ?? null,
+    })),
     Message: MESSAGES.map((m, i) => ({
       ...meta('Message', `message-${pad(i)}`),
       mailboxId: mailboxes.find((mb) => mb.key === m.mailbox)?.id ?? '',
@@ -64,10 +70,11 @@ export function createStore(owner: string): Store {
       fromAddress: m.fromAddress,
       subject: m.subject,
       snippet: m.snippet,
-      body: m.body,
+      // Bodies live in their own rows, as in production.
+      body: '',
       to: m.to ?? null,
       cc: m.cc ?? null,
-      bodyHtml: m.bodyHtml ?? null,
+      bodyHtml: null,
       receivedAt: m.receivedAt,
       read: false,
       remoteRead: false,

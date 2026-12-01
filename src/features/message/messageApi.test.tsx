@@ -4,7 +4,10 @@ import { makeMessage } from '../../test/fixtures';
 import { makeQueryClient, queryWrapper } from '../../test/queryWrapper';
 import { INBOX_KEY } from '../inbox/inboxApi';
 
-const models = vi.hoisted(() => ({ Message: { get: vi.fn() } }));
+const models = vi.hoisted(() => ({
+  Message: { get: vi.fn() },
+  MessageBody: { get: vi.fn().mockResolvedValue({ data: null }) },
+}));
 vi.mock('../../lib/dataClient', async (orig) => ({
   ...(await orig<typeof import('../../lib/dataClient')>()),
   dataClient: { models },
@@ -13,13 +16,23 @@ vi.mock('../../lib/dataClient', async (orig) => ({
 import { getMessage, useMessage } from './messageApi';
 
 describe('messageApi', () => {
-  beforeEach(() => vi.clearAllMocks());
+  beforeEach(() => {
+    vi.clearAllMocks();
+    models.MessageBody.get.mockResolvedValue({ data: null });
+  });
 
-  it('getMessage unwraps the record', async () => {
-    const m = makeMessage();
+  it('getMessage joins the record with its body row, which wins over a body left on the row', async () => {
+    const m = makeMessage({ body: 'old copy' });
     models.Message.get.mockResolvedValue({ data: m });
-    expect(await getMessage(m.id)).toEqual(m);
+    models.MessageBody.get.mockResolvedValueOnce({
+      data: { id: m.id, body: 'the letter', bodyHtml: '<p>hi</p>' },
+    });
+    expect(await getMessage(m.id)).toEqual({ ...m, body: 'the letter', bodyHtml: '<p>hi</p>' });
     expect(models.Message.get).toHaveBeenCalledWith({ id: m.id });
+    expect(models.MessageBody.get).toHaveBeenCalledWith({ id: m.id });
+    // No body row yet (a message from before the table): the row's own body stands.
+    models.MessageBody.get.mockResolvedValueOnce({ data: null });
+    expect(await getMessage(m.id)).toEqual({ ...m, bodyHtml: m.bodyHtml ?? null });
   });
 
   it('opens from the inbox row at once, fetches the body, and tracks later patches', async () => {
@@ -43,6 +56,8 @@ describe('messageApi', () => {
     models.Message.get.mockResolvedValue({ data: m });
     const { result } = renderHook(() => useMessage(m.id), { wrapper: queryWrapper() });
     expect(result.current.isLoading).toBe(true);
-    await waitFor(() => expect(result.current.message).toEqual(m));
+    await waitFor(() =>
+      expect(result.current.message).toEqual({ ...m, bodyHtml: m.bodyHtml ?? null }),
+    );
   });
 });

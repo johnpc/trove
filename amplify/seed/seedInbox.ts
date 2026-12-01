@@ -6,6 +6,7 @@ import { MESSAGES, type MessageFixture } from './fixtures/messages';
 
 /** Wipe every model the signed-in user owns (children first). */
 export async function clearAll(): Promise<void> {
+  await clearOneModel(client.models.MessageBody);
   await clearOneModel(client.models.Message);
   await clearOneModel(client.models.Folder);
   await clearOneModel(client.models.KnownSender);
@@ -59,12 +60,14 @@ export async function seedMessages(
   for (const msg of MESSAGES) {
     const mailboxId = mailboxIds.get(msg.mailbox);
     if (!mailboxId) throw new Error(`Unknown mailbox key ${msg.mailbox}`);
-    const { mailbox: _mailbox, ...fields } = msg;
+    const { mailbox: _mailbox, body, bodyHtml, ...fields } = msg;
     const { data } = await client.models.Message.create(
-      { ...fields, mailboxId, read: false, kept: defaultKept(msg, knownAddresses) },
+      { ...fields, body: '', mailboxId, read: false, kept: defaultKept(msg, knownAddresses) },
       USER,
     );
-    if (data) created += 1;
+    if (!data) continue;
+    await client.models.MessageBody.create({ id: data.id, body, bodyHtml: bodyHtml ?? null }, USER);
+    created += 1;
   }
   return created;
 }

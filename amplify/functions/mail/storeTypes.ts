@@ -29,6 +29,8 @@ export interface Store {
   /** The mailbox's Folder rows become exactly `folders` (create, rename, drop). */
   replaceFolders(mailbox: MailboxRow, folders: Folder[]): Promise<void>;
   deleteMessages(messageIds: string[]): Promise<void>;
+  /** Move up to `limit` bodies still sitting on Message rows into MessageBody. */
+  splitBodies(mailboxId: string, limit: number): Promise<number>;
   updateMailbox(
     id: string,
     patch: {

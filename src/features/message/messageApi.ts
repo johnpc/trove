@@ -8,8 +8,21 @@ import { messageKey } from '../inbox/cacheKeys';
 
 export { messageKey } from '../inbox/cacheKeys';
 
+/** The message and its body row (same id), in one round trip. A row written
+ * before bodies had their own table still carries its own; the body row wins. */
 export async function getMessage(id: string): Promise<InboxMessage | null> {
-  return settleOne(unwrap(await dataClient.models.Message.get({ id })));
+  const [m, b] = await Promise.all([
+    dataClient.models.Message.get({ id }),
+    dataClient.models.MessageBody.get({ id }),
+  ]);
+  const message = unwrap(m);
+  const body = b.data;
+  if (!message) return null;
+  return settleOne({
+    ...message,
+    body: body?.body ?? message.body ?? '',
+    bodyHtml: body?.bodyHtml ?? message.bodyHtml ?? null,
+  });
 }
 
 /** One message by id. The inbox row (when there) opens the page at once with

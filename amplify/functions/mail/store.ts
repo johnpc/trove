@@ -1,7 +1,9 @@
 import { allPages, fail, type Client } from './data';
 import { folderRows, replaceFolders, setFolderCursor, stampFolder } from './storeFolders';
+import { createMessageRow } from './storeCreate';
+import { deleteBodies, splitBodies } from './storeBodies';
 import { patchEach, toRow } from './storeRows';
-import type { IncomingMessage, MailboxRow, Store } from './types';
+import type { Store } from './types';
 
 export type { Client } from './data';
 
@@ -37,19 +39,7 @@ export function makeStore(client: Client): Store {
     async knownSenderAddresses(owner) {
       return new Set((await knownSendersOf(client, owner)).map((r) => r.address.toLowerCase()));
     },
-    async createMessage(mailbox: MailboxRow, m: IncomingMessage, kept: boolean) {
-      const input = {
-        mailboxId: mailbox.id,
-        owner: mailbox.owner,
-        ...m,
-        kept,
-        remoteArchived: false,
-        remoteRead: m.read,
-        // Already where the provider has it: nothing for the sync to push.
-        remoteFolder: m.folder ?? null,
-      };
-      fail((await client.models.Message.create(input)).errors);
-    },
+    createMessage: (mailbox, m, kept) => createMessageRow(client, mailbox, m, kept),
     async upsertKnownSender(owner, address, name) {
       const input = {
         owner,
@@ -61,7 +51,10 @@ export function makeStore(client: Client): Store {
     },
     async deleteMessages(messageIds) {
       for (const id of messageIds) fail((await client.models.Message.delete({ id })).errors);
+      await deleteBodies(client, messageIds);
     },
+    splitBodies: async (mailboxId, limit) =>
+      splitBodies(client, await messagesOf(client, mailboxId), limit),
     markRemote: (ids, remoteArchived) => patchEach(client, ids, { remoteArchived }),
     markRemoteRead: (ids, remoteRead) => patchEach(client, ids, { remoteRead }),
     setRead: (ids, read) => patchEach(client, ids, { read, remoteRead: read }),

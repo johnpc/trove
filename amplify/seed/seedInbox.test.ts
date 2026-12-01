@@ -5,6 +5,7 @@ const mocks = vi.hoisted(() => ({
   folderCreate: vi.fn(),
   senderCreate: vi.fn(),
   messageCreate: vi.fn(),
+  bodyCreate: vi.fn(),
   clearOneModel: vi.fn(),
   mailboxList: vi.fn(async () => ({ data: [] as object[] })),
 }));
@@ -17,6 +18,7 @@ vi.mock('./seedClient', () => ({
       Folder: { create: mocks.folderCreate, tag: 'folder' },
       KnownSender: { create: mocks.senderCreate, tag: 'sender' },
       Message: { create: mocks.messageCreate, tag: 'message' },
+      MessageBody: { create: mocks.bodyCreate, tag: 'body' },
     },
   },
 }));
@@ -35,13 +37,14 @@ describe('seedInbox', () => {
     mocks.senderCreate.mockResolvedValue({ data: { id: 's' } });
     mocks.folderCreate.mockResolvedValue({ data: { id: 'f' } });
     mocks.messageCreate.mockResolvedValue({ data: { id: 'm' } });
+    mocks.bodyCreate.mockResolvedValue({ data: { id: 'm' } });
     mocks.clearOneModel.mockResolvedValue(0);
   });
 
   it('clears children before parents', async () => {
     await clearAll();
     const order = mocks.clearOneModel.mock.calls.map((c) => c[0].tag);
-    expect(order).toEqual(['message', 'folder', 'sender', 'mailbox']);
+    expect(order).toEqual(['body', 'message', 'folder', 'sender', 'mailbox']);
   });
 
   it('defaultKept is true only for known senders (case-insensitive)', () => {

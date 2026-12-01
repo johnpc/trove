@@ -28,6 +28,9 @@ export async function syncMailbox(
     await store.updateMailbox(mailbox.id, { syncCursor: cursor, syncStatus: 'SYNCING' });
     await pullFolders(mailbox, provider, store, known, log);
     await pushDecisions(mailbox, provider, store);
+    // Rows from before bodies had their own table: a few per pass, until none.
+    const moved = await store.splitBodies(mailbox.id, 40);
+    if (moved) log(`moved ${moved} bodies off Message rows`);
     await store.updateMailbox(mailbox.id, {
       syncCursor: cursor,
       lastSyncedAt: new Date().toISOString(),

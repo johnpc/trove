@@ -8,7 +8,10 @@ import { makeQueryClient } from '../../test/queryWrapper';
 import { INBOX_KEY } from '../inbox/inboxApi';
 
 const mutations = vi.hoisted(() => ({ sendMail: vi.fn() }));
-const models = vi.hoisted(() => ({ Message: { get: vi.fn() } }));
+const models = vi.hoisted(() => ({
+  Message: { get: vi.fn() },
+  MessageBody: { get: vi.fn(async () => ({ data: null })) },
+}));
 const toast = vi.hoisted(() => ({ showToast: vi.fn() }));
 const navigate = vi.hoisted(() => vi.fn());
 vi.mock('../../lib/dataClient', async (orig) => ({

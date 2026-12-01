@@ -5,7 +5,7 @@ import { obj, str, type JsonObject } from './json';
 import type { Row, Store } from './store';
 
 type Model = keyof Store;
-const MODELS: Model[] = ['Message', 'Mailbox', 'Folder', 'KnownSender'];
+const MODELS: Model[] = ['MessageBody', 'Message', 'Mailbox', 'Folder', 'KnownSender'];
 
 export interface GraphqlReply {
   data: JsonObject | null;
@@ -13,6 +13,7 @@ export interface GraphqlReply {
 }
 
 const PLURAL: Record<Model, string> = {
+  MessageBody: 'MessageBodies',
   Message: 'Messages',
   Mailbox: 'Mailboxes',
   Folder: 'Folders',
@@ -20,7 +21,9 @@ const PLURAL: Record<Model, string> = {
 };
 
 const operation = (query: string): { kind: 'list' | 'get' | 'update'; model: Model } | null => {
-  const m = query.match(/\b(list|get|update)(Message|Mailbox|Folder|KnownSender)(?:e?s)?\b/);
+  const m = query.match(
+    /\b(list|get|update)(MessageBody|Message|Mailbox|Folder|KnownSender)(?:e?s)?\b/,
+  );
   if (!m) return null;
   return { kind: m[1] as 'list' | 'get' | 'update', model: m[2] as Model };
 };

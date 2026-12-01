@@ -20,7 +20,7 @@ function fakeClient() {
         listMessageByMailboxId: async () => pages[page++] ?? { data: [], nextToken: null },
         create: async (input: object) => {
           calls.push(`message.create ${JSON.stringify(input)}`);
-          return { errors: undefined };
+          return { errors: undefined, data: { id: 'new1' } };
         },
         delete: async (input: object) => {
           calls.push(`message.delete ${JSON.stringify(input)}`);
@@ -37,6 +37,14 @@ function fakeClient() {
           calls.push(`known.create ${JSON.stringify(input)}`);
           return { errors: undefined };
         },
+      },
+      MessageBody: {
+        create: async (input: object) => {
+          calls.push(`body.create ${JSON.stringify(input)}`);
+          return { errors: undefined };
+        },
+        delete: async (input: object) => void calls.push(`body.delete ${JSON.stringify(input)}`),
+        get: async () => ({ data: null }),
       },
       Mailbox: { update: async () => ({ errors: [{ message: 'nope' }] }) },
     },
@@ -116,11 +124,15 @@ describe('makeStore', () => {
     await store.deleteMessages(['m9']);
     expect(calls[0]).toContain('"owner":"u::u"');
     expect(calls[0]).toContain('"kept":true');
-    expect(calls[1]).toContain('"address":"a@x.io"');
-    expect(calls.slice(2)).toEqual([
+    // The Message row carries no body; the body row follows it, same id.
+    expect(calls[0]).toContain('"body":""');
+    expect(calls[1]).toBe('body.create {"id":"new1","owner":"u::u","body":"b","bodyHtml":null}');
+    expect(calls[2]).toContain('"address":"a@x.io"');
+    expect(calls.slice(3)).toEqual([
       'message.update {"id":"m1","remoteArchived":true}',
       'message.update {"id":"m3","remoteArchived":true}',
       'message.delete {"id":"m9"}',
+      'body.delete {"id":"m9"}',
     ]);
     await expect(store.updateMailbox('mb', { syncStatus: 'READY' })).rejects.toThrow('nope');
   });

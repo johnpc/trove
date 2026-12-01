@@ -60,6 +60,7 @@ function fakeStore(
     replaceFolders: async (_mb, folders) =>
       void calls.push(`folders ${folders.map((f) => f.id).join(',')}`),
     deleteMessages: async (ids) => void calls.push(`delete ${ids.join(',')}`),
+    splitBodies: async () => 0,
     updateMailbox: async (_id, patch) =>
       void calls.push(
         `mailbox ${patch.syncStatus}${patch.syncCursor ? ' cursor=' + patch.syncCursor : ''}${patch.syncError ? ' err=' + patch.syncError : ''}`,

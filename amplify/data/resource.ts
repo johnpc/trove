@@ -63,7 +63,10 @@ const schema = a
         fromAddress: a.string().required(),
         subject: a.string().required(),
         snippet: a.string().required(),
-        body: a.string().required(),
+        // The text body USED to live here. It now lives in MessageBody (same id):
+        // a list read is a DynamoDB scan in 1 MB pages, and 150 KB bodies made a
+        // 150-row inbox six pages deep. Empty here once the sync has moved it.
+        body: a.string(),
         // The To and Cc lines as received ("Ann <ann@x.io>, bob@y.io"), so a
         // reply-all knows who else was on the thread.
         to: a.string(),
@@ -97,6 +100,17 @@ const schema = a
         remoteFolder: a.string(),
       })
       .secondaryIndexes((index) => [index('mailboxId'), index('externalId')])
+      .authorization((allow) => [allow.owner()]),
+
+    // One message's text and HTML, keyed by the Message's own id. Fetched by the
+    // message page alone, so the lists stay light. The sync writes it with the
+    // Message and moves older rows' bodies here as it goes.
+    MessageBody: a
+      .model({
+        owner: a.string().authorization((allow) => [allow.owner().to(['read'])]),
+        body: a.string().required(),
+        bodyHtml: a.string(),
+      })
       .authorization((allow) => [allow.owner()]),
 
     // A folder (Gmail: user label) of one mailbox, refreshed by every sync.

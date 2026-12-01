@@ -28,7 +28,7 @@ export function prefixed(kind: ComposeKind, subject: string): string {
 
 /** The quoted original under a reply or forward, mail-client style. */
 export function quoteOf(m: InboxMessage): string {
-  const lines = m.body.split('\n').map((l) => `> ${l}`);
+  const lines = (m.body ?? '').split('\n').map((l) => `> ${l}`);
   return `\n\nOn ${quoteDate(m.receivedAt)}, ${m.fromName} <${m.fromAddress}> wrote:\n${lines.join('\n')}`;
 }
 
