@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { forgetCache } from '../../lib/persist';
 import { forgetScreen, recallScreen } from '../../state/lastScreen';
+import { resumeTarget } from '../../state/resume';
 import { redirectFor } from '../../state/route';
 import { useRailLayout } from '../shell/useWideLayout';
 import { useAuth } from './useAuth';
@@ -21,7 +22,9 @@ export function AuthRedirects() {
       forgetScreen();
       forgetCache();
     }
-    const target = redirectFor(status, pathname, phone, recallScreen());
+    const target =
+      redirectFor(status, pathname, phone, recallScreen()) ??
+      resumeTarget(status === 'authenticated', pathname);
     if (target) navigate(target, { replace: true });
   }, [status, pathname, navigate, phone]);
   return null;

@@ -15,28 +15,6 @@ vi.mock('../mailboxes/MailboxesScreen', () => ({
 import { Home, MailboxesRoute } from './Home';
 
 describe('Home', () => {
-  it('a launch resumes where the person left off, once', () => {
-    sessionStorage.clear();
-    localStorage.setItem('trove.lastScreen', '/inbox?mailbox=b');
-    render(
-      <MemoryRouter>
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/inbox" element={<div data-testid="resumed" />} />
-        </Routes>
-      </MemoryRouter>,
-    );
-    expect(screen.getByTestId('resumed')).toBeInTheDocument();
-    // Back to "/" later in the same launch: the root itself, not a bounce forward.
-    render(
-      <MemoryRouter>
-        <Home />
-      </MemoryRouter>,
-    );
-    expect(screen.getByTestId('mailboxes')).toBeInTheDocument();
-    localStorage.clear();
-  });
-
   it('a phone opens on Mailboxes; a screen with a sidebar opens on the inbox', () => {
     const { unmount } = render(
       <MemoryRouter>

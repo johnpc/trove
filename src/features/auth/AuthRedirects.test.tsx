@@ -5,6 +5,7 @@ import { describe, it, expect, vi } from 'vitest';
 const auth = vi.hoisted(() => ({ status: 'loading' as string }));
 vi.mock('./useAuth', () => ({ useAuth: () => auth }));
 
+import { resetResume } from '../../state/resume';
 import { AuthRedirects } from './AuthRedirects';
 
 function Where() {
@@ -26,6 +27,18 @@ describe('AuthRedirects', () => {
     at('/welcome');
     // jsdom has no sidebar width, so this is the phone: Mailboxes first.
     expect(screen.getByTestId('where')).toHaveTextContent('/mailboxes');
+  });
+
+  it('a launch at the root resumes the remembered screen; signing out forgets it', () => {
+    resetResume();
+    localStorage.setItem('trove.lastScreen', '/inbox?mailbox=b');
+    auth.status = 'authenticated';
+    const first = at('/');
+    expect(screen.getByTestId('where')).toHaveTextContent('/inbox');
+    first.unmount();
+    auth.status = 'unauthenticated';
+    at('/welcome');
+    expect(localStorage.getItem('trove.lastScreen')).toBeNull();
   });
 
   it('never moves a signed-out user (protected screens render welcome in place)', () => {
