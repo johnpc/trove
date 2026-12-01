@@ -1,3 +1,20 @@
+/* The way on when the words find nothing here but something in the Archive. */
+.inbox__elsewhere {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 12px auto 0;
+  padding: 8px var(--tv-gutter);
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--tv-accent-strong);
+  text-decoration: none;
+}
+.inbox__elsewhere ion-icon {
+  font-size: 1rem;
+}
+
 /* An empty list centres its own words: the room kept under the last row for
    the pill and the toast pushed them a hundred points above the pane's, and
    two empty states either side of the divider did not agree. */

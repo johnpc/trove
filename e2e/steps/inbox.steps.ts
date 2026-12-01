@@ -294,3 +294,13 @@ When('I check for mail', async ({ page }) => {
   // The control spins while the read is in flight and comes back when it lands.
   await expect(visible(page).getByTestId('list-refresh')).toBeEnabled();
 });
+
+Then('the list offers {string}', async ({ page }, text) => {
+  await expect(visible(page).getByTestId('other-matches')).toContainText(text);
+});
+
+When('I follow the matches to the Archive', async ({ page }) => {
+  await visible(page).getByTestId('other-matches').click();
+  await settled(page);
+  await expect(visible(page).getByTestId('screen-title')).toContainText('Archive');
+});

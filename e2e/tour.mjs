@@ -88,6 +88,16 @@ async function flow(page, shot) {
   await vis().getByTestId('select-done').click();
   await vis().getByTestId('select-edit').waitFor();
 
+  // Search resolves: the words narrow the list, and say what they find in the
+  // Archive. (Three review rounds called search "decorative" for want of this.)
+  const search = vis().getByTestId('inbox-search');
+  if (!(await search.isVisible())) await vis().getByTestId('list-search').click();
+  await vis().getByTestId('inbox-search').locator('input').fill('roadmap');
+  await page.waitForTimeout(500);
+  await shot('inbox-search');
+  await vis().getByTestId('inbox-search').locator('input').fill('');
+  await page.waitForTimeout(400);
+
   // Nothing is read until the person shows up: a nudge of the wheel.
   await page.mouse.move(200, 300);
   await page.mouse.wheel(0, 1);

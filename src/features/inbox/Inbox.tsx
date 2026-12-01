@@ -46,6 +46,7 @@ export function Inbox({ mode = 'inbox' }: { mode?: InboxMode }) {
               hrefFor={s.rows.hrefFor}
               selected={s.rows.selected}
               empty={s.copy.emptyFor(s.search.value)}
+              elsewhere={s.elsewhere}
             />
           }
           pane={

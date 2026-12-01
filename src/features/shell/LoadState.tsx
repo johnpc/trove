@@ -11,6 +11,8 @@ interface LoadStateProps {
   emptyMessage?: string;
   /** A bespoke empty state (e.g. one with a CTA) — overrides emptyTitle/Message. */
   emptyState?: ReactNode;
+  /** Something to offer under an empty state's words — a way on, not a retry. */
+  emptyExtra?: ReactNode;
   /** Retry the failed fetch (react-query refetch). */
   onRetry?: () => void;
   skeleton?: ReactNode;
@@ -24,6 +26,7 @@ export function LoadState({
   emptyTitle = 'Nothing here yet',
   emptyMessage,
   emptyState,
+  emptyExtra,
   onRetry,
   skeleton,
   children,
@@ -59,7 +62,9 @@ export function LoadState({
           title={emptyTitle}
           message={emptyMessage}
           testId="load-empty"
-        />
+        >
+          {emptyExtra}
+        </EmptyState>
       );
     case 'ready':
       return <>{children}</>;

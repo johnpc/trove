@@ -118,6 +118,17 @@ Feature: Inbox and multiswipe
     When I check for mail
     Then the inbox lists 14 messages
 
+  Scenario: Searching the inbox says what the same words find in the Archive
+    Given I am signed in
+    When I archive the message from "Jira" by swiping it left
+    And I search for "ACME-2291"
+    Then the inbox shows "Nothing matches"
+    And the list offers "1 match in the Archive"
+    When I follow the matches to the Archive
+    Then a message from "Jira" titled "[ACME-2291] Sync worker retries exhausted — reopened" is listed
+    When I restore the message from "Jira"
+    And I go back to the inbox
+
   Scenario: A failed load offers a retry instead of a blank inbox
     Given I am signed in
     And a visitor opens the inbox with a failing network

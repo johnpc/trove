@@ -14,6 +14,7 @@ import { useListKind } from './useListKind';
 import { useMailboxFilter } from './useMailboxFilter';
 import { usePane } from './usePane';
 import { useSeenObserver } from './useSeenObserver';
+import { useOtherMatches } from './useOtherMatches';
 import { useSelection } from './useSelection';
 
 /** Everything the list screen knows, in one place, so the screen itself is
@@ -35,6 +36,7 @@ export function useListScreen(mode: InboxMode) {
   const { open, advance, status } = usePane(mode, inbox, wide && !composing.open);
   const rows = listTargets(wide, composing, open);
   const selection = useSelection(inbox.messages);
+  const elsewhere = useOtherMatches(mode, search.value ?? '');
   const copy = useListCopy(mode);
   useDocumentTitle(copy.title);
   useRememberScreen();
@@ -59,6 +61,7 @@ export function useListScreen(mode: InboxMode) {
     pane: { open, advance, status },
     rows,
     selection,
+    elsewhere,
     copy,
     cls,
   };

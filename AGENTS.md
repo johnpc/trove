@@ -211,6 +211,15 @@ sidebar that cannot work — the list column scrolls on its own and the refreshe
 768px the header carries a `RefreshButton` beside Edit, spinning on `useInbox().fetching` while the
 read is in flight. Before this a wide screen had no way to ask for mail at all.
 
+## Search is the way back
+
+The field narrows the list in hand (`matching()` on sender, address, subject and preview; the words
+live in `?q=`). With no Trash and a sweep that archives what you have seen, the Archive is where a
+message GOES — so a search also says what the same words find there (`useOtherMatches`,
+`OtherMatches`): one line under the rows, and in the empty state's own words when this list has
+nothing, leading to `/archive?q=…`. The archive is only read while something is actually being
+searched for (two letters or more), and never while the Archive is itself the list.
+
 ## The foot of a list says where the mail stands
 
 `ListStatus` ends every list with Mail's own line — "14 messages · Updated just now" — built by
