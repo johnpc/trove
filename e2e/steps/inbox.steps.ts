@@ -306,6 +306,14 @@ When('I open All Inboxes', async ({ page }) => {
   await mailboxes(page).getByText('All Inboxes', { exact: true }).click();
 });
 
+Then('every row offers Keep and Archive to a screen reader', async ({ page }) => {
+  const rows = visible(page).getByTestId('message-row');
+  await expect(rows.first()).toBeVisible();
+  const n = await rows.count();
+  await expect(visible(page).getByRole('button', { name: /^Archive / })).toHaveCount(n);
+  await expect(visible(page).getByRole('button', { name: /^Keep / })).toHaveCount(n);
+});
+
 Then('Mailboxes is beneath the list', async ({ page }) => {
   // Mounted and hidden behind the list: what Ionic's swipe-back slides in.
   await expect(

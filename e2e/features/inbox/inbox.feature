@@ -166,3 +166,11 @@ Feature: Inbox and multiswipe
     And every listed message is kept
     When I show all again
     Then the inbox lists 14 messages
+
+  Scenario: Every row offers Keep and Archive to a screen reader, not only to a swipe
+    Given I am signed in
+    When I open the Mailboxes screen
+    And I open All Inboxes
+    # A swipe is not something VoiceOver can do: the row's own buttons stay in
+    # the accessibility tree on a phone even though they are not painted.
+    Then every row offers Keep and Archive to a screen reader

@@ -345,9 +345,19 @@
 }
 @media (hover: none) {
   /* No pointer, no reserved slot: selecting or focusing a row must not paint a
-     button over its date. Archive is a swipe here, and in the detail view. */
-  .row__hover {
-    display: none;
+     button over its date — Archive is a swipe here. But NOT display:none: a
+     swipe is not something VoiceOver can do, so the button stays in the
+     accessibility tree (and for a keyboard, it shows where it always does). */
+  .row__hover:not(:focus-visible) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
   }
 }
 @media (hover: hover) {
@@ -367,8 +377,17 @@
 /* A phone row carries no button (Mail does not); Keep is the swipe to the right.
    A kept row still shows its filled bookmark as the mark it is. */
 @media (max-width: 767px) {
-  .row__keep:not(.row__keep--on) {
-    display: none;
+  /* Hidden from sight, not from VoiceOver or a keyboard (see .row__hover). */
+  .row__keep:not(.row__keep--on):not(:focus-visible) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
   }
   .row__keep--on {
     pointer-events: none;
@@ -385,9 +404,17 @@
    list: the unread dot and the edge bar already say what the row is, and a
    letter in a circle is not worth a third of a subject. Text gets 252px. */
 @media (min-width: 768px) and (max-width: 1023px) {
-  .row__keep:not(.row__keep--on),
-  .row__keep--pill {
-    display: none;
+  .row__keep:not(.row__keep--on):not(:focus-visible),
+  .row__keep--pill:not(:focus-visible) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
   }
   .row__keep--on {
     pointer-events: none;
