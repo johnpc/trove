@@ -296,6 +296,23 @@ When('I reload the app', async ({ page }) => {
   await page.reload();
 });
 
+/** A relaunch opens the app at its root, the way the native shell and a home
+ * screen icon do — not at whatever URL the last session ended on. */
+When('I relaunch the app', async ({ page }) => {
+  await page.goto('/');
+});
+
+When('I open All Inboxes', async ({ page }) => {
+  await mailboxes(page).getByText('All Inboxes', { exact: true }).click();
+});
+
+When('I go back to Mailboxes', async ({ page }) => {
+  await visible(page)
+    .getByRole('button', { name: /Mailboxes/ })
+    .click();
+  await expect(mailboxes(page)).toBeVisible();
+});
+
 When('I check for mail', async ({ page }) => {
   await hydratedRows(page);
   await visible(page).getByTestId('list-refresh').click();

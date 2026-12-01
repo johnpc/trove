@@ -5,7 +5,6 @@ import { describe, it, expect, vi } from 'vitest';
 const auth = vi.hoisted(() => ({ status: 'loading' as string }));
 vi.mock('./useAuth', () => ({ useAuth: () => auth }));
 
-import { resetResume } from '../../state/resume';
 import { AuthRedirects } from './AuthRedirects';
 
 function Where() {
@@ -29,12 +28,12 @@ describe('AuthRedirects', () => {
     expect(screen.getByTestId('where')).toHaveTextContent('/mailboxes');
   });
 
-  it('a launch at the root resumes the remembered screen; signing out forgets it', () => {
-    resetResume();
+  it('never navigates a launch at the root (boot resumes before the router), and sign-out forgets the screen', () => {
     localStorage.setItem('trove.lastScreen', '/inbox?mailbox=b');
     auth.status = 'authenticated';
     const first = at('/');
-    expect(screen.getByTestId('where')).toHaveTextContent('/inbox');
+    // A navigation here is the one Ionic dropped in the native shell.
+    expect(screen.getByTestId('where')).toHaveTextContent(/^\/$/);
     first.unmount();
     auth.status = 'unauthenticated';
     at('/welcome');

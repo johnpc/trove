@@ -143,3 +143,16 @@ Feature: Inbox and multiswipe
     When I cancel the search
     Then the inbox lists 14 messages
     And the search field is gone
+
+  Scenario: A relaunch opens where I left off, and All Inboxes still goes to the list
+    Given I am signed in
+    When I open the Mailboxes screen
+    And I open All Inboxes
+    Then the inbox lists 14 messages
+    # The native shell dropped the navigation that used to resume a launch: the
+    # URL said the inbox, Mailboxes stayed on screen, and this tap did nothing.
+    When I relaunch the app
+    Then the inbox lists 14 messages
+    When I go back to Mailboxes
+    And I open All Inboxes
+    Then the inbox lists 14 messages
