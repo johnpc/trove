@@ -100,10 +100,19 @@ export async function swipeRow(page: Page, item: Locator, dir: 'left' | 'right',
   // (iOS mode), not the row's: start a rightward swipe well inside the row.
   const [from, to] =
     dir === 'left' ? [box.x + box.width - 20, box.x + 40] : [box.x + 80, box.x + box.width - 40];
-  await page.mouse.move(from, y);
-  await page.mouse.down();
-  await page.mouse.move(to, y, { steps: 12 });
-  await page.mouse.up();
+  const open = new RegExp(`item-sliding-active-options-${dir === 'left' ? 'end' : 'start'}`);
+  // Ionic's gesture needs real frames between the pointer events; under load
+  // (a recording context, a busy CI runner) one drag can land as a tap. Drag
+  // until the options are open — the same thing a thumb does.
+  for (let attempt = 0; attempt < 3; attempt++) {
+    await page.mouse.move(from, y);
+    await page.mouse.down();
+    await page.mouse.move(to, y, { steps: 12 });
+    await page.mouse.up();
+    if (await item.evaluate((el, re) => new RegExp(re).test(el.className), open.source)) break;
+    await page.waitForTimeout(250);
+  }
+  await expect(item).toHaveClass(open);
   await item.getByTestId(optionId).click();
 }
 

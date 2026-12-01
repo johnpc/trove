@@ -107,11 +107,7 @@ async function flow(page, shot) {
     // A phone row carries no button: Restore is the swipe to the right (a drag
     // from the left edge would be Ionic's swipe-back, so start inside the row).
     const first = vis().getByTestId('message-row').first();
-    const b = await first.boundingBox();
-    await page.mouse.move(b.x + 80, b.y + b.height / 2);
-    await page.mouse.down();
-    await page.mouse.move(b.x + b.width - 40, b.y + b.height / 2, { steps: 12 });
-    await page.mouse.up();
+    await swipeOpen(page, first, 'start');
     await shot('archive-row-swiped-right');
     await first.getByTestId('row-restore-option').click();
   } else await vis().getByTestId('row-restore').first().click();
@@ -229,6 +225,33 @@ async function flow(page, shot) {
   await vis().getByTestId('compose-body').waitFor();
   await page.waitForTimeout(300);
   await shot('compose-dark');
+}
+
+/** Drag a row until its sliding options on `side` are open. Ionic's gesture
+ * needs real frames between the pointer events; under load (a recording
+ * context) one drag can land as a tap, so drag again — as a thumb would. A drag
+ * from within 50 px of the left edge is the swipe-back gesture, so a rightward
+ * swipe starts well inside the row. */
+async function swipeOpen(page, item, side) {
+  const b = await item.boundingBox();
+  const y = b.y + b.height / 2;
+  const [from, to] =
+    side === 'end' ? [b.x + b.width - 20, b.x + 40] : [b.x + 80, b.x + b.width - 40];
+  for (let attempt = 0; attempt < 3; attempt++) {
+    await page.mouse.move(from, y);
+    await page.mouse.down();
+    await page.mouse.move(to, y, { steps: 12 });
+    await page.mouse.up();
+    if (
+      await item.evaluate(
+        (el, s) => el.classList.contains(`item-sliding-active-options-${s}`),
+        side,
+      )
+    )
+      return;
+    await page.waitForTimeout(250);
+  }
+  throw new Error(`row options (${side}) did not open after 3 swipes`);
 }
 
 /** Wait until no Ionic page is still animating in, then a beat. */
