@@ -187,6 +187,14 @@ const schema = a
       .returns(a.string().array())
       .authorization((allow) => [allow.authenticated()])
       .handler(a.handler.function(nukeMailbox)),
+    /** Disconnect a mailbox: its mail, folders and credentials leave Trove.
+     * Nothing changes at the provider. */
+    removeMailbox: a
+      .mutation()
+      .arguments({ mailboxId: a.id().required() })
+      .returns(a.boolean())
+      .authorization((allow) => [allow.authenticated()])
+      .handler(a.handler.function(nukeMailbox)),
     /** How many the clean-up would archive — the provider's own count. */
     countNuke: a
       .query()

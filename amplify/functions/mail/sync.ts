@@ -43,7 +43,7 @@ export async function syncMailbox(
       await store.updateMailbox(mailbox.id, { syncStatus: 'READY', syncError: null });
       throw e;
     }
-    const message = e instanceof Error ? e.message : String(e);
+    const message = plainError(e instanceof Error ? e.message : String(e));
     // Recording the failure must not hide it: if even this write fails (the
     // table or the schema is the problem), the original error still travels.
     await store
@@ -51,6 +51,15 @@ export async function syncMailbox(
       .catch((also) => log(`could not record the failure: ${String(also)}`));
     throw e;
   }
+}
+
+/** A provider's error as a sentence. Gmail answers with a JSON body whose
+ * `error.message` is the one line worth keeping ("Mail service not enabled"). */
+export function plainError(message: string): string {
+  const json = message.indexOf('{');
+  if (json < 0) return message;
+  const inner = message.slice(json).match(/"message"\s*:\s*"([^"]+)"/);
+  return inner ? `${message.slice(0, json).trim()} ${inner[1]}`.trim() : message;
 }
 
 /** Local truth wins: what the user archived leaves the provider's inbox, what

@@ -1,31 +1,82 @@
+/* The phone's compose is a sheet of paper, as Mail's is. */
+.compose-page ion-content {
+  --background: var(--tv-surface);
+}
 .compose {
   max-width: var(--tv-column);
   margin: 0 auto;
-  padding: 12px var(--tv-gutter) 48px;
+  padding: 0 var(--tv-gutter) 48px;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+}
+/* Mail's header lines: a grey label at the left, the field beside it, a
+   hairline under each — nothing boxed. Focus shows as the line turning purple. */
+.compose__row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-height: 44px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--tv-border);
+}
+.compose__row:focus-within {
+  border-bottom-color: var(--tv-accent);
+}
+.compose__label {
+  flex: 0 0 auto;
+  padding-top: 1px;
+  color: var(--tv-text-muted);
+  font-size: 1rem;
+}
+.compose__input {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 1rem;
+  line-height: 1.4;
+  color: var(--tv-text);
+}
+.compose__input:focus {
+  outline: none; /* the row's line says it */
 }
 .compose__from {
-  /* Dressed like the text fields beside it. */
-  --padding-start: 12px;
-  --padding-end: 12px;
+  --padding-start: 0;
+  --padding-end: 0;
+  --padding-top: 0;
+  --padding-bottom: 0;
   --placeholder-color: var(--tv-text-muted);
-  min-height: 44px;
+  flex: 1;
+  min-height: 22px;
   font: inherit;
   color: var(--tv-text);
-  background: var(--tv-surface);
-  border: 1px solid var(--tv-border);
-  border-radius: var(--tv-radius-sm);
 }
 .compose__text {
+  width: 100%;
+  margin: 0;
+  padding: 14px 0;
+  border: 0;
+  background: transparent;
   resize: none;
   /* Grows with the quote (where the browser can): a fixed box cut the last
      quoted line mid-glyph. The page scrolls, not the field. */
   field-sizing: content;
   min-height: 12rem;
-  line-height: 1.5;
   font: inherit;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--tv-text);
+}
+.compose__text:focus {
+  outline: none;
+}
+.compose__send-arrow {
+  --padding-start: 4px;
+  --padding-end: 4px;
+  font-size: 1.9rem;
 }
 .compose__note {
   margin: 4px 0 0;
@@ -59,22 +110,16 @@
   padding: 12px var(--tv-pane-gutter, 20px) 48px;
 }
 
-/* To / Cc grow with their lists; the Cc toggle sits at the end of the To row. */
-.compose__to {
-  position: relative;
-}
+/* To / Cc grow with their lists; the Cc button sits at the end of the To line. */
 .compose__address-input {
   resize: none;
   field-sizing: content;
-  min-height: 44px;
-  line-height: 1.4;
   overflow-wrap: anywhere;
 }
 .compose__cc-toggle {
-  position: absolute;
-  right: 8px;
-  bottom: 8px;
-  min-height: 28px;
+  flex: 0 0 auto;
+  align-self: center;
+  min-height: 26px;
   padding: 0 10px;
   border: none;
   border-radius: 999px;

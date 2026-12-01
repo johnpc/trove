@@ -1,4 +1,5 @@
-import { IonButton } from '@ionic/react';
+import { IonButton, IonIcon } from '@ionic/react';
+import { arrowUpCircle } from 'ionicons/icons';
 import { PROBLEM_ID } from './draftProblem';
 
 /** Send. While the draft is not sendable the button stays in the tab order and
@@ -14,7 +15,7 @@ export function SendButton({
   busy: boolean;
   problem: string | null;
   onSend: () => void;
-  /** The phone header's filled treatment; the pane's bar uses the plain one. */
+  /** The phone header's arrow-in-a-circle (Mail's); the pane's bar spells Send. */
   solid?: boolean;
 }) {
   const blocked = !!problem;
@@ -25,7 +26,9 @@ export function SendButton({
          as its fill: Send came out charcoal on the phone while the pane's was
          purple. Say which colour it is. */
       color="primary"
-      fill={solid ? 'solid' : undefined}
+      fill={solid ? 'clear' : undefined}
+      className={solid ? 'compose__send-arrow' : undefined}
+      aria-label={busy ? 'Sending' : 'Send'}
       disabled={busy}
       /* A string, not a boolean: React hands a custom element `true` as "". */
       aria-disabled={blocked ? 'true' : undefined}
@@ -35,7 +38,14 @@ export function SendButton({
       }}
       data-testid="compose-send"
     >
-      {busy ? 'Sending…' : 'Send'}
+      {busy ? (
+        'Sending…'
+      ) : solid ? (
+        // Mail's send: the arrow in a filled circle.
+        <IonIcon slot="icon-only" icon={arrowUpCircle} aria-hidden="true" />
+      ) : (
+        'Send'
+      )}
     </IonButton>
   );
 }

@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { dataClient, unwrap, type MailboxRecord } from '../../lib/dataClient';
+import { ARCHIVE_KEY, FOLDERS_KEY, INBOX_KEY } from '../inbox/cacheKeys';
 import { MAILBOXES_KEY } from '../settings/mailboxApi';
 
 export interface ImapInput {
@@ -32,6 +33,28 @@ export function useAddMailbox() {
         a.displayName.localeCompare(b.displayName),
       ),
     );
+}
+
+/** Disconnect a mailbox. Its rows leave the caches at once; the server takes
+ * the mail, folders and credentials with it. */
+export function useRemoveMailbox() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (mailboxId: string) => {
+      unwrap(await dataClient.mutations.removeMailbox({ mailboxId }));
+      return mailboxId;
+    },
+    onSuccess: (mailboxId) => {
+      qc.setQueryData<MailboxRecord[]>(MAILBOXES_KEY, (list) =>
+        (list ?? []).filter((x) => x.id !== mailboxId),
+      );
+      const drop = (list: { mailboxId: string }[] | undefined) =>
+        (list ?? []).filter((m) => m.mailboxId !== mailboxId);
+      qc.setQueryData<{ mailboxId: string }[]>(INBOX_KEY, drop);
+      qc.setQueryData<{ mailboxId: string }[]>(ARCHIVE_KEY, drop);
+      qc.setQueryData<{ mailboxId: string }[]>(FOLDERS_KEY, drop);
+    },
+  });
 }
 
 export function useConnectImap() {

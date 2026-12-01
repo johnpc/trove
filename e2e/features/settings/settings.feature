@@ -37,3 +37,13 @@ Feature: You — appearance, mailboxes, account
     When I open the You tab
     And I sign out
     Then they land on the welcome screen
+
+  Scenario: A mailbox can be removed, and its mail goes with it
+    Given I am signed in
+    When I open the You tab
+    And I open the mailbox "Work"
+    And I remove the mailbox
+    Then a toast says "Removed john@acme-widgets.demo."
+    And the mailbox "Work" is no longer listed
+    When I open the inbox from the tab bar
+    Then the inbox lists 8 messages

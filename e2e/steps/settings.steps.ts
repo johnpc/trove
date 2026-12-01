@@ -64,6 +64,17 @@ Then('the clean-up reports {int} archived', async ({ page }, n) => {
   await expect(visible(page).getByTestId('nuke-done')).toContainText(`Archived ${n} messages`);
 });
 
+When('I remove the mailbox', async ({ page }) => {
+  await visible(page).getByTestId('mailbox-remove').click();
+  const alert = page.locator('ion-alert:not(.overlay-hidden)');
+  await alert.getByRole('button', { name: 'Remove', exact: true }).click();
+  await expect(page).toHaveURL(/\/settings$/);
+});
+
+Then('the mailbox {string} is no longer listed', async ({ page }, name) => {
+  await expect(visible(page).getByTestId('mailbox-row').filter({ hasText: name })).toHaveCount(0);
+});
+
 When('I open the inbox from the tab bar', async ({ page }) => {
   await navigate(page, 'side-inbox', 'tab-mail');
   await expect(page).toHaveURL(/\/inbox$/);

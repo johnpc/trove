@@ -26,6 +26,12 @@ export function GmailCallback() {
     connectGmail(code, gmailCallbackUrl(window.location.origin))
       .then((mb) => {
         add(mb);
+        if (mb.syncStatus === 'ERROR') {
+          // Connected, but the first pull failed: its page says why, and offers Remove.
+          showToast(`Connected ${mb.address}, but it could not be read yet.`);
+          navigate(`/mailboxes/${mb.id}`, { replace: true });
+          return;
+        }
         showToast(`Connected ${mb.address}. Pulling your inbox…`);
         back();
       })

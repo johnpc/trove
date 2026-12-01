@@ -1,7 +1,7 @@
 import { allPages } from './data';
 import { makeStore, type Client } from './store';
 import type { GoogleApp } from './gmailAuth';
-import { providerFor, type SecretInput } from './handlers';
+import { providerFor, type SecretInput, type SecretRow } from './handlers';
 import { syncMailbox } from './sync';
 import type { MailboxRow } from './types';
 
@@ -39,6 +39,18 @@ async function upsertSecret(
   return sec.data;
 }
 
+/** The first pull. One that fails (an account with mail disabled, a bad
+ * password) leaves the mailbox in ERROR with the reason on it — the person
+ * sees that on the mailbox's own page, and can remove it. Thrown, the error
+ * was a wall of JSON in a toast and nothing to do about it. */
+async function firstPull(client: Client, row: MailboxRow, sec: SecretRow, google: GoogleApp) {
+  try {
+    await syncMailbox(row, await providerFor(sec, google), makeStore(client));
+  } catch {
+    /* recorded on the mailbox by syncMailbox */
+  }
+}
+
 /** Creates the Mailbox + its secret for a user and runs the first pull. An
  * address already connected is RECONNECTED instead: same mailbox, same mail,
  * new credentials (and, for Gmail, new scopes). */
@@ -70,7 +82,7 @@ export async function connectMailbox(
     provider: mailbox.provider,
     syncCursor: prior?.syncCursor ?? null,
   };
-  await syncMailbox(row, await providerFor(sec, google), makeStore(client));
+  await firstPull(client, row, sec, google);
   const fresh = await client.models.Mailbox.get({ id: created.data.id });
   return fresh.data ?? created.data;
 }

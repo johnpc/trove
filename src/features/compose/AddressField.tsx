@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef } from 'react';
+import { useEffect, useId, useRef, type ReactNode } from 'react';
 
 /** Browsers that size a field to its content need no help — and an inline
  * height set by script would TAKE OVER from them (that is how the Cc line on a
@@ -34,23 +34,26 @@ export function AddressField({
   label,
   value,
   onChange,
+  trailing,
 }: {
   label: string;
   value: string;
   onChange: (value: string) => void;
+  /** Something at the end of the row (the To row's Cc button). */
+  trailing?: ReactNode;
 }) {
   const id = useId();
   const ref = useRef<HTMLTextAreaElement>(null);
   useFit(ref, value);
   return (
-    <div className="auth__field compose__addresses">
-      <label className="auth__label" htmlFor={id}>
+    <div className="compose__row compose__addresses">
+      <label className="compose__label" htmlFor={id}>
         {label}
       </label>
       <textarea
         ref={ref}
         id={id}
-        className="auth__input compose__address-input"
+        className="compose__input compose__address-input"
         rows={1}
         inputMode="email"
         autoComplete="off"
@@ -59,6 +62,7 @@ export function AddressField({
         value={value}
         onChange={(e) => onChange(e.target.value.replace(/\n/g, ' '))}
       />
+      {trailing}
     </div>
   );
 }

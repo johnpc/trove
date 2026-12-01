@@ -146,6 +146,17 @@ to localStorage (`lib/persist.ts`: lists and small tables, never message bodies;
 record-shape changes; `forgetCache()` on sign-out) so a launch paints the last-known mail at once,
 then refetches.
 
+## A mailbox can leave, and a bad connect is not a dead end
+
+`removeMailbox(mailboxId)` (served by the nuke Lambda, no provider built — the credentials may be
+the very problem) deletes the mailbox's messages + bodies, folders, secret, then the Mailbox row,
+in that order (a crash mid-way leaves a removable mailbox, never orphans); the client drops its rows
+from every cache (`useRemoveMailbox`). The mailbox page offers it under the clean-up, behind an
+alert. A connect whose FIRST pull fails (Dec-1: John added a Google account with Gmail disabled —
+"Mail service not enabled") still returns the mailbox, in ERROR with `plainError(...)` (one
+sentence, not Gmail's JSON) on it; the Gmail callback lands on that mailbox's page, where the reason
+and Remove are. Before this, the error was a toast of JSON and nothing to do about it.
+
 ## Functions and the data layer (learned live, keep these)
 
 - **A function cannot read `Mailbox.owner`.** The field's rule is owner-only, so an IAM reader gets

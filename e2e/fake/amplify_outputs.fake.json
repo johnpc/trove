@@ -1006,6 +1006,20 @@
             }
           }
         },
+        "removeMailbox": {
+          "name": "removeMailbox",
+          "isArray": false,
+          "type": "Boolean",
+          "isRequired": false,
+          "arguments": {
+            "mailboxId": {
+              "name": "mailboxId",
+              "isArray": false,
+              "type": "ID",
+              "isRequired": true
+            }
+          }
+        },
         "sendMail": {
           "name": "sendMail",
           "isArray": false,

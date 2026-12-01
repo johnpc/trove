@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { AddressField } from './AddressField';
 import type { MailboxRecord } from '../../lib/dataClient';
-import { AuthField } from '../auth/AuthField';
 import type { Draft } from './composeDraft';
-import { PROBLEM_ID } from './draftProblem';
+import { ComposeNote } from './ComposeNote';
 import { FromPicker } from './FromPicker';
+import { SubjectField } from './SubjectField';
 
 interface Props {
   draft: Draft;
@@ -16,7 +16,8 @@ interface Props {
   error: string | null;
 }
 
-/** The fields. Focus lands where the typing starts: To while it is empty (a new
+/** The fields, Mail's: a label at the left of each line, a hairline under it,
+ * nothing boxed. Focus lands where the typing starts: To while it is empty (a new
  * message, a forward), else the top of the body above the quote (a reply). */
 export function ComposeForm({ draft, mailboxes, set, problem, error }: Props) {
   const body = useRef<HTMLTextAreaElement>(null);
@@ -40,59 +41,38 @@ export function ComposeForm({ draft, mailboxes, set, problem, error }: Props) {
         value={draft.mailboxId}
         onChange={(id) => set('mailboxId', id)}
       />
-      <div ref={to} className="compose__to">
-        <AddressField label="To" value={draft.to} onChange={(v) => set('to', v)} />
-        {!showCc && (
-          <button
-            type="button"
-            className="compose__cc-toggle"
-            onClick={() => setShowCc(true)}
-            data-testid="compose-show-cc"
-          >
-            Cc
-          </button>
-        )}
+      <div ref={to}>
+        <AddressField
+          label="To"
+          value={draft.to}
+          onChange={(v) => set('to', v)}
+          trailing={
+            !showCc && (
+              <button
+                type="button"
+                className="compose__cc-toggle"
+                onClick={() => setShowCc(true)}
+                data-testid="compose-show-cc"
+              >
+                Cc
+              </button>
+            )
+          }
+        />
       </div>
       {showCc && <AddressField label="Cc" value={draft.cc} onChange={(v) => set('cc', v)} />}
-      <AuthField
-        label="Subject"
-        type="text"
-        autoComplete="off"
-        value={draft.subject}
-        onChange={(v) => set('subject', v)}
+      <SubjectField value={draft.subject} onChange={(v) => set('subject', v)} />
+      {/* Mail's body: no box, no caption — the page is the sheet of paper. */}
+      <textarea
+        ref={body}
+        className="compose__text"
+        aria-label="Message"
+        value={draft.body}
+        onChange={(e) => set('body', e.target.value)}
+        rows={12}
+        data-testid="compose-body"
       />
-      <label className="auth__field compose__body">
-        <span className="auth__label">Message</span>
-        <textarea
-          ref={body}
-          className="auth__input compose__text"
-          value={draft.body}
-          onChange={(e) => set('body', e.target.value)}
-          rows={12}
-          data-testid="compose-body"
-        />
-      </label>
-      {problem ? (
-        <p
-          id={PROBLEM_ID}
-          className="tv-muted compose__note"
-          aria-live="polite"
-          data-testid="compose-problem"
-        >
-          {problem}
-        </p>
-      ) : (
-        error && (
-          <p
-            id={PROBLEM_ID}
-            className="auth__error compose__note"
-            role="alert"
-            data-testid="compose-problem"
-          >
-            {error}
-          </p>
-        )
-      )}
+      <ComposeNote problem={problem} error={error} />
     </form>
   );
 }

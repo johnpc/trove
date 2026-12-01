@@ -20,6 +20,9 @@ vi.mock('../inbox/folderApi', async (orig) => ({
 vi.mock('./useGmailConnect', () => ({
   useGmailConnect: () => ({ start: vi.fn(), busy: false, error: null }),
 }));
+vi.mock('./connectApi', () => ({
+  useRemoveMailbox: () => ({ mutate: vi.fn(), isPending: false }),
+}));
 vi.mock('./useNuke', () => ({
   useNuke: () => ({
     state: { status: 'picking', preset: 'week', date: null },

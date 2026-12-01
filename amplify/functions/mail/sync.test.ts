@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { pushDecisions, syncMailbox } from './sync';
+import { pushDecisions, syncMailbox, plainError } from './sync';
 import { RateLimited } from './gmailTypes';
 import type { FolderRow } from './places';
 import type { MailProvider, MailboxRow, MessageRow, Store } from './types';
@@ -484,5 +484,14 @@ describe('syncMailbox · mail filed by the provider', () => {
     expect(store.calls).toContain('create r1 kept=false folder=Receipts');
     expect(store.calls).toContain('folderCursor f-1=u3');
     expect(store.calls).not.toContain('folderCursor f-2=u7');
+  });
+
+  it('plainError keeps the one line of a provider JSON error', () => {
+    expect(
+      plainError(
+        'Gmail 400: {\n  "error": {\n    "code": 400,\n    "message": "Mail service not enabled",\n "errors": [{"message": "Mail service not enabled"}]}}',
+      ),
+    ).toBe('Gmail 400: Mail service not enabled');
+    expect(plainError('IMAP login failed')).toBe('IMAP login failed');
   });
 });

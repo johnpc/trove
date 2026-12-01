@@ -5,10 +5,13 @@ const nuke = vi.hoisted(() => ({
   runNuke: vi.fn(async () => ['a']),
 }));
 vi.mock('../mail/nuke', () => nuke);
+const remove = vi.hoisted(() => ({ removeMailbox: vi.fn(async () => true) }));
+vi.mock('../mail/removeMailbox', () => remove);
 vi.mock('../mail/data', () => ({ dataClient: async () => ({}) }));
 vi.mock('../mail/env', () => ({ runtimeEnv: () => ({}), googleApp: () => ({}) }));
 vi.mock('../mail/handlers', () => ({ ownerOf: () => 'me' }));
-vi.mock('../mail/mailboxProvider', () => ({ providerOf: async () => null }));
+const provider = vi.hoisted(() => ({ providerOf: vi.fn(async () => null) }));
+vi.mock('../mail/mailboxProvider', () => provider);
 
 import { fieldOf, handler, type NukeEvent } from './handler';
 
@@ -29,5 +32,12 @@ describe('nuke handler', () => {
     expect(await handler({ ...base, fieldName: 'countNuke' })).toBe(7);
     expect(await handler(base)).toBe(7);
     expect(nuke.runNuke).toHaveBeenCalledTimes(1);
+  });
+
+  it('removes without ever building a provider (the credentials may be the problem)', async () => {
+    provider.providerOf.mockClear();
+    expect(await handler({ ...base, fieldName: 'removeMailbox' })).toBe(true);
+    expect(remove.removeMailbox).toHaveBeenCalledWith({}, 'me', 'mb');
+    expect(provider.providerOf).not.toHaveBeenCalled();
   });
 });

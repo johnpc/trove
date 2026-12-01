@@ -24,7 +24,7 @@ export function Compose() {
   // Wide screens write in the reading pane, beside the list, like a mail client.
   if (wide) return <Navigate to={composeInPane(search)} replace />;
   return (
-    <IonPage>
+    <IonPage className="compose-page">
       <Sidebar />
       <IonHeader>
         <IonToolbar>

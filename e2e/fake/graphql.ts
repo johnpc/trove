@@ -106,6 +106,19 @@ function send(variables: JsonObject, owner: string, store: Store): GraphqlReply 
   return { data: { sendMail: true } };
 }
 
+/** removeMailbox(mailboxId): the mailbox and everything of its leaves the store. */
+function remove(variables: JsonObject, owner: string, store: Store): GraphqlReply {
+  const mailboxId = str(variables.mailboxId);
+  if (!store.Mailbox.some((m) => m.owner === owner && m.id === mailboxId))
+    return { data: null, errors: [{ message: 'Mailbox not found' }] };
+  const gone = new Set(store.Message.filter((m) => m.mailboxId === mailboxId).map((m) => m.id));
+  store.Message = store.Message.filter((m) => !gone.has(m.id));
+  store.MessageBody = store.MessageBody.filter((b) => !gone.has(b.id));
+  store.Folder = store.Folder.filter((f) => f.mailboxId !== mailboxId);
+  store.Mailbox = store.Mailbox.filter((m) => m.id !== mailboxId);
+  return { data: { removeMailbox: true } };
+}
+
 /** The custom mutations the Lambdas back in production. */
 function customMutation(
   query: string,
@@ -116,6 +129,7 @@ function customMutation(
   if (/\bnukeMailbox\b/.test(query)) return nuke(variables, owner, store);
   if (/\bcountNuke\b/.test(query)) return countNuke(variables, owner, store);
   if (/\bsendMail\b/.test(query)) return send(variables, owner, store);
+  if (/\bremoveMailbox\b/.test(query)) return remove(variables, owner, store);
   return null;
 }
 

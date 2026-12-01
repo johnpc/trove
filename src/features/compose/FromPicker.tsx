@@ -1,8 +1,8 @@
 import { IonSelect, IonSelectOption } from '@ionic/react';
 import type { MailboxRecord } from '../../lib/dataClient';
 
-/** Which connected mailbox a draft goes out from. Shown only when there is a
- * choice; one mailbox is simply the sender. */
+/** Which connected mailbox a draft goes out from — one of Mail's header lines.
+ * Shown only when there is a choice; one mailbox is simply the sender. */
 export function FromPicker({
   mailboxes,
   value,
@@ -14,8 +14,10 @@ export function FromPicker({
 }) {
   if (mailboxes.length < 2) return null;
   return (
-    <label className="auth__field">
-      <span className="auth__label">From</span>
+    <div className="compose__row">
+      <span className="compose__label" aria-hidden="true">
+        From
+      </span>
       <IonSelect
         className="compose__from"
         aria-label="From"
@@ -30,6 +32,6 @@ export function FromPicker({
           </IonSelectOption>
         ))}
       </IonSelect>
-    </label>
+    </div>
   );
 }

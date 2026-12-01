@@ -17,6 +17,7 @@ import { useDocumentTitle } from '../shell/useDocumentTitle';
 import { FolderList } from './FolderList';
 import { MailboxFacts } from './MailboxFacts';
 import { NukePanel } from './NukePanel';
+import { RemoveMailbox } from './RemoveMailbox';
 import { useNuke } from './useNuke';
 import '../settings/settings.css';
 import './mailboxPage.css';
@@ -60,6 +61,7 @@ export function MailboxPage() {
               <FolderList mailboxId={mb.id} />
               <IonListHeader>Clean up</IonListHeader>
               <NukePanel nuke={nuke} />
+              <RemoveMailbox mb={mb} />
             </div>
           )}
         </LoadState>
