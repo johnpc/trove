@@ -1,4 +1,5 @@
 import { parseAddressList } from './address';
+import { attachmentsOnce } from './gmailAttachments';
 import { header, toIncoming } from './gmailMessage';
 import { batchArchive, inboxIdsBefore } from './gmailBefore';
 import { sinceHistory } from './gmailHistory';
@@ -86,5 +87,6 @@ export function gmailProvider(accessToken: string, fetchImpl: typeof fetch = fet
       await batchArchive(call, ids);
       return ids.length;
     },
+    attachmentsOf: (rows) => attachmentsOnce(call, rows),
   };
 }

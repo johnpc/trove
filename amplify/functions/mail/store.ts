@@ -55,6 +55,7 @@ export function makeStore(client: Client): Store {
     },
     splitBodies: async (mailboxId, limit) =>
       splitBodies(client, await messagesOf(client, mailboxId), limit),
+    setAttachments: (id, attachments) => patchEach(client, [id], { attachments }),
     markRemote: (ids, remoteArchived) => patchEach(client, ids, { remoteArchived }),
     markRemoteRead: (ids, remoteRead) => patchEach(client, ids, { remoteRead }),
     setRead: (ids, read) => patchEach(client, ids, { read, remoteRead: read }),

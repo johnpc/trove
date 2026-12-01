@@ -1,4 +1,5 @@
 import { dropDuplicates } from './dedupe';
+import { fillAttachments } from './fillAttachments';
 import { pushBatches } from './pushBatches';
 import { pushFolder } from './pushFolder';
 import { RateLimited } from './gmailTypes';
@@ -31,6 +32,9 @@ export async function syncMailbox(
     // Rows from before bodies had their own table: a few per pass, until none.
     const moved = await store.splitBodies(mailbox.id, 40);
     if (moved) log(`moved ${moved} bodies off Message rows`);
+    // Rows from before attachments were kept: a few per pass, until none.
+    const filled = await fillAttachments(mailbox, provider, store, 25);
+    if (filled) log(`looked up attachments on ${filled} rows`);
     await store.updateMailbox(mailbox.id, {
       syncCursor: cursor,
       lastSyncedAt: new Date().toISOString(),

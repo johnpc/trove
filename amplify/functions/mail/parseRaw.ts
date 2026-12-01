@@ -1,5 +1,6 @@
 import { simpleParser } from 'mailparser';
 import { htmlToText, keepHtml, previewOf } from './address';
+import { encodeAttachments, imapAttachments } from './attachments';
 import type { IncomingMessage } from './types';
 
 type AddressObject = { text: string } | { text: string }[] | undefined;
@@ -53,5 +54,6 @@ export async function parseRaw(
     cc: addressLine(mail.cc),
     unsubscribe: headerText(mail.headerLines, 'list-unsubscribe'),
     unsubscribePost: headerText(mail.headerLines, 'list-unsubscribe-post'),
+    attachments: encodeAttachments(imapAttachments(mail.attachments)),
   };
 }

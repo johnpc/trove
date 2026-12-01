@@ -10,6 +10,7 @@ export type RemotePatch = Partial<{
   remoteRead: boolean;
   remoteFolder: string | null;
   folder: string | null;
+  attachments: string;
 }>;
 
 /** The same patch on each row, one update at a time. */
@@ -28,6 +29,7 @@ export const toRow = (m: {
   remoteFolder?: string | null;
   kept?: boolean | null;
   createdAt?: string | null;
+  attachments?: string | null;
 }): MessageRow => ({
   id: m.id,
   externalId: m.externalId ?? null,
@@ -39,4 +41,5 @@ export const toRow = (m: {
   remoteFolder: m.remoteFolder ?? null,
   kept: m.kept ?? null,
   createdAt: m.createdAt ?? null,
+  attachments: m.attachments ?? null,
 });

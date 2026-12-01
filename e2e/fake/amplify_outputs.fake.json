@@ -393,6 +393,13 @@
               "isRequired": false,
               "attributes": []
             },
+            "attachments": {
+              "name": "attachments",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false,
+              "attributes": []
+            },
             "createdAt": {
               "name": "createdAt",
               "isArray": false,
@@ -941,6 +948,26 @@
               "isRequired": true
             }
           }
+        },
+        "attachmentUrl": {
+          "name": "attachmentUrl",
+          "isArray": false,
+          "type": "String",
+          "isRequired": false,
+          "arguments": {
+            "messageId": {
+              "name": "messageId",
+              "isArray": false,
+              "type": "ID",
+              "isRequired": true
+            },
+            "part": {
+              "name": "part",
+              "isArray": false,
+              "type": "String",
+              "isRequired": true
+            }
+          }
         }
       },
       "mutations": {
@@ -1113,6 +1140,20 @@
         }
       }
     }
+  },
+  "storage": {
+    "aws_region": "us-west-2",
+    "bucket_name": "amplify-trove-xss-sandbox-troveattachmentsbucket95-uehuyrxyp0nj",
+    "buckets": [
+      {
+        "name": "troveAttachments",
+        "bucket_name": "amplify-trove-xss-sandbox-troveattachmentsbucket95-uehuyrxyp0nj",
+        "aws_region": "us-west-2",
+        "paths": {
+          "attachments/*": {}
+        }
+      }
+    ]
   },
   "version": "1.5",
   "custom": {

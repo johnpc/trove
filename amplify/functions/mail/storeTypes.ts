@@ -31,6 +31,8 @@ export interface Store {
   deleteMessages(messageIds: string[]): Promise<void>;
   /** Move up to `limit` bodies still sitting on Message rows into MessageBody. */
   splitBodies(mailboxId: string, limit: number): Promise<number>;
+  /** The row's attachments text, looked up after the fact (fillAttachments.ts). */
+  setAttachments(messageId: string, attachments: string): Promise<void>;
   updateMailbox(
     id: string,
     patch: {

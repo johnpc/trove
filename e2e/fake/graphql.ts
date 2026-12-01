@@ -4,7 +4,7 @@
 import { obj, str, type JsonObject } from './json';
 import type { Row, Store } from './store';
 
-type Model = keyof Store;
+type Model = Exclude<keyof Store, 'origin'>;
 const MODELS: Model[] = ['MessageBody', 'Message', 'Mailbox', 'Folder', 'KnownSender'];
 
 export interface GraphqlReply {
@@ -134,7 +134,20 @@ function customMutation(
   // `unsubscribe(` — the field with arguments: every list read also SELECTS a field
   // of that name, and matching the bare word turned the inbox into an empty mutation.
   if (/\bunsubscribe\s*\(/.test(query)) return { data: { unsubscribe: '' } };
+  if (/\battachmentUrl\s*\(/.test(query)) return attachment(variables, owner, store);
   return null;
+}
+
+/** attachmentUrl(messageId, part): a link to the fake server's copy of the file. */
+function attachment(variables: JsonObject, owner: string, store: Store): GraphqlReply {
+  const m = store.Message.find((r) => r.owner === owner && r.id === str(variables.messageId));
+  const files: { part: string; name: string }[] = JSON.parse(str(m?.attachments) || '[]');
+  const file = files.find((f) => f.part === str(variables.part));
+  if (!file)
+    return { data: null, errors: [{ message: 'That attachment is not on this message.' }] };
+  return {
+    data: { attachmentUrl: `${store.origin}/__attachment/${encodeURIComponent(file.name)}` },
+  };
 }
 
 export function handleGraphql(

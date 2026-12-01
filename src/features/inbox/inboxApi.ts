@@ -43,6 +43,7 @@ const ROW_FIELDS = [
   'threadId',
   'unsubscribe',
   'unsubscribePost',
+  'attachments',
   'createdAt',
   'updatedAt',
 ] as const;

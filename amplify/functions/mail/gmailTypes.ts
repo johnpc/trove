@@ -10,7 +10,10 @@ interface GmailHeader {
 }
 export interface GmailPart {
   mimeType?: string;
-  body?: { data?: string };
+  /** Set on a part that is a file: an attachment, or an inline image. */
+  filename?: string;
+  /** Small parts carry `data`; a file is fetched by its `attachmentId`. */
+  body?: { data?: string; attachmentId?: string; size?: number };
   parts?: GmailPart[];
 }
 export interface GmailMessage {

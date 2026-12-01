@@ -14,6 +14,8 @@ export interface Row {
 }
 
 export interface Store {
+  /** Where this fake serves files from (attachment links point here). */
+  origin: string;
   Mailbox: Row[];
   MessageBody: Row[];
   Folder: Row[];
@@ -24,7 +26,7 @@ export interface Store {
 const STAMP = '2026-11-29T12:00:00.000Z';
 const pad = (n: number) => String(n + 1).padStart(2, '0');
 
-export function createStore(owner: string): Store {
+export function createStore(owner: string, origin = 'http://127.0.0.1:8097'): Store {
   const meta = (typename: string, id: string): Row => ({
     __typename: typename,
     id,
@@ -42,6 +44,7 @@ export function createStore(owner: string): Store {
   }));
   const known = new Set(KNOWN_SENDERS.map((s) => s.address.toLowerCase()));
   return {
+    origin,
     Mailbox: mailboxes,
     Folder: MAILBOXES.flatMap((m, i) => [
       {
@@ -85,6 +88,7 @@ export function createStore(owner: string): Store {
       receivedAt: m.receivedAt,
       unsubscribe: m.unsubscribe ?? null,
       unsubscribePost: m.unsubscribePost ?? null,
+      attachments: m.attachments ?? null,
       read: false,
       remoteRead: false,
       kept: known.has(m.fromAddress.toLowerCase()),

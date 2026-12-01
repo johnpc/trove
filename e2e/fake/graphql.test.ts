@@ -177,4 +177,36 @@ describe('fake graphql', () => {
         .getMessage,
     ).toBeNull();
   });
+
+  it('attachmentUrl(messageId, part) links to the fake file, and knows a part it lacks', () => {
+    const store = createStore('me', 'http://fake:1');
+    const withFiles = store.Message.find((m) => typeof m.attachments === 'string');
+    expect(withFiles).toBeDefined();
+    const files: { part: string; name: string }[] = JSON.parse(String(withFiles?.attachments));
+    const q =
+      'query attachmentUrl($messageId: ID!, $part: String!) { attachmentUrl(messageId: $messageId, part: $part) }';
+    const ok = handleGraphql(
+      q,
+      { messageId: String(withFiles?.id), part: files[0].part },
+      'me',
+      store,
+    );
+    expect(obj(ok.data ?? {}).attachmentUrl).toBe(
+      `http://fake:1/__attachment/${encodeURIComponent(files[0].name)}`,
+    );
+    const missing = handleGraphql(
+      q,
+      { messageId: String(withFiles?.id), part: 'nope' },
+      'me',
+      store,
+    );
+    expect(missing.errors?.[0].message).toContain('not on this message');
+    const stranger = handleGraphql(
+      q,
+      { messageId: String(withFiles?.id), part: files[0].part },
+      'someone-else',
+      store,
+    );
+    expect(stranger.errors).toBeDefined();
+  });
 });

@@ -1,6 +1,7 @@
 import { namesOn } from '../compose/addressLine';
 import { formatFull } from '../inbox/triage';
 import type { InboxMessage } from '../inbox/triage';
+import { Attachments } from './Attachments';
 import { HtmlBody } from './HtmlBody';
 import { UnsubscribeBanner } from './UnsubscribeBanner';
 import { ZoomPane } from './ZoomPane';
@@ -42,6 +43,7 @@ export function MessageArticle({
         </>
       )}
       <UnsubscribeBanner m={m} />
+      <Attachments m={m} />
       {/* One paper for every body, HTML or text: two reading surfaces read as two apps. */}
       <div className={m.bodyHtml ? 'mail__paper' : 'mail__paper mail__paper--text'}>
         {/* Keyed: the fit and the zoom belong to ONE message, never the next. */}

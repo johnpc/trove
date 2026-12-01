@@ -31,6 +31,7 @@ describe('sendOrLeave', () => {
       post: vi.fn(),
       knownSenderAddresses: vi.fn(),
       upsertKnownSender: vi.fn(),
+      attachment: vi.fn(),
     };
     expect(
       await sendOrLeave('unsubscribe', { messageId: 'm1' }, 'u', fakeClient(), google, deps),
@@ -46,10 +47,27 @@ describe('sendOrLeave', () => {
       post: vi.fn(),
       knownSenderAddresses: vi.fn(async () => new Set<string>()),
       upsertKnownSender: vi.fn(async () => undefined),
+      attachment: vi.fn(),
     };
     const args = { mailboxId: 'mb', to: 'ann@c.org', subject: 'hi', body: 'yo' };
     expect(await sendOrLeave('sendMail', args, 'u', fakeClient(), google, deps)).toBe(true);
     expect(send).toHaveBeenCalledTimes(1);
     expect(deps.upsertKnownSender).toHaveBeenCalledWith('u', 'ann@c.org', null);
+  });
+
+  it('attachmentUrl(messageId, part) is handed to the attachment job with the caller', async () => {
+    const deps = {
+      senderFor: vi.fn(),
+      post: vi.fn(),
+      knownSenderAddresses: vi.fn(),
+      upsertKnownSender: vi.fn(),
+      attachment: vi.fn(async () => 'https://link'),
+    };
+    const args = { messageId: 'm1', part: 'A1' };
+    expect(await sendOrLeave('attachmentUrl', args, 'u', fakeClient(), google, deps)).toBe(
+      'https://link',
+    );
+    expect(deps.attachment).toHaveBeenCalledWith('u', 'm1', 'A1');
+    expect(deps.senderFor).not.toHaveBeenCalled();
   });
 });

@@ -146,6 +146,16 @@
   flex-shrink: 0;
   white-space: nowrap;
 }
+/* Mail's paperclip beside the time: the one glyph a row earns for its files. */
+.row__when {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+.row__clip {
+  font-size: 0.9rem;
+}
 .row__subject {
   margin: 2px 0 0;
   font-size: 0.95rem;

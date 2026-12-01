@@ -1,7 +1,10 @@
+import { attachmentBytes } from '../mail/attachmentBytes';
+import { attachmentUrl } from '../mail/attachmentUrl';
 import { dataClient } from '../mail/data';
 import { googleApp, runtimeEnv } from '../mail/env';
 import { ownerOf } from '../mail/handlers';
 import type { SendArgs } from '../mail/runSend';
+import { park, sample } from '../mail/s3Park';
 import { senderFor } from '../mail/senders';
 import { sendOrLeave } from '../mail/sendOrLeave';
 import { makeStore } from '../mail/store';
@@ -9,7 +12,7 @@ import { oneClickPost } from '../mail/unsubscribe';
 
 /** AppSync names the field at the top level (see the nuke handler). */
 export interface SendEvent {
-  arguments: Partial<SendArgs> & { messageId?: string };
+  arguments: Partial<SendArgs> & { messageId?: string; part?: string };
   identity: { sub: string; username: string };
   fieldName?: string;
   info?: { fieldName?: string };
@@ -17,22 +20,36 @@ export interface SendEvent {
 
 /** sendMail(...): send from the caller's mailbox over its provider, then
  * remember new recipients. unsubscribe(messageId): leave the list a message
- * came from, the way Mail does. The work is in `sendOrLeave`. */
+ * came from, the way Mail does. attachmentUrl(messageId, part): one file's
+ * bytes from the provider, parked in S3 behind a signed link. The dispatch is
+ * in `sendOrLeave`. */
 export const handler = async (event: SendEvent): Promise<boolean | string> => {
   const env = runtimeEnv();
   const client = await dataClient(env);
   const store = makeStore(client);
+  const google = googleApp(env);
   return sendOrLeave(
     event.fieldName ?? event.info?.fieldName,
     event.arguments,
     ownerOf(event.identity),
     client,
-    googleApp(env),
+    google,
     {
       senderFor,
       post: oneClickPost,
       knownSenderAddresses: (owner) => store.knownSenderAddresses(owner),
       upsertKnownSender: (o, a, n) => store.upsertKnownSender(o, a, n),
+      attachment: (owner, messageId, part) =>
+        attachmentUrl(
+          client,
+          owner,
+          { messageId, part },
+          {
+            bytes: (secret, place, p) => attachmentBytes(secret, google, place, p),
+            park,
+            sample,
+          },
+        ),
     },
   );
 };

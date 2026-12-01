@@ -341,6 +341,49 @@
   padding: 0 var(--tv-gutter);
   font-size: 0.9rem;
 }
+/* The files that came with the message: Mail's chips under the header. */
+.mail__files {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  list-style: none;
+  max-width: var(--tv-column);
+  margin: 12px auto 0;
+  padding: 0 var(--tv-gutter);
+}
+.mail__file {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  padding: 8px 12px;
+  border: 1px solid var(--tv-hairline);
+  border-radius: 10px;
+  background: var(--tv-surface);
+  color: var(--tv-text);
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+  text-align: left;
+}
+.mail__file:disabled {
+  cursor: progress;
+  opacity: 0.7;
+}
+.mail__file-icon {
+  font-size: 1.25rem;
+  flex-shrink: 0;
+  color: var(--ion-color-primary);
+}
+.mail__file-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mail__file-size {
+  flex-shrink: 0;
+  font-size: 0.8rem;
+}
 .mail__list ion-button {
   margin: 0;
   --padding-start: 6px;

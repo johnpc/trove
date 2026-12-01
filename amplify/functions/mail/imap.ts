@@ -1,5 +1,6 @@
 import { withSession, type ImapFetched, type ImapSession } from './imapSession';
 import { ARCHIVE_FOLDERS, foldersOnce, inboxReadOnce, SENT_FOLDERS } from './imapFolders';
+import { attachmentsOnce } from './imapAttachments';
 import { exceptMessageIds, inboxUidsBefore, moveUids } from './imapBefore';
 import { pullOnce } from './imapPull';
 import type { MailProvider } from './types';
@@ -89,5 +90,9 @@ export function imapProvider(open: () => ImapSession): MailProvider {
         await moveUids(c, uids, dest);
         return uids.length;
       }),
+    attachmentsOf: (rows) =>
+      withSession(open, async (c) =>
+        attachmentsOnce(c, rows, (await firstExisting(c, ARCHIVE_FOLDERS)) ?? 'INBOX'),
+      ),
   };
 }

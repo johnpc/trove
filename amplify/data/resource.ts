@@ -101,6 +101,9 @@ const schema = a
         // Mailing-list headers as received: the way out of a list, Mail's "Unsubscribe".
         unsubscribe: a.string(),
         unsubscribePost: a.string(),
+        // The files that came with it, as JSON text [{name, size, mime, part}];
+        // the bytes stay at the provider until `attachmentUrl` is asked for one.
+        attachments: a.string(),
       })
       .secondaryIndexes((index) => [index('mailboxId'), index('externalId')])
       .authorization((allow) => [allow.owner()]),
@@ -214,6 +217,15 @@ const schema = a
     unsubscribe: a
       .mutation()
       .arguments({ messageId: a.id().required() })
+      .returns(a.string())
+      .authorization((allow) => [allow.authenticated()])
+      .handler(a.handler.function(mailSend)),
+
+    /** One attachment's bytes, fetched from the provider and parked in S3 for
+     * an hour: returns a link the browser opens or saves. */
+    attachmentUrl: a
+      .query()
+      .arguments({ messageId: a.id().required(), part: a.string().required() })
       .returns(a.string())
       .authorization((allow) => [allow.authenticated()])
       .handler(a.handler.function(mailSend)),

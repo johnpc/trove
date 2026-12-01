@@ -1,4 +1,6 @@
-import { IonLabel } from '@ionic/react';
+import { IonIcon, IonLabel } from '@ionic/react';
+import { attachOutline } from 'ionicons/icons';
+import { attachmentsOf } from '../message/attachmentList';
 import { formatReceived, type InboxMessage } from './triage';
 
 interface Props {
@@ -36,9 +38,19 @@ export function RowLabel(props: Props) {
         <span className="row__from" data-testid="row-from">
           {props.addressee ?? m.fromName}
         </span>
-        <time className="row__time tv-muted" dateTime={m.receivedAt}>
-          {formatReceived(m.receivedAt)}
-        </time>
+        <span className="row__when">
+          {attachmentsOf(m).length > 0 && (
+            <IonIcon
+              icon={attachOutline}
+              className="row__clip tv-muted"
+              aria-label="Has attachments"
+              data-testid="row-clip"
+            />
+          )}
+          <time className="row__time tv-muted" dateTime={m.receivedAt}>
+            {formatReceived(m.receivedAt)}
+          </time>
+        </span>
       </div>
       <h3 className="row__subject" data-testid="row-subject">
         {m.subject}

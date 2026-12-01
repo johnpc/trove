@@ -174,6 +174,22 @@ Lambda, `unsubscribe.ts`) does what Mail does, in order: a one-click POST (RFC 8
 unsubscribe email sent from the mailbox silently, else it returns the list's https page for the client
 to open; `""` means done. The fake answers `""`; the Daily Brief fixture carries a header.
 
+## Attachments: listed on the row, fetched on tap
+
+The sync writes the files that came with a message as JSON text on the Message (`attachments`:
+`[{name, size, mime, part}]`, `attachments.ts`); the bytes stay at the provider. `part` is what finds
+them again — Gmail's `attachmentId`, or the attachment's index in the parsed IMAP message. The list
+row shows Mail's paperclip (`row-clip`), the message shows Mail's file chips under the header
+(`Attachments.tsx`: glyph, name, size). A tap calls the `attachmentUrl(messageId, part)` query
+(mail-send Lambda, `attachmentUrl.ts`): the owned message, the named file, the bytes from the
+provider (`attachmentBytes.ts` — Gmail's attachment endpoint; IMAP re-reads the message where the
+provider has it, by Message-ID, and parses it), parked in the `troveAttachments` bucket under a
+one-day lifecycle rule, and a signed link good for an hour comes back. The client opens the TAB
+FIRST and sends it to the link when it arrives (`browserOpener`) — Safari refuses a `window.open`
+that waited on the network. A demo mailbox (no secret) gets a data: URL that says so. Rows synced
+before this have no `attachments` (null = none); the fake serves `/__attachment/<name>` and Mom's
+photos + Priya's roadmap carry files in the fixtures.
+
 ## A mailbox can leave, and a bad connect is not a dead end
 
 `removeMailbox(mailboxId)` (served by the nuke Lambda, no provider built — the credentials may be

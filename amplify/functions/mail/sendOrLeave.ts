@@ -24,13 +24,16 @@ export interface SendOrLeaveDeps {
   post(url: string): Promise<void>;
   knownSenderAddresses(owner: string): Promise<Set<string>>;
   upsertKnownSender(owner: string, address: string, name: string | null): Promise<void>;
+  /** attachmentUrl(messageId, part): a signed link to one file (attachmentUrl.ts). */
+  attachment(owner: string, messageId: string, part: string): Promise<string>;
 }
 
-/** The mail-send Lambda's two jobs, by field: `unsubscribe(messageId)` leaves a
- * list the way Mail does; anything else is `sendMail(...)`. */
+/** The mail-send Lambda's jobs, by field: `unsubscribe(messageId)` leaves a
+ * list the way Mail does; `attachmentUrl(messageId, part)` hands back a link to
+ * a file; anything else is `sendMail(...)`. */
 export async function sendOrLeave(
   field: string | undefined,
-  args: Partial<SendArgs> & { messageId?: string },
+  args: Partial<SendArgs> & { messageId?: string; part?: string },
   owner: string,
   client: SendOrLeaveClient,
   google: GoogleApp,
@@ -41,6 +44,8 @@ export async function sendOrLeave(
     fail(secrets.errors);
     return deps.senderFor(secrets.data[0] ?? null, google, threadId);
   };
+  if (field === 'attachmentUrl')
+    return deps.attachment(owner, args.messageId ?? '', args.part ?? '');
   if (field === 'unsubscribe')
     return unsubscribeFrom(client, owner, args.messageId ?? '', {
       post: deps.post,

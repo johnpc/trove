@@ -8,6 +8,14 @@ Feature: Reading a message
     When I open the message titled "Thanksgiving photos"
     Then the message detail shows "fridge" in the body
 
+  Scenario: The files that came with a message are listed and open in their own tab
+    Given I am signed in
+    When I open the message titled "Thanksgiving photos"
+    Then the message lists the attachments "IMG_4471.jpg, IMG_4472.jpg, IMG_4480.jpg"
+    And the message row shows a paperclip
+    When I open the attachment "IMG_4472.jpg"
+    Then a tab opens showing "IMG_4472.jpg"
+
   Scenario: Marking a message unread hands it back as new
     Given I am signed in
     When I open the message titled "Thanksgiving photos"

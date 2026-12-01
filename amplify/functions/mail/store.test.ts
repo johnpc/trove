@@ -68,6 +68,7 @@ describe('makeStore', () => {
         remoteFolder: null,
         kept: null,
         createdAt: null,
+        attachments: null,
       },
       {
         id: 'm2',
@@ -80,6 +81,7 @@ describe('makeStore', () => {
         remoteFolder: null,
         kept: null,
         createdAt: null,
+        attachments: null,
       },
       {
         id: 'm3',
@@ -92,6 +94,7 @@ describe('makeStore', () => {
         remoteFolder: null,
         kept: null,
         createdAt: null,
+        attachments: null,
       },
     ]);
     reset();

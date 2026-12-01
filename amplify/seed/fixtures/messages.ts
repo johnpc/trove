@@ -16,6 +16,8 @@ export interface MessageFixture {
   unsubscribePost?: string;
   /** Filed under a folder of the mailbox (the Sent folder, for mail you wrote). */
   folder?: string;
+  /** The files that came with it, as the row carries them (JSON text). */
+  attachments?: string;
   receivedAt: string;
 }
 
@@ -29,6 +31,9 @@ export const MESSAGES: MessageFixture[] = [
     cc: 'Dana Kim <dana.kim@acme-widgets.demo>, Sam Okafor <sam.okafor@gmail.demo>',
     snippet: 'I want you to walk the group through the sync-engine plan before I cover staffing.',
     body: 'Hi John,\n\nI want you to walk the group through the sync-engine plan before I cover staffing. Twenty minutes, slides optional. Thursday 10am still work?\n\nPriya',
+    attachments: JSON.stringify([
+      { name: 'Q1-roadmap-draft.pdf', size: 1_284_311, mime: 'application/pdf', part: 'roadmap' },
+    ]),
     receivedAt: '2026-11-29T15:42:00Z',
   },
   {
@@ -39,6 +44,11 @@ export const MESSAGES: MessageFixture[] = [
     snippet:
       'Finally got the pictures off the camera. The one of you and the dog is going on the fridge.',
     body: 'Finally got the pictures off the camera. The one of you and the dog is going on the fridge. Call me this weekend?\n\nLove, Mom',
+    attachments: JSON.stringify([
+      { name: 'IMG_4471.jpg', size: 2_418_377, mime: 'image/jpeg', part: 'img1' },
+      { name: 'IMG_4472.jpg', size: 2_201_904, mime: 'image/jpeg', part: 'img2' },
+      { name: 'IMG_4480.jpg', size: 1_988_120, mime: 'image/jpeg', part: 'img3' },
+    ]),
     receivedAt: '2026-11-29T14:05:00Z',
   },
   {

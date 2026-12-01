@@ -1,4 +1,5 @@
 import { htmlToText, keepHtml, parseAddress, previewOf } from './address';
+import { encodeAttachments, gmailAttachments } from './attachments';
 import type { GmailMessage, GmailPart } from './gmailTypes';
 import type { IncomingMessage } from './types';
 
@@ -60,5 +61,6 @@ export function toIncoming(m: GmailMessage): IncomingMessage {
     references: header(m, 'References') || null,
     unsubscribe: header(m, 'List-Unsubscribe') || null,
     unsubscribePost: header(m, 'List-Unsubscribe-Post') || null,
+    attachments: encodeAttachments(gmailAttachments(m.payload)),
   };
 }

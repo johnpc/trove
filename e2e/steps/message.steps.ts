@@ -119,3 +119,31 @@ Then('the message was sent to {string} and copied to {string}', async ({ page },
   }
   await expect(visible(page).getByTestId('message-recipients')).toHaveText(`To ${to} · Cc ${cc}`);
 });
+
+Then('the message lists the attachments {string}', async ({ page }, names) => {
+  const files = visible(page).getByTestId('message-attachment');
+  await expect(files).toHaveCount(names.split(', ').length);
+  for (const [i, name] of names.split(', ').entries())
+    await expect(files.nth(i)).toContainText(name);
+});
+
+Then('the message row shows a paperclip', async ({ page }) => {
+  // The row is still mounted under the page (phone) or beside it (wide): either way it carries the clip.
+  await expect(page.getByTestId('row-clip').first()).toBeAttached();
+});
+
+When('I open the attachment {string}', async ({ page }, name) => {
+  const popup = page.waitForEvent('popup');
+  await visible(page).getByTestId('message-attachment').filter({ hasText: name }).click();
+  const tab = await popup;
+  await tab.waitForURL(/__attachment\//);
+  await expect(tab).toHaveURL(new RegExp(encodeURIComponent(name)));
+  await tab.close();
+});
+
+Then('a tab opens showing {string}', async ({ page }, name) => {
+  // Opened and checked in the step above (the popup is gone by now); the button is back at rest.
+  await expect(
+    visible(page).getByTestId('message-attachment').filter({ hasText: name }),
+  ).toBeEnabled();
+});

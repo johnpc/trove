@@ -61,6 +61,7 @@ function fakeStore(
       void calls.push(`folders ${folders.map((f) => f.id).join(',')}`),
     deleteMessages: async (ids) => void calls.push(`delete ${ids.join(',')}`),
     splitBodies: async () => 0,
+    setAttachments: async (id, text) => void calls.push(`attachments ${id}=${text}`),
     updateMailbox: async (_id, patch) =>
       void calls.push(
         `mailbox ${patch.syncStatus}${patch.syncCursor ? ' cursor=' + patch.syncCursor : ''}${patch.syncError ? ' err=' + patch.syncError : ''}`,
@@ -85,6 +86,7 @@ const provider = (over: Partial<MailProvider> = {}): MailProvider => ({
   pullFolder: async () => ({ messages: [], cursor: 'f1' }),
   countBefore: async () => 0,
   archiveBefore: async () => 0,
+  attachmentsOf: async () => new Map(),
   ...over,
 });
 

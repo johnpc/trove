@@ -1,0 +1,12 @@
+import { defineStorage } from '@aws-amplify/backend';
+import { mailSend } from '../functions/mail-send/resource';
+
+/** A parking lot, not a library: an attachment's bytes land here when a reader
+ * asks for one and leave a day later (see backend.ts). Only the mail function
+ * ever touches it; readers get a signed link that lasts an hour. */
+export const storage = defineStorage({
+  name: 'troveAttachments',
+  access: (allow) => ({
+    'attachments/*': [allow.resource(mailSend).to(['read', 'write'])],
+  }),
+});

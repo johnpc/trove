@@ -38,14 +38,32 @@ const send = (res: ServerResponse, status: number, body: object, type = 'applica
   res.end(JSON.stringify(body));
 };
 
-export function createFakeServer(account: Account = FAKE_ACCOUNT) {
-  let store = createStore(account.sub);
+/** A stand-in file for an attachment link: a real PNG for images, text otherwise. */
+const PIXEL = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',
+  'base64',
+);
+function sendAttachment(res: ServerResponse, name: string) {
+  const image = /\.(png|jpe?g|gif)$/i.test(name);
+  res.writeHead(200, {
+    ...CORS,
+    'Content-Type': image ? 'image/png' : 'text/plain; charset=utf-8',
+    'Content-Disposition': `inline; filename="${name}"`,
+  });
+  res.end(image ? PIXEL : `${name}\n\nThis stands in for the attachment in the fake backend.`);
+}
+
+export function createFakeServer(account: Account = FAKE_ACCOUNT, port = FAKE_PORT) {
+  const origin = `http://127.0.0.1:${port}`;
+  let store = createStore(account.sub, origin);
   return createServer(async (req, res) => {
     const url = req.url ?? '/';
     if (req.method === 'OPTIONS') return send(res, 204, {});
     if (url === '/health') return send(res, 200, { ok: true });
+    if (url.startsWith('/__attachment/'))
+      return sendAttachment(res, decodeURIComponent(url.slice('/__attachment/'.length)));
     if (url === '/__reset') {
-      store = createStore(account.sub);
+      store = createStore(account.sub, origin);
       return send(res, 200, { reset: true });
     }
     const body = parseJsonObject(await readBody(req));

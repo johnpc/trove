@@ -2,13 +2,22 @@ import { defineBackend } from '@aws-amplify/backend';
 import { Duration } from 'aws-cdk-lib';
 import { auth } from './auth/resource';
 import { data } from './data/resource';
+import { storage } from './storage/resource';
 
 /**
  * TROVE backend: Cognito (auth) + AppSync/DynamoDB (data). Provider sync
  * workers (Gmail / Graph / IMAP) land here as Lambdas in later slices, writing
  * Message rows straight to DynamoDB via their IAM roles.
  */
-const backend = defineBackend({ auth, data });
+const backend = defineBackend({ auth, data, storage });
+
+// Attachments are fetched from the provider on demand and parked for the link's
+// lifetime; nothing is kept. The bucket empties itself a day later.
+backend.storage.resources.cfnResources.cfnBucket.lifecycleConfiguration = {
+  rules: [
+    { id: 'attachments-expire', prefix: 'attachments/', status: 'Enabled', expirationInDays: 1 },
+  ],
+};
 
 // Long-lived sessions: a mail app must not log people out monthly. Access/ID
 // tokens stay short (1 day) and ride a 10-year refresh token (Cognito's max).
