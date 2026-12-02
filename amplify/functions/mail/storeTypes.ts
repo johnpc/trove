@@ -6,7 +6,8 @@ export interface Store {
   listMessages(mailboxId: string): Promise<MessageRow[]>;
   existingExternalIds(mailboxId: string): Promise<Set<string>>;
   knownSenderAddresses(owner: string): Promise<Set<string>>;
-  createMessage(mailbox: MailboxRow, m: IncomingMessage, kept: boolean): Promise<void>;
+  /** The new row's id (null if the table handed none back). */
+  createMessage(mailbox: MailboxRow, m: IncomingMessage, kept: boolean): Promise<string | null>;
   upsertKnownSender(owner: string, address: string, name: string | null): Promise<void>;
   markRemote(messageIds: string[], remoteArchived: boolean): Promise<void>;
   markRemoteRead(messageIds: string[], remoteRead: boolean): Promise<void>;

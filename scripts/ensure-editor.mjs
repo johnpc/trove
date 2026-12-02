@@ -21,7 +21,9 @@ import {
 } from '@aws-sdk/client-cognito-identity-provider';
 import { existsSync, readFileSync } from 'node:fs';
 
-process.env.AWS_PROFILE ??= 'personal';
+// Always the `personal` account (see scripts/sandbox.mjs): a stray AWS_PROFILE
+// in the shell must not point this at another account's user pool.
+process.env.AWS_PROFILE = process.env.TROVE_AWS_PROFILE ?? 'personal';
 
 if (existsSync('.env.local'))
   for (const line of readFileSync('.env.local', 'utf8').split('\n')) {

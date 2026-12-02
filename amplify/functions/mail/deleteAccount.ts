@@ -9,14 +9,28 @@ type Page<T> = Promise<{
 type ById = { id: string };
 type OwnerFilter = { owner: { eq: string } };
 
-/** What deleting an account touches beyond its mailboxes: the known senders. */
+type OwnerScan = {
+  list(opts: { filter: OwnerFilter; limit: number; nextToken?: string }): Page<ById>;
+  delete(key: ById): Promise<{ errors?: readonly { message: string }[] }>;
+};
+
+/** What deleting an account touches beyond its mailboxes: the known senders,
+ * and the phones registered for notifications (or a deleted account's devices
+ * would go on being told about mail that no longer exists). */
 export interface DeleteAccountClient extends RemoveClient {
-  models: RemoveClient['models'] & {
-    KnownSender: {
-      list(opts: { filter: OwnerFilter; limit: number; nextToken?: string }): Page<ById>;
-      delete(key: ById): Promise<{ errors?: readonly { message: string }[] }>;
-    };
-  };
+  models: RemoveClient['models'] & { KnownSender: OwnerScan; PushDevice: OwnerScan };
+}
+
+/** Every row of an owner-scanned model for this owner, deleted. */
+async function purge(model: OwnerScan, owner: string) {
+  // No owner index; a filtered scan is fine for a one-time purge (DynamoDB
+  // applies the limit before the filter — hence every page is read).
+  const filter: OwnerFilter = { owner: { eq: owner } };
+  const rows = await allPages(
+    () => model.list({ filter, ...PAGE }),
+    (nextToken) => model.list({ filter, ...PAGE, nextToken }),
+  );
+  for (const r of rows) fail((await model.delete({ id: r.id })).errors);
 }
 
 const PAGE = { limit: 200 } as const;
@@ -27,19 +41,13 @@ const PAGE = { limit: 200 } as const;
  * a crash mid-way leaves an account that can run this again — never data with
  * no sign-in left to reach it. Nothing changes at any provider. */
 export async function deleteAccount(client: DeleteAccountClient, owner: string) {
-  const { Mailbox, KnownSender } = client.models;
+  const { Mailbox, KnownSender, PushDevice } = client.models;
   const mailboxes = await allPages(
     () => Mailbox.listMailboxByOwner({ owner }, PAGE),
     (nextToken) => Mailbox.listMailboxByOwner({ owner }, { ...PAGE, nextToken }),
   );
   for (const mb of mailboxes) await removeMailbox(client, owner, mb.id);
-  // KnownSender has no owner index; a filtered scan is fine for a one-time purge
-  // (DynamoDB applies the limit before the filter — hence every page is read).
-  const filter: OwnerFilter = { owner: { eq: owner } };
-  const senders = await allPages(
-    () => KnownSender.list({ filter, ...PAGE }),
-    (nextToken) => KnownSender.list({ filter, ...PAGE, nextToken }),
-  );
-  for (const s of senders) fail((await KnownSender.delete({ id: s.id })).errors);
+  await purge(KnownSender, owner);
+  await purge(PushDevice, owner);
   return true;
 }

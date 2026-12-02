@@ -78,3 +78,27 @@
 .settings ion-segment {
   padding: 3px;
 }
+
+/* Notifications: a label over each choice, and one sentence saying what it does. */
+.settings__choice + .settings__choice,
+.settings__hint + .settings__choice {
+  margin-top: 14px;
+}
+.settings__choice-label {
+  margin: 0 0 6px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--tv-text-muted);
+}
+.settings__hint {
+  margin: 8px 2px 0;
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+.settings__choice ion-segment-button {
+  --padding-start: 4px;
+  --padding-end: 4px;
+  min-width: 0;
+  min-height: 36px;
+  font-size: 0.85rem;
+}

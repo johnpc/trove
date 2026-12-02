@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useReducer, type ReactNode } from 'react';
+import { stopNotifications } from '../notify/notifyStore';
 import { authTransition, initialAuth } from '../../state/auth';
 import type { SocialProvider } from '../../lib/providers';
 import { AuthContext } from './AuthContext';
@@ -42,6 +43,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   const signOut = useCallback(async () => {
+    // While the session can still say whose row it is: this phone stops
+    // being told about this person's mail.
+    await stopNotifications();
     await authClient.signOut();
     dispatch({ type: 'SIGNED_OUT' });
   }, []);

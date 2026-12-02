@@ -5,6 +5,7 @@ import { persistOptions } from './lib/persist';
 import { queryClient } from './lib/queryClient';
 import { AuthProvider } from './features/auth/AuthProvider';
 import { AuthRedirects } from './features/auth/AuthRedirects';
+import { PushBridge } from './features/notify/PushBridge';
 import { ThemeProvider } from './features/theme/ThemeProvider';
 import { ErrorBoundary } from './features/shell/ErrorBoundary';
 import { Toast } from './features/shell/Toast';
@@ -36,6 +37,7 @@ const App: React.FC = () => (
         <AuthProvider>
           <IonReactRouter>
             <AuthRedirects />
+            <PushBridge />
             <ErrorBoundary>
               <AppRoutes />
             </ErrorBoundary>

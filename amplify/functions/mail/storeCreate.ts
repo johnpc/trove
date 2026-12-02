@@ -26,5 +26,7 @@ export async function createMessageRow(
   };
   const created = await client.models.Message.create(input);
   fail(created.errors);
-  if (created.data) await putBody(client, created.data.id, mailbox.owner, body, bodyHtml);
+  if (!created.data) return null;
+  await putBody(client, created.data.id, mailbox.owner, body, bodyHtml);
+  return created.data.id;
 }

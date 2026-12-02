@@ -7,7 +7,7 @@ const imap = vi.hoisted(() => ({
 }));
 const imapSession = vi.hoisted(() => ({ openImap: vi.fn((_acct: object) => ({})) }));
 const sync = vi.hoisted(() => ({
-  syncMailbox: vi.fn(async (_mb: object, _p: object, _s: object) => {}),
+  syncMailbox: vi.fn(async (_mb: object, _p: object, _s: object): Promise<object[]> => []),
 }));
 vi.mock('./gmail', () => gmail);
 vi.mock('./gmailAuth', () => gmailAuth);
@@ -106,7 +106,16 @@ describe('providerFor / ownerOf', () => {
 describe('syncAll', () => {
   beforeEach(() => sync.syncMailbox.mockReset());
   it('syncs each connected mailbox, skips demo/missing ones, and keeps going past a failure', async () => {
-    sync.syncMailbox.mockRejectedValueOnce(new Error('token revoked')).mockResolvedValue(undefined);
+    const arrived = {
+      id: 'n1',
+      owner: 'u::u',
+      fromName: 'Mom',
+      subject: 'Hi',
+      kept: true,
+      read: false,
+      receivedAt: 't',
+    };
+    sync.syncMailbox.mockRejectedValueOnce(new Error('token revoked')).mockResolvedValue([arrived]);
     const { client } = fakeClient(
       [
         gmailSecret,
@@ -129,7 +138,8 @@ describe('syncAll', () => {
       },
     );
     const log: string[] = [];
-    await syncAll(client, google, (s) => log.push(s));
+    // What arrived comes back for the notifier; a failed mailbox adds nothing.
+    expect(await syncAll(client, google, (s) => log.push(s))).toEqual([arrived]);
     expect(sync.syncMailbox).toHaveBeenCalledTimes(2);
     expect(sync.syncMailbox.mock.calls[0][0]).toEqual({
       id: 'm1',

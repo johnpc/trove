@@ -7,6 +7,7 @@ import { imapProvider } from './imap';
 import { openImap } from './imapSession';
 import { isBusy } from './busy';
 import { syncMailbox } from './sync';
+import type { FreshMail } from './fresh';
 import type { MailboxRow, MailProvider } from './types';
 
 /** Provider credentials as stored in MailboxSecret (function-only model). */
@@ -46,17 +47,20 @@ export async function providerFor(secret: SecretRow, google: GoogleApp): Promise
 export const ownerOf = (identity: { sub: string; username: string }) =>
   `${identity.sub}::${identity.username}`;
 
-/** Every connected mailbox, synced in turn; one failure never blocks the rest. */
+/** Every connected mailbox, synced in turn; one failure never blocks the rest.
+ * Hands back what arrived, for the notifier to tell people about. */
 export async function syncAll(
   client: Client,
   google: GoogleApp,
   log: (s: string) => void = console.log,
-): Promise<void> {
+): Promise<FreshMail[]> {
   const secrets = await allPages(
     () => client.models.MailboxSecret.list({ limit: 500 }),
     (nextToken) => client.models.MailboxSecret.list({ limit: 500, nextToken }),
   );
-  for (const secret of secrets) await syncOne(client, google, secret, log);
+  const fresh: FreshMail[] = [];
+  for (const secret of secrets) fresh.push(...(await syncOne(client, google, secret, log)));
+  return fresh;
 }
 
 /** One mailbox's turn: skipped while another run has it, otherwise synced; a
@@ -66,11 +70,14 @@ async function syncOne(
   google: GoogleApp,
   secret: SecretRow,
   log: (s: string) => void,
-) {
+): Promise<FreshMail[]> {
   const mb = await client.models.Mailbox.get({ id: secret.mailboxId });
   const provider = mb.data?.provider;
-  if (!mb.data || (provider !== 'GMAIL' && provider !== 'IMAP')) return;
-  if (isBusy(mb.data)) return log(`skipped busy ${provider} ${mb.data.id}`);
+  if (!mb.data || (provider !== 'GMAIL' && provider !== 'IMAP')) return [];
+  if (isBusy(mb.data)) {
+    log(`skipped busy ${provider} ${mb.data.id}`);
+    return [];
+  }
   const row: MailboxRow = {
     id: mb.data.id,
     owner: secret.owner,
@@ -79,11 +86,12 @@ async function syncOne(
     knownSendersAt: mb.data.knownSendersAt ?? null,
   };
   try {
-    await syncMailbox(row, await providerFor(secret, google), makeStore(client), log);
+    const fresh = await syncMailbox(row, await providerFor(secret, google), makeStore(client), log);
     log(`synced ${provider} ${row.id}`);
+    return fresh;
   } catch (e) {
-    if (e instanceof RateLimited)
-      return log(`rate-limited ${provider} ${row.id}, retrying next tick`);
-    log(`sync failed ${row.id}: ${e instanceof Error ? e.message : String(e)}`);
+    if (e instanceof RateLimited) log(`rate-limited ${provider} ${row.id}, retrying next tick`);
+    else log(`sync failed ${row.id}: ${e instanceof Error ? e.message : String(e)}`);
+    return [];
   }
 }

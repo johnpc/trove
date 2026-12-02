@@ -8,6 +8,7 @@ import { refreshKnownSenders } from './knownSenders';
 import { pullNew } from './pullNew';
 import { pullRead } from './pullRead';
 import { pushRead } from './pushRead';
+import type { FreshMail } from './fresh';
 import type { MailProvider, MailboxRow, Store } from './types';
 
 /** One sync pass for one mailbox: pull what is new, keep mail from people the
@@ -18,13 +19,13 @@ export async function syncMailbox(
   provider: MailProvider,
   store: Store,
   log: (s: string) => void = console.log,
-): Promise<void> {
+): Promise<FreshMail[]> {
   await store.updateMailbox(mailbox.id, { syncStatus: 'SYNCING' });
   try {
     const known = await refreshKnownSenders(mailbox, provider, store, new Date());
     await store.replaceFolders(mailbox, await provider.folders());
     await dropDuplicates(mailbox, store);
-    const cursor = await pullNew(mailbox, provider, store, known);
+    const { cursor, fresh } = await pullNew(mailbox, provider, store, known);
     // What was pulled is in; nothing below may make us pull it again.
     await store.updateMailbox(mailbox.id, { syncCursor: cursor, syncStatus: 'SYNCING' });
     await pullFolders(mailbox, provider, store, known, log);
@@ -41,6 +42,8 @@ export async function syncMailbox(
       syncStatus: 'READY',
       syncError: null,
     });
+    // A mailbox's first pull is an import of what was already there, not news.
+    return mailbox.syncCursor ? fresh : [];
   } catch (e) {
     // The mailbox is fine, the provider is busy: stay READY and come back.
     if (e instanceof RateLimited) {

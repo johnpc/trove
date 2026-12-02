@@ -32,7 +32,11 @@ import { readFileSync } from 'node:fs';
 import { userInfo } from 'node:os';
 
 const REGION = 'us-west-2';
-const PROFILE = process.env.AWS_PROFILE ?? 'personal';
+// Trove's backend lives in the `personal` account, always. NOT AWS_PROFILE: a
+// shell that exports one for other work (this happened: AWS_PROFILE=fable-byoa)
+// silently deployed a second Trove sandbox into the wrong account. Override
+// only on purpose, with the Trove-specific variable.
+const PROFILE = process.env.TROVE_AWS_PROFILE ?? 'personal';
 const NAMESPACE = JSON.parse(
   readFileSync(new URL('../package.json', import.meta.url), 'utf8'),
 ).name;

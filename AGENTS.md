@@ -238,6 +238,32 @@ a fresh split reads blank lines typed at the end as the quote's own and drops th
 mid-typing. "Edit quoted text" folds the quote back into the field, markers and all. A body with
 writing under the quote (bottom-posting) is left whole.
 
+## Notifications: keeps only, by default (iPhone)
+
+The sync function decides, after each 2-minute pass (`mail-sync/handler.ts` → `notifyOwners`):
+what arrived (`pullNew` → `FreshMail`, never a mailbox's FIRST pull, which is an import), unread and
+under 30 minutes old (`worthTelling`), per person, per phone, per that phone's prefs (`PushDevice`
+row: `notify` / `badge` = KEEPS | ALL | OFF, default KEEPS). `pushPlan.pushFor` is the rule: Keeps
+only banners mail from people you've written to (kept at ingest); a pass makes ONE banner however
+much arrived ("3 new from people you know — Priya, Sam and 1 more"); a tap opens the message when
+the banner is about one (`messageId`), else the inbox. The badge is unread keeps (or all unread).
+
+- **APNs**: token auth, `apns.ts` over node http2, key `48U6Y7P25Z` — PRODUCTION-only and
+  topic-specific to `com.johncorser.trove` (Apple only allows a per-app key per environment).
+  Secret `APNS_KEY` at `/amplify/shared/d3nykv28897z4c/APNS_KEY` (prod) and
+  `/amplify/trove/xss-sandbox-b213175554/APNS_KEY` (sandbox), account `personal`. A token Apple
+  calls gone (410, or 400 BadDeviceToken) is deleted. An unresolved secret is a placeholder
+  string, not unset: `apnsFromEnv` accepts only a PEM key, so a stack without one sends nothing.
+- **Client** (`features/notify`): permission is asked ONLY by "Turn on notifications" in Settings.
+  The badge plugin asks iOS itself the first time it sets a number, so `BadgeSync` mounts only once
+  permission is granted (on the simulator it put iOS's prompt up at sign-in). Sign-out deletes this
+  phone's row first; Delete account purges every row (`deleteAccount.purge`). With Trove open, a
+  notification only moves the badge (`presentationOptions: ['badge']`).
+- **Verify on the simulator** without Apple: `xcrun simctl push <udid> com.johncorser.trove p.apns`
+  with the payload `payloadOf(pushFor(...))` builds — banner, tap → message, badge. Build it
+  ad-hoc signed (`CODE_SIGN_IDENTITY=-`), not `CODE_SIGNING_ALLOWED=NO`, or no entitlements ride.
+  A simulator token is 160 hex and sandbox-only: real APNs delivery needs a TestFlight device.
+
 ## Search is the way back
 
 The field narrows the list in hand (`matching()` on sender, address, subject and preview; the words

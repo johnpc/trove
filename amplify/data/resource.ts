@@ -19,6 +19,7 @@ import { mailSend } from '../functions/mail-send/resource';
  *                set = archived (hidden from the inbox, restorable by undo).
  * - KnownSender: an address the user has written to. Mail from a known sender
  *                defaults to kept at ingest — the multiswipe never sweeps it.
+ * - PushDevice:  a phone's APNs token and what it wants told (Keeps / All / Off).
  * - MailboxSecret: provider credentials (Gmail refresh token, IMAP password).
  *                Readable by the sync functions ONLY — never by a client.
  *
@@ -147,6 +148,20 @@ const schema = a
         lastSentAt: a.datetime(),
       })
       .secondaryIndexes((index) => [index('address')])
+      .authorization((allow) => [allow.owner()]),
+
+    /** One phone that asked for notifications, and what it asked for. The
+     * device registers itself (its APNs token is the id, so a re-register is
+     * an update); the sync function reads a person's devices and forgets a
+     * token Apple says is gone. Per device, not per person: an iPad and a
+     * phone may want different things. */
+    PushDevice: a
+      .model({
+        token: a.string().required(),
+        platform: a.enum(['IOS']),
+        notify: a.enum(['KEEPS', 'ALL', 'OFF']),
+        badge: a.enum(['KEEPS', 'ALL', 'OFF']),
+      })
       .authorization((allow) => [allow.owner()]),
 
     MailboxSecret: a

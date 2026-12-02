@@ -33,13 +33,20 @@ function fakeClient(owned: string[], senders: string[]) {
         },
         ...del('known'),
       },
+      PushDevice: {
+        list: async ({ filter }: { filter: { owner: { eq: string } } }) => {
+          calls.push(`device.list ${filter.owner.eq}`);
+          return { data: filter.owner.eq === 'u' ? [{ id: 'phone' }] : [], nextToken: null };
+        },
+        ...del('device'),
+      },
     },
   };
   return { client: client as never as DeleteAccountClient, calls };
 }
 
 describe('deleteAccount', () => {
-  it('removes every mailbox the caller owns, then their known senders', async () => {
+  it('removes every mailbox the caller owns, then their known senders and their phones', async () => {
     const { client, calls } = fakeClient(['a', 'b'], ['k1']);
     expect(await deleteAccount(client, 'u')).toBe(true);
     expect(calls).toEqual([
@@ -53,12 +60,15 @@ describe('deleteAccount', () => {
       'mailbox.delete b',
       'known.list u',
       'known.delete k1',
+      // A deleted account's phones must stop being told about its mail.
+      'device.list u',
+      'device.delete phone',
     ]);
   });
 
-  it('with nothing connected, only the known senders are looked at', async () => {
+  it('with nothing connected, only the known senders and phones are looked at', async () => {
     const { client, calls } = fakeClient([], []);
     expect(await deleteAccount(client, 'nobody')).toBe(true);
-    expect(calls).toEqual(['known.list nobody']);
+    expect(calls).toEqual(['known.list nobody', 'device.list nobody']);
   });
 });

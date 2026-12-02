@@ -42,10 +42,10 @@ function fakeStore(
     listMessages: async () => rows,
     existingExternalIds: async () => new Set(existing),
     knownSenderAddresses: async () => new Set(known),
-    createMessage: async (_mb, m, kept) =>
-      void calls.push(
-        `create ${m.externalId} kept=${kept}${m.folder ? ` folder=${m.folder}` : ''}`,
-      ),
+    createMessage: async (_mb, m, kept) => {
+      calls.push(`create ${m.externalId} kept=${kept}${m.folder ? ` folder=${m.folder}` : ''}`);
+      return `id-${m.externalId}`;
+    },
     upsertKnownSender: async (_o, address) => void calls.push(`known ${address}`),
     markRemote: async (ids, remote) => void calls.push(`remote ${ids.join(',')}=${remote}`),
     markRemoteRead: async (ids, read) => void calls.push(`remoteRead ${ids.join(',')}=${read}`),
@@ -105,6 +105,26 @@ describe('syncMailbox', () => {
       'mailbox READY cursor=h2',
     ]);
   });
+  it("hands back what arrived for the notifier, but never a mailbox's first import", async () => {
+    const fresh = await syncMailbox(
+      { ...mailbox, syncCursor: 'h1' },
+      provider(),
+      fakeStore([], ['old@x.io'], ['c']),
+    );
+    expect(fresh.map((m) => [m.id, m.kept, m.owner])).toEqual([
+      ['id-a', true, mailbox.owner],
+      ['id-b', false, mailbox.owner],
+    ]);
+    // No cursor yet: this pull is what was already there, not news.
+    expect(
+      await syncMailbox(
+        { ...mailbox, syncCursor: null },
+        provider(),
+        fakeStore([], ['old@x.io'], ['c']),
+      ),
+    ).toEqual([]);
+  });
+
   it('records the error on the mailbox and rethrows', async () => {
     const store = fakeStore();
     await expect(
@@ -241,6 +261,7 @@ describe('pushDecisions · read state', () => {
         throw new Error('Item size has exceeded the maximum allowed size');
       }
       store.calls.push(`create ${m.externalId} html=${m.bodyHtml !== null}`);
+      return `id-${m.externalId}`;
     };
     const p = provider({
       pullInbox: async () => ({

@@ -13,6 +13,7 @@ import { Sidebar } from '../shell/Sidebar';
 import { PhoneBack } from '../shell/PhoneBack';
 import { ThemePicker } from '../theme/ThemePicker';
 import { useDocumentTitle } from '../shell/useDocumentTitle';
+import { NotificationSettings } from '../notify/NotificationSettings';
 import { DeleteAccount } from './DeleteAccount';
 import { MailboxList } from './MailboxList';
 import { useSettings } from './useSettings';
@@ -38,6 +39,8 @@ export function Settings() {
           <div className="settings__block">
             <ThemePicker />
           </div>
+
+          <NotificationSettings />
 
           <IonListHeader>Mailboxes</IonListHeader>
           <MailboxList

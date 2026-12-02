@@ -768,6 +768,100 @@
             "sortKeyFieldNames": []
           }
         },
+        "PushDevice": {
+          "name": "PushDevice",
+          "fields": {
+            "id": {
+              "name": "id",
+              "isArray": false,
+              "type": "ID",
+              "isRequired": true,
+              "attributes": []
+            },
+            "token": {
+              "name": "token",
+              "isArray": false,
+              "type": "String",
+              "isRequired": true,
+              "attributes": []
+            },
+            "platform": {
+              "name": "platform",
+              "isArray": false,
+              "type": {
+                "enum": "PushDevicePlatform"
+              },
+              "isRequired": false,
+              "attributes": []
+            },
+            "notify": {
+              "name": "notify",
+              "isArray": false,
+              "type": {
+                "enum": "PushDeviceNotify"
+              },
+              "isRequired": false,
+              "attributes": []
+            },
+            "badge": {
+              "name": "badge",
+              "isArray": false,
+              "type": {
+                "enum": "PushDeviceBadge"
+              },
+              "isRequired": false,
+              "attributes": []
+            },
+            "createdAt": {
+              "name": "createdAt",
+              "isArray": false,
+              "type": "AWSDateTime",
+              "isRequired": false,
+              "attributes": [],
+              "isReadOnly": true
+            },
+            "updatedAt": {
+              "name": "updatedAt",
+              "isArray": false,
+              "type": "AWSDateTime",
+              "isRequired": false,
+              "attributes": [],
+              "isReadOnly": true
+            }
+          },
+          "syncable": true,
+          "pluralName": "PushDevices",
+          "attributes": [
+            {
+              "type": "model",
+              "properties": {}
+            },
+            {
+              "type": "auth",
+              "properties": {
+                "rules": [
+                  {
+                    "provider": "userPools",
+                    "ownerField": "owner",
+                    "allow": "owner",
+                    "identityClaim": "cognito:username",
+                    "operations": [
+                      "create",
+                      "update",
+                      "delete",
+                      "read"
+                    ]
+                  }
+                ]
+              }
+            }
+          ],
+          "primaryKeyInfo": {
+            "isCustomPrimaryKey": false,
+            "primaryKeyFieldName": "id",
+            "sortKeyFieldNames": []
+          }
+        },
         "MailboxSecret": {
           "name": "MailboxSecret",
           "fields": {
@@ -917,6 +1011,28 @@
             "SYNCING",
             "READY",
             "ERROR"
+          ]
+        },
+        "PushDevicePlatform": {
+          "name": "PushDevicePlatform",
+          "values": [
+            "IOS"
+          ]
+        },
+        "PushDeviceNotify": {
+          "name": "PushDeviceNotify",
+          "values": [
+            "KEEPS",
+            "ALL",
+            "OFF"
+          ]
+        },
+        "PushDeviceBadge": {
+          "name": "PushDeviceBadge",
+          "values": [
+            "KEEPS",
+            "ALL",
+            "OFF"
           ]
         },
         "MailboxSecretProvider": {
