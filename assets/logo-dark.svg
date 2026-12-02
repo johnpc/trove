@@ -1,10 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
-  <!-- Trove mark: a smiling envelope on brand purple. -->
+  <!-- Trove mark: the smiling envelope, traced from the 2015 Notion design comp. -->
   <rect width="1024" height="1024" rx="0" fill="#15121c"/>
-  <rect x="212" y="312" width="600" height="400" rx="64" fill="#b58fdc"/>
-  <g fill="none" stroke="#15121c" stroke-width="46" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M 238 342 L 436 512"/>
-    <path d="M 786 342 L 588 512"/>
-    <path d="M 410 556 Q 512 650 614 556"/>
-  </g>
+  <rect x="160" y="288" width="704" height="448" rx="44" fill="#b58fdc"/>
+  <path d="M 322 460 C 400 562, 612 562, 688 460" fill="none" stroke="#15121c" stroke-width="32" stroke-linecap="round"/>
 </svg>
