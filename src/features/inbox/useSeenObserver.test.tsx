@@ -32,7 +32,7 @@ describe('useSeenObserver', () => {
     vi.useRealTimers();
   });
 
-  it('observes rows, reports one after the dwell once the person interacts, disconnects on unmount', () => {
+  it('a list in front reads what is on screen at launch, with no scroll first', () => {
     const onSeen = vi.fn();
     const { result, unmount } = renderHook(() => useSeenObserver(onSeen, 1000));
     const el = row('m1');
@@ -40,13 +40,30 @@ describe('useSeenObserver', () => {
     result.current(el);
     expect(observe).toHaveBeenCalledWith(el);
     callback([{ target: el, isIntersecting: true }], { unobserve });
-    vi.advanceTimersByTime(3000);
-    expect(onSeen).not.toHaveBeenCalled();
-    window.dispatchEvent(new Event('scroll'));
+    vi.advanceTimersByTime(16); // the first row has painted
     vi.advanceTimersByTime(1000);
     expect(onSeen).toHaveBeenCalledWith('m1');
     unmount();
     expect(disconnect).toHaveBeenCalled();
+  });
+
+  it('a list Ionic keeps hidden behind another page waits until it is in front', () => {
+    const onSeen = vi.fn();
+    const page = document.createElement('div');
+    page.className = 'ion-page ion-page-hidden';
+    const el = row('m4');
+    page.appendChild(el);
+    const { result } = renderHook(() => useSeenObserver(onSeen, 10));
+    result.current(el);
+    callback([{ target: el, isIntersecting: true }], { unobserve });
+    vi.advanceTimersByTime(1000);
+    window.dispatchEvent(new Event('scroll')); // a scroll on the page in front
+    vi.advanceTimersByTime(1000);
+    expect(onSeen).not.toHaveBeenCalled();
+    page.classList.remove('ion-page-hidden'); // back in front, app foregrounded
+    document.dispatchEvent(new Event('visibilitychange'));
+    vi.advanceTimersByTime(10);
+    expect(onSeen).toHaveBeenCalledWith('m4');
   });
 
   it('an interaction before the first row is attached still arms the observer', () => {

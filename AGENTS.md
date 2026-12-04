@@ -59,13 +59,13 @@ echo "https://files.jpc.io/d/${HASH}-${FILENAME}"   # PERMANENT — the 307 on c
 
 ## The triage model (the product, in four rules)
 
-1. A message becomes **seen** the moment its row is ≥60% on screen after your first touch (`useSeenObserver`; no dwell, lower rows wait up to 0.2 s so a screen turns top-down), or
+1. A message becomes **seen** the moment its row is ≥60% on screen while its list is the page in front, app foregrounded — what is on screen at launch counts, no scroll needed (`useSeenObserver`; no dwell, lower rows wait up to 0.2 s so a screen turns top-down), or
    when it is opened — **the tap is the open** (`useInbox.open`), not a render of the message view:
    a quick open-and-back gives that view no render while it is the current route, which is how a
    message used to come back unread (CI caught it; `ionViewWillEnter` and `location.key` both failed
    to fix it). The message view marks once per mount as well, for a link, a reload or a deep link — but only after the person has interacted with the screen (scroll, touch,
-   pointer or key; `usePresence`), and never while the row is under the sweep pill. An untouched
-   screen never reads itself. **Seen is client-side and per session** (`src/state/seen.ts`,
+   pointer or key; `usePresence`), and never while the row is under the sweep pill. A list Ionic
+   keeps mounted behind another page never reads itself until it is in front. **Seen is client-side and per session** (`src/state/seen.ts`,
    `seenSession.ts`: an in-memory set, no network, empty again when the app is killed). A seen row is the
    SAME row — same height, same lines — with a grey bar on its left edge and dimmed text; a kept row
    wears a purple bar and a filled bookmark; unread is a dot in the gutter. A row changing state must
@@ -652,7 +652,7 @@ npm run gen:icons      # regenerate every icon from assets/logo*.svg
 ## Decisions
 
 - **No guest surface.** Owner-scoped models only; the welcome screen is the one signed-out view.
-- **Seen = dwell, not paint.** ≥60 % visible, no dwell, after the first touch. A fling counts too (Undo covers it).
+- **Seen = dwell, not paint.** ≥60 % visible on the page in front, no dwell, no touch needed. A fling counts too (Undo covers it).
 - **Default-keep is applied at ingest**, not inferred at render — so it is explicit, visible, undoable.
 - **Demo mailbox first.** Real provider sync (Gmail via Pub/Sub watch, Microsoft Graph webhooks,
   IMAP IDLE) is a later slice of Lambdas writing straight to DynamoDB; the client never changes.
