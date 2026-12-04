@@ -12,6 +12,13 @@ import {
   visible,
 } from './visible';
 
+declare global {
+  interface Window {
+    /** Ids the last sweep took, recorded by the sweep step for the Undo check. */
+    __swept?: string[];
+  }
+}
+
 const { Given, When, Then } = createBdd();
 
 Given('a visitor opens the inbox with a failing network', async ({ page }) => {
@@ -62,6 +69,14 @@ When('I swipe the sweep handle across its track', async ({ page }) => {
   if (!h || !t) throw new Error('sweep handle not laid out');
   const x = h.x + h.width / 2;
   const y = h.y + h.height / 2;
+  // What this sweep takes: the seen rows as the handle is grabbed (holding it
+  // freezes the seen set), kept for the Undo check.
+  const swept = await visible(page)
+    .locator('[data-testid=message-row].row--seen')
+    .evaluateAll((els) => els.map((e) => e.getAttribute('data-message-id') ?? ''));
+  await page.evaluate((ids) => {
+    window.__swept = ids;
+  }, swept);
   await page.mouse.move(x, y);
   await page.mouse.down();
   await page.mouse.move(x + t.width, y, { steps: 12 });
@@ -83,9 +98,14 @@ Then('the inbox lists {int} messages', async ({ page }, n) => {
   await expect(rows(page)).toHaveCount(n);
 });
 
-Then('the sweep handle has nothing to archive', async ({ page }) => {
-  // Undo brings mail back UNREAD, so the next sweep cannot take it by habit.
-  await expect(visible(page).getByTestId('sweep-label')).toHaveText('Nothing seen to sweep yet');
+Then('the messages it archived come back unseen', async ({ page }) => {
+  // Undo brings mail back UNSEEN, so the next sweep cannot take it by habit.
+  // (Rows that slid into view meanwhile were on screen, so they may be seen.)
+  const ids = await page.evaluate(() => window.__swept ?? []);
+  expect(ids.length).toBeGreaterThan(0);
+  for (const id of ids) {
+    await expect(visible(page).locator(`[data-message-id="${id}"]`)).not.toHaveClass(/row--seen/);
+  }
 });
 
 /** Prove the write reached the server: reload and count again from a cold cache

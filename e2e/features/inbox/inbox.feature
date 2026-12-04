@@ -26,7 +26,7 @@ Feature: Inbox and multiswipe
     And a message from "Priya Natarajan" titled "Q1 roadmap review" is listed
     When I undo
     Then the inbox lists 14 messages
-    And the sweep handle has nothing to archive
+    And the messages it archived come back unseen
     And after a reload the inbox lists 14 messages
 
   Scenario: Keeping a message is one tap, and so is letting it go again
