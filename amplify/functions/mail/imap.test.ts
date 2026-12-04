@@ -93,6 +93,29 @@ describe('parseRaw', () => {
     expect(m.bodyHtml).toBeNull();
   });
 
+  it('reads the HTML part when the plain part is a literal "undefined" (Xfinity)', async () => {
+    const mime = [
+      'From: Xfinity <online@account.xfinity.com>',
+      'Subject: Your bill is available to view online',
+      'Message-ID: <bill@xfinity>',
+      'Content-Type: multipart/alternative; boundary="b"',
+      '',
+      '--b',
+      'Content-Type: text/plain',
+      '',
+      'undefined',
+      '--b',
+      'Content-Type: text/html',
+      '',
+      '<p>Hi John, your bill for December is $80.</p>',
+      '--b--',
+      '',
+    ].join('\r\n');
+    const m = await parseRaw(11, Buffer.from(mime), undefined);
+    expect(m.body).toBe('Hi John, your bill for December is $80.');
+    expect(m.snippet).toBe('Hi John, your bill for December is $80.');
+  });
+
   it('keeps an HTML part as written and still reads the text alongside it', async () => {
     const source = Buffer.from(
       'Message-ID: <h@x>\r\nFrom: N <n@x.io>\r\nSubject: Sale\r\n' +

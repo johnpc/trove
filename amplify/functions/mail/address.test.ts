@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { htmlToText, parseAddress, parseAddressList, previewOf, snippetOf } from './address';
+import { parseAddress, parseAddressList, previewOf, snippetOf } from './address';
+import { htmlToText } from './plainText';
 
 describe('parseAddress', () => {
   it('splits display name and address, lower-casing the address', () => {
@@ -52,6 +53,17 @@ describe('previewOf', () => {
     expect(previewOf('View this post on the web at https://x.y/z Dear reader', {})).toBe(
       'Dear reader',
     );
+  });
+});
+
+describe('previewOf link noise', () => {
+  it('drops inline links, the brackets they leave, and template tokens', () => {
+    expect(
+      previewOf(
+        '( https://pcock.tv/x ) We updated our terms [https://c5.p.com/a] %opentrack% today',
+        {},
+      ),
+    ).toBe('We updated our terms today');
   });
 });
 

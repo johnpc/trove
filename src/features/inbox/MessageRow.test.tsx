@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, it, expect, vi } from 'vitest';
 import { makeMessage } from '../../test/fixtures';
@@ -43,6 +43,14 @@ describe('MessageRow', () => {
     expect(screen.getByText('preview text')).toBeInTheDocument();
     expect(screen.getByTestId('row-keep').getAttribute('aria-label')).toMatch(/^Keep /);
     expect(screen.getByTestId('message-row')).not.toHaveTextContent('Kept');
+  });
+
+  it('shows a stored preview decoded, and none for a sender\'s literal "undefined"', () => {
+    renderRow({ message: makeMessage({ snippet: 'Hi John, I&#39;m Sarah' }) });
+    expect(screen.getByText("Hi John, I'm Sarah")).toBeInTheDocument();
+    cleanup();
+    renderRow({ message: makeMessage({ snippet: 'undefined' }) });
+    expect(screen.getByTestId('message-row')).not.toHaveTextContent('undefined');
   });
 
   it('explains a default keep from a known sender', () => {

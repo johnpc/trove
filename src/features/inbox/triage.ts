@@ -1,5 +1,6 @@
 /** Pure list helpers for the inbox. The per-message lifecycle itself lives in
  * `src/state/message.ts`; these only sort, filter, and label lists of it. */
+import { shownSnippet } from '../../../amplify/functions/mail/plainText';
 import type { MessageRecord } from '../../lib/dataClient';
 import { isSwept } from '../../state/message';
 
@@ -14,7 +15,8 @@ export const matching = (list: InboxMessage[], query: string): InboxMessage[] =>
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
   if (words.length === 0) return list;
   return list.filter((m) => {
-    const hay = `${m.fromName} ${m.fromAddress} ${m.subject} ${m.snippet}`.toLowerCase();
+    const hay =
+      `${m.fromName} ${m.fromAddress} ${m.subject} ${shownSnippet(m.snippet)}`.toLowerCase();
     return words.every((w) => hay.includes(w));
   });
 };

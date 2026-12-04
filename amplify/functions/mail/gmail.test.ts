@@ -46,6 +46,25 @@ describe('toIncoming / bodyOf', () => {
     expect(toIncoming(msg('3', { payload: { headers: [] } })).subject).toBe('(no subject)');
   });
 
+  it("decodes Gmail's escaped snippet and passes over a placeholder one", () => {
+    expect(toIncoming(msg('4', { snippet: 'I&#39;m here' })).snippet).toBe("I'm here");
+    const xfinity = msg('5', {
+      snippet: 'undefined',
+      payload: {
+        mimeType: 'multipart/alternative',
+        headers: [{ name: 'Subject', value: 'Your bill' }],
+        parts: [
+          { mimeType: 'text/plain', body: { data: b64('undefined') } },
+          { mimeType: 'text/html', body: { data: b64('<p>Your balance is $80.</p>') } },
+        ],
+      },
+    });
+    expect(toIncoming(xfinity)).toMatchObject({
+      snippet: 'Your balance is $80.',
+      body: 'Your balance is $80.',
+    });
+  });
+
   it('carries the mailing-list way out, when the sender gave one', () => {
     const listed = toIncoming(
       msg('4', {

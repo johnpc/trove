@@ -23,23 +23,6 @@ export function parseAddressList(
     .filter((a) => a.address.includes('@'));
 }
 
-/** Plain text from an HTML body: tags out, entities decoded, whitespace folded. */
-export function htmlToText(html: string): string {
-  return html
-    .replace(/<style[\s\S]*?<\/style>|<script[\s\S]*?<\/script>/gi, ' ')
-    .replace(/<br\s*\/?>|<\/p>|<\/div>|<\/tr>|<\/li>/gi, '\n')
-    .replace(/<[^>]+>/g, ' ')
-    .replace(/&nbsp;/g, ' ')
-    .replace(/&amp;/g, '&')
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'")
-    .replace(/[ \t]+/g, ' ')
-    .replace(/\s*\n\s*/g, '\n')
-    .trim();
-}
-
 /** The first line or so of a body, for the list row. */
 export function snippetOf(text: string, max = 160): string {
   const one = text.replace(/\s+/g, ' ').trim();
@@ -80,14 +63,20 @@ function cutThroughSubject(one: string, subject: string | undefined): string {
   return one.slice(at + needle.length).replace(SEP, '');
 }
 
+/** Links and unfilled template tokens a plain part carries inline
+ * ("[https://c5.patreon.com/…]", "%opentrack%"): a preview has no use for them. */
+const LINK_NOISE =
+  /\[https?:\/\/[^\]]*\]|<https?:\/\/[^>]*>|\(https?:\/\/[^)]*\)|https?:\/\/\S+|%[a-z_]+%/gi;
+
 /** The row's preview: the body's first words with the sender's name, the
  * subject and link boilerplate peeled off the front — "Tailscale Inc.
  * (https://tailscale.com) Tailscale Inc. Receipt from…" said nothing a reader
  * did not already have in the row. */
 export function previewOf(text: string, about: { subject?: string; fromName?: string }): string {
-  const flat = text.replace(/\s+/g, ' ').trim();
+  const bare = text.replace(LINK_NOISE, ' ').replace(/\(\s*\)|\[\s*\]/g, ' ');
+  const flat = bare.replace(/\s+/g, ' ').trim();
   const cut = cutThroughSubject(peelLeads(flat, about), about.subject);
-  const one = cut.replace(/^view this post on the web at \S+\s*/i, '');
+  const one = cut.replace(/^view this post on the web at\s+/i, '');
   return snippetOf(one || text);
 }
 

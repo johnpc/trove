@@ -1,6 +1,7 @@
 import { IonIcon } from '@ionic/react';
 import { chatbubblesOutline } from 'ionicons/icons';
 import { useNavigate } from 'react-router-dom';
+import { shownSnippet } from '../../../amplify/functions/mail/plainText';
 import { useWideLayout } from '../shell/useWideLayout';
 import { formatReceived, initialOf, type InboxMessage } from '../inbox/triage';
 import { listPathFor } from './listPath';
@@ -42,7 +43,7 @@ export function ConversationStrip({ m }: { m: InboxMessage }) {
                     {formatReceived(o.receivedAt)}
                   </time>
                 </span>
-                <span className="convo__snippet tv-muted">{o.snippet}</span>
+                <span className="convo__snippet tv-muted">{shownSnippet(o.snippet)}</span>
               </span>
             </button>
           </li>

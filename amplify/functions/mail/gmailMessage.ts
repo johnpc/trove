@@ -1,4 +1,5 @@
-import { htmlToText, keepHtml, parseAddress, previewOf } from './address';
+import { keepHtml, parseAddress, previewOf } from './address';
+import { decodeEntities, isPlaceholderText, plainBody } from './plainText';
 import { encodeAttachments, gmailAttachments } from './attachments';
 import type { GmailMessage, GmailPart } from './gmailTypes';
 import type { IncomingMessage } from './types';
@@ -29,15 +30,19 @@ const partData = (flat: GmailPart[], mimeType: string) => {
 /** Best text body: a text/plain part, else text from the HTML part. */
 export function bodyOf(part: GmailPart | undefined): string {
   const flat = flatten(part);
-  const plain = partData(flat, 'text/plain');
-  if (plain) return plain.trim();
-  const html = partData(flat, 'text/html');
-  return html ? htmlToText(html) : '';
+  return plainBody(partData(flat, 'text/plain'), partData(flat, 'text/html'));
 }
 
 /** The sender's HTML part as written, for the rich reading view. */
 export const htmlOf = (part: GmailPart | undefined): string | null =>
   partData(flatten(part), 'text/html');
+
+/** Gmail's own snippet arrives HTML-escaped (`I&#39;m`) and echoes a
+ * placeholder plain part; either way the body's preview is the fallback. */
+const gmailSnippet = (raw: string | undefined): string => {
+  const s = decodeEntities(raw ?? '').trim();
+  return isPlaceholderText(s) ? '' : s;
+};
 
 /** A Gmail API message → the provider-neutral shape. */
 export function toIncoming(m: GmailMessage): IncomingMessage {
@@ -49,7 +54,8 @@ export function toIncoming(m: GmailMessage): IncomingMessage {
     fromName: from.name,
     fromAddress: from.address,
     subject,
-    snippet: m.snippet?.trim() || previewOf(body, { subject, fromName: from.name ?? undefined }),
+    snippet:
+      gmailSnippet(m.snippet) || previewOf(body, { subject, fromName: from.name ?? undefined }),
     body,
     bodyHtml: keepHtml(htmlOf(m.payload)),
     receivedAt: new Date(Number(m.internalDate ?? Date.now())).toISOString(),

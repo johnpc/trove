@@ -1,5 +1,6 @@
 import { simpleParser } from 'mailparser';
-import { htmlToText, keepHtml, previewOf } from './address';
+import { keepHtml, previewOf } from './address';
+import { plainBody } from './plainText';
 import { encodeAttachments, imapAttachments } from './attachments';
 import type { IncomingMessage } from './types';
 
@@ -32,8 +33,7 @@ export async function parseRaw(
 ): Promise<IncomingMessage> {
   const mail = await simpleParser(source);
   const from = mail.from?.value[0];
-  const body =
-    (mail.text ?? '').trim() || (typeof mail.html === 'string' ? htmlToText(mail.html) : '');
+  const body = plainBody(mail.text, typeof mail.html === 'string' ? mail.html : null);
   const address = (from?.address ?? '').toLowerCase();
   return {
     externalId: mail.messageId ?? `uid:${uid}`,

@@ -1,0 +1,75 @@
+import { describe, expect, it } from 'vitest';
+import {
+  decodeEntities,
+  htmlToText,
+  isPlaceholderText,
+  plainBody,
+  shownSnippet,
+} from './plainText';
+
+describe('decodeEntities', () => {
+  it('decodes named, decimal and hex entities and keeps ones it does not know', () => {
+    expect(decodeEntities('I&#39;m &amp; you&rsquo;re &#x2014; &quot;ok&quot;')).toBe(
+      'I\'m & you’re — "ok"',
+    );
+    expect(decodeEntities('&APOS;&Hellip;')).toBe("'…");
+    expect(decodeEntities('&bogus; &#0; &#x110000;')).toBe('&bogus; &#0; &#x110000;');
+  });
+
+  it('drops the zero-width padding senders put in preheaders', () => {
+    expect(decodeEntities('Hi&zwnj;&#8203;͏ there﻿')).toBe('Hi there');
+  });
+});
+
+describe('htmlToText', () => {
+  it('decodes after stripping tags, so an escaped tag stays text', () => {
+    expect(htmlToText('<p>a &lt;b&gt; c&#160;d</p><p>e</p>')).toBe('a <b> c d\ne');
+  });
+});
+
+describe('plainBody', () => {
+  const html = '<p>Your bill is ready</p>';
+
+  it('uses the plain part when it is real text', () => {
+    expect(plainBody('  Hello  ', html)).toBe('Hello');
+  });
+
+  it('reads the HTML when the plain part is a template bug or an enable-HTML stub', () => {
+    expect(plainBody('undefined', html)).toBe('Your bill is ready');
+    expect(plainBody('Please enable HTML in your email settings to view this.', html)).toBe(
+      'Your bill is ready',
+    );
+    expect(plainBody(null, html)).toBe('Your bill is ready');
+  });
+
+  it('never keeps a placeholder, but keeps a stub when there is nothing better', () => {
+    expect(plainBody('undefined', null)).toBe('');
+    expect(plainBody('View the HTML version online.', '<p></p>')).toBe(
+      'View the HTML version online.',
+    );
+    expect(plainBody(undefined, undefined)).toBe('');
+  });
+
+  it('decodes filler a sender escaped into the plain part (Dyson)', () => {
+    const filler = '&zwnj; &#847; &#8199; '.repeat(300);
+    expect(plainBody(`Dyson ${filler} Your V15 is ready`, '<p>x</p>')).toMatch(
+      /^Dyson\s+Your V15 is ready$/,
+    );
+  });
+
+  it('keeps a long message that only mentions HTML', () => {
+    const long = `${'We moved our newsletter. '.repeat(20)}View it in HTML any time.`;
+    expect(isPlaceholderText(long)).toBe(false);
+    expect(plainBody(long, html)).toBe(long.trim());
+  });
+});
+
+describe('shownSnippet', () => {
+  it('repairs previews stored before the decode fix', () => {
+    expect(shownSnippet('Hi John, I&#39;m the account manager')).toBe(
+      "Hi John, I'm the account manager",
+    );
+    expect(shownSnippet('undefined')).toBe('');
+    expect(shownSnippet(' Null ')).toBe('');
+  });
+});
