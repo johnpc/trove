@@ -1,11 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import {
-  decodeEntities,
-  htmlToText,
-  isPlaceholderText,
-  plainBody,
-  shownSnippet,
-} from './plainText';
+import { isPlaceholderText } from './placeholder';
+import { decodeEntities, htmlToText, plainBody, shownSnippet } from './plainText';
 
 describe('decodeEntities', () => {
   it('decodes named, decimal and hex entities and keeps ones it does not know', () => {
@@ -24,6 +19,16 @@ describe('decodeEntities', () => {
 describe('htmlToText', () => {
   it('decodes after stripping tags, so an escaped tag stays text', () => {
     expect(htmlToText('<p>a &lt;b&gt; c&#160;d</p><p>e</p>')).toBe('a <b> c d\ne');
+  });
+});
+
+describe('htmlToText comments', () => {
+  it('drops comments, so template leftovers and Outlook-only blocks never read as text', () => {
+    expect(
+      htmlToText(
+        '<p>Hi</p><!-- ##varLangText1## | ##varLangText2## --><!--[if mso]><p>x</p><![endif]--><p>There</p>',
+      ),
+    ).toBe('Hi\nThere');
   });
 });
 
@@ -57,6 +62,25 @@ describe('plainBody', () => {
     );
   });
 
+  it('drops MIME headers a sender pasted into the plain part (USPS Informed Delivery)', () => {
+    const usps =
+      'Content-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 7bit\n\nInformed Delivery(TM)';
+    expect(plainBody(usps, null)).toBe('Informed Delivery(TM)');
+    expect(plainBody('Content-Type is how MIME names a part.', null)).toBe(
+      'Content-Type is how MIME names a part.',
+    );
+  });
+
+  it('reads the HTML when the plain part is only a link (DTE, Toast)', () => {
+    expect(
+      plainBody('[http://url3778.notify.dteenergy.com/wf/open?upn=u001.2Uy]', '<p>Your bill</p>'),
+    ).toBe('Your bill');
+    expect(plainBody('https://order.toasttab.com/rejoin?pg=f3', '<p>Your order</p>')).toBe(
+      'Your order',
+    );
+    expect(isPlaceholderText('Read it here: https://x.y/z — lots of words follow')).toBe(false);
+  });
+
   it('keeps a long message that only mentions HTML', () => {
     const long = `${'We moved our newsletter. '.repeat(20)}View it in HTML any time.`;
     expect(isPlaceholderText(long)).toBe(false);
@@ -71,5 +95,14 @@ describe('shownSnippet', () => {
     );
     expect(shownSnippet('undefined')).toBe('');
     expect(shownSnippet(' Null ')).toBe('');
+    expect(
+      shownSnippet(
+        'Content-Type: text/plain; charset=UTF-8 Content-Transfer-Encoding: 7bit Informed Delivery(TM)',
+      ),
+    ).toBe('Informed Delivery(TM)');
+    expect(shownSnippet('##varLangText1## | ##varLangText2## Hi, your package')).toBe(
+      'Hi, your package',
+    );
+    expect(shownSnippet('TikTok Logo Dear customer')).toBe('Dear customer');
   });
 });

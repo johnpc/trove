@@ -1,3 +1,5 @@
+import { stripNoise } from './previewNoise';
+
 /** Parses an RFC 5322 mailbox like `"Priya N" <priya@acme.com>` into its parts. */
 export function parseAddress(raw: string | null | undefined): { name: string; address: string } {
   const s = (raw ?? '').trim();
@@ -63,21 +65,15 @@ function cutThroughSubject(one: string, subject: string | undefined): string {
   return one.slice(at + needle.length).replace(SEP, '');
 }
 
-/** Links and unfilled template tokens a plain part carries inline
- * ("[https://c5.patreon.com/…]", "%opentrack%"): a preview has no use for them. */
-const LINK_NOISE =
-  /\[https?:\/\/[^\]]*\]|<https?:\/\/[^>]*>|\(https?:\/\/[^)]*\)|https?:\/\/\S+|%[a-z_]+%/gi;
-
 /** The row's preview: the body's first words with the sender's name, the
  * subject and link boilerplate peeled off the front — "Tailscale Inc.
  * (https://tailscale.com) Tailscale Inc. Receipt from…" said nothing a reader
  * did not already have in the row. */
 export function previewOf(text: string, about: { subject?: string; fromName?: string }): string {
-  const bare = text.replace(LINK_NOISE, ' ').replace(/\(\s*\)|\[\s*\]/g, ' ');
-  const flat = bare.replace(/\s+/g, ' ').trim();
+  const flat = stripNoise(text).replace(/\s+/g, ' ').trim();
   const cut = cutThroughSubject(peelLeads(flat, about), about.subject);
-  const one = cut.replace(/^view this post on the web at\s+/i, '');
-  return snippetOf(one || text);
+  const one = cut.replace(/^view this post on the web at\s+/i, '').replace(SEP, '');
+  return snippetOf(one || flat);
 }
 
 /** DynamoDB holds 400 KB per item; a signature of inlined logos can pass that

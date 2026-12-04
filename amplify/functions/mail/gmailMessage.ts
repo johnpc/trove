@@ -1,5 +1,6 @@
 import { keepHtml, parseAddress, previewOf } from './address';
-import { decodeEntities, isPlaceholderText, plainBody } from './plainText';
+import { isPlaceholderText } from './placeholder';
+import { decodeEntities, plainBody } from './plainText';
 import { encodeAttachments, gmailAttachments } from './attachments';
 import type { GmailMessage, GmailPart } from './gmailTypes';
 import type { IncomingMessage } from './types';

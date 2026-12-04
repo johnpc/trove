@@ -65,6 +65,19 @@ describe('previewOf link noise', () => {
       ),
     ).toBe('We updated our terms today');
   });
+
+  it('drops ##template## tokens and an image label like "USPS Logo"', () => {
+    expect(previewOf('##varLangText1## | ##varLangText2## Hi, your package', {})).toBe(
+      'Hi, your package',
+    );
+    expect(previewOf('USPS Logo Hello, your item is out', {})).toBe('Hello, your item is out');
+    expect(previewOf('Book lovers SuperSummary Logo Hi John', {})).toBe('Book lovers Hi John');
+    expect(previewOf('We changed our logo today', {})).toBe('We changed our logo today');
+    expect(previewOf("Learn what's changing. World of Hyatt Logo Suitcase Icon Hi John", {})).toBe(
+      "Learn what's changing. Hi John",
+    );
+    expect(previewOf('https://only.a/link', {})).toBe('');
+  });
 });
 
 describe('htmlToText / snippetOf', () => {
