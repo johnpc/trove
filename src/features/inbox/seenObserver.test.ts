@@ -1,7 +1,12 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { createSeenObserver } from './seenObserver';
 
-type Entry = { target: Element; isIntersecting: boolean };
+type Entry = {
+  target: Element;
+  isIntersecting: boolean;
+  boundingClientRect?: { top: number };
+  rootBounds?: { top: number; height: number };
+};
 let callback: (entries: Entry[], obs: { unobserve: (t: Element) => void }) => void;
 const unobserve = vi.fn();
 const disconnect = vi.fn();
@@ -86,5 +91,32 @@ describe('createSeenObserver', () => {
     vi.advanceTimersByTime(1000);
     expect(onSeen).toHaveBeenCalledTimes(2);
     expect(unobserve).toHaveBeenCalledWith(el);
+  });
+
+  it('a screen that turns at once goes top-down: lower rows wait up to the wave', () => {
+    const onSeen = vi.fn(() => true);
+    const s = createSeenObserver(onSeen, 0, () => undefined, 200);
+    s.arm();
+    const root = { top: 0, height: 800 };
+    const top = row('top');
+    const bottom = row('bottom');
+    callback(
+      [
+        {
+          target: bottom,
+          isIntersecting: true,
+          boundingClientRect: { top: 800 },
+          rootBounds: root,
+        },
+        { target: top, isIntersecting: true, boundingClientRect: { top: 0 }, rootBounds: root },
+      ],
+      { unobserve },
+    );
+    vi.advanceTimersByTime(0);
+    expect(onSeen.mock.calls).toEqual([['top']]);
+    vi.advanceTimersByTime(199);
+    expect(onSeen).toHaveBeenCalledTimes(1);
+    vi.advanceTimersByTime(1);
+    expect(onSeen.mock.calls).toEqual([['top'], ['bottom']]);
   });
 });

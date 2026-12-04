@@ -57,7 +57,7 @@ Mail from people you've emailed arrives already kept — the badge says so, one 
   state; every write is an optimistic cache update with rollback, so taps are instant.
 - **Backend:** AWS Amplify Gen2 — Cognito (auth), AppSync + DynamoDB (data). Every model is owner-scoped;
   there is no guest read path. Sessions use a 10-year refresh token so you sign in once per device.
-- **Seen** means a row sat ≥60% on screen for 1.2 s, or you opened it. **Kept** is explicit. The sweep
+- **Seen** means a row was ≥60% on screen after you touched the list, or you opened it. **Kept** is explicit. The sweep
   archives `seen && !kept`. **Seen** is client-side and per session (`src/state/seen.ts`): an
   in-memory set, no network, empty again when the app is killed. **Read** is the provider's state,
   kept by sync and set when a message is opened. Known senders are marked kept when mail is ingested.

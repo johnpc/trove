@@ -43,6 +43,21 @@
    a quiet grey bar on its left edge and dimmed text. It used to condense, drop
    its preview and grow a labelled pill, and watching that happen under your
    thumb as you read was jarring; a bar appearing is not. */
+/* Turning seen fades in (the tint, the bar, the dimmed text) rather than
+   snapping: rows turn one by one as you scroll, and a snap read as a flicker. */
+@media (prefers-reduced-motion: no-preference) {
+  .row__item::part(native) {
+    transition:
+      background-color 260ms ease,
+      box-shadow 260ms ease,
+      color 260ms ease;
+  }
+  .row__item .row__label .row__from,
+  .row__item .row__label .row__subject,
+  .row__item .row__label .row__snippet {
+    transition: color 260ms ease;
+  }
+}
 .row--seen .row__item {
   --background: var(--tv-surface-read);
   --color: var(--tv-text-read);

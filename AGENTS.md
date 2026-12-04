@@ -59,7 +59,7 @@ echo "https://files.jpc.io/d/${HASH}-${FILENAME}"   # PERMANENT — the 307 on c
 
 ## The triage model (the product, in four rules)
 
-1. A message becomes **seen** once its row has sat ≥60% on screen for 1.2 s (`useSeenObserver`), or
+1. A message becomes **seen** the moment its row is ≥60% on screen after your first touch (`useSeenObserver`; no dwell, lower rows wait up to 0.2 s so a screen turns top-down), or
    when it is opened — **the tap is the open** (`useInbox.open`), not a render of the message view:
    a quick open-and-back gives that view no render while it is the current route, which is how a
    message used to come back unread (CI caught it; `ionViewWillEnter` and `location.key` both failed
@@ -652,7 +652,7 @@ npm run gen:icons      # regenerate every icon from assets/logo*.svg
 ## Decisions
 
 - **No guest surface.** Owner-scoped models only; the welcome screen is the one signed-out view.
-- **Seen = dwell, not paint.** 1.2 s at ≥60 % visible. A fast scroll past does not count.
+- **Seen = dwell, not paint.** ≥60 % visible, no dwell, after the first touch. A fling counts too (Undo covers it).
 - **Default-keep is applied at ingest**, not inferred at render — so it is explicit, visible, undoable.
 - **Demo mailbox first.** Real provider sync (Gmail via Pub/Sub watch, Microsoft Graph webhooks,
   IMAP IDLE) is a later slice of Lambdas writing straight to DynamoDB; the client never changes.

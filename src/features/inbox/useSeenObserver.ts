@@ -6,7 +6,7 @@ import { onScreenPage, usePresence } from './usePresence';
 
 /**
  * Returns a ref callback for inbox rows (each carrying `data-message-id`). When a
- * row has been ≥60% visible (above the pill) for the dwell time — counted only
+ * row is ≥60% visible (above the pill) — after the short reading-order wave, counted only
  * once the person has interacted — `onSeen(id)` fires once and the row is
  * released. No-op where IntersectionObserver is unavailable (jsdom).
  */

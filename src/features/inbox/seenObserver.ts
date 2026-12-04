@@ -1,19 +1,26 @@
-import { dwellTransition, initialDwell, PILL_COVER_PX, type DwellEvent } from '../../state/dwell';
-import type { Ledger, Tracked } from './seenLedger';
+import {
+  dwellTransition,
+  initialDwell,
+  PILL_COVER_PX,
+  SEEN_WAVE_MS,
+  type DwellEvent,
+} from '../../state/dwell';
+import { screenFraction, type Ledger, type Tracked } from './seenLedger';
 
 const VISIBLE_RATIO = 0.6;
 
-type Step = (el: Element, event: DwellEvent, obs: IntersectionObserver) => void;
+type Step = (el: Element, event: DwellEvent, obs: IntersectionObserver, at?: number) => void;
 
 /** Feed one event into a row's dwell machine; arm/cancel its timer; report `seen` once. */
 function makeStep(ledger: Ledger): Step {
-  const step: Step = (el, event, obs) => {
+  const step: Step = (el, event, obs, at = 0) => {
     const row = ledger.rows.get(el) ?? { state: initialDwell };
     const next = dwellTransition(row.state, event);
     clearTimeout(row.timer);
     const tracked: Tracked = { state: next };
     if (next.status === 'dwelling') {
-      tracked.timer = setTimeout(() => step(el, { type: 'TIMEOUT' }, obs), ledger.dwellMs);
+      const wait = ledger.dwellMs + at * ledger.waveMs;
+      tracked.timer = setTimeout(() => step(el, { type: 'TIMEOUT' }, obs), wait);
     }
     ledger.rows.set(el, tracked);
     const id = (el as HTMLElement).dataset.messageId;
@@ -32,6 +39,11 @@ function makeStep(ledger: Ledger): Step {
   return step;
 }
 
+const entryFraction = (e: IntersectionObserverEntry): number =>
+  screenFraction(e.boundingClientRect?.top, e.rootBounds?.top ?? 0, e.rootBounds?.height ?? 0);
+const elementFraction = (el: Element): number =>
+  screenFraction(el.getBoundingClientRect().top, 0, window.innerHeight);
+
 export interface SeenObserver {
   observer: IntersectionObserver;
   /** The person showed up: rows already on screen start dwelling now. */
@@ -49,8 +61,9 @@ export function createSeenObserver(
   onSeen: (id: string) => boolean,
   dwellMs: number,
   onLeft: (id: string) => void = () => undefined,
+  waveMs = SEEN_WAVE_MS,
 ): SeenObserver {
-  const ledger: Ledger = { rows: new Map(), onScreen: new Set(), dwellMs, onSeen, onLeft };
+  const ledger: Ledger = { rows: new Map(), onScreen: new Set(), dwellMs, waveMs, onSeen, onLeft };
   const step = makeStep(ledger);
   let armed = false;
 
@@ -60,7 +73,7 @@ export function createSeenObserver(
         if (e.isIntersecting) ledger.onScreen.add(e.target);
         else ledger.onScreen.delete(e.target);
         if (e.isIntersecting && !armed) continue;
-        step(e.target, { type: e.isIntersecting ? 'ENTER' : 'LEAVE' }, obs);
+        step(e.target, { type: e.isIntersecting ? 'ENTER' : 'LEAVE' }, obs, entryFraction(e));
       }
     },
     { threshold: VISIBLE_RATIO, rootMargin: `0px 0px -${PILL_COVER_PX}px 0px` },
@@ -69,7 +82,7 @@ export function createSeenObserver(
   const arm = () => {
     if (armed) return;
     armed = true;
-    for (const el of ledger.onScreen) step(el, { type: 'ENTER' }, observer);
+    for (const el of ledger.onScreen) step(el, { type: 'ENTER' }, observer, elementFraction(el));
   };
   const dispose = () => {
     observer.disconnect();
