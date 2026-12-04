@@ -46,7 +46,10 @@ jobs:
       # minutes and Apple's daily upload limit. Fail-SAFE: a manual dispatch, or
       # any diff we can't compute, deploys. Paths that DO affect the app: the web
       # source/build inputs (src, index.html, vite/capacitor/tsconfig, package
-      # manifest, public assets) and the native project (ios/**).
+      # manifest, public assets), the native project (ios/**), and
+      # amplify/functions/mail/ — the app imports helpers from there (attachment
+      # decoding, preview clean-up), so a change in it can change the binary.
+      # (Missed once: a22230f fixed stored previews only through that folder.)
       - name: Detect native-relevant changes
         id: changes
         run: |
@@ -59,7 +62,7 @@ jobs:
           fi
           CHANGED=$(git diff --name-only "$BASE" HEAD)
           echo "changed files:"; echo "$CHANGED"
-          if echo "$CHANGED" | grep -qE '^(src/|public/|ios/|index\.html|vite\.config\.ts|capacitor\.config\.ts|tsconfig|package(-lock)?\.json)'; then
+          if echo "$CHANGED" | grep -qE '^(src/|public/|ios/|amplify/functions/mail/|index\.html|vite\.config\.ts|capacitor\.config\.ts|tsconfig|package(-lock)?\.json)'; then
             echo "native=true" >> "$GITHUB_OUTPUT"; echo "→ affects the app, deploy"
           else
             echo "native=false" >> "$GITHUB_OUTPUT"; echo "→ no native-relevant changes, skip"
