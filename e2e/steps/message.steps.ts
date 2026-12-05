@@ -113,8 +113,9 @@ Then('the message was sent to {string} and copied to {string}', async ({ page },
     // The phone keeps addresses behind "To: … ›", as Apple Mail does.
     await visible(page).getByTestId('message-details-toggle').click();
     const details = visible(page).getByTestId('message-details');
-    await expect(details).toContainText(to);
-    await expect(details).toContainText(cc);
+    // One person per line there: name, then the address.
+    for (const name of [...to.split(', '), ...cc.split(', ')])
+      await expect(details).toContainText(name);
     return;
   }
   await expect(visible(page).getByTestId('message-recipients')).toHaveText(`To ${to} · Cc ${cc}`);
@@ -158,4 +159,26 @@ Then('the conversation lists {int} more message, from {string}', async ({ page }
 When('I open that message from the conversation', async ({ page }) => {
   await visible(page).getByTestId('conversation-row').first().click();
   await expect(visible(page).getByTestId('message-detail')).toBeVisible();
+});
+
+When('I open the message details', async ({ page }) => {
+  await visible(page).getByTestId('message-details-toggle').click();
+  await expect(visible(page).getByTestId('message-details')).toBeVisible();
+});
+
+Then('the details list the address {string}', async ({ page }, address) => {
+  await expect(
+    visible(page).getByTestId('details-address').filter({ hasText: address }),
+  ).toBeVisible();
+});
+
+When('I copy the address {string}', async ({ page }, address) => {
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  await visible(page)
+    .getByRole('button', { name: `Copy ${address}` })
+    .click();
+});
+
+Then('the clipboard holds {string}', async ({ page }, text) => {
+  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(text);
 });

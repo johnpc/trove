@@ -1,5 +1,11 @@
-import { fireEvent, render, screen } from '@testing-library/react';
-import { describe, it, expect } from 'vitest';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { onToast } from '../shell/toastBus';
+
+const write = vi.fn();
+vi.mock('@capacitor/clipboard', () => ({
+  Clipboard: { write: (o: { string: string }) => write(o) },
+}));
 import { makeMessage } from '../../test/fixtures';
 import { MessagePageHeader } from './MessagePageHeader';
 
@@ -20,6 +26,34 @@ describe('MessagePageHeader', () => {
     expect(screen.getByTestId('message-details')).toHaveTextContent('privaterelay');
     fireEvent.click(screen.getByTestId('message-details-toggle'));
     expect(screen.queryByTestId('message-details')).toBeNull();
+  });
+
+  beforeEach(() => write.mockReset());
+
+  it('lists every address in full, the alias it was sent to included, each with a copy button', async () => {
+    const m = makeMessage({
+      fromName: 'Airbnb',
+      fromAddress: 'automated@airbnb.com',
+      to: 'John <cozy_vitals.08@icloud.com>, Ann <ann@x.io>',
+      cc: 'bob@y.io',
+    });
+    render(<MessagePageHeader m={m} selves={['cozy_vitals.08@icloud.com']} />);
+    fireEvent.click(screen.getByTestId('message-details-toggle'));
+    const details = screen.getByTestId('message-details');
+    expect(details).toHaveTextContent('John (me)');
+    expect(screen.getAllByTestId('details-address').map((e) => e.textContent)).toEqual([
+      'automated@airbnb.com',
+      'cozy_vitals.08@icloud.com',
+      'ann@x.io',
+      'bob@y.io',
+    ]);
+    const toasts: string[] = [];
+    const off = onToast((t) => toasts.push(t.message));
+    write.mockResolvedValue(undefined);
+    fireEvent.click(screen.getByRole('button', { name: 'Copy cozy_vitals.08@icloud.com' }));
+    await waitFor(() => expect(toasts).toEqual(['Copied cozy_vitals.08@icloud.com']));
+    expect(write).toHaveBeenCalledWith({ string: 'cozy_vitals.08@icloud.com' });
+    off();
   });
 
   it('a message with no To line still says who it reached', () => {

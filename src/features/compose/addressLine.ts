@@ -56,6 +56,22 @@ const nameOf = (entry: string, selves: ReadonlySet<string>) => {
   return name || bareAddress(entry);
 };
 
+/** Each person on a line as the details panel lists them: the name the sender
+ * wrote (null when there is none), the bare address, and whether it is ours —
+ * a Hide My Email alias included, when it is one of our addresses. */
+export const peopleOn = (line: string, selves: readonly string[] = []) => {
+  const ours = new Set(selves.map((s) => s.toLowerCase()));
+  return addressesIn(line).map((entry) => {
+    const address = bareAddress(entry);
+    const name = entry.match(/^"?([^"<]*?)"?\s*<[^>]+>$/)?.[1]?.trim() || null;
+    return {
+      name: name && name.toLowerCase() !== address ? name : null,
+      address,
+      me: ours.has(address),
+    };
+  });
+};
+
 /** "me, Ann, bob@y.io": the people on a line, in words. */
 export const namesOn = (line: string, selves: readonly string[] = []) =>
   addressesIn(line)

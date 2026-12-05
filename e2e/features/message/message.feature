@@ -79,3 +79,22 @@ Feature: Reading a message
     When I undo
     Then a message titled "Your November statement is ready" is listed
     And after a reload a message titled "Your November statement is ready" is listed
+
+  Scenario: The details show the address a message was sent to, ready to copy
+    Given I am signed in
+    When I open the message titled "Q1 roadmap review — can you take the first 20 minutes?"
+    And I open the message details
+    Then the details list the address "john@acme-widgets.demo"
+    When I copy the address "john@acme-widgets.demo"
+    Then a toast says "Copied john@acme-widgets.demo"
+    And the clipboard holds "john@acme-widgets.demo"
+
+  @desktop
+  Scenario: The reading pane's details show the address a message was sent to, ready to copy
+    Given I am signed in
+    When I open the message "Q1 roadmap review — can you take the first 20 minutes?" beside the list
+    And I open the message details
+    Then the details list the address "john@acme-widgets.demo"
+    When I copy the address "john@acme-widgets.demo"
+    Then a toast says "Copied john@acme-widgets.demo"
+    And the clipboard holds "john@acme-widgets.demo"

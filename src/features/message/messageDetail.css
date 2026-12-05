@@ -392,6 +392,51 @@
 .mp__details dd {
   margin: 0;
 }
+/* Each person on a From/To/Cc line: name over the full address, with a copy
+   button at the right. The address is selectable (long-press works too) and
+   wraps anywhere, since a relay alias is one sixty-character word. */
+.mp__people {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.mp__person {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.mp__person-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+.mp__person-name {
+  color: var(--tv-text-muted);
+}
+.mp__addr {
+  overflow-wrap: anywhere;
+  -webkit-user-select: text;
+  user-select: text;
+}
+.mp__copy {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  color: var(--tv-accent-strong);
+  font-size: 1.05rem;
+  cursor: pointer;
+}
+.mp__copy:active {
+  background: var(--tv-border);
+}
 .mp__subject {
   margin: 14px 0 0;
   font-size: 1.25rem;
@@ -555,4 +600,23 @@
   margin: 0;
   --padding-start: 6px;
   --padding-end: 6px;
+}
+
+/* The reading pane's way to the full addresses (the phone header's "To: … ›"
+   does the same): a quiet text button under the recipients line. */
+.mail__details-toggle {
+  display: block;
+  align-self: flex-start;
+  text-align: left;
+  margin: 2px auto 0 0;
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  font-size: 0.85rem;
+  color: var(--tv-accent-strong);
+  cursor: pointer;
+}
+.mail .mp__details {
+  max-width: 560px;
 }

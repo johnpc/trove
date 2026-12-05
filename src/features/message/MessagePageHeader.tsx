@@ -1,11 +1,13 @@
 import { useState } from 'react';
 import { namesOn } from '../compose/addressLine';
-import { formatFull, formatReceived, initialOf, type InboxMessage } from '../inbox/triage';
+import { formatReceived, initialOf, type InboxMessage } from '../inbox/triage';
+import { MessageDetailsList } from './MessageDetailsList';
 
 /** Apple Mail's message header: a disc with the initial, the sender's NAME,
  * the time at the right, and a "To: me ›" line that opens the full addresses
- * on a tap. The raw address (a relay's sixty characters, often) waits behind
- * that tap instead of leading the page. */
+ * on a tap — each with a copy button, since a Hide My Email alias is often what
+ * you came for. The raw address (a relay's sixty characters, often) waits
+ * behind that tap instead of leading the page. */
 export function MessagePageHeader({
   m,
   selves = [],
@@ -39,26 +41,7 @@ export function MessagePageHeader({
           {formatReceived(m.receivedAt)}
         </time>
       </div>
-      {details && (
-        <dl className="mp__details" data-testid="message-details">
-          <dt>From</dt>
-          <dd>{m.fromAddress}</dd>
-          <dt>Date</dt>
-          <dd>{formatFull(m.receivedAt)}</dd>
-          {m.to && (
-            <>
-              <dt>To</dt>
-              <dd>{namesOn(m.to, selves)}</dd>
-            </>
-          )}
-          {m.cc && (
-            <>
-              <dt>Cc</dt>
-              <dd>{namesOn(m.cc, selves)}</dd>
-            </>
-          )}
-        </dl>
-      )}
+      {details && <MessageDetailsList m={m} selves={selves} />}
       <h1 className="mp__subject" data-testid="message-subject">
         {m.subject}
       </h1>
