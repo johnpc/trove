@@ -1,12 +1,14 @@
 import { attachmentBytes } from '../mail/attachmentBytes';
 import { attachmentUrl } from '../mail/attachmentUrl';
+import { htmlUrl } from '../mail/htmlUrl';
+import { providerHtml } from '../mail/providerHtml';
 import { dataClient } from '../mail/data';
 import { googleApp, runtimeEnv } from '../mail/env';
 import { ownerOf } from '../mail/handlers';
 import type { SendArgs } from '../mail/runSend';
 import { S3Client } from '@aws-sdk/client-s3';
 import { decodeOutgoing, dropOutgoing, fetchOutgoing } from '../mail/outgoing';
-import { bucketName, park, sample } from '../mail/s3Park';
+import { bucketName, park, parkHtml, sample } from '../mail/s3Park';
 import { senderFor } from '../mail/senders';
 import { sendOrLeave } from '../mail/sendOrLeave';
 import { makeStore } from '../mail/store';
@@ -23,9 +25,9 @@ export interface SendEvent {
 /** sendMail(...): send from the caller's mailbox over its provider, then
  * remember new recipients. unsubscribe(messageId): leave the list a message
  * came from, the way Mail does. attachmentUrl(messageId, part): one file's
- * bytes from the provider, parked in S3 behind a signed link. The dispatch is
- * in `sendOrLeave`. */
-export const handler = async (event: SendEvent): Promise<boolean | string> => {
+ * bytes from the provider, parked in S3 behind a signed link; messageHtmlUrl
+ * does the same for a message's oversized HTML. The dispatch is in `sendOrLeave`. */
+export const handler = async (event: SendEvent): Promise<boolean | string | null> => {
   const env = runtimeEnv();
   const client = await dataClient(env);
   const store = makeStore(client);
@@ -51,6 +53,16 @@ export const handler = async (event: SendEvent): Promise<boolean | string> => {
             bytes: (secret, place, p) => attachmentBytes(secret, google, place, p),
             park,
             sample,
+          },
+        ),
+      html: (owner, messageId) =>
+        htmlUrl(
+          client,
+          owner,
+          { messageId },
+          {
+            html: (secret, place) => providerHtml(secret, google, place),
+            park: (key, html) => parkHtml(key, html, s3),
           },
         ),
       files: {

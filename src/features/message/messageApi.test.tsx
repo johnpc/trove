@@ -13,7 +13,7 @@ vi.mock('../../lib/dataClient', async (orig) => ({
   dataClient: { models },
 }));
 
-import { packHtml } from '../../../amplify/functions/mail/storedHtml';
+import { AT_PROVIDER, packHtml } from '../../../amplify/functions/mail/storedHtml';
 import { getMessage, useMessage } from './messageApi';
 
 describe('messageApi', () => {
@@ -28,12 +28,21 @@ describe('messageApi', () => {
     models.MessageBody.get.mockResolvedValueOnce({
       data: { id: m.id, body: 'the letter', bodyHtml: '<p>hi</p>' },
     });
-    expect(await getMessage(m.id)).toEqual({ ...m, body: 'the letter', bodyHtml: '<p>hi</p>' });
+    expect(await getMessage(m.id)).toEqual({
+      ...m,
+      body: 'the letter',
+      bodyHtml: '<p>hi</p>',
+      htmlAtProvider: false,
+    });
     expect(models.Message.get).toHaveBeenCalledWith({ id: m.id });
     expect(models.MessageBody.get).toHaveBeenCalledWith({ id: m.id });
     // No body row yet (a message from before the table): the row's own body stands.
     models.MessageBody.get.mockResolvedValueOnce({ data: null });
-    expect(await getMessage(m.id)).toEqual({ ...m, bodyHtml: m.bodyHtml ?? null });
+    expect(await getMessage(m.id)).toEqual({
+      ...m,
+      bodyHtml: m.bodyHtml ?? null,
+      htmlAtProvider: false,
+    });
   });
 
   it('a body row with packed HTML (past 150 KB) reads back as the HTML itself', async () => {
@@ -44,6 +53,17 @@ describe('messageApi', () => {
       data: { id: m.id, body: 'text', bodyHtml: null, bodyHtmlPacked: packHtml(html) },
     });
     expect((await getMessage(m.id))?.bodyHtml).toBe(html);
+  });
+
+  it('a body row whose HTML waits at the provider says so', async () => {
+    const m = makeMessage({ body: '' });
+    models.Message.get.mockResolvedValue({ data: m });
+    models.MessageBody.get.mockResolvedValueOnce({
+      data: { id: m.id, body: 'Informed Delivery', bodyHtml: null, bodyHtmlPacked: AT_PROVIDER },
+    });
+    const opened = await getMessage(m.id);
+    expect(opened?.htmlAtProvider).toBe(true);
+    expect(opened?.bodyHtml).toBeNull();
   });
 
   it('opens from the inbox row at once, fetches the body, and tracks later patches', async () => {
@@ -68,7 +88,11 @@ describe('messageApi', () => {
     const { result } = renderHook(() => useMessage(m.id), { wrapper: queryWrapper() });
     expect(result.current.isLoading).toBe(true);
     await waitFor(() =>
-      expect(result.current.message).toEqual({ ...m, bodyHtml: m.bodyHtml ?? null }),
+      expect(result.current.message).toEqual({
+        ...m,
+        bodyHtml: m.bodyHtml ?? null,
+        htmlAtProvider: false,
+      }),
     );
   });
 });

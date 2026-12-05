@@ -5,13 +5,17 @@ import type { InboxMessage } from '../inbox/triage';
 import { settleOne } from '../inbox/writeLedger';
 
 import { messageKey } from '../inbox/cacheKeys';
-import { unpackHtml } from '../../../amplify/functions/mail/storedHtml';
+import { htmlAtProvider, unpackHtml } from '../../../amplify/functions/mail/storedHtml';
 
 export { messageKey } from '../inbox/cacheKeys';
 
+/** A message as the page opens it: `htmlAtProvider` when its HTML was too large
+ * to keep and waits at the provider (useBodyHtml fetches it). */
+export type OpenMessage = InboxMessage & { htmlAtProvider?: boolean };
+
 /** The message and its body row (same id), in one round trip. A row written
  * before bodies had their own table still carries its own; the body row wins. */
-export async function getMessage(id: string): Promise<InboxMessage | null> {
+export async function getMessage(id: string): Promise<OpenMessage | null> {
   const [m, b] = await Promise.all([
     dataClient.models.Message.get({ id }),
     dataClient.models.MessageBody.get({ id }),
@@ -19,11 +23,12 @@ export async function getMessage(id: string): Promise<InboxMessage | null> {
   const message = unwrap(m);
   const body = b.data;
   if (!message) return null;
-  return settleOne({
+  const settled = settleOne({
     ...message,
     body: body?.body ?? message.body ?? '',
     bodyHtml: unpackHtml(body?.bodyHtmlPacked) ?? body?.bodyHtml ?? message.bodyHtml ?? null,
   });
+  return settled && { ...settled, htmlAtProvider: htmlAtProvider(body?.bodyHtmlPacked) };
 }
 
 /** One message by id. The inbox row (when there) opens the page at once with
@@ -49,7 +54,12 @@ export function useMessage(id: string) {
   const full = q.data ?? null;
   // The row's triage state (optimistic, instant) over the fetched body.
   const message = row
-    ? { ...row, body: full?.body ?? row.body, bodyHtml: full?.bodyHtml ?? row.bodyHtml }
+    ? {
+        ...row,
+        body: full?.body ?? row.body,
+        bodyHtml: full?.bodyHtml ?? row.bodyHtml,
+        htmlAtProvider: full?.htmlAtProvider,
+      }
     : full;
   return {
     message,

@@ -33,6 +33,27 @@ export async function park(
   return getSignedUrl(s3, new GetObjectCommand({ Bucket: bucket, Key: key }), { expiresIn: HOUR });
 }
 
+/** A message's HTML, parked for the reader to fetch. Stored as a text download,
+ * never as text/html: opened straight from the link it cannot render (and run)
+ * a sender's markup on the bucket's origin; the app renders it, sanitized. */
+export async function parkHtml(
+  key: string,
+  html: string,
+  s3: S3Client = new S3Client({}),
+  bucket: string = bucketName(),
+): Promise<string> {
+  await s3.send(
+    new PutObjectCommand({
+      Bucket: bucket,
+      Key: key,
+      Body: html,
+      ContentType: 'text/plain; charset=utf-8',
+      ContentDisposition: 'attachment; filename="message.txt"',
+    }),
+  );
+  return getSignedUrl(s3, new GetObjectCommand({ Bucket: bucket, Key: key }), { expiresIn: HOUR });
+}
+
 /** A demo mailbox's attachment: a one-line text file that says so. */
 export const sample = async (file: Attachment): Promise<string> =>
   `data:text/plain;charset=utf-8,${encodeURIComponent(

@@ -257,6 +257,16 @@ const schema = a
       .authorization((allow) => [allow.authenticated()])
       .handler(a.handler.function(mailSend)),
 
+    /** A message's HTML when it was too large to keep on its body row (body row
+     * `bodyHtmlPacked` = 'at-provider:'): fetched from the provider for its
+     * owner and parked in S3 for an hour; returns the link, or null. */
+    messageHtmlUrl: a
+      .query()
+      .arguments({ messageId: a.id().required() })
+      .returns(a.string())
+      .authorization((allow) => [allow.authenticated()])
+      .handler(a.handler.function(mailSend)),
+
     /** Send one message from a connected mailbox (reply, forward, or new). */
     sendMail: a
       .mutation()

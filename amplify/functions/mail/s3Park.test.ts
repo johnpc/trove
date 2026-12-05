@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { S3Client } from '@aws-sdk/client-s3';
-import { bucketName, park, sample } from './s3Park';
+import { bucketName, park, parkHtml, sample } from './s3Park';
 
 vi.mock('@aws-sdk/s3-request-presigner', () => ({
   getSignedUrl: async (_c: object, cmd: { input: { Bucket: string; Key: string } }) =>
@@ -32,6 +32,22 @@ describe('s3Park', () => {
       ContentDisposition: 'inline; filename="a _quoted_.pdf"',
     });
     expect(url).toBe('https://bkt/attachments/k?signed');
+  });
+
+  it('parks HTML as a text download (never text/html on the bucket origin) and signs a link', async () => {
+    const send = vi.fn(async (_cmd: { input: Record<string, string | Buffer> }) => ({}));
+    const url = await parkHtml(
+      'attachments/me/m1/html/body.txt',
+      '<p>scans</p>',
+      { send } as Partial<S3Client> as S3Client,
+      'bkt',
+    );
+    expect(send.mock.calls[0][0].input).toMatchObject({
+      Body: '<p>scans</p>',
+      ContentType: 'text/plain; charset=utf-8',
+      ContentDisposition: 'attachment; filename="message.txt"',
+    });
+    expect(url).toBe('https://bkt/attachments/me/m1/html/body.txt?signed');
   });
 
   it('a demo file is a data link that says so', async () => {

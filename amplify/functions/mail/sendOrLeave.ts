@@ -32,13 +32,16 @@ export interface SendOrLeaveDeps {
   upsertKnownSender(owner: string, address: string, name: string | null): Promise<void>;
   /** attachmentUrl(messageId, part): a signed link to one file (attachmentUrl.ts). */
   attachment(owner: string, messageId: string, part: string): Promise<string>;
+  /** messageHtmlUrl(messageId): a signed link to an oversized message's HTML (htmlUrl.ts). */
+  html(owner: string, messageId: string): Promise<string | null>;
   /** The files a draft attached (outgoing.ts). */
   files?: SendDeps['files'];
 }
 
 /** The mail-send Lambda's jobs, by field: `unsubscribe(messageId)` leaves a
  * list the way Mail does; `attachmentUrl(messageId, part)` hands back a link to
- * a file; anything else is `sendMail(...)`. */
+ * a file, `messageHtmlUrl(messageId)` one to a message's oversized HTML;
+ * anything else is `sendMail(...)`. */
 export async function sendOrLeave(
   field: string | undefined,
   args: Partial<SendArgs> & { messageId?: string; part?: string },
@@ -46,7 +49,7 @@ export async function sendOrLeave(
   client: SendOrLeaveClient,
   google: GoogleApp,
   deps: SendOrLeaveDeps,
-): Promise<boolean | string> {
+): Promise<boolean | string | null> {
   const sender = async (mailboxId: string, threadId: string | null = null) => {
     const secrets = await client.models.MailboxSecret.listMailboxSecretByMailboxId({ mailboxId });
     fail(secrets.errors);
@@ -54,6 +57,7 @@ export async function sendOrLeave(
   };
   if (field === 'attachmentUrl')
     return deps.attachment(owner, args.messageId ?? '', args.part ?? '');
+  if (field === 'messageHtmlUrl') return deps.html(owner, args.messageId ?? '');
   if (field === 'unsubscribe')
     return unsubscribeFrom(client, owner, args.messageId ?? '', {
       post: deps.post,

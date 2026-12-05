@@ -2,6 +2,7 @@ import { fireEvent, render as renderBare, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { makeMessage } from '../../test/fixtures';
+import { queryWrapper } from '../../test/queryWrapper';
 import type { InboxMessage } from './triage';
 
 const view = vi.hoisted(() => ({
@@ -22,7 +23,8 @@ import { ReadingPane } from './ReadingPane';
 
 const props = { onArchived: vi.fn(), onRestore: vi.fn(), current: true };
 /** The pane identifies an open by the history entry it happened on. */
-const render = (ui: React.ReactElement) => renderBare(<MemoryRouter>{ui}</MemoryRouter>);
+const render = (ui: React.ReactElement) =>
+  renderBare(<MemoryRouter>{ui}</MemoryRouter>, { wrapper: queryWrapper() });
 
 describe('ReadingPane', () => {
   beforeEach(() => vi.clearAllMocks());

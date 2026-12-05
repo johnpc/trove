@@ -620,3 +620,10 @@
 .mail .mp__details {
   max-width: 560px;
 }
+
+/* Over the text body while an oversized message's full HTML is on its way
+   (or after it failed): one quiet line, never a spinner over readable text. */
+.mail__body-note {
+  margin: 8px 0;
+  font-size: 0.85rem;
+}

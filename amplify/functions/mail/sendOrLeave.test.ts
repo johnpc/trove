@@ -32,6 +32,7 @@ describe('sendOrLeave', () => {
       knownSenderAddresses: vi.fn(),
       upsertKnownSender: vi.fn(),
       attachment: vi.fn(),
+      html: vi.fn(),
     };
     expect(
       await sendOrLeave('unsubscribe', { messageId: 'm1' }, 'u', fakeClient(), google, deps),
@@ -48,6 +49,7 @@ describe('sendOrLeave', () => {
       knownSenderAddresses: vi.fn(async () => new Set<string>()),
       upsertKnownSender: vi.fn(async () => undefined),
       attachment: vi.fn(),
+      html: vi.fn(),
     };
     const args = { mailboxId: 'mb', to: 'ann@c.org', subject: 'hi', body: 'yo' };
     expect(await sendOrLeave('sendMail', args, 'u', fakeClient(), google, deps)).toBe(true);
@@ -62,6 +64,7 @@ describe('sendOrLeave', () => {
       knownSenderAddresses: vi.fn(),
       upsertKnownSender: vi.fn(),
       attachment: vi.fn(async () => 'https://link'),
+      html: vi.fn(async () => 'https://html-link'),
     };
     const args = { messageId: 'm1', part: 'A1' };
     expect(await sendOrLeave('attachmentUrl', args, 'u', fakeClient(), google, deps)).toBe(
@@ -69,5 +72,9 @@ describe('sendOrLeave', () => {
     );
     expect(deps.attachment).toHaveBeenCalledWith('u', 'm1', 'A1');
     expect(deps.senderFor).not.toHaveBeenCalled();
+    expect(
+      await sendOrLeave('messageHtmlUrl', { messageId: 'm2' }, 'u', fakeClient(), google, deps),
+    ).toBe('https://html-link');
+    expect(deps.html).toHaveBeenCalledWith('u', 'm2');
   });
 });

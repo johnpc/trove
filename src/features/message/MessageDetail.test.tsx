@@ -6,6 +6,7 @@ function Probe() {
 }
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { makeMessage } from '../../test/fixtures';
+import { queryWrapper } from '../../test/queryWrapper';
 import type { InboxMessage } from '../inbox/triage';
 
 const detail = vi.hoisted(() => ({
@@ -40,6 +41,7 @@ const renderDetail = () =>
     <MemoryRouter>
       <MessageDetail />
     </MemoryRouter>,
+    { wrapper: queryWrapper() },
   );
 
 describe('MessageDetail (the phone page, shaped like Apple Mail)', () => {
@@ -138,6 +140,7 @@ describe('MessageDetail (the phone page, shaped like Apple Mail)', () => {
           <Route path="/inbox" element={<Probe />} />
         </Routes>
       </MemoryRouter>,
+      { wrapper: queryWrapper() },
     );
     expect(screen.getByTestId('probe')).toHaveTextContent('?m=m9');
     wide.value = false;
