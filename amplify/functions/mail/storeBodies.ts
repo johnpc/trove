@@ -1,4 +1,5 @@
 import { fail, type Client } from './data';
+import { htmlFields } from './storedHtml';
 
 /** The body row, written after its Message. A body the table refuses (too
  * large) is stored again without its HTML and with the text cut, so one
@@ -11,7 +12,12 @@ export async function putBody(
   body: string,
   bodyHtml: string | null,
 ) {
-  const first = await client.models.MessageBody.create({ id, owner, body, bodyHtml });
+  const first = await client.models.MessageBody.create({
+    id,
+    owner,
+    body,
+    ...htmlFields(bodyHtml),
+  });
   if (!first.errors?.length) return;
   fail(
     (
@@ -20,6 +26,7 @@ export async function putBody(
         owner,
         body: body.slice(0, 50_000),
         bodyHtml: null,
+        bodyHtmlPacked: null,
       })
     ).errors,
   );

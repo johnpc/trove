@@ -13,6 +13,7 @@ vi.mock('../../lib/dataClient', async (orig) => ({
   dataClient: { models },
 }));
 
+import { packHtml } from '../../../amplify/functions/mail/storedHtml';
 import { getMessage, useMessage } from './messageApi';
 
 describe('messageApi', () => {
@@ -33,6 +34,16 @@ describe('messageApi', () => {
     // No body row yet (a message from before the table): the row's own body stands.
     models.MessageBody.get.mockResolvedValueOnce({ data: null });
     expect(await getMessage(m.id)).toEqual({ ...m, bodyHtml: m.bodyHtml ?? null });
+  });
+
+  it('a body row with packed HTML (past 150 KB) reads back as the HTML itself', async () => {
+    const html = `<table>${'<tr><td style="padding:8px">Total due</td></tr>'.repeat(5000)}</table>`;
+    const m = makeMessage({ body: '' });
+    models.Message.get.mockResolvedValue({ data: m });
+    models.MessageBody.get.mockResolvedValueOnce({
+      data: { id: m.id, body: 'text', bodyHtml: null, bodyHtmlPacked: packHtml(html) },
+    });
+    expect((await getMessage(m.id))?.bodyHtml).toBe(html);
   });
 
   it('opens from the inbox row at once, fetches the body, and tracks later patches', async () => {

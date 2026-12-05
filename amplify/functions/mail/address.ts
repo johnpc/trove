@@ -75,9 +75,3 @@ export function previewOf(text: string, about: { subject?: string; fromName?: st
   const one = cut.replace(/^view this post on the web at\s+/i, '').replace(SEP, '');
   return snippetOf(one || flat);
 }
-
-/** DynamoDB holds 400 KB per item; a signature of inlined logos can pass that
- * on its own. Above this, the reader gets the text body only. */
-const HTML_LIMIT = 150_000;
-export const keepHtml = (html: string | null | undefined): string | null =>
-  typeof html === 'string' && html.length > 0 && html.length <= HTML_LIMIT ? html : null;

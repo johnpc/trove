@@ -129,7 +129,9 @@ describe('makeStore', () => {
     expect(calls[0]).toContain('"kept":true');
     // The Message row carries no body; the body row follows it, same id.
     expect(calls[0]).toContain('"body":""');
-    expect(calls[1]).toBe('body.create {"id":"new1","owner":"u::u","body":"b","bodyHtml":null}');
+    expect(calls[1]).toBe(
+      'body.create {"id":"new1","owner":"u::u","body":"b","bodyHtml":null,"bodyHtmlPacked":null}',
+    );
     expect(calls[2]).toContain('"address":"a@x.io"');
     expect(calls.slice(3)).toEqual([
       'message.update {"id":"m1","remoteArchived":true}',

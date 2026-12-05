@@ -1,6 +1,7 @@
 import { simpleParser } from 'mailparser';
-import { keepHtml, previewOf } from './address';
+import { previewOf } from './address';
 import { plainBody } from './plainText';
+import { packHtml } from './storedHtml';
 import { encodeAttachments, imapAttachments } from './attachments';
 import type { IncomingMessage } from './types';
 
@@ -44,7 +45,7 @@ export async function parseRaw(
     subject: mail.subject || '(no subject)',
     snippet: previewOf(body, { subject: mail.subject, fromName: from?.name }),
     body,
-    bodyHtml: keepHtml(typeof mail.html === 'string' ? mail.html : null),
+    bodyHtml: packHtml(typeof mail.html === 'string' ? mail.html : null),
     references: Array.isArray(mail.references)
       ? mail.references.join(' ')
       : (mail.references ?? null),

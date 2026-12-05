@@ -117,6 +117,10 @@ const schema = a
         owner: a.string().authorization((allow) => [allow.owner().to(['read'])]),
         body: a.string().required(),
         bodyHtml: a.string(),
+        // HTML past 150 KB, gzipped (`gz:` + base64; see mail/storedHtml.ts). Its
+        // own field so builds that predate it ignore it and show the text body
+        // rather than the packed string.
+        bodyHtmlPacked: a.string(),
       })
       .authorization((allow) => [allow.owner()]),
 

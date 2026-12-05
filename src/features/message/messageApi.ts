@@ -5,6 +5,7 @@ import type { InboxMessage } from '../inbox/triage';
 import { settleOne } from '../inbox/writeLedger';
 
 import { messageKey } from '../inbox/cacheKeys';
+import { unpackHtml } from '../../../amplify/functions/mail/storedHtml';
 
 export { messageKey } from '../inbox/cacheKeys';
 
@@ -21,7 +22,7 @@ export async function getMessage(id: string): Promise<InboxMessage | null> {
   return settleOne({
     ...message,
     body: body?.body ?? message.body ?? '',
-    bodyHtml: body?.bodyHtml ?? message.bodyHtml ?? null,
+    bodyHtml: unpackHtml(body?.bodyHtmlPacked) ?? body?.bodyHtml ?? message.bodyHtml ?? null,
   });
 }
 

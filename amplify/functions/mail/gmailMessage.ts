@@ -1,4 +1,5 @@
-import { keepHtml, parseAddress, previewOf } from './address';
+import { parseAddress, previewOf } from './address';
+import { packHtml } from './storedHtml';
 import { isPlaceholderText } from './placeholder';
 import { decodeEntities, plainBody } from './plainText';
 import { encodeAttachments, gmailAttachments } from './attachments';
@@ -58,7 +59,7 @@ export function toIncoming(m: GmailMessage): IncomingMessage {
     snippet:
       gmailSnippet(m.snippet) || previewOf(body, { subject, fromName: from.name ?? undefined }),
     body,
-    bodyHtml: keepHtml(htmlOf(m.payload)),
+    bodyHtml: packHtml(htmlOf(m.payload)),
     receivedAt: new Date(Number(m.internalDate ?? Date.now())).toISOString(),
     read: !(m.labelIds ?? []).includes('UNREAD'),
     to: header(m, 'To') || null,
