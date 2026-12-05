@@ -182,3 +182,10 @@ When('I copy the address {string}', async ({ page }, address) => {
 Then('the clipboard holds {string}', async ({ page }, text) => {
   await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(text);
 });
+
+Then("the message shows the sender's HTML containing {string}", async ({ page }, text) => {
+  const body = visible(page).getByTestId('message-body');
+  await expect(body).toHaveClass(/mail__body--html/);
+  await expect(body).toContainText(text);
+  await expect(visible(page).getByTestId('message-body-note')).toHaveCount(0);
+});

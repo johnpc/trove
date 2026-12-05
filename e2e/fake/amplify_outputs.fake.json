@@ -501,6 +501,13 @@
               "isRequired": false,
               "attributes": []
             },
+            "bodyHtmlPacked": {
+              "name": "bodyHtmlPacked",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false,
+              "attributes": []
+            },
             "createdAt": {
               "name": "createdAt",
               "isArray": false,
@@ -1081,6 +1088,20 @@
               "name": "part",
               "isArray": false,
               "type": "String",
+              "isRequired": true
+            }
+          }
+        },
+        "messageHtmlUrl": {
+          "name": "messageHtmlUrl",
+          "isArray": false,
+          "type": "String",
+          "isRequired": false,
+          "arguments": {
+            "messageId": {
+              "name": "messageId",
+              "isArray": false,
+              "type": "ID",
               "isRequired": true
             }
           }

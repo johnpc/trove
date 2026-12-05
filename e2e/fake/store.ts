@@ -16,6 +16,8 @@ export interface Row {
 export interface Store {
   /** Where this fake serves files from (attachment links point here). */
   origin: string;
+  /** HTML the body row could not hold, by message id: messageHtmlUrl serves it. */
+  atProvider: Record<string, string>;
   /** Every message sendMail took, so a test can see what was sent. */
   sent: { to: string; attachments: string }[];
   Mailbox: Row[];
@@ -30,6 +32,10 @@ const STAMP = '2026-11-29T12:00:00.000Z';
  * list says when, and a list that had never synced said nothing at all. */
 const SYNCED_AT = new Date(Date.now() - 2 * 60_000).toISOString();
 const pad = (n: number) => String(n + 1).padStart(2, '0');
+/** The fake's stand-in for an Informed Delivery digest: a newsletter whose HTML
+ * "was too large to keep" and is fetched from the provider when opened. */
+const AT_PROVIDER_SUBJECT = 'Saturday: markets, a rocket, and the week in five charts';
+const atProviderIndex = MESSAGES.findIndex((m) => m.subject === AT_PROVIDER_SUBJECT);
 
 export function createStore(owner: string, origin = 'http://127.0.0.1:8097'): Store {
   const meta = (typename: string, id: string): Row => ({
@@ -52,6 +58,9 @@ export function createStore(owner: string, origin = 'http://127.0.0.1:8097'): St
   const known = new Set(KNOWN_SENDERS.map((s) => s.address.toLowerCase()));
   return {
     origin,
+    atProvider: {
+      [`message-${pad(atProviderIndex)}`]: MESSAGES[atProviderIndex].bodyHtml ?? '',
+    },
     sent: [],
     Mailbox: mailboxes,
     Folder: MAILBOXES.flatMap((m, i) => [
@@ -79,7 +88,8 @@ export function createStore(owner: string, origin = 'http://127.0.0.1:8097'): St
     MessageBody: MESSAGES.map((m, i) => ({
       ...meta('MessageBody', `message-${pad(i)}`),
       body: m.body,
-      bodyHtml: m.bodyHtml ?? null,
+      bodyHtml: i === atProviderIndex ? null : (m.bodyHtml ?? null),
+      bodyHtmlPacked: i === atProviderIndex ? 'at-provider:' : null,
     })),
     Message: MESSAGES.map((m, i) => ({
       ...meta('Message', `message-${pad(i)}`),

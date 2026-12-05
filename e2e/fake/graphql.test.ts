@@ -178,6 +178,22 @@ describe('fake graphql', () => {
     ).toBeNull();
   });
 
+  it('messageHtmlUrl(messageId) links to HTML left at the provider, for the owner only', () => {
+    const store = createStore('me', 'http://fake:1');
+    const [id] = Object.keys(store.atProvider);
+    const q = 'query messageHtmlUrl($messageId: ID!) { messageHtmlUrl(messageId: $messageId) }';
+    expect(obj(handleGraphql(q, { messageId: id }, 'me', store).data ?? {}).messageHtmlUrl).toBe(
+      `http://fake:1/__html/${id}`,
+    );
+    const other = String(store.Message.find((m) => m.id !== id)?.id);
+    expect(
+      obj(handleGraphql(q, { messageId: other }, 'me', store).data ?? {}).messageHtmlUrl,
+    ).toBeNull();
+    expect(handleGraphql(q, { messageId: id }, 'someone-else', store).errors?.[0].message).toBe(
+      'Message not found',
+    );
+  });
+
   it('attachmentUrl(messageId, part) links to the fake file, and knows a part it lacks', () => {
     const store = createStore('me', 'http://fake:1');
     const withFiles = store.Message.find((m) => typeof m.attachments === 'string');

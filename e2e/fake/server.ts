@@ -60,6 +60,11 @@ export function createFakeServer(account: Account = FAKE_ACCOUNT, port = FAKE_PO
     const url = req.url ?? '/';
     if (req.method === 'OPTIONS') return send(res, 204, {});
     if (url === '/health') return send(res, 200, { ok: true });
+    if (url.startsWith('/__html/')) {
+      const html = store.atProvider[decodeURIComponent(url.slice('/__html/'.length))];
+      res.writeHead(html ? 200 : 404, { ...CORS, 'Content-Type': 'text/plain; charset=utf-8' });
+      return res.end(html ?? '');
+    }
     if (url.startsWith('/__attachment/'))
       return sendAttachment(res, decodeURIComponent(url.slice('/__attachment/'.length)));
     if (url === '/__reset') {

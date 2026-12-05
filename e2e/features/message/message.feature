@@ -98,3 +98,8 @@ Feature: Reading a message
     When I copy the address "john@acme-widgets.demo"
     Then a toast says "Copied john@acme-widgets.demo"
     And the clipboard holds "john@acme-widgets.demo"
+
+  Scenario: A message too large to keep arrives in full when it is opened
+    Given I am signed in
+    When I open the message titled "Saturday: markets, a rocket, and the week in five charts"
+    Then the message shows the sender's HTML containing "five charts"

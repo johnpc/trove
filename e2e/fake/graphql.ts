@@ -4,7 +4,7 @@
 import { obj, str, type JsonObject } from './json';
 import type { Row, Store } from './store';
 
-type Model = Exclude<keyof Store, 'origin' | 'sent'>;
+type Model = Exclude<keyof Store, 'origin' | 'sent' | 'atProvider'>;
 const MODELS: Model[] = ['MessageBody', 'Message', 'Mailbox', 'Folder', 'KnownSender'];
 
 export interface GraphqlReply {
@@ -146,7 +146,18 @@ function customMutation(
   // of that name, and matching the bare word turned the inbox into an empty mutation.
   if (/\bunsubscribe\s*\(/.test(query)) return { data: { unsubscribe: '' } };
   if (/\battachmentUrl\s*\(/.test(query)) return attachment(variables, owner, store);
+  if (/\bmessageHtmlUrl\s*\(/.test(query)) return providerHtml(variables, owner, store);
   return null;
+}
+
+/** messageHtmlUrl(messageId): a link to the HTML the body row could not hold
+ * (the owner's message only), or null when it has none at the provider. */
+function providerHtml(variables: JsonObject, owner: string, store: Store): GraphqlReply {
+  const id = str(variables.messageId);
+  const m = store.Message.find((r) => r.owner === owner && r.id === id);
+  if (!m) return { data: null, errors: [{ message: 'Message not found' }] };
+  const html = store.atProvider[id];
+  return { data: { messageHtmlUrl: html ? `${store.origin}/__html/${id}` : null } };
 }
 
 /** attachmentUrl(messageId, part): a link to the fake server's copy of the file. */
