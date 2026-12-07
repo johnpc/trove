@@ -43,7 +43,9 @@ export function ConversationStrip({ m }: { m: InboxMessage }) {
                     {formatReceived(o.receivedAt)}
                   </time>
                 </span>
-                <span className="convo__snippet tv-muted">{shownSnippet(o.snippet)}</span>
+                <span className="convo__snippet tv-muted">
+                  {shownSnippet(o.snippet, o.subject)}
+                </span>
               </span>
             </button>
           </li>

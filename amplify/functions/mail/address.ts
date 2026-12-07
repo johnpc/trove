@@ -1,4 +1,5 @@
 import { stripNoise } from './previewNoise';
+import { dropEchoedSubject, isEcho } from './subjectEcho';
 
 /** Parses an RFC 5322 mailbox like `"Priya N" <priya@acme.com>` into its parts. */
 export function parseAddress(raw: string | null | undefined): { name: string; address: string } {
@@ -72,6 +73,9 @@ function cutThroughSubject(one: string, subject: string | undefined): string {
 export function previewOf(text: string, about: { subject?: string; fromName?: string }): string {
   const flat = stripNoise(text).replace(/\s+/g, ' ').trim();
   const cut = cutThroughSubject(peelLeads(flat, about), about.subject);
-  const one = cut.replace(/^view this post on the web at\s+/i, '').replace(SEP, '');
-  return snippetOf(one || flat);
+  const opened = cut.replace(/^view this post on the web at\s+/i, '').replace(SEP, '');
+  const one = dropEchoedSubject(opened, about.subject);
+  if (one) return snippetOf(one);
+  // Peeled to nothing: the body said only the subject, which the row already shows.
+  return isEcho(flat, about.subject) ? '' : snippetOf(flat);
 }

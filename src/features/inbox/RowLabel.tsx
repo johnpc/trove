@@ -56,7 +56,7 @@ export function RowLabel(props: Props) {
       <h3 className="row__subject" data-testid="row-subject">
         {m.subject}
       </h3>
-      <p className="row__snippet tv-muted">{shownSnippet(m.snippet)}</p>
+      <p className="row__snippet tv-muted">{shownSnippet(m.snippet, m.subject)}</p>
       {/* No caption: a row that grew a fourth line on Keep moved under the
           thumb, the one thing a row's state must never do. The purple edge bar
           and the filled bookmark say kept; the detail page explains why. */}

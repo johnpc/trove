@@ -81,6 +81,15 @@ describe('plainBody', () => {
     expect(isPlaceholderText('Read it here: https://x.y/z — lots of words follow')).toBe(false);
   });
 
+  it('reads a "plain" part that is really HTML source as HTML (Robinhood)', () => {
+    const source =
+      '<!doctype html><html><body><p>Your crypto statement is ready.</p></body></html>';
+    expect(plainBody(source, null)).toBe('Your crypto statement is ready.');
+    expect(plainBody(source, '<p>From the HTML part.</p>')).toBe('From the HTML part.');
+    const links = Array.from({ length: 30 }, (_, i) => `Item ${i} <https://x.io/${i}>`).join('\n');
+    expect(plainBody(links, '<p>html</p>')).toBe(links);
+  });
+
   it('keeps a long message that only mentions HTML', () => {
     const long = `${'We moved our newsletter. '.repeat(20)}View it in HTML any time.`;
     expect(isPlaceholderText(long)).toBe(false);
@@ -104,5 +113,15 @@ describe('shownSnippet', () => {
       'Hi, your package',
     );
     expect(shownSnippet('TikTok Logo Dear customer')).toBe('Dear customer');
+    expect(shownSnippet('<!doctype html><html xmlns="http://www.w3.org/1999/xhtml"')).toBe('');
+    expect(shownSnippet('Delivered 1 item: Appliances', 'Delivered 1 item: Appliances')).toBe('');
+    expect(
+      shownSnippet(
+        'View image: Caption: **In partnership with ** View image: Follow image link: Caption: **Morning, Ann Arbor!',
+      ),
+    ).toBe('In partnership with Morning, Ann Arbor!');
+    expect(shownSnippet('TOGETHER WITH ---------- Morning, Ann Arbor! ====== Hi')).toBe(
+      'TOGETHER WITH Morning, Ann Arbor! Hi',
+    );
   });
 });

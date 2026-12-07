@@ -46,6 +46,20 @@ describe('toIncoming / bodyOf', () => {
     expect(toIncoming(msg('3', { payload: { headers: [] } })).subject).toBe('(no subject)');
   });
 
+  it("peels the subject off Gmail's snippet, and builds one from the body when nothing is left", () => {
+    const amazon = msg('6', {
+      snippet: 'Delivered 1 item: Appliances',
+      payload: {
+        mimeType: 'text/plain',
+        headers: [{ name: 'Subject', value: 'Delivered 1 item: Appliances' }],
+        body: {
+          data: b64('Delivered 1 item: Appliances. Your package was left at the front door.'),
+        },
+      },
+    });
+    expect(toIncoming(amazon).snippet).toBe('Your package was left at the front door.');
+  });
+
   it("decodes Gmail's escaped snippet and passes over a placeholder one", () => {
     expect(toIncoming(msg('4', { snippet: 'I&#39;m here' })).snippet).toBe("I'm here");
     const xfinity = msg('5', {

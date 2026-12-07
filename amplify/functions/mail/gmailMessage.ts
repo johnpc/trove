@@ -41,9 +41,11 @@ export const htmlOf = (part: GmailPart | undefined): string | null =>
 
 /** Gmail's own snippet arrives HTML-escaped (`I&#39;m`) and echoes a
  * placeholder plain part; either way the body's preview is the fallback. */
-const gmailSnippet = (raw: string | undefined): string => {
+const gmailSnippet = (raw: string | undefined, about: { subject: string; fromName?: string }) => {
   const s = decodeEntities(raw ?? '').trim();
-  return isPlaceholderText(s) ? '' : s;
+  // Gmail's snippet is the body's opening, so it leads with the subject as often
+  // as the body does (Amazon: "Delivered 1 item: Appliances"); peel it the same way.
+  return isPlaceholderText(s) ? '' : previewOf(s, about);
 };
 
 /** A Gmail API message → the provider-neutral shape. */
@@ -57,7 +59,8 @@ export function toIncoming(m: GmailMessage): IncomingMessage {
     fromAddress: from.address,
     subject,
     snippet:
-      gmailSnippet(m.snippet) || previewOf(body, { subject, fromName: from.name ?? undefined }),
+      gmailSnippet(m.snippet, { subject, fromName: from.name ?? undefined }) ||
+      previewOf(body, { subject, fromName: from.name ?? undefined }),
     body,
     bodyHtml: packHtml(htmlOf(m.payload)),
     receivedAt: new Date(Number(m.internalDate ?? Date.now())).toISOString(),

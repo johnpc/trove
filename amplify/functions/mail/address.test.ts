@@ -41,8 +41,9 @@ describe('previewOf', () => {
     expect(previewOf('View this email in your browser. Hi John, only 24 days', {})).toBe(
       'Hi John, only 24 days',
     );
-    // A body that IS only its subject still previews as something, not as nothing.
-    expect(previewOf('Hello', { subject: 'Hello' })).toBe('Hello');
+    // A body that IS only its subject previews as nothing: the row shows the
+    // subject one line up, and the same words twice read as a bug (Dec 2026).
+    expect(previewOf('Hello', { subject: 'Hello' })).toBe('');
     expect(previewOf('  Just the message.  ', { fromName: 'A' })).toBe('Just the message.');
     // A header line BEFORE the subject: everything through the subject is header.
     expect(

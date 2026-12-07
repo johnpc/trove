@@ -17,5 +17,12 @@ const onlyLinks = (t: string): boolean =>
   /https?:\/\//.test(t) &&
   t.replace(/\S*https?:\/\/\S*/g, '').replace(/[^\p{L}]/gu, '').length < 12;
 
+/** A "plain text" part that is really HTML source (Robinhood's statements). */
+export const looksLikeHtml = (text: string): boolean =>
+  /^\s*<(?:!doctype\s+html|html[\s>]|head[\s>]|body[\s>])/i.test(text) ||
+  // Real tags only: a plain part's links come in angle brackets too (<https://…>).
+  (text.match(/<\/?(?:p|div|br|table|tr|td|span|img|font|style|center|a\s)[^>]*>/gi) ?? []).length >
+    20;
+
 /** "undefined", "null", "[object Object]": a template bug, never worth showing. */
 export const isTemplateBug = (text: string): boolean => PLACEHOLDER.test(text.trim());

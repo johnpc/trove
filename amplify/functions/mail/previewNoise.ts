@@ -15,6 +15,11 @@ const BRAND_LOGO =
 const FLAT_HEADERS =
   /^\s*(?:(?:content-[\w-]+|mime-version):\s*[\w/.+-]+(?:;\s*[\w-]+="?[\w.+-]+"?)*\s*)+/i;
 
+/** A newsletter's plain-text markup (beehiiv, Substack): "View image:",
+ * "Follow image link:", "Caption:", markdown's **bold**, and divider rules
+ * ("----------", "*****"). */
+const NEWSLETTER_MARKUP = /\b(?:view image|follow image link|caption)\s*:\s*|\*\*|[-=_*~•]{4,}/gi;
+
 /** Text with links, tokens, image labels and a leading header block taken out,
  * and the empty brackets a removed link leaves behind. */
 export const stripNoise = (text: string): string =>
@@ -22,4 +27,5 @@ export const stripNoise = (text: string): string =>
     .replace(FLAT_HEADERS, ' ')
     .replace(LINK_NOISE, ' ')
     .replace(BRAND_LOGO, ' ')
+    .replace(NEWSLETTER_MARKUP, ' ')
     .replace(/\(\s*\)|\[\s*\]/g, ' ');
