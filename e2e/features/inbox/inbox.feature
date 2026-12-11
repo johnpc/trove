@@ -33,8 +33,22 @@ Feature: Inbox and multiswipe
     Given I am signed in
     When I tap keep on the message from "Northwind Outfitters"
     Then the message from "Northwind Outfitters" shows the kept badge
+    And the row of the message from "Northwind Outfitters" is closed
     When I tap keep on the message from "Northwind Outfitters"
     Then the message from "Northwind Outfitters" shows no kept badge
+
+  Scenario: A full swipe right keeps a message with no tap, and the row closes kept
+    Given I am signed in
+    When I swipe the message from "Northwind Outfitters" all the way right
+    Then the message from "Northwind Outfitters" shows the kept badge
+    And the row of the message from "Northwind Outfitters" is closed
+
+  Scenario: A full swipe left archives a message with no tap
+    Given I am signed in
+    Then the inbox lists 14 messages
+    When I swipe the message from "Jira" all the way left
+    Then an undo toast says "Archived"
+    And the inbox lists 13 messages
 
   Scenario: Archived mail is findable, and Restore brings one message back
     Given I am signed in
@@ -93,6 +107,7 @@ Feature: Inbox and multiswipe
     Then the message from "Mom" is read
     When I mark the message from "Mom" unread by swiping it left
     Then the message from "Mom" is unread
+    And the row of the message from "Mom" is closed
 
   Scenario: The foot of the list says how much mail there is and when it arrived
     Given I am signed in

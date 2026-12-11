@@ -1,6 +1,7 @@
 import { expect, type Page } from '@playwright/test';
 import { createBdd } from 'playwright-bdd';
 import {
+  fullSwipeRow,
   hydratedRows,
   isPhone,
   navigate,
@@ -363,4 +364,13 @@ When('I follow the matches to the Archive', async ({ page }) => {
   await visible(page).getByTestId('other-matches').click();
   await settled(page);
   await expect(visible(page).getByTestId('screen-title')).toContainText('Archive');
+});
+
+When('I swipe the message from {string} all the way {word}', async ({ page }, from, dir) => {
+  await fullSwipeRow(page, row(page, from).first(), dir === 'left' ? 'left' : 'right');
+});
+
+Then('the row of the message from {string} is closed', async ({ page }, from) => {
+  // Shut again on its new state: no side's buttons left showing.
+  await expect(row(page, from).first()).not.toHaveClass(/item-sliding-active-options/);
 });

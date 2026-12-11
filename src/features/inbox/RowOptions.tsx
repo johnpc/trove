@@ -1,7 +1,9 @@
 import { IonIcon, IonItemOption, IonItemOptions } from '@ionic/react';
 import { archiveOutline, mailOpenOutline, mailOutline } from 'ionicons/icons';
 
-/** Swipe right reveals Keep/Unkeep (or Restore in the Archive view). */
+/** Swipe right reveals Keep/Unkeep (or Restore in the Archive view); swipe on
+ * past the button (Ionic's full swipe: the button stretches across the row) and
+ * letting go does it, no tap needed. */
 export function StartOptions({
   archived,
   kept,
@@ -16,13 +18,13 @@ export function StartOptions({
   restoreLabel?: string;
 }) {
   return (
-    <IonItemOptions side="start">
+    <IonItemOptions side="start" onIonSwipe={archived ? onRestore : onToggleKept}>
       {archived ? (
-        <IonItemOption onClick={onRestore} data-testid="row-restore-option">
+        <IonItemOption expandable onClick={onRestore} data-testid="row-restore-option">
           {restoreLabel}
         </IonItemOption>
       ) : (
-        <IonItemOption onClick={onToggleKept} data-testid="row-keep-option">
+        <IonItemOption expandable onClick={onToggleKept} data-testid="row-keep-option">
           {kept ? 'Unkeep' : 'Keep'}
         </IonItemOption>
       )}
@@ -32,7 +34,8 @@ export function StartOptions({
 
 /** Swipe left reveals Archive, and — as Mail's left swipe also offers — the
  * read state. Archive sits at the far edge, where the thumb lands on a long
- * swipe, so a full swipe still archives and nothing else can be hit by accident. */
+ * swipe: a full swipe archives with no tap, and nothing else can be hit by
+ * accident. Read only ever takes a tap. */
 export function EndOptions({
   onArchive,
   read,
@@ -43,7 +46,7 @@ export function EndOptions({
   onToggleRead: () => void;
 }) {
   return (
-    <IonItemOptions side="end">
+    <IonItemOptions side="end" onIonSwipe={onArchive}>
       <IonItemOption
         className="row__option--quiet"
         onClick={onToggleRead}
@@ -52,7 +55,7 @@ export function EndOptions({
         <IonIcon slot="top" icon={read ? mailOutline : mailOpenOutline} aria-hidden="true" />
         {read ? 'Unread' : 'Read'}
       </IonItemOption>
-      <IonItemOption onClick={onArchive} data-testid="row-archive-option">
+      <IonItemOption expandable onClick={onArchive} data-testid="row-archive-option">
         <IonIcon slot="top" icon={archiveOutline} aria-hidden="true" />
         Archive
       </IonItemOption>

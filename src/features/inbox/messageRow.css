@@ -137,6 +137,10 @@
   --background: var(--tv-accent-fill);
   --color: var(--tv-accent-contrast);
   font-weight: 600;
+  /* A full swipe commits 30 px past the revealed buttons, so their width sets
+     how far that is: wide enough that revealing never commits by accident
+     (Keep: ~40% of a phone row; Read + Archive: ~60%, Mail's feel). */
+  min-width: 88px;
 }
 /* The second action of a side is its own filled block — a different colour
    from Archive so the two are told apart at a glance, never an unfilled

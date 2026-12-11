@@ -104,8 +104,9 @@ export async function landInInbox(page: Page) {
   await visible(page).locator('ion-item.hydrated, [data-testid=load-empty]').first().waitFor();
 }
 
-/** Drag a row sideways to reveal its sliding option, then tap that option.
- * 'right' reveals Keep / Restore, 'left' reveals Archive. */
+/** Drag a row sideways part way to reveal its sliding option, then tap that
+ * option. 'right' reveals Keep / Restore, 'left' reveals Archive. The drag is
+ * short of a full swipe (which would act on its own: see fullSwipeRow). */
 export async function swipeRow(page: Page, item: Locator, dir: 'left' | 'right', optionId: string) {
   await settled(page);
   const box = await item.boundingBox();
@@ -113,8 +114,11 @@ export async function swipeRow(page: Page, item: Locator, dir: 'left' | 'right',
   const y = box.y + box.height / 2;
   // A drag that begins within 50 px of the left edge is Ionic's swipe-to-go-back
   // (iOS mode), not the row's: start a rightward swipe well inside the row.
+  const reveal = 130;
   const [from, to] =
-    dir === 'left' ? [box.x + box.width - 20, box.x + 40] : [box.x + 80, box.x + box.width - 40];
+    dir === 'left'
+      ? [box.x + box.width - 20, box.x + box.width - 20 - reveal]
+      : [box.x + 80, box.x + 80 + reveal];
   const open = new RegExp(`item-sliding-active-options-${dir === 'left' ? 'end' : 'start'}`);
   // Ionic's gesture needs real frames between the pointer events; under load
   // (a recording context, a busy CI runner) one drag can land as a tap. Drag
@@ -129,6 +133,21 @@ export async function swipeRow(page: Page, item: Locator, dir: 'left' | 'right',
   }
   await expect(item).toHaveClass(open);
   await item.getByTestId(optionId).click();
+}
+
+/** Swipe a row all the way across: its edge action (Keep / Archive) happens on
+ * release, no tap, and the row is left closed. */
+export async function fullSwipeRow(page: Page, item: Locator, dir: 'left' | 'right') {
+  await settled(page);
+  const box = await item.boundingBox();
+  if (!box) throw new Error('row not on screen');
+  const y = box.y + box.height / 2;
+  const [from, to] =
+    dir === 'left' ? [box.x + box.width - 10, box.x + 10] : [box.x + 60, box.x + box.width - 10];
+  await page.mouse.move(from, y);
+  await page.mouse.down();
+  await page.mouse.move(to, y, { steps: 20 });
+  await page.mouse.up();
 }
 
 /** A phone row carries no buttons (Mail's does not): Keep and Restore are the

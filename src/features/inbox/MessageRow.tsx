@@ -4,6 +4,7 @@ import { RowBody } from './RowBody';
 import type { RowSelect } from './RowCheck';
 import { RowActions } from './RowActions';
 import { rowClassName, rowFlags } from './rowStatus';
+import { useClosingRow } from './useClosingRow';
 import type { InboxMessage } from './triage';
 import './messageRow.css';
 
@@ -32,8 +33,9 @@ interface Props {
   select?: RowSelect;
 }
 
-/** One inbox row. Swipe right → Keep, swipe left → Archive, tap → open. The row
- * wears its status as a class: fresh, seen (dimmed, grey edge bar — the sweep
+/** One inbox row. Swipe right → Keep, left → Archive (a full swipe acts with no
+ * tap; either way the row closes on its new state: useClosingRow), tap → open.
+ * It wears its status as a class: fresh, seen (dimmed, grey edge bar — the sweep
  * will take it), kept (purple edge bar, filled bookmark); plus `row--unread`
  * when the provider still has it unread (cyan dot). Every state is the same
  * height: a row changing state must never move under the reader's thumb. */
@@ -53,6 +55,7 @@ export function MessageRow({
   select,
 }: Props) {
   const { seen, archived, kept, restoreLabel } = rowFlags(status, m.kept);
+  const { ref, closing } = useClosingRow(observe);
 
   return (
     <IonItemSliding
@@ -64,7 +67,7 @@ export function MessageRow({
       data-message-id={m.id}
       aria-current={selected ? 'true' : undefined}
       data-status={status}
-      ref={observe}
+      ref={ref}
     >
       <RowBody
         m={m}
@@ -85,10 +88,10 @@ export function MessageRow({
           archived={archived}
           restoreLabel={restoreLabel}
           read={!!m.read}
-          onToggleKept={() => onToggleKept(m.id)}
-          onRestore={() => onRestore?.(m.id)}
-          onArchive={() => onArchive(m.id)}
-          onToggleRead={() => onToggleRead(m.id)}
+          onToggleKept={closing(() => onToggleKept(m.id))}
+          onRestore={closing(() => onRestore?.(m.id))}
+          onArchive={closing(() => onArchive(m.id))}
+          onToggleRead={closing(() => onToggleRead(m.id))}
         />
       )}
     </IonItemSliding>
