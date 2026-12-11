@@ -292,12 +292,16 @@ jobs:
               raise SystemExit(0)
 
           # 4) Attach the build to each external group. ASC auto-submits for Beta App
-          #    Review on first external assignment.
+          #    Review on first external assignment. From the BUILD's side: since
+          #    Dec 2026 the group-side POST /betaGroups/{id}/relationships/builds
+          #    answers 404 "no resource of type 'builds'" for a valid build (after
+          #    an App Review rejection on the app); /builds/{id}/relationships/
+          #    betaGroups links the same pair and works.
+          group_refs = [{"type": "betaGroups", "id": g["id"]} for g in groups]
+          api(f"/builds/{build_id}/relationships/betaGroups", method="POST",
+              body={"data": group_refs})
           for g in groups:
-              name = g["attributes"].get("name", g["id"])
-              api(f"/betaGroups/{g['id']}/relationships/builds", method="POST",
-                  body={"data": [{"type": "builds", "id": build_id}]})
-              print(f"  attached build {build_num} to external group '{name}'")
+              print(f"  attached build {build_num} to external group '{g['attributes'].get('name', g['id'])}'")
           print(f"Done: distributed build {build_num} to {len(groups)} external group(s).")
           EOF
 
