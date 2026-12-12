@@ -22,6 +22,11 @@ describe('Welcome', () => {
     expect(screen.getByTestId('welcome-signin')).toHaveAttribute('href', '/signin');
     expect(screen.getByTestId('welcome-signup')).toHaveAttribute('href', '/signup');
     expect(screen.getByTestId('welcome-signin')).toHaveTextContent('Sign in with email');
+    // Google's OAuth review reads this page: it must say what Trove is and link its policy.
+    expect(screen.getByTestId('welcome')).toHaveTextContent(
+      'Connect Gmail, iCloud or any IMAP mailbox.',
+    );
+    expect(screen.getByRole('link', { name: 'Privacy' })).toHaveAttribute('href', '/privacy.html');
   });
 
   it('offers the configured social providers first', () => {

@@ -46,3 +46,12 @@
   font-weight: 600;
   text-decoration: none;
 }
+
+/* Privacy and contact, quiet under the doors in. */
+.welcome__foot {
+  margin-top: 28px;
+  font-size: 0.85rem;
+}
+.welcome__foot a {
+  color: inherit;
+}

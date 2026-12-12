@@ -18,7 +18,7 @@ export function Welcome() {
           <p className="welcome__tagline">Email that clears itself.</p>
           <p className="welcome__pitch tv-muted">
             Every message you’ve seen is done. One sweep archives all of it; you keep only what
-            matters.
+            matters. Connect Gmail, iCloud or any IMAP mailbox.
           </p>
           <SocialSignIn />
           <Link className="welcome__cta" to="/signin" data-testid="welcome-signin">
@@ -27,6 +27,12 @@ export function Welcome() {
           <Link className="welcome__alt" to="/signup" data-testid="welcome-signup">
             Create an account
           </Link>
+          {/* The home page Google's OAuth review reads: what Trove is, and its policy. */}
+          <footer className="welcome__foot tv-muted" data-testid="welcome-foot">
+            <a href="/privacy.html">Privacy</a>
+            <span aria-hidden="true"> · </span>
+            <a href="mailto:john.p.corser@gmail.com">Contact</a>
+          </footer>
         </div>
       </IonContent>
     </IonPage>

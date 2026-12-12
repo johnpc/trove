@@ -45,7 +45,7 @@
   <body>
     <main>
       <h1>Privacy</h1>
-      <p class="muted">Trove, by John Corser. Last updated 2 December 2026.</p>
+      <p class="muted">Trove, by John Corser. Last updated 12 December 2026.</p>
 
       <h2>What Trove stores</h2>
       <p>
@@ -75,6 +75,53 @@
         about. When new mail arrives, Trove sends its sender and subject to Apple's push service,
         which delivers the banner to that phone. Signing out or deleting your account removes the
         token; turning notifications off in iOS Settings stops them at once.
+      </p>
+
+      <h2 id="gmail">Gmail: what Trove reads, and why</h2>
+      <p>
+        When you connect a Gmail account, Trove asks Google for two permissions, and uses each only
+        for the email features you see in the app:
+      </p>
+      <ul>
+        <li>
+          <strong>Read, archive and label your mail</strong> (<code>gmail.modify</code>): to show
+          your inbox and folders, open a message with its attachments, and carry out what you do in
+          Trove — archive, mark read or unread, keep, or move to a folder — in your Gmail account,
+          so Gmail and Trove agree.
+        </li>
+        <li>
+          <strong>Send mail as you</strong> (<code>gmail.send</code>): only when you send, reply to
+          or forward a message from Trove.
+        </li>
+      </ul>
+      <p>
+        Trove stores what it shows you: each message's sender, recipients, subject, preview, body
+        and the names and sizes of its attachments. Attachment files are fetched from Gmail only
+        when you open one, kept for at most a day so the app can show it, then deleted; a file you
+        attach to send is kept at most a week, until it is sent. Trove keeps a token from Google
+        that lets it sync on your behalf; it never sees your Google password. Everything is
+        encrypted in transit and at rest in AWS, and is reachable only by your account.
+      </p>
+      <p>
+        Your Gmail data is used only to provide these features to you. It is not used for
+        advertising, not used to train AI or machine-learning models, not sold, and not shared with
+        anyone. No person reads it, unless you ask for help with a specific message and say so, it
+        is needed for security (such as investigating abuse), or the law requires it.
+      </p>
+      <p>
+        <strong
+          >Trove's use and transfer to any other app of information received from Google APIs will
+          adhere to the
+          <a href="https://developers.google.com/terms/api-services-user-data-policy"
+            >Google API Services User Data Policy</a
+          >, including the Limited Use requirements.</strong
+        >
+      </p>
+      <p>
+        Removing the account in Trove (Mailboxes → the account → Remove this mailbox) deletes its
+        mail and its token from Trove at once; you can also revoke Trove's access at any time from
+        your Google Account's
+        <a href="https://myaccount.google.com/permissions">Third-party apps &amp; services</a> page.
       </p>
 
       <h2>What Trove does not do</h2>
