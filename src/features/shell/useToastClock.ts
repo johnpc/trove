@@ -31,9 +31,13 @@ export function useToastClock(dispatch: Dispatch<ToastEvent>) {
 }
 
 /** Undo is the one thing worth reaching: it takes focus when a toast appears,
- * unless the person is mid-typing or mid-drag (then the field or handle keeps it). */
+ * unless the person is mid-typing or mid-drag (then the field or handle keeps it).
+ * `ours` is true while that focus is being given: the toast pauses its clock for
+ * focus a person brings (Tab), never for the focus it took itself — that pause
+ * left every Undo toast on a phone up until it was closed by hand. */
 export function useUndoFocus(shownAt: number | null) {
   const action = useRef<HTMLButtonElement>(null);
+  const ours = useRef(false);
   useEffect(() => {
     if (!shownAt || !action.current) return;
     const active = document.activeElement as HTMLElement | null;
@@ -41,7 +45,10 @@ export function useUndoFocus(shownAt: number | null) {
       'input, textarea, [contenteditable], ion-input, ion-searchbar',
     );
     const dragging = !!active?.closest('.sweep__handle');
-    if (!typing && !dragging) action.current.focus();
+    if (typing || dragging) return;
+    ours.current = true;
+    action.current.focus();
+    ours.current = false;
   }, [shownAt]);
-  return action;
+  return { action, ours };
 }

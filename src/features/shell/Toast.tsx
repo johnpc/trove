@@ -18,7 +18,7 @@ export function Toast() {
   }, [pathname]);
 
   const { timer, arm } = useToastClock(dispatch);
-  const action = useUndoFocus(state.status === 'visible' ? state.shownAt : null);
+  const { action, ours } = useUndoFocus(state.status === 'visible' ? state.shownAt : null);
 
   if (state.status === 'hidden') return null;
   const { toast } = state;
@@ -28,11 +28,15 @@ export function Toast() {
         className="tv-toast"
         role="alert"
         data-testid="app-toast"
-        onFocus={() => clearTimeout(timer.current)}
+        // A person reaching the toast (Tab, or a mouse over it) stops its clock;
+        // the focus Undo takes on its own does not.
+        onFocus={() => ours.current || clearTimeout(timer.current)}
         onBlur={(e) => {
           // Leaving the toast entirely: the clock runs again from the start.
           if (!e.currentTarget.contains(e.relatedTarget as Node | null)) arm(toast.durationMs);
         }}
+        onPointerEnter={(e) => e.pointerType === 'mouse' && clearTimeout(timer.current)}
+        onPointerLeave={(e) => e.pointerType === 'mouse' && arm(toast.durationMs)}
       >
         <span className="tv-toast__msg">{toast.message}</span>
         {toast.action && (

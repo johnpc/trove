@@ -49,6 +49,7 @@ Feature: Inbox and multiswipe
     When I swipe the message from "Jira" all the way left
     Then an undo toast says "Archived"
     And the inbox lists 13 messages
+    And the undo toast goes away on its own
 
   Scenario: Archived mail is findable, and Restore brings one message back
     Given I am signed in

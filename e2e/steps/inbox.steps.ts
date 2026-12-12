@@ -374,3 +374,9 @@ Then('the row of the message from {string} is closed', async ({ page }, from) =>
   // Shut again on its new state: no side's buttons left showing.
   await expect(row(page, from).first()).not.toHaveClass(/item-sliding-active-options/);
 });
+
+Then('the undo toast goes away on its own', async ({ page }) => {
+  // Undo takes focus when it appears; that must not hold the toast up (UNDO_MS = 10 s).
+  await expect(page.getByTestId('app-toast-action')).toBeFocused();
+  await expect(page.getByTestId('app-toast')).toHaveCount(0, { timeout: 13_000 });
+});
