@@ -101,12 +101,20 @@
 .row--archived.row--unread .row__item::part(native) {
   background-image: none;
 }
-.row--archived.row--unread .row__item .row__label .row__from {
-  font-weight: 600;
-}
-/* Unread is also said in weight, never by colour alone: Mail's bold sender. */
+/* Unread is also said in weight, never by colour alone: a bold sender and a
+   semi-bold subject against a read row's regular text, so it shows at a glance
+   (600 against 700 on the sender alone did not). */
 .row--unread .row__item .row__label .row__from {
   font-weight: 700;
+}
+.row--unread .row__item .row__label .row__subject {
+  font-weight: 600;
+}
+.row--archived.row--unread .row__item .row__label .row__from {
+  font-weight: 500;
+}
+.row--archived.row--unread .row__item .row__label .row__subject {
+  font-weight: 400;
 }
 /* A row being edited: the circle leads it, and the lane at the trailing edge
    is given back (nothing is mounted there while the bar below holds the verbs). */
@@ -205,7 +213,7 @@
 .row__from {
   flex: 1;
   min-width: 0;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--tv-text);
   overflow: hidden;
   text-overflow: ellipsis;
