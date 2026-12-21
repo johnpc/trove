@@ -37,9 +37,21 @@ function fakeStore(
   folders: FolderRow[] = NO_FOLDERS,
 ): Store & { calls: string[] } {
   const calls: string[] = [];
+  // `existing` are messages already pulled and fully in sync with the provider:
+  // the real store answers both reads from the same table, and so does this.
+  const synced = (externalId: string): MessageRow => ({
+    id: `row-${externalId}`,
+    externalId,
+    archivedAt: null,
+    remoteArchived: false,
+    read: false,
+    remoteRead: false,
+    attachments: '[]',
+  });
+  const all = [...rows, ...existing.map(synced)];
   return {
     calls,
-    listMessages: async () => rows,
+    listMessages: async () => all,
     existingExternalIds: async () => new Set(existing),
     knownSenderAddresses: async () => new Set(known),
     createMessage: async (_mb, m, kept) => {
@@ -507,6 +519,24 @@ describe('syncMailbox · mail filed by the provider', () => {
     expect(store.calls).toContain('create r1 kept=false folder=Receipts');
     expect(store.calls).toContain('folderCursor f-1=u3');
     expect(store.calls).not.toContain('folderCursor f-2=u7');
+  });
+
+  it('a tick with nothing new reads the rows once and saves no cursor', async () => {
+    const store = fakeStore([], [], ['a', 'b']);
+    let reads = 0;
+    const base = store.listMessages;
+    store.listMessages = async (id) => {
+      reads += 1;
+      return base(id);
+    };
+    const p = provider({ pullInbox: async () => ({ messages: [], cursor: 'h1' }) });
+    await syncMailbox({ ...mailbox, syncCursor: 'h1' }, p, store);
+    expect(reads).toBe(1);
+    expect(store.calls.filter((c) => c.startsWith('mailbox'))).toEqual([
+      'mailbox SYNCING',
+      'mailbox SYNCING',
+      'mailbox READY cursor=h1',
+    ]);
   });
 
   it('plainError keeps the one line of a provider JSON error', () => {

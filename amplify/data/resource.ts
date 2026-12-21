@@ -151,7 +151,9 @@ const schema = a
         name: a.string(),
         lastSentAt: a.datetime(),
       })
-      .secondaryIndexes((index) => [index('address')])
+      // The sync reads a user's known senders every tick: by index, or it is a
+      // scan of every user's rows (the top table read in the account, seen live).
+      .secondaryIndexes((index) => [index('address'), index('owner')])
       .authorization((allow) => [allow.owner()]),
 
     /** One phone that asked for notifications, and what it asked for. The

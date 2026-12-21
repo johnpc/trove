@@ -1,3 +1,4 @@
+import { cachedStore } from './cachedStore';
 import { dropDuplicates } from './dedupe';
 import { fillAttachments } from './fillAttachments';
 import { pushBatches } from './pushBatches';
@@ -17,17 +18,20 @@ import type { MailProvider, MailboxRow, Store } from './types';
 export async function syncMailbox(
   mailbox: MailboxRow,
   provider: MailProvider,
-  store: Store,
+  rawStore: Store,
   log: (s: string) => void = console.log,
 ): Promise<FreshMail[]> {
+  const store = cachedStore(rawStore);
   await store.updateMailbox(mailbox.id, { syncStatus: 'SYNCING' });
   try {
     const known = await refreshKnownSenders(mailbox, provider, store, new Date());
     await store.replaceFolders(mailbox, await provider.folders());
     await dropDuplicates(mailbox, store);
     const { cursor, fresh } = await pullNew(mailbox, provider, store, known);
-    // What was pulled is in; nothing below may make us pull it again.
-    await store.updateMailbox(mailbox.id, { syncCursor: cursor, syncStatus: 'SYNCING' });
+    // What was pulled is in; nothing below may make us pull it again. (A
+    // cursor that did not move has nothing to save, and most ticks it does not.)
+    if (cursor !== mailbox.syncCursor)
+      await store.updateMailbox(mailbox.id, { syncCursor: cursor, syncStatus: 'SYNCING' });
     await pullFolders(mailbox, provider, store, known, log);
     await pushDecisions(mailbox, provider, store);
     // Rows from before bodies had their own table: a few per pass, until none.

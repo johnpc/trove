@@ -1,12 +1,12 @@
 import { defineFunction, secret } from '@aws-amplify/backend';
 
-/** Every two minutes: pull new mail for every connected mailbox, push the
+/** Every five minutes: pull new mail for every connected mailbox, push the
  * user's archive / restore decisions back to the provider, and notify. */
 export const mailSync = defineFunction({
   name: 'mail-sync',
   entry: './handler.ts',
   resourceGroupName: 'data',
-  schedule: 'every 2m',
+  schedule: 'every 5m',
   timeoutSeconds: 110,
   memoryMB: 512,
   environment: {

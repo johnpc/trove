@@ -17,7 +17,7 @@ vi.mock('./sync', () => sync);
 vi.mock('./store', () => ({ makeStore: () => ({ store: true }) }));
 
 import { connectMailbox } from './connect';
-import { isBusy } from './busy';
+import { skipReason } from './busy';
 import { ownerOf, providerFor, syncAll, type SecretRow } from './handlers';
 import type { Client } from './store';
 
@@ -96,10 +96,21 @@ describe('providerFor / ownerOf', () => {
     ).rejects.toThrow('incomplete credentials');
     expect(ownerOf({ sub: 'abc', username: 'abc' })).toBe('abc::abc');
     const now = Date.parse('2026-01-01T00:10:00Z');
-    expect(isBusy({ syncStatus: 'SYNCING', updatedAt: '2026-01-01T00:09:00Z' }, now)).toBe(true);
-    expect(isBusy({ syncStatus: 'CONNECTING', updatedAt: '2026-01-01T00:09:00Z' }, now)).toBe(true);
-    expect(isBusy({ syncStatus: 'SYNCING', updatedAt: '2026-01-01T00:04:00Z' }, now)).toBe(false);
-    expect(isBusy({ syncStatus: 'READY', updatedAt: '2026-01-01T00:09:59Z' }, now)).toBe(false);
+    expect(skipReason({ syncStatus: 'SYNCING', updatedAt: '2026-01-01T00:09:00Z' }, now)).toBe(
+      'busy',
+    );
+    expect(skipReason({ syncStatus: 'CONNECTING', updatedAt: '2026-01-01T00:09:00Z' }, now)).toBe(
+      'busy',
+    );
+    expect(
+      skipReason({ syncStatus: 'SYNCING', updatedAt: '2026-01-01T00:04:00Z' }, now),
+    ).toBeNull();
+    expect(skipReason({ syncStatus: 'READY', updatedAt: '2026-01-01T00:09:59Z' }, now)).toBeNull();
+    // A mailbox that failed waits half an hour before the next try; a stale failure is retried.
+    expect(skipReason({ syncStatus: 'ERROR', updatedAt: '2026-01-01T00:00:00Z' }, now)).toBe(
+      'failing',
+    );
+    expect(skipReason({ syncStatus: 'ERROR', updatedAt: '2025-12-31T23:39:00Z' }, now)).toBeNull();
   });
 });
 
@@ -123,6 +134,7 @@ describe('syncAll', () => {
         { ...gmailSecret, mailboxId: 'demo' },
         { ...gmailSecret, mailboxId: 'gone' },
         { ...imapSecret, mailboxId: 'busy' },
+        { ...gmailSecret, mailboxId: 'broken' },
       ],
       {
         m1: { id: 'm1', provider: 'GMAIL', syncCursor: '9' },
@@ -133,6 +145,12 @@ describe('syncAll', () => {
           id: 'busy',
           provider: 'IMAP',
           syncStatus: 'SYNCING',
+          updatedAt: new Date().toISOString(),
+        },
+        broken: {
+          id: 'broken',
+          provider: 'GMAIL',
+          syncStatus: 'ERROR',
           updatedAt: new Date().toISOString(),
         },
       },
@@ -152,6 +170,7 @@ describe('syncAll', () => {
       'sync failed m1: token revoked',
       'synced IMAP m2',
       'skipped busy IMAP busy',
+      'skipped failing GMAIL broken',
     ]);
   });
 });

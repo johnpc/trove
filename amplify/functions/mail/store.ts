@@ -17,11 +17,13 @@ function messagesOf(client: Client, mailboxId: string) {
   );
 }
 
+/** By index, not by filter: a filtered list is a scan of every user's rows,
+ * and this ran every tick for every mailbox. */
 function knownSendersOf(client: Client, owner: string) {
-  const filter = { owner: { eq: owner } };
   return allPages(
-    () => client.models.KnownSender.list({ filter, ...PAGE }),
-    (nextToken) => client.models.KnownSender.list({ filter, ...PAGE, nextToken }),
+    () => client.models.KnownSender.listKnownSenderByOwner({ owner }, PAGE),
+    (nextToken) =>
+      client.models.KnownSender.listKnownSenderByOwner({ owner }, { ...PAGE, nextToken }),
   );
 }
 

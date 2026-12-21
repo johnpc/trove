@@ -5,7 +5,7 @@ import { refreshAccessToken, type GoogleApp } from './gmailAuth';
 import { RateLimited } from './gmailTypes';
 import { imapProvider } from './imap';
 import { openImap } from './imapSession';
-import { isBusy } from './busy';
+import { skipReason } from './busy';
 import { syncMailbox } from './sync';
 import type { FreshMail } from './fresh';
 import type { MailboxRow, MailProvider } from './types';
@@ -63,8 +63,8 @@ export async function syncAll(
   return fresh;
 }
 
-/** One mailbox's turn: skipped while another run has it, otherwise synced; a
- * failure is logged and the loop moves on. Rate-limited is not broken. */
+/** One mailbox's turn: skipped while another run has it or while it cools off
+ * after a failure, otherwise synced; a failure is logged and the loop moves on. Rate-limited is not broken. */
 async function syncOne(
   client: Client,
   google: GoogleApp,
@@ -74,8 +74,9 @@ async function syncOne(
   const mb = await client.models.Mailbox.get({ id: secret.mailboxId });
   const provider = mb.data?.provider;
   if (!mb.data || (provider !== 'GMAIL' && provider !== 'IMAP')) return [];
-  if (isBusy(mb.data)) {
-    log(`skipped busy ${provider} ${mb.data.id}`);
+  const skip = skipReason(mb.data);
+  if (skip) {
+    log(`skipped ${skip} ${provider} ${mb.data.id}`);
     return [];
   }
   const row: MailboxRow = {
