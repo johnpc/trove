@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 
 const providerFor = vi.hoisted(() => vi.fn(async () => ({ tag: 'provider' })));
-vi.mock('./handlers', () => ({ providerFor }));
+vi.mock('./providerFor', () => ({ providerFor }));
 
 import { providerOf, type ProviderLookup } from './mailboxProvider';
 

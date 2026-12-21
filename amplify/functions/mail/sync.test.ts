@@ -1,5 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
-import { pushDecisions, syncMailbox, plainError } from './sync';
+import { pushDecisions, syncMailbox } from './sync';
+import { plainError } from './plainError';
 import { RateLimited } from './gmailTypes';
 import type { FolderRow } from './places';
 import type { MailProvider, MailboxRow, MessageRow, Store } from './types';

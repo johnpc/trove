@@ -1,7 +1,8 @@
 import { allPages } from './data';
 import { makeStore, type Client } from './store';
 import type { GoogleApp } from './gmailAuth';
-import { providerFor, type SecretInput, type SecretRow } from './handlers';
+import type { SecretInput, SecretRow } from './handlers';
+import { providerFor } from './providerFor';
 import { syncMailbox } from './sync';
 import type { MailboxRow } from './types';
 

@@ -14,11 +14,13 @@ vi.mock('./gmailAuth', () => gmailAuth);
 vi.mock('./imap', () => imap);
 vi.mock('./imapSession', () => imapSession);
 vi.mock('./sync', () => sync);
-vi.mock('./store', () => ({ makeStore: () => ({ store: true }) }));
+const storeMock = vi.hoisted(() => ({ store: true, updateMailbox: vi.fn(async () => {}) }));
+vi.mock('./store', () => ({ makeStore: () => storeMock }));
 
 import { connectMailbox } from './connect';
 import { skipReason } from './busy';
-import { ownerOf, providerFor, syncAll, type SecretRow } from './handlers';
+import { ownerOf, syncAll, type SecretRow } from './handlers';
+import { providerFor } from './providerFor';
 import type { Client } from './store';
 
 const google = { clientId: 'c', clientSecret: 's' };
@@ -175,6 +177,29 @@ describe('syncAll', () => {
   });
 });
 
+describe('syncAll with credentials the provider refuses', () => {
+  it('writes the failure on the mailbox, so the app shows it and the back-off applies', async () => {
+    sync.syncMailbox.mockReset();
+    storeMock.updateMailbox.mockClear();
+    gmailAuth.refreshAccessToken.mockRejectedValueOnce(
+      new Error(
+        'Gmail 400: {"error":"invalid_grant","error_description":"Token has been expired"}',
+      ),
+    );
+    const { client } = fakeClient([gmailSecret], {
+      m1: { id: 'm1', provider: 'GMAIL', syncStatus: 'READY', syncCursor: '9' },
+    });
+    const log: string[] = [];
+    expect(await syncAll(client, google, (s) => log.push(s))).toEqual([]);
+    expect(sync.syncMailbox).not.toHaveBeenCalled();
+    expect(storeMock.updateMailbox).toHaveBeenCalledWith('m1', {
+      syncStatus: 'ERROR',
+      syncError: 'Gmail 400: Token has been expired',
+    });
+    expect(log[0]).toMatch(/^sync failed m1: Gmail 400/);
+  });
+});
+
 describe('connectMailbox', () => {
   it('creates the mailbox and its secret, runs the first sync, and returns the fresh row', async () => {
     const { client, calls } = fakeClient([], {
@@ -191,7 +216,7 @@ describe('connectMailbox', () => {
     expect(sync.syncMailbox).toHaveBeenCalledWith(
       { id: 'mb-new', owner: 'u::u', provider: 'GMAIL', syncCursor: null },
       { kind: 'gmail' },
-      { store: true },
+      storeMock,
     );
     expect(out).toMatchObject({ id: 'mb-new', syncStatus: 'READY' });
   });
@@ -213,7 +238,7 @@ describe('connectMailbox', () => {
     expect(sync.syncMailbox).toHaveBeenCalledWith(
       { id: 'mb-old', owner: 'u::u', provider: 'GMAIL', syncCursor: 'h-9' },
       { kind: 'gmail' },
-      { store: true },
+      storeMock,
     );
     expect(out).toMatchObject({ id: 'mb-old' });
   });
