@@ -108,11 +108,11 @@ describe('providerFor / ownerOf', () => {
       skipReason({ syncStatus: 'SYNCING', updatedAt: '2026-01-01T00:04:00Z' }, now),
     ).toBeNull();
     expect(skipReason({ syncStatus: 'READY', updatedAt: '2026-01-01T00:09:59Z' }, now)).toBeNull();
-    // A mailbox that failed waits half an hour before the next try; a stale failure is retried.
-    expect(skipReason({ syncStatus: 'ERROR', updatedAt: '2026-01-01T00:00:00Z' }, now)).toBe(
+    // A mailbox that failed waits ten minutes before the next try; a stale failure is retried.
+    expect(skipReason({ syncStatus: 'ERROR', updatedAt: '2026-01-01T00:01:00Z' }, now)).toBe(
       'failing',
     );
-    expect(skipReason({ syncStatus: 'ERROR', updatedAt: '2025-12-31T23:39:00Z' }, now)).toBeNull();
+    expect(skipReason({ syncStatus: 'ERROR', updatedAt: '2025-12-31T23:59:00Z' }, now)).toBeNull();
   });
 });
 
