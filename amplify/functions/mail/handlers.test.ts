@@ -14,11 +14,13 @@ vi.mock('./gmailAuth', () => gmailAuth);
 vi.mock('./imap', () => imap);
 vi.mock('./imapSession', () => imapSession);
 vi.mock('./sync', () => sync);
-vi.mock('./store', () => ({ makeStore: () => ({ store: true }) }));
+const storeMock = vi.hoisted(() => ({ store: true, updateMailbox: vi.fn(async () => {}) }));
+vi.mock('./store', () => ({ makeStore: () => storeMock }));
 
 import { connectMailbox } from './connect';
-import { isBusy } from './busy';
-import { ownerOf, providerFor, syncAll, type SecretRow } from './handlers';
+import { skipReason } from './busy';
+import { ownerOf, syncAll, type SecretRow } from './handlers';
+import { providerFor } from './providerFor';
 import type { Client } from './store';
 
 const google = { clientId: 'c', clientSecret: 's' };
@@ -96,10 +98,21 @@ describe('providerFor / ownerOf', () => {
     ).rejects.toThrow('incomplete credentials');
     expect(ownerOf({ sub: 'abc', username: 'abc' })).toBe('abc::abc');
     const now = Date.parse('2026-01-01T00:10:00Z');
-    expect(isBusy({ syncStatus: 'SYNCING', updatedAt: '2026-01-01T00:09:00Z' }, now)).toBe(true);
-    expect(isBusy({ syncStatus: 'CONNECTING', updatedAt: '2026-01-01T00:09:00Z' }, now)).toBe(true);
-    expect(isBusy({ syncStatus: 'SYNCING', updatedAt: '2026-01-01T00:04:00Z' }, now)).toBe(false);
-    expect(isBusy({ syncStatus: 'READY', updatedAt: '2026-01-01T00:09:59Z' }, now)).toBe(false);
+    expect(skipReason({ syncStatus: 'SYNCING', updatedAt: '2026-01-01T00:09:00Z' }, now)).toBe(
+      'busy',
+    );
+    expect(skipReason({ syncStatus: 'CONNECTING', updatedAt: '2026-01-01T00:09:00Z' }, now)).toBe(
+      'busy',
+    );
+    expect(
+      skipReason({ syncStatus: 'SYNCING', updatedAt: '2026-01-01T00:04:00Z' }, now),
+    ).toBeNull();
+    expect(skipReason({ syncStatus: 'READY', updatedAt: '2026-01-01T00:09:59Z' }, now)).toBeNull();
+    // A mailbox that failed waits half an hour before the next try; a stale failure is retried.
+    expect(skipReason({ syncStatus: 'ERROR', updatedAt: '2026-01-01T00:00:00Z' }, now)).toBe(
+      'failing',
+    );
+    expect(skipReason({ syncStatus: 'ERROR', updatedAt: '2025-12-31T23:39:00Z' }, now)).toBeNull();
   });
 });
 
@@ -123,6 +136,7 @@ describe('syncAll', () => {
         { ...gmailSecret, mailboxId: 'demo' },
         { ...gmailSecret, mailboxId: 'gone' },
         { ...imapSecret, mailboxId: 'busy' },
+        { ...gmailSecret, mailboxId: 'broken' },
       ],
       {
         m1: { id: 'm1', provider: 'GMAIL', syncCursor: '9' },
@@ -133,6 +147,12 @@ describe('syncAll', () => {
           id: 'busy',
           provider: 'IMAP',
           syncStatus: 'SYNCING',
+          updatedAt: new Date().toISOString(),
+        },
+        broken: {
+          id: 'broken',
+          provider: 'GMAIL',
+          syncStatus: 'ERROR',
           updatedAt: new Date().toISOString(),
         },
       },
@@ -152,7 +172,31 @@ describe('syncAll', () => {
       'sync failed m1: token revoked',
       'synced IMAP m2',
       'skipped busy IMAP busy',
+      'skipped failing GMAIL broken',
     ]);
+  });
+});
+
+describe('syncAll with credentials the provider refuses', () => {
+  it('writes the failure on the mailbox, so the app shows it and the back-off applies', async () => {
+    sync.syncMailbox.mockReset();
+    storeMock.updateMailbox.mockClear();
+    gmailAuth.refreshAccessToken.mockRejectedValueOnce(
+      new Error(
+        'Gmail 400: {"error":"invalid_grant","error_description":"Token has been expired"}',
+      ),
+    );
+    const { client } = fakeClient([gmailSecret], {
+      m1: { id: 'm1', provider: 'GMAIL', syncStatus: 'READY', syncCursor: '9' },
+    });
+    const log: string[] = [];
+    expect(await syncAll(client, google, (s) => log.push(s))).toEqual([]);
+    expect(sync.syncMailbox).not.toHaveBeenCalled();
+    expect(storeMock.updateMailbox).toHaveBeenCalledWith('m1', {
+      syncStatus: 'ERROR',
+      syncError: 'Gmail 400: Token has been expired',
+    });
+    expect(log[0]).toMatch(/^sync failed m1: Gmail 400/);
   });
 });
 
@@ -172,7 +216,7 @@ describe('connectMailbox', () => {
     expect(sync.syncMailbox).toHaveBeenCalledWith(
       { id: 'mb-new', owner: 'u::u', provider: 'GMAIL', syncCursor: null },
       { kind: 'gmail' },
-      { store: true },
+      storeMock,
     );
     expect(out).toMatchObject({ id: 'mb-new', syncStatus: 'READY' });
   });
@@ -194,7 +238,7 @@ describe('connectMailbox', () => {
     expect(sync.syncMailbox).toHaveBeenCalledWith(
       { id: 'mb-old', owner: 'u::u', provider: 'GMAIL', syncCursor: 'h-9' },
       { kind: 'gmail' },
-      { store: true },
+      storeMock,
     );
     expect(out).toMatchObject({ id: 'mb-old' });
   });

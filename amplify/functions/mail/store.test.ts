@@ -32,7 +32,10 @@ function fakeClient() {
         },
       },
       KnownSender: {
-        list: async () => ({ data: [{ address: 'Mom@x.io' }], nextToken: null }),
+        listKnownSenderByOwner: async (key: { owner: string }) => {
+          calls.push(`known.byOwner ${key.owner}`);
+          return { data: [{ address: 'Mom@x.io' }], nextToken: null };
+        },
         create: async (input: object) => {
           calls.push(`known.create ${JSON.stringify(input)}`);
           return { errors: undefined };

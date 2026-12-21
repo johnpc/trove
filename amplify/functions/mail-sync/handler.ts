@@ -3,7 +3,7 @@ import { googleApp, runtimeEnv } from '../mail/env';
 import { syncAll } from '../mail/handlers';
 import { apnsFromEnv, notifyOwners } from '../mail/notifyOwners';
 
-/** Scheduled every two minutes: sync every connected mailbox, then tell
+/** Scheduled every five minutes: sync every connected mailbox, then tell
  * people about what arrived, the way each of their phones asked. */
 export const handler = async () => {
   const env = runtimeEnv();

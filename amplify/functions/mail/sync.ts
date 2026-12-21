@@ -1,3 +1,4 @@
+import { cachedStore } from './cachedStore';
 import { dropDuplicates } from './dedupe';
 import { fillAttachments } from './fillAttachments';
 import { pushBatches } from './pushBatches';
@@ -5,6 +6,7 @@ import { pushFolder } from './pushFolder';
 import { RateLimited } from './gmailTypes';
 import { pullFolders } from './pullFolders';
 import { refreshKnownSenders } from './knownSenders';
+import { plainError } from './plainError';
 import { pullNew } from './pullNew';
 import { pullRead } from './pullRead';
 import { pushRead } from './pushRead';
@@ -17,17 +19,20 @@ import type { MailProvider, MailboxRow, Store } from './types';
 export async function syncMailbox(
   mailbox: MailboxRow,
   provider: MailProvider,
-  store: Store,
+  rawStore: Store,
   log: (s: string) => void = console.log,
 ): Promise<FreshMail[]> {
+  const store = cachedStore(rawStore);
   await store.updateMailbox(mailbox.id, { syncStatus: 'SYNCING' });
   try {
     const known = await refreshKnownSenders(mailbox, provider, store, new Date());
     await store.replaceFolders(mailbox, await provider.folders());
     await dropDuplicates(mailbox, store);
     const { cursor, fresh } = await pullNew(mailbox, provider, store, known);
-    // What was pulled is in; nothing below may make us pull it again.
-    await store.updateMailbox(mailbox.id, { syncCursor: cursor, syncStatus: 'SYNCING' });
+    // What was pulled is in; nothing below may make us pull it again. (A
+    // cursor that did not move has nothing to save, and most ticks it does not.)
+    if (cursor !== mailbox.syncCursor)
+      await store.updateMailbox(mailbox.id, { syncCursor: cursor, syncStatus: 'SYNCING' });
     await pullFolders(mailbox, provider, store, known, log);
     await pushDecisions(mailbox, provider, store);
     // Rows from before bodies had their own table: a few per pass, until none.
@@ -58,15 +63,6 @@ export async function syncMailbox(
       .catch((also) => log(`could not record the failure: ${String(also)}`));
     throw e;
   }
-}
-
-/** A provider's error as a sentence. Gmail answers with a JSON body whose
- * `error.message` is the one line worth keeping ("Mail service not enabled"). */
-export function plainError(message: string): string {
-  const json = message.indexOf('{');
-  if (json < 0) return message;
-  const inner = message.slice(json).match(/"message"\s*:\s*"([^"]+)"/);
-  return inner ? `${message.slice(0, json).trim()} ${inner[1]}`.trim() : message;
 }
 
 /** Local truth wins: what the user archived leaves the provider's inbox, what

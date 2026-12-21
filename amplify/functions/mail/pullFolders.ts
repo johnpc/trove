@@ -4,8 +4,8 @@ import type { MailProvider, MailboxRow, Store } from './types';
 
 /** How many folders one sync pulls, never-pulled first. A mailbox with twenty
  * labels would otherwise spend a whole provider quota on its first run (seen
- * live against a real Gmail account); the rest follow on the next tick, two
- * minutes later, and a backfill finishes within the hour. */
+ * live against a real Gmail account); the rest follow on the next ticks, a few
+ * minutes apart, and a backfill finishes within the hour or two. */
 const FOLDERS_PER_SYNC = 1;
 
 /** Mail can arrive straight into a folder: a provider rule files it and it

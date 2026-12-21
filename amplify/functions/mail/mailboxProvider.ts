@@ -1,5 +1,6 @@
 import type { GoogleApp } from './gmailAuth';
-import { providerFor, type SecretRow } from './handlers';
+import type { SecretRow } from './handlers';
+import { providerFor } from './providerFor';
 import type { MailProvider } from './types';
 
 type Reply<T> = Promise<{ data: T }>;
