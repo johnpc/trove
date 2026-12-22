@@ -33,12 +33,15 @@ const fieldName = (kind: string, model: Model) =>
   kind === 'list' ? `${kind}${PLURAL[model]}` : `${kind}${model}`;
 
 /** The filter shapes the client uses (inboxApi `ListFilter`): per field,
- * `{ attributeExists }` and/or `{ eq }`, all of which must hold. */
+ * `{ attributeExists }` and/or `{ eq }`, all of which must hold. As in
+ * DynamoDB, a null that was WRITTEN is a NULL attribute and exists; only an
+ * attribute never written is absent (Dec 22: a create sending `folder: null`
+ * hid every new inbox row in production while this fake said null = absent). */
 function passesFilter(row: Row, filter: JsonObject): boolean {
   return Object.entries(filter).every(([field, cond]) => {
     const c = obj(cond);
     const value = row[field];
-    const exists = value !== null && value !== undefined;
+    const exists = value !== undefined;
     if ('attributeExists' in c && exists !== c.attributeExists) return false;
     if ('eq' in c && value !== c.eq) return false;
     return true;
@@ -202,10 +205,11 @@ export function handleGraphql(
     const input = obj(variables.input);
     for (const [k, v] of Object.entries(input)) {
       if (k === 'id') continue;
-      row[k] =
-        typeof v === 'string' || typeof v === 'number' || typeof v === 'boolean' || v === null
-          ? v
-          : String(v);
+      // Amplify's update resolver REMOVES an attribute set to null (a create stores it).
+      if (v === null) delete row[k];
+      else
+        row[k] =
+          typeof v === 'string' || typeof v === 'number' || typeof v === 'boolean' ? v : String(v);
     }
     row.updatedAt = new Date().toISOString();
   }

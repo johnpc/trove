@@ -32,10 +32,11 @@ function importRemote(store: Store, owner: string, mailboxId: string, i: number)
     read: true,
     remoteRead: true,
     kept: false,
-    archivedAt: message.folder ? null : now,
     remoteArchived: !message.folder,
-    folder: message.folder,
-    remoteFolder: message.folder,
+    // Like the Lambda: placed where the provider has it, nothing written as null.
+    ...(message.folder
+      ? { folder: message.folder, remoteFolder: message.folder }
+      : { archivedAt: now }),
     externalId: `remote:${i}`,
     attachments: null,
   };
