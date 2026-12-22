@@ -1105,6 +1105,29 @@
               "isRequired": true
             }
           }
+        },
+        "searchMail": {
+          "name": "searchMail",
+          "isArray": true,
+          "type": {
+            "model": "Message"
+          },
+          "isRequired": false,
+          "isArrayNullable": true,
+          "arguments": {
+            "query": {
+              "name": "query",
+              "isArray": false,
+              "type": "String",
+              "isRequired": true
+            },
+            "mailboxId": {
+              "name": "mailboxId",
+              "isArray": false,
+              "type": "ID",
+              "isRequired": false
+            }
+          }
         }
       },
       "mutations": {

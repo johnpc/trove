@@ -14,6 +14,7 @@ export function RowBody({
   archived,
   known,
   addressee,
+  place = null,
   onOpen,
   select,
 }: {
@@ -24,6 +25,8 @@ export function RowBody({
   archived: boolean;
   known: boolean;
   addressee: string | null;
+  /** Where it lives when that is not this list (RowLabel). */
+  place?: string | null;
   onOpen: (id: string) => void;
   /** Set while the list is being edited: a tap picks the row, and there is no
    * link to follow — a routerLink would navigate under the tick. */
@@ -51,6 +54,7 @@ export function RowBody({
         archived={archived}
         known={known}
         addressee={addressee}
+        place={place}
       />
     </IonItem>
   );

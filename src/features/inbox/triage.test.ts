@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { makeMessage } from '../../test/fixtures';
 import {
+  withHits,
   archivedLabel,
   formatFull,
   formatReceived,
@@ -95,5 +96,15 @@ describe('restoredLabel', () => {
     expect(matching([mom, jira], 'photos dog')).toEqual([mom]);
     expect(matching([mom, jira], 'atlassian')).toEqual([jira]);
     expect(matching([mom, jira], 'nothing here')).toEqual([]);
+  });
+
+  it("withHits joins the server's finds to the list, newest first, the list's own row winning", () => {
+    const held = makeMessage({ id: 'a', receivedAt: '2026-11-20T00:00:00Z', kept: true });
+    const stale = { ...held, kept: false };
+    const old = makeMessage({ id: 'b', receivedAt: '2024-01-01T00:00:00Z' });
+    const fresh = makeMessage({ id: 'c', receivedAt: '2026-12-01T00:00:00Z' });
+    expect(withHits([held], [])).toEqual([held]);
+    expect(withHits([held], [stale, old, fresh]).map((m) => m.id)).toEqual(['c', 'a', 'b']);
+    expect(withHits([held], [stale])[0].kept).toBe(true);
   });
 });

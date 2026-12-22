@@ -225,6 +225,15 @@
   white-space: nowrap;
 }
 /* Mail's paperclip beside the time: the one glyph a row earns for its files. */
+/* A search hit from elsewhere says where it lives, beside the sender. */
+.row__place {
+  flex-shrink: 0;
+  font-size: 0.8rem;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: var(--tv-surface-read);
+  border: 1px solid var(--tv-border);
+}
 .row__when {
   display: inline-flex;
   align-items: center;

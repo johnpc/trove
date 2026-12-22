@@ -8,3 +8,7 @@ export const FOLDERS_KEY = ['folders'] as const;
 export const FOLDER_LISTS = ['folder'] as const;
 export const folderKey = (mailboxId: string, folderId: string) =>
   [...FOLDER_LISTS, mailboxId, folderId] as const;
+/** Prefix of every server-search result list, and one search's key. */
+export const SEARCH_LISTS = ['search'] as const;
+export const searchKey = (mailboxId: string | null, query: string) =>
+  [...SEARCH_LISTS, mailboxId ?? '*', query] as const;

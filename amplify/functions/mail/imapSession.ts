@@ -18,10 +18,7 @@ export interface ImapSession {
     query: { uid?: boolean; envelope?: boolean; flags?: boolean; source?: boolean },
     options?: { uid?: boolean },
   ): Promise<ImapFetched[]>;
-  search(
-    query: { header?: Record<string, string>; before?: Date },
-    options?: { uid?: boolean },
-  ): Promise<number[] | false | undefined>;
+  search(query: ImapSearch, options?: { uid?: boolean }): Promise<number[] | false | undefined>;
   messageMove(
     range: number[],
     destination: string,
@@ -36,12 +33,20 @@ export interface ImapSession {
     options?: { uid?: boolean },
   ): Promise<boolean>;
 }
+/** The search terms we issue; imapflow ANDs an object's keys. */
+export interface ImapSearch {
+  header?: Record<string, string>;
+  before?: Date;
+  text?: string;
+  or?: ImapSearch[];
+}
 export interface ImapFetched {
   uid: number;
   flags?: Set<string>;
   source?: Buffer;
   envelope?: {
     messageId?: string;
+    date?: Date | string;
     to?: { name?: string; address?: string }[];
     cc?: { name?: string; address?: string }[];
   };

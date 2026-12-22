@@ -8,7 +8,7 @@ import { useInboxMessages } from './inboxApi';
 import { useMove } from './useMove';
 import { useSeen } from './seenSession';
 import { ofKind, type Kind } from './kinds';
-import { type InboxMessage, inMailbox, matching, sweepTargets } from './triage';
+import { type InboxMessage, inMailbox, matching, sweepTargets, withHits } from './triage';
 import { useTriageActions } from './useTriageActions';
 
 export type InboxMode = 'inbox' | 'archive' | 'folder';
@@ -21,6 +21,8 @@ export function useInbox(
   mailboxId: string | null = null,
   query: string = '',
   kind: Kind = 'all',
+  /** What the mail server found for the query (searchApi); joins the list. */
+  hits: InboxMessage[] = [],
 ) {
   const live = useInboxMessages();
   const archived = useArchivedMessages(mode === 'archive');
@@ -32,10 +34,11 @@ export function useInbox(
     useTriageActions();
   const move = useMove();
 
-  // The sweep works on what is on screen: a search narrows it too.
+  // The sweep works on what is on screen: a search narrows it too — and
+  // widens it with what the server found, wherever that mail lives.
   const messages = useMemo(
-    () => ofKind(matching(inMailbox(q.data ?? [], mailboxId), query), kind, seen),
-    [q.data, mailboxId, query, kind, seen],
+    () => ofKind(withHits(matching(inMailbox(q.data ?? [], mailboxId), query), hits), kind, seen),
+    [q.data, mailboxId, query, kind, seen, hits],
   );
   const pending = useMemo(
     () => (mode === 'inbox' ? sweepTargets(messages, seen) : []),

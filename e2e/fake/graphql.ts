@@ -2,9 +2,10 @@
  * in-memory store: list* (with the archivedAt attributeExists filter), get*,
  * update*. Rows are scoped to the caller's `owner`, like AppSync owner auth. */
 import { obj, str, type JsonObject } from './json';
+import { searchMail } from './search';
 import type { Row, Store } from './store';
 
-type Model = Exclude<keyof Store, 'origin' | 'sent' | 'atProvider'>;
+type Model = Exclude<keyof Store, 'origin' | 'sent' | 'atProvider' | 'remote'>;
 const MODELS: Model[] = ['MessageBody', 'Message', 'Mailbox', 'Folder', 'KnownSender'];
 
 export interface GraphqlReply {
@@ -147,6 +148,7 @@ function customMutation(
   if (/\bunsubscribe\s*\(/.test(query)) return { data: { unsubscribe: '' } };
   if (/\battachmentUrl\s*\(/.test(query)) return attachment(variables, owner, store);
   if (/\bmessageHtmlUrl\s*\(/.test(query)) return providerHtml(variables, owner, store);
+  if (/\bsearchMail\s*\(/.test(query)) return searchMail(variables, owner, store);
   return null;
 }
 

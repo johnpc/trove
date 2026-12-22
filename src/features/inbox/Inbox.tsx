@@ -48,8 +48,13 @@ export function Inbox({ mode = 'inbox' }: { mode?: InboxMode }) {
               observe={s.observe}
               hrefFor={s.rows.hrefFor}
               selected={s.rows.selected}
-              empty={s.copy.emptyFor(s.search.value)}
+              empty={s.copy.emptyFor(s.search.value, s.remote.searching || s.remote.settling)}
               elsewhere={s.elsewhere}
+              remote={{
+                searching: s.remote.searching || s.remote.settling,
+                failed: s.remote.failed,
+              }}
+              place={{ mode, folderId: s.folderId }}
             />
           }
           pane={

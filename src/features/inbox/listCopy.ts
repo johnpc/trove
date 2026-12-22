@@ -17,7 +17,9 @@ const COPY = {
 } as const;
 
 /** Title and empty-state copy for the list on screen; a folder is named by itself.
- * `emptyFor(query)` is the empty state: the search's own when one is on. */
+ * `emptyFor(query, searching)` is the empty state: the search's own when one is
+ * on — and while the mail server is still being asked, it says so rather than
+ * "nothing" a second before the answer. */
 export function useListCopy(mode: InboxMode) {
   const route = useFolderRoute();
   const folders = useFolders();
@@ -28,9 +30,14 @@ export function useListCopy(mode: InboxMode) {
   return {
     ...copy,
     title: mode === 'folder' ? (folderName ?? 'Folder') : copy.title,
-    emptyFor: (query: string | null) =>
+    emptyFor: (query: string | null, searching = false) =>
       query
-        ? { title: 'Nothing matches', hint: `No mail here mentions “${query}”.` }
+        ? searching
+          ? { title: 'Searching…', hint: 'Asking your mail server as well.' }
+          : {
+              title: 'Nothing matches',
+              hint: `No mail mentions “${query}” — here or at your mail server.`,
+            }
         : { title: copy.empty, hint: copy.hint },
   };
 }

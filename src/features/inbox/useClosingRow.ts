@@ -23,3 +23,24 @@ export function useClosingRow(observe: (el: HTMLElement | null) => void) {
   );
   return { ref, closing };
 }
+
+/** The row's verbs, each bound to its id and closing the row after: what the
+ * swipe actions and the hover buttons call. */
+export interface RowVerbs {
+  onToggleKept: (id: string) => void;
+  onArchive: (id: string) => void;
+  /** Mark read / unread from the row's own swipe. */
+  onToggleRead: (id: string) => void;
+  /** Archive view only: bring the row back to the inbox. */
+  onRestore?: (id: string) => void;
+}
+export const closingVerbs = (
+  closing: (action: () => void) => () => void,
+  id: string,
+  on: RowVerbs,
+) => ({
+  onToggleKept: closing(() => on.onToggleKept(id)),
+  onArchive: closing(() => on.onArchive(id)),
+  onToggleRead: closing(() => on.onToggleRead(id)),
+  onRestore: closing(() => on.onRestore?.(id)),
+});
