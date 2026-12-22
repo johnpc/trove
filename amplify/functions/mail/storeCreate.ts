@@ -18,8 +18,16 @@ export async function createMessageRow(
    * there, archived or filed, with nothing for the sync to push. */
   place?: MessagePlace,
 ) {
-  const { body, bodyHtml, ...rest } = m;
-  const folder = place?.folder ?? m.folder ?? null;
+  const { body, bodyHtml, folder: incomingFolder, ...rest } = m;
+  const folder = place?.folder ?? incomingFolder ?? null;
+  // A row NOT in a folder carries no `folder` attribute at all. A create with
+  // `folder: null` stores a DynamoDB NULL, which `attributeExists` counts as
+  // present — and the inbox reads `folder: { attributeExists: false }`, so
+  // every such row vanished from the inbox (Dec 22: 120 messages, all users).
+  const filed = folder ? { folder, remoteFolder: folder } : {};
+  const archived = place?.archived
+    ? { archivedAt: new Date().toISOString(), remoteArchived: true }
+    : { remoteArchived: false };
   const input = {
     mailboxId: mailbox.id,
     owner: mailbox.owner,
@@ -27,12 +35,10 @@ export async function createMessageRow(
     body: '',
     bodyHtml: null,
     kept,
-    archivedAt: place?.archived ? new Date().toISOString() : undefined,
-    remoteArchived: Boolean(place?.archived),
     remoteRead: m.read,
     // Already where the provider has it: nothing for the sync to push.
-    folder,
-    remoteFolder: folder,
+    ...filed,
+    ...archived,
   };
   const created = await client.models.Message.create(input);
   fail(created.errors);
