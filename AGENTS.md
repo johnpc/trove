@@ -388,6 +388,12 @@ and Remove are. Before this, the error was a toast of JSON and nothing to do abo
 
 ## Functions and the data layer (learned live, keep these)
 
+- **Never send `null` on a create.** An absent attribute reads as null everywhere, but a null SENT is
+  stored as a DynamoDB NULL and `attributeExists` counts it as present — the inbox reads
+  `folder: { attributeExists: false }`, so `folder: null` on new rows hid every new inbox message for
+  19 hours (Dec 22, all users; 144 rows repaired by hand). `createMessageRow` strips nulls
+  (`withoutNulls`), and the fake backend mirrors DynamoDB: a written null exists, an update with null
+  REMOVES, fixtures omit what an inbox row never carries.
 - **A function cannot read `Mailbox.owner`.** The field's rule is owner-only, so an IAM reader gets
   nothing back and `row.owner !== caller` is "not found" for everyone (Send and the clean-up both
   failed this way). A filtered `list` is no better: it is a scan, and DynamoDB applies `limit`

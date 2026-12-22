@@ -119,8 +119,9 @@ export function createStore(owner: string, origin = 'http://127.0.0.1:8097'): St
       read: false,
       remoteRead: false,
       kept: known.has(m.fromAddress.toLowerCase()),
-      archivedAt: null,
-      folder: m.folder ?? null,
+      // Never written for an inbox row — as in production, where a null here
+      // would be a NULL attribute and `attributeExists` would count it.
+      ...(m.folder ? { folder: m.folder } : {}),
     })),
   };
 }

@@ -240,4 +240,30 @@ describe('fake graphql', () => {
     expect(store.Folder).toHaveLength(0);
     expect(store.KnownSender).toHaveLength(0);
   });
+
+  it('a null that was written is a NULL attribute: attributeExists counts it, and an update with null removes it', () => {
+    const store = createStore('me');
+    const inbox = () =>
+      items(
+        handleGraphql(
+          'query listMessages($filter: X) { listMessages(filter: $filter) { items { id } } }',
+          { filter: { folder: { attributeExists: false } } },
+          'me',
+          store,
+        ).data,
+        'listMessages',
+      ).length;
+    const before = inbox();
+    const row = store.Message.find((m) => !('folder' in m))!;
+    row.folder = null; // what a create sending `folder: null` stores
+    expect(inbox()).toBe(before - 1);
+    handleGraphql(
+      'mutation updateMessage($input: X) { updateMessage(input: $input) { id } }',
+      { input: { id: row.id, folder: null } },
+      'me',
+      store,
+    );
+    expect('folder' in row).toBe(false);
+    expect(inbox()).toBe(before);
+  });
 });

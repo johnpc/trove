@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Client } from './data';
-import { createMessageRow } from './storeCreate';
+import { createMessageRow, withoutNulls } from './storeCreate';
 
 const incoming = {
   externalId: 'x',
@@ -91,5 +91,17 @@ describe('createMessageRow with a place', () => {
       folder: null,
     });
     expect('folder' in inPlace.inputs[0]).toBe(false);
+  });
+
+  it('never sends a null attribute on create, whatever the message carries', async () => {
+    const { client, inputs } = fakeClient();
+    await createMessageRow(
+      client,
+      { id: 'mb', owner: 'u' },
+      { ...incoming, to: null, cc: null, messageId: null },
+      false,
+    );
+    expect(Object.values(inputs[0])).not.toContain(null);
+    expect(withoutNulls({ a: 1, b: null, c: '', d: false })).toEqual({ a: 1, c: '', d: false });
   });
 });

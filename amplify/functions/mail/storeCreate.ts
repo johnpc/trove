@@ -40,9 +40,16 @@ export async function createMessageRow(
     ...filed,
     ...archived,
   };
-  const created = await client.models.Message.create(input);
+  const created = await client.models.Message.create(withoutNulls(input));
   fail(created.errors);
   if (!created.data) return null;
   await putBody(client, created.data.id, mailbox.owner, body, bodyHtml);
   return created.data.id;
+}
+
+/** A create never needs an explicit null: an absent attribute IS null to every
+ * reader, while a null sent is stored as a DynamoDB NULL that `attributeExists`
+ * counts as present. (Dec 22: `folder: null` hid every new inbox row.) */
+export function withoutNulls<T extends object>(input: T): T {
+  return Object.fromEntries(Object.entries(input).filter(([, v]) => v !== null)) as T;
 }

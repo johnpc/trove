@@ -28,6 +28,7 @@ describe('fake searchMail', () => {
     expect(pie).toHaveLength(1);
     expect(pie[0].subject).toBe("Grandma's pie recipe");
     expect(pie[0].archivedAt).toBeTruthy();
+    expect('folder' in pie[0]).toBe(false);
     expect(store.Message).toHaveLength(before + 1);
     expect(store.MessageBody.find((b) => b.id === pie[0].id)?.body).toContain('Two sticks');
     // The same hit again is the same row, not a second import.
@@ -35,7 +36,8 @@ describe('fake searchMail', () => {
     expect(store.Message).toHaveLength(before + 1);
     const flight = rows(handleGraphql(Q, { query: 'eticket' }, 'me', store).data);
     expect(flight[0].folder).toBe('Travel');
-    expect(flight[0].archivedAt).toBeNull();
+    // Not archived: the attribute is absent, never a stored null.
+    expect('archivedAt' in flight[0]).toBe(false);
   });
 
   it('one mailbox only when asked; nothing for another owner or blank words', () => {
