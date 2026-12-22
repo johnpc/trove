@@ -275,7 +275,10 @@ of the caller's or the one named. **A hit Trove never pulled is imported as a re
 filed as the provider has it, kept when its sender is known — `searchCollect.ts`, `createMessageRow`
 with a place), so it opens, keeps, archives and restores like any other; a hit Trove holds answers as
 its own row. Per mailbox: 25 rows, 12 of them new, inside a 22 s budget (AppSync gives a resolver
-30 s) — newest first, so what the budget cuts is the oldest. A mailbox that fails adds nothing and the
+30 s) — newest first, so what the budget cuts is the oldest. IMAP searches every folder **on its own
+connection at once** (`pool`, 4 sessions; a session's open folder is state, so one cannot serve two
+folders) and loads one hit at a time per session; Gmail loads 4 at a time; the caps are one shared
+`Quota` across them. iCloud measured: ~22 s serial → ~6 s parallel. A mailbox that fails adds nothing and the
 others still answer. Demo mailboxes have no provider: the fake's `searchMail` searches the store's
 bodies and imports `e2e/fake/remote.ts`, mail that exists only "at the provider".
 

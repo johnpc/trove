@@ -48,6 +48,21 @@ export async function imapParsed(c: ImapSession, place: AttachmentPlace): Promis
   return simpleParser(fetched.source);
 }
 
+/** A way to open a session on an IMAP mailbox's credentials — as many times
+ * as a caller needs (folders searched side by side) — or null for any other
+ * mailbox. */
+export function imapOpener(secret: SecretRow, deps: BytesDeps = {}): (() => ImapSession) | null {
+  if (secret.provider !== 'IMAP' || !secret.imapHost || !secret.imapUser || !secret.imapPassword)
+    return null;
+  const acct = {
+    host: secret.imapHost,
+    port: secret.imapPort ?? 993,
+    username: secret.imapUser,
+    password: secret.imapPassword,
+  };
+  return deps.openImap ? () => deps.openImap!(acct) : () => openImap(acct);
+}
+
 /** Read something of one message from the provider behind a mailbox's credentials. */
 export async function fromProvider<T>(
   secret: SecretRow,
@@ -59,15 +74,7 @@ export async function fromProvider<T>(
     const token = await (deps.refresh ?? refreshAccessToken)(google, secret.refreshToken);
     return reads.gmail(token, deps.fetchImpl ?? fetch);
   }
-  if (secret.provider === 'IMAP' && secret.imapHost && secret.imapUser && secret.imapPassword) {
-    const acct = {
-      host: secret.imapHost,
-      port: secret.imapPort ?? 993,
-      username: secret.imapUser,
-      password: secret.imapPassword,
-    };
-    const open = deps.openImap ? () => deps.openImap!(acct) : () => openImap(acct);
-    return withSession(open, reads.imap);
-  }
+  const open = imapOpener(secret, deps);
+  if (open) return withSession(open, reads.imap);
   throw new Error(`mailbox ${secret.mailboxId}: incomplete credentials`);
 }
