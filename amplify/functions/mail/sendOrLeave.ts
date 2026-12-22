@@ -8,6 +8,7 @@ import {
   type SendClient,
   type SendDeps,
 } from './runSend';
+import type { FoundRow } from './searchHits';
 import type { MailSender } from './send';
 import { unsubscribeFrom, type UnsubscribeClient } from './unsubscribe';
 
@@ -36,25 +37,29 @@ export interface SendOrLeaveDeps {
   html(owner: string, messageId: string): Promise<string | null>;
   /** The files a draft attached (outgoing.ts). */
   files?: SendDeps['files'];
+  /** searchMail(query, mailboxId?): the provider's own search, as rows (search.ts). */
+  search(owner: string, query: string, mailboxId: string | null): Promise<FoundRow[]>;
 }
 
 /** The mail-send Lambda's jobs, by field: `unsubscribe(messageId)` leaves a
  * list the way Mail does; `attachmentUrl(messageId, part)` hands back a link to
- * a file, `messageHtmlUrl(messageId)` one to a message's oversized HTML;
+ * a file, `messageHtmlUrl(messageId)` one to a message's oversized HTML,
+ * `searchMail(query, mailboxId?)` the provider's search as rows;
  * anything else is `sendMail(...)`. */
 export async function sendOrLeave(
   field: string | undefined,
-  args: Partial<SendArgs> & { messageId?: string; part?: string },
+  args: Partial<SendArgs> & { messageId?: string; part?: string; query?: string },
   owner: string,
   client: SendOrLeaveClient,
   google: GoogleApp,
   deps: SendOrLeaveDeps,
-): Promise<boolean | string | null> {
+): Promise<boolean | string | null | FoundRow[]> {
   const sender = async (mailboxId: string, threadId: string | null = null) => {
     const secrets = await client.models.MailboxSecret.listMailboxSecretByMailboxId({ mailboxId });
     fail(secrets.errors);
     return deps.senderFor(secrets.data[0] ?? null, google, threadId);
   };
+  if (field === 'searchMail') return deps.search(owner, args.query ?? '', args.mailboxId ?? null);
   if (field === 'attachmentUrl')
     return deps.attachment(owner, args.messageId ?? '', args.part ?? '');
   if (field === 'messageHtmlUrl') return deps.html(owner, args.messageId ?? '');

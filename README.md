@@ -28,28 +28,28 @@ Mail from people you've emailed arrives already kept — the badge says so, one 
 
 ## Features
 
-| Feature                                           | Status |
-| ------------------------------------------------- | ------ |
-| Unified inbox across mailboxes                    | ✅     |
-| Multiswipe sweep handle with live count + Undo    | ✅     |
-| Keep / archive per row (swipe, tap, detail)       | ✅     |
-| Default-keep for people you've written to         | ✅     |
-| Mailbox clean-up (archive everything older than…) | ✅     |
-| Desktop layout: sidebar, list, reading pane       | ✅     |
-| Compose, reply, reply all, Cc, forward            | ✅     |
-| Search (sender, address, subject, preview)        | ✅     |
-| HTML mail, sanitized, images as sent              | ✅     |
-| Folders: move messages, browse what is filed      | ✅     |
-| Mark unread; read state synced both ways          | ✅     |
-| Unread counts per mailbox in the sidebar          | ✅     |
-| Light / dark / system appearance                  | ✅     |
-| Email + password sign-in, sign-up, password reset | ✅     |
-| Long-lived sessions (sign in once per device)     | ✅     |
-| PWA + iOS + Android shells                        | ✅     |
-| Gmail + IMAP (iCloud, Fastmail…) sync, 2-min poll | ✅     |
-| Outlook / Graph sync                              | ⬜     |
-| Sign in with Apple / Google                       | ✅     |
-| Snooze                                            | ⬜     |
+| Feature                                                                       | Status |
+| ----------------------------------------------------------------------------- | ------ |
+| Unified inbox across mailboxes                                                | ✅     |
+| Multiswipe sweep handle with live count + Undo                                | ✅     |
+| Keep / archive per row (swipe, tap, detail)                                   | ✅     |
+| Default-keep for people you've written to                                     | ✅     |
+| Mailbox clean-up (archive everything older than…)                             | ✅     |
+| Desktop layout: sidebar, list, reading pane                                   | ✅     |
+| Compose, reply, reply all, Cc, forward                                        | ✅     |
+| Search: Trove's rows at once, then the mail server (bodies, Archive, folders) | ✅     |
+| HTML mail, sanitized, images as sent                                          | ✅     |
+| Folders: move messages, browse what is filed                                  | ✅     |
+| Mark unread; read state synced both ways                                      | ✅     |
+| Unread counts per mailbox in the sidebar                                      | ✅     |
+| Light / dark / system appearance                                              | ✅     |
+| Email + password sign-in, sign-up, password reset                             | ✅     |
+| Long-lived sessions (sign in once per device)                                 | ✅     |
+| PWA + iOS + Android shells                                                    | ✅     |
+| Gmail + IMAP (iCloud, Fastmail…) sync, 2-min poll                             | ✅     |
+| Outlook / Graph sync                                                          | ⬜     |
+| Sign in with Apple / Google                                                   | ✅     |
+| Snooze                                                                        | ⬜     |
 
 ## How it works
 

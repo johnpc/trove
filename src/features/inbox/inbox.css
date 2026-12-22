@@ -14,6 +14,20 @@
 .inbox__elsewhere ion-icon {
   font-size: 1rem;
 }
+/* The mail server's side of a search, said under the rows in the foot's voice. */
+.inbox__searching {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 12px auto 0;
+  padding: 8px var(--tv-gutter);
+  font-size: 0.9rem;
+}
+.inbox__searching ion-spinner {
+  width: 16px;
+  height: 16px;
+}
 
 /* An empty list centres its own words: the room kept under the last row for
    the pill and the toast pushed them a hundred points above the pane's, and

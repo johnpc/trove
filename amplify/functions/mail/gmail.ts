@@ -16,7 +16,7 @@ const FIRST_PULL_FOLDER = 10;
 export type Call = <T>(path: string, init?: RequestInit) => Promise<T>;
 
 /** One authenticated Gmail REST call. */
-function caller(accessToken: string, fetchImpl: typeof fetch): Call {
+export function caller(accessToken: string, fetchImpl: typeof fetch): Call {
   const headers = { Authorization: `Bearer ${accessToken}`, 'Content-Type': 'application/json' };
   return (path, init) => fetchImpl(`${API}${path}`, { ...init, headers }).then((r) => json(r));
 }

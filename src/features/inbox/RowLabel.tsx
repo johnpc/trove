@@ -13,6 +13,8 @@ interface Props {
   known: boolean;
   /** Sent folder: who received it, in the sender's place. */
   addressee?: string | null;
+  /** Where the row lives when that is not this list ("Archive", a folder). */
+  place?: string | null;
 }
 
 /** What a screen reader hears about the row's fate: the same words the state
@@ -39,6 +41,11 @@ export function RowLabel(props: Props) {
         <span className="row__from" data-testid="row-from">
           {props.addressee ?? m.fromName}
         </span>
+        {props.place && (
+          <span className="row__place tv-muted" data-testid="row-place">
+            {props.place}
+          </span>
+        )}
         <span className="row__when">
           {attachmentsOf(m).length > 0 && (
             <IonIcon

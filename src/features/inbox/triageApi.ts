@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { triagePatch, triageTransition, type TriageEvent } from '../../state/message';
-import { ARCHIVE_KEY, FOLDER_LISTS, INBOX_KEY, messageKey } from './cacheKeys';
+import { ARCHIVE_KEY, FOLDER_LISTS, INBOX_KEY, messageKey, SEARCH_LISTS } from './cacheKeys';
 import { patchMessage } from './inboxApi';
 import type { InboxMessage } from './triage';
 import { forget, remember } from './writeLedger';
@@ -11,14 +11,16 @@ type Before = { key: readonly string[]; row: InboxMessage | undefined }[];
 const listKeys = (qc: QueryClient) => [
   INBOX_KEY,
   ARCHIVE_KEY,
-  ...qc
-    .getQueryCache()
-    .findAll({ queryKey: FOLDER_LISTS })
-    .map((q) => q.queryKey as readonly string[]),
+  ...[FOLDER_LISTS, SEARCH_LISTS].flatMap((prefix) =>
+    qc
+      .getQueryCache()
+      .findAll({ queryKey: prefix })
+      .map((q) => q.queryKey as readonly string[]),
+  ),
 ];
 
 /** Apply one event to the row wherever a cache holds it: the inbox list, the
- * archive list, every folder list, and the message page's own query. Absent
+ * archive list, every folder list, every search result, and the message page's own query. Absent
  * caches stay absent. */
 function applyEverywhere(qc: QueryClient, id: string, event: TriageEvent) {
   const patchList = (list: InboxMessage[] | undefined) =>

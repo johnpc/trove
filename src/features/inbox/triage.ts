@@ -21,6 +21,14 @@ export const matching = (list: InboxMessage[], query: string): InboxMessage[] =>
   });
 };
 
+/** The list plus what the server found: a hit the list already holds is the
+ * list's own row (its live state), the rest join it, newest first. */
+export const withHits = (list: InboxMessage[], hits: InboxMessage[]): InboxMessage[] => {
+  if (hits.length === 0) return list;
+  const have = new Set(list.map((m) => m.id));
+  return sortByReceived([...list, ...hits.filter((h) => !have.has(h.id))]);
+};
+
 /** One mailbox's messages, or everything when no mailbox is chosen. */
 export const inMailbox = (list: InboxMessage[], mailboxId: string | null): InboxMessage[] =>
   mailboxId ? list.filter((m) => m.mailboxId === mailboxId) : list;

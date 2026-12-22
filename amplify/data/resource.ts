@@ -269,6 +269,17 @@ const schema = a
       .authorization((allow) => [allow.authenticated()])
       .handler(a.handler.function(mailSend)),
 
+    /** Search at the mail server — Gmail's own search, IMAP TEXT — in every
+     * mailbox of the caller's, or the one named. Hits Trove never pulled are
+     * imported (archived or filed as the provider has them) and come back as
+     * rows like any other, so the list can open, keep and archive them. */
+    searchMail: a
+      .query()
+      .arguments({ query: a.string().required(), mailboxId: a.id() })
+      .returns(a.ref('Message').array())
+      .authorization((allow) => [allow.authenticated()])
+      .handler(a.handler.function(mailSend)),
+
     /** Send one message from a connected mailbox (reply, forward, or new). */
     sendMail: a
       .mutation()

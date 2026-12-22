@@ -134,16 +134,17 @@ Feature: Inbox and multiswipe
     When I check for mail
     Then the inbox lists 14 messages
 
-  Scenario: Searching the inbox says what the same words find in the Archive
+  Scenario: Searching the inbox finds what the sweep took, and says it is in the Archive
     Given I am signed in
     When I archive the message from "Jira" by swiping it left
     And I search for "ACME-2291"
-    Then the inbox shows "Nothing matches"
-    And the list offers "1 match in the Archive"
-    When I follow the matches to the Archive
+    # The mail server's search reaches the Archive: the row comes back into the
+    # list it was swept from, wearing where it lives, with Restore on its swipe.
     Then a message from "Jira" titled "[ACME-2291] Sync worker retries exhausted — reopened" is listed
+    And the row titled "[ACME-2291] Sync worker retries exhausted — reopened" is tagged "Archive"
     When I restore the message from "Jira"
-    And I go back to the inbox
+    And I clear the search
+    Then the inbox lists 14 messages
 
   Scenario: A failed load offers a retry instead of a blank inbox
     Given I am signed in

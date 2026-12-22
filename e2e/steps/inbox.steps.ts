@@ -151,6 +151,12 @@ When('I restore the message from {string}', async ({ page }, from) => {
   await rowAction(page, row(page, from).first(), 'row-restore', 'row-restore-option');
 });
 
+/** A search hit from elsewhere wears where it lives (Archive, a folder). */
+Then('the row titled {string} is tagged {string}', async ({ page }, subject, place) => {
+  const hit = rows(page).filter({ has: page.getByTestId('row-subject').getByText(subject) });
+  await expect(hit.first().getByTestId('row-place')).toHaveText(place);
+});
+
 Then('no message from {string} is listed', async ({ page }, from) => {
   await expect(row(page, from)).toHaveCount(0);
 });
@@ -354,6 +360,22 @@ When('I check for mail', async ({ page }) => {
   await visible(page).getByTestId('list-refresh').click();
   // The control spins while the read is in flight and comes back when it lands.
   await expect(visible(page).getByTestId('list-refresh')).toBeEnabled();
+});
+
+/** Only searchMail fails; every other read and write still answers. */
+Given("the mail server's search is down", async ({ page }) => {
+  await page.route('**/graphql', async (route) => {
+    if (!route.request().postData()?.includes('searchMail')) return route.fallback();
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: '{"data":null,"errors":[{"message":"timed out"}]}',
+    });
+  });
+});
+
+Then('the search says {string}', async ({ page }, text) => {
+  await expect(visible(page).getByTestId('search-status')).toContainText(text);
 });
 
 Then('the list offers {string}', async ({ page }, text) => {

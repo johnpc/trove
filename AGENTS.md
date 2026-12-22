@@ -264,14 +264,34 @@ the banner is about one (`messageId`), else the inbox. The badge is unread keeps
   ad-hoc signed (`CODE_SIGN_IDENTITY=-`), not `CODE_SIGNING_ALLOWED=NO`, or no entitlements ride.
   A simulator token is 160 hex and sandbox-only: real APNs delivery needs a TestFlight device.
 
-## Search is the way back
+## Search is the way back — and it reaches the mail server
 
-The field narrows the list in hand (`matching()` on sender, address, subject and preview; the words
-live in `?q=`). With no Trash and a sweep that archives what you have seen, the Archive is where a
-message GOES — so a search also says what the same words find there (`useOtherMatches`,
-`OtherMatches`): one line under the rows, and in the empty state's own words when this list has
-nothing, leading to `/archive?q=…`. The archive is only read while something is actually being
-searched for (two letters or more), and never while the Archive is itself the list.
+The field narrows the list in hand at once (`matching()` on sender, address, subject and preview;
+the words live in `?q=`), and once the typing pauses (400 ms, `useDebounced`) the **mail server is
+asked too**: the `searchMail(query, mailboxId?)` query (mail-send Lambda, `search.ts`) runs Gmail's
+own search (`q=` — it reads bodies) or an IMAP `TEXT` search per word over INBOX, the archive folder,
+Sent and the mailbox's folders (`gmailSearch.ts`, `imapSearch.ts`, `searchWords.ts`), in every mailbox
+of the caller's or the one named. **A hit Trove never pulled is imported as a real row** (archived or
+filed as the provider has it, kept when its sender is known — `searchCollect.ts`, `createMessageRow`
+with a place), so it opens, keeps, archives and restores like any other; a hit Trove holds answers as
+its own row. Per mailbox: 25 rows, 12 of them new, inside a 22 s budget (AppSync gives a resolver
+30 s) — newest first, so what the budget cuts is the oldest. A mailbox that fails adds nothing and the
+others still answer. Demo mailboxes have no provider: the fake's `searchMail` searches the store's
+bodies and imports `e2e/fake/remote.ts`, mail that exists only "at the provider".
+
+On the client (`searchApi.ts`): `useServerSearch` → `withHits` joins the finds to the list, newest
+first, the list's own row winning (its live triage state); a found row also joins the loaded list it
+belongs to (`mergeHits`), and triage patches reach the search cache (`SEARCH_LISTS`), so a Keep on a
+hit sticks. A row from elsewhere wears where it lives beside the sender (`placeOf` → `row-place`:
+"Archive", "Receipts", "Sent"; nothing for the list's own rows). `SearchStatus` says "Searching your
+mail…" under the rows and in the empty state until the answer lands, or that the server didn't answer;
+hits vanish the instant the field is cleared. The scope is `searchScope`: every mailbox from All
+Inboxes, the chip's mailbox under a chip, the folder's mailbox in a folder.
+
+With no Trash and a sweep that archives what you have seen, the Archive is where a message GOES — so
+when the server cannot be reached, a search still says what the same words find in the archive list
+Trove holds (`useOtherMatches`, `OtherMatches`: archive matches the list does NOT already show), one
+line under the rows and in the empty state, leading to `/archive?q=…`.
 
 ## The foot of a list says where the mail stands
 
@@ -652,6 +672,8 @@ npm run gen:icons      # regenerate every icon from assets/logo*.svg
 ## Decisions
 
 - **No guest surface.** Owner-scoped models only; the welcome screen is the one signed-out view.
+- **Search asks the mail server.** Trove holds the recent inbox; the server holds the years. A search
+  that only filtered Trove's rows told a person with a decade of mail "nothing matches".
 - **Seen = dwell, not paint.** ≥60 % visible on the page in front, no dwell, no touch needed. A fling counts too (Undo covers it).
 - **Default-keep is applied at ingest**, not inferred at render — so it is explicit, visible, undoable.
 - **Demo mailbox first.** Real provider sync (Gmail via Pub/Sub watch, Microsoft Graph webhooks,

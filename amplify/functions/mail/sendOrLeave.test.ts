@@ -33,6 +33,7 @@ describe('sendOrLeave', () => {
       upsertKnownSender: vi.fn(),
       attachment: vi.fn(),
       html: vi.fn(),
+      search: vi.fn(),
     };
     expect(
       await sendOrLeave('unsubscribe', { messageId: 'm1' }, 'u', fakeClient(), google, deps),
@@ -50,6 +51,7 @@ describe('sendOrLeave', () => {
       upsertKnownSender: vi.fn(async () => undefined),
       attachment: vi.fn(),
       html: vi.fn(),
+      search: vi.fn(),
     };
     const args = { mailboxId: 'mb', to: 'ann@c.org', subject: 'hi', body: 'yo' };
     expect(await sendOrLeave('sendMail', args, 'u', fakeClient(), google, deps)).toBe(true);
@@ -65,6 +67,9 @@ describe('sendOrLeave', () => {
       upsertKnownSender: vi.fn(),
       attachment: vi.fn(async () => 'https://link'),
       html: vi.fn(async () => 'https://html-link'),
+      search: vi.fn(async () => [
+        { id: 'm9', mailboxId: 'mb', receivedAt: '2026-01-01T00:00:00Z' },
+      ]),
     };
     const args = { messageId: 'm1', part: 'A1' };
     expect(await sendOrLeave('attachmentUrl', args, 'u', fakeClient(), google, deps)).toBe(
@@ -76,5 +81,31 @@ describe('sendOrLeave', () => {
       await sendOrLeave('messageHtmlUrl', { messageId: 'm2' }, 'u', fakeClient(), google, deps),
     ).toBe('https://html-link');
     expect(deps.html).toHaveBeenCalledWith('u', 'm2');
+  });
+
+  it('searchMail(query, mailboxId) runs the provider search for the caller', async () => {
+    const deps = {
+      senderFor: vi.fn(),
+      post: vi.fn(),
+      knownSenderAddresses: vi.fn(),
+      upsertKnownSender: vi.fn(),
+      attachment: vi.fn(),
+      html: vi.fn(),
+      search: vi.fn(async () => [
+        { id: 'm9', mailboxId: 'mb', receivedAt: '2026-01-01T00:00:00Z' },
+      ]),
+    };
+    const rows = await sendOrLeave(
+      'searchMail',
+      { query: 'grandma pie', mailboxId: 'mb' },
+      'u',
+      fakeClient(),
+      google,
+      deps,
+    );
+    expect(rows).toEqual([expect.objectContaining({ id: 'm9' })]);
+    expect(deps.search).toHaveBeenCalledWith('u', 'grandma pie', 'mb');
+    await sendOrLeave('searchMail', { query: 'x' }, 'u', fakeClient(), google, deps);
+    expect(deps.search).toHaveBeenLastCalledWith('u', 'x', null);
   });
 });

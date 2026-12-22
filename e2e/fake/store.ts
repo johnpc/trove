@@ -3,6 +3,7 @@
 import { MAILBOXES, SENT_FOLDER } from '../../amplify/seed/fixtures/mailboxes';
 import { KNOWN_SENDERS } from '../../amplify/seed/fixtures/knownSenders';
 import { MESSAGES } from '../../amplify/seed/fixtures/messages';
+import { REMOTE, type RemoteFixture } from './remote';
 
 export interface Row {
   __typename: string;
@@ -20,6 +21,8 @@ export interface Store {
   atProvider: Record<string, string>;
   /** Every message sendMail took, so a test can see what was sent. */
   sent: { to: string; attachments: string }[];
+  /** Mail only the provider holds, by mailbox id: searchMail imports a hit. */
+  remote: { mailboxId: string; message: RemoteFixture }[];
   Mailbox: Row[];
   MessageBody: Row[];
   Folder: Row[];
@@ -62,6 +65,10 @@ export function createStore(owner: string, origin = 'http://127.0.0.1:8097'): St
       [`message-${pad(atProviderIndex)}`]: MESSAGES[atProviderIndex].bodyHtml ?? '',
     },
     sent: [],
+    remote: REMOTE.map((message) => ({
+      mailboxId: mailboxes.find((mb) => mb.key === message.mailbox)?.id ?? '',
+      message,
+    })),
     Mailbox: mailboxes,
     Folder: MAILBOXES.flatMap((m, i) => [
       {
