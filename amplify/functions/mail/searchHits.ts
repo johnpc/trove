@@ -27,7 +27,9 @@ export interface FoundRow {
 /** Turns hits into rows: the rows Trove already holds come back as they are,
  * the rest are imported — up to `max` rows, `maxImports` of them new, and
  * only while `left()` says there is time. Hits are taken in order (newest
- * first), so a budget that runs out costs the oldest. */
+ * first), so a budget that runs out costs the oldest. May be called once per
+ * folder, side by side: the caps are shared. `concurrency` is how many hits
+ * may load at once (one on an IMAP session). */
 export interface Collector {
-  (hits: Hit[]): Promise<FoundRow[]>;
+  (hits: Hit[], concurrency?: number): Promise<FoundRow[]>;
 }

@@ -1,5 +1,5 @@
 import type { SearchClient, SearchDeps } from './search';
-import { collectHits } from './searchCollect';
+import { collectHits, newQuota } from './searchCollect';
 import type { Collector, FoundRow } from './searchHits';
 
 /** Rows per mailbox, and how many of them may be read whole and imported. */
@@ -24,14 +24,22 @@ export async function searchMailbox(
     const folders = (
       await client.models.Folder.listFolderByMailboxId({ mailboxId: mailbox.id }, { limit: 100 })
     ).data.map((f) => f.externalId);
-    const collect: Collector = (hits) =>
-      collectHits(client, mailbox.id, hits, {
-        importOne: (m, place) =>
-          deps.importOne(mailbox, m, place, deps.known.has(m.fromAddress.toLowerCase())),
-        left: deps.left,
-        max: MAX_ROWS,
-        maxImports: MAX_IMPORTS,
-      });
+    const quota = newQuota();
+    const collect: Collector = (hits, concurrency) =>
+      collectHits(
+        client,
+        mailbox.id,
+        hits,
+        {
+          importOne: (m, place) =>
+            deps.importOne(mailbox, m, place, deps.known.has(m.fromAddress.toLowerCase())),
+          left: deps.left,
+          max: MAX_ROWS,
+          maxImports: MAX_IMPORTS,
+          quota,
+        },
+        concurrency,
+      );
     return await deps.search(secret, words, folders, collect);
   } catch (e) {
     (deps.log ?? console.log)(

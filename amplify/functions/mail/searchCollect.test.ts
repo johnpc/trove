@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { collectHits, type CollectClient } from './searchCollect';
+import { collectHits, newQuota, type CollectClient } from './searchCollect';
 import type { Hit } from './searchHits';
 
 const message = (subject: string) => ({
@@ -52,6 +52,7 @@ describe('collectHits', () => {
       left: () => 1000,
       max: 10,
       maxImports: 5,
+      quota: newQuota(),
     });
     expect(rows.map((r) => r.id)).toEqual(['row-a', 'new1']);
     expect(a.load).not.toHaveBeenCalled();
@@ -66,6 +67,7 @@ describe('collectHits', () => {
       left: () => 1,
       max: 10,
       maxImports: 2,
+      quota: newQuota(),
     });
     expect(capped).toHaveLength(2);
     let t = 0;
@@ -74,6 +76,7 @@ describe('collectHits', () => {
       left: () => (t++ < 1 ? 1 : 0),
       max: 10,
       maxImports: 9,
+      quota: newQuota(),
     });
     expect(timed).toHaveLength(1);
     const few = await collectHits(client({ a: 'ra', b: 'rb', c: 'rc' }), 'mb', hits, {
@@ -81,6 +84,7 @@ describe('collectHits', () => {
       left: () => 1,
       max: 2,
       maxImports: 9,
+      quota: newQuota(),
     });
     expect(few.map((r) => r.id)).toEqual(['ra', 'rb']);
   });
@@ -91,7 +95,35 @@ describe('collectHits', () => {
       left: () => 1,
       max: 5,
       maxImports: 5,
+      quota: newQuota(),
     });
     expect(rows).toEqual([]);
+  });
+
+  it('shares one quota across side-by-side collects, and loads several at once when told', async () => {
+    const importOne = vi.fn(async () => 'n');
+    const quota = newQuota();
+    const deps = { importOne, left: () => 1, max: 10, maxImports: 3, quota };
+    let inFlight = 0;
+    let peak = 0;
+    const slow = (id: string) =>
+      hit(
+        id,
+        vi.fn(async () => {
+          inFlight += 1;
+          peak = Math.max(peak, inFlight);
+          await new Promise((r) => setTimeout(r, 5));
+          inFlight -= 1;
+          return { message: message(id), place: { archived: true, folder: null } };
+        }),
+      );
+    const [a, b] = await Promise.all([
+      collectHits(client({}), 'mb', [slow('a1'), slow('a2')], deps, 4),
+      collectHits(client({}), 'mb', [slow('b1'), slow('b2')], deps, 4),
+    ]);
+    // Three imports allowed in all, however many collects run.
+    expect(a.length + b.length).toBe(3);
+    expect(quota.imports).toBe(3);
+    expect(peak).toBeGreaterThan(1);
   });
 });
