@@ -5,6 +5,7 @@ import { skipReason } from './busy';
 import type { GoogleApp } from './gmailAuth';
 import { providerFor } from './providerFor';
 import { openOrRecord } from './openOrRecord';
+import { describeError } from './plainError';
 import { syncMailbox } from './sync';
 import type { FreshMail } from './fresh';
 import type { MailboxRow } from './types';
@@ -76,7 +77,7 @@ async function syncOne(
     return fresh;
   } catch (e) {
     if (e instanceof RateLimited) log(`rate-limited ${provider} ${row.id}, retrying next tick`);
-    else log(`sync failed ${row.id}: ${e instanceof Error ? e.message : String(e)}`);
+    else log(`sync failed ${row.id}: ${describeError(e instanceof Error ? e : String(e))}`);
     return [];
   }
 }

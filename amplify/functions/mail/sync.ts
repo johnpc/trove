@@ -6,7 +6,7 @@ import { pushFolder } from './pushFolder';
 import { RateLimited } from './gmailTypes';
 import { pullFolders } from './pullFolders';
 import { refreshKnownSenders } from './knownSenders';
-import { plainError } from './plainError';
+import { describeError } from './plainError';
 import { pullNew } from './pullNew';
 import { pullRead } from './pullRead';
 import { pushRead } from './pushRead';
@@ -55,7 +55,7 @@ export async function syncMailbox(
       await store.updateMailbox(mailbox.id, { syncStatus: 'READY', syncError: null });
       throw e;
     }
-    const message = plainError(e instanceof Error ? e.message : String(e));
+    const message = describeError(e instanceof Error ? e : String(e));
     // Recording the failure must not hide it: if even this write fails (the
     // table or the schema is the problem), the original error still travels.
     await store

@@ -1,5 +1,5 @@
 import { RateLimited } from './gmailTypes';
-import { plainError } from './plainError';
+import { describeError } from './plainError';
 import type { MailProvider, Store } from './types';
 
 /** The mailbox's provider, built by `open` — or, when its credentials no longer
@@ -19,7 +19,7 @@ export async function openOrRecord(
     return await open();
   } catch (e) {
     if (!(e instanceof RateLimited)) {
-      const message = plainError(e instanceof Error ? e.message : String(e));
+      const message = describeError(e instanceof Error ? e : String(e));
       await store
         .updateMailbox(mailboxId, { syncStatus: 'ERROR', syncError: message.slice(0, 500) })
         .catch((also) => log(`could not record the failure: ${String(also)}`));
