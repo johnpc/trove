@@ -1315,6 +1315,44 @@
               "isRequired": false
             }
           }
+        },
+        "approveMcp": {
+          "name": "approveMcp",
+          "isArray": false,
+          "type": "String",
+          "isRequired": false,
+          "arguments": {
+            "clientId": {
+              "name": "clientId",
+              "isArray": false,
+              "type": "String",
+              "isRequired": true
+            },
+            "redirectUri": {
+              "name": "redirectUri",
+              "isArray": false,
+              "type": "String",
+              "isRequired": true
+            },
+            "codeChallenge": {
+              "name": "codeChallenge",
+              "isArray": false,
+              "type": "String",
+              "isRequired": true
+            },
+            "refreshToken": {
+              "name": "refreshToken",
+              "isArray": false,
+              "type": "String",
+              "isRequired": true
+            },
+            "label": {
+              "name": "label",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false
+            }
+          }
         }
       }
     }

@@ -4,6 +4,7 @@ import { imapConnect } from '../functions/imap-connect/resource';
 import { mailSync } from '../functions/mail-sync/resource';
 import { nukeMailbox } from '../functions/nuke-mailbox/resource';
 import { mailSend } from '../functions/mail-send/resource';
+import { mcpServer } from '../functions/mcp-server/resource';
 
 /**
  * TROVE data schema.
@@ -26,7 +27,7 @@ import { mailSend } from '../functions/mail-send/resource';
  * The sync functions write rows on the user's behalf over IAM, stamping the
  * user's `owner` so the owner rule still scopes every client read.
  */
-const workers = [gmailConnect, imapConnect, mailSync, nukeMailbox, mailSend];
+const workers = [gmailConnect, imapConnect, mailSync, nukeMailbox, mailSend, mcpServer];
 const schema = a
   .schema({
     Mailbox: a
@@ -185,6 +186,49 @@ const schema = a
       // Every model needs a client-side rule; this group has no members, so no
       // signed-in user can ever read a secret. The functions use IAM (below).
       .authorization((allow) => [allow.group('mail-workers-none')]),
+
+    /** One MCP client a person let in (the connector, amplify/functions/mcp):
+     * the code it trades for tokens, the tokens it holds (all as hashes), and
+     * the person's Trove session the connector acts with. Function-only, like
+     * MailboxSecret: no signed-in user can read a grant, even their own. */
+    McpGrant: a
+      .model({
+        owner: a.string().required(),
+        label: a.string(),
+        clientId: a.string(),
+        redirectUri: a.string(),
+        codeHash: a.string(),
+        codeChallenge: a.string(),
+        codeExpiresAt: a.datetime(),
+        accessHash: a.string(),
+        accessExpiresAt: a.datetime(),
+        refreshHash: a.string(),
+        refreshExpiresAt: a.datetime(),
+        cognitoRefreshToken: a.string(),
+        lastUsedAt: a.datetime(),
+      })
+      .secondaryIndexes((index) => [
+        index('codeHash'),
+        index('accessHash'),
+        index('refreshHash'),
+        index('owner'),
+      ])
+      .authorization((allow) => [allow.group('mail-workers-none')]),
+
+    /** The connect page's Approve: lets an MCP client act as the caller.
+     * Returns the authorization code to send back to the client. */
+    approveMcp: a
+      .mutation()
+      .arguments({
+        clientId: a.string().required(),
+        redirectUri: a.string().required(),
+        codeChallenge: a.string().required(),
+        refreshToken: a.string().required(),
+        label: a.string(),
+      })
+      .returns(a.string())
+      .authorization((allow) => [allow.authenticated()])
+      .handler(a.handler.function(mcpServer)),
 
     /** Finish a Gmail connect: the OAuth code from Google becomes a Mailbox. */
     connectGmail: a

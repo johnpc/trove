@@ -10,6 +10,7 @@ import { SignIn } from './features/auth/SignIn';
 import { SignUp } from './features/auth/SignUp';
 import { Inbox } from './features/inbox/Inbox';
 import { Home, MailboxesRoute } from './features/shell/Home';
+import { ConnectMcp } from './features/connect/ConnectMcp';
 import { ConnectImap } from './features/mailboxes/ConnectImap';
 import { GmailCallback } from './features/mailboxes/GmailCallback';
 import { MailboxPage } from './features/mailboxes/MailboxPage';
@@ -30,6 +31,7 @@ const PRIVATE: [string, JSX.Element][] = [
   ['/mail/:id', <MessageDetail />],
   ['/settings', <Settings />],
   ['/connect/imap', <ConnectImap />],
+  ['/connect/mcp', <ConnectMcp />],
   ['/auth/gmail/callback', <GmailCallback />],
 ];
 

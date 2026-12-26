@@ -152,7 +152,19 @@ function customMutation(
   if (/\battachmentUrl\s*\(/.test(query)) return attachment(variables, owner, store);
   if (/\bmessageHtmlUrl\s*\(/.test(query)) return providerHtml(variables, owner, store);
   if (/\bsearchMail\s*\(/.test(query)) return searchMail(variables, owner, store);
+  if (/\bapproveMcp\s*\(/.test(query)) return approveMcp(variables);
   return null;
+}
+
+/** approveMcp(...): the connector records a grant and answers with the code.
+ * The fake checks what the Lambda checks about the request and mints a code. */
+function approveMcp(variables: JsonObject): GraphqlReply {
+  const redirect = str(variables.redirectUri);
+  if (!/^https:\/\/claude\.(ai|com)\/|^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?\//.test(redirect))
+    return { data: null, errors: [{ message: 'That redirect address is not allowed.' }] };
+  if (!str(variables.refreshToken))
+    return { data: null, errors: [{ message: 'No session to grant.' }] };
+  return { data: { approveMcp: `fake-code-${str(variables.codeChallenge).slice(0, 8)}` } };
 }
 
 /** messageHtmlUrl(messageId): a link to the HTML the body row could not hold
