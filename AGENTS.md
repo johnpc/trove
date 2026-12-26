@@ -392,11 +392,14 @@ and Remove are. Before this, the error was a toast of JSON and nothing to do abo
 `trove_search` (the server search), `trove_read`, `trove_triage`, `trove_send` — each the app's own
 GraphQL read or write, as the signed-in account (`mcp/auth.ts`: refresh token, password, or a macOS
 Keychain item; `mcp/config.ts`: production endpoints unless overridden). Tool text shapes live in
-`mcp/text.ts`, handlers in `tools.ts` / `toolsWrite.ts`, zod inputs in `schemas.ts`, wiring in
-`server.ts`. Gates apply (lines, Halstead, knip, jscpd, `typecheck:mcp`); `server.test.ts` runs the
-real protocol over an in-memory transport against the e2e fake. Two things learned: the SDK's zod
-compat needs **zod v4** as the direct dependency (v3 types blow the checker's heap), and the fake
-resolves ONE operation per document, so `getMessage` and `getMessageBody` are two queries.
+`mcp/text.ts`, handlers in `tools.ts` / `toolsWrite.ts`, inputs in `schemas.ts` (zod's v4 API from
+`zod/v4`, which renders its own JSON Schema), the tool table in `toolList.ts`, wiring in `server.ts`
+— the SDK's **low-level `Server`** with plain JSON Schema, on purpose: `McpServer.registerTool`'s
+zod-typed generics need zod 4 as the direct dependency, and Amplify's bundled constructs pin zod
+3.25.17 (`npm ci` refuses the lockfile otherwise). Gates apply (lines, Halstead, knip, jscpd,
+`typecheck:mcp`); `server.test.ts` runs the real protocol over an in-memory transport against the
+e2e fake. The fake resolves ONE operation per document, so `getMessage` and `getMessageBody` are two
+queries.
 
 ## Functions and the data layer (learned live, keep these)
 
