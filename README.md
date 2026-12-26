@@ -38,6 +38,7 @@ Mail from people you've emailed arrives already kept — the badge says so, one 
 | Desktop layout: sidebar, list, reading pane                                   | ✅     |
 | Compose, reply, reply all, Cc, forward                                        | ✅     |
 | Search: Trove's rows at once, then the mail server (bodies, Archive, folders) | ✅     |
+| MCP server: Trove as a tool for agents (`mcp/`, `npm run mcp`)                | ✅     |
 | HTML mail, sanitized, images as sent                                          | ✅     |
 | Folders: move messages, browse what is filed                                  | ✅     |
 | Mark unread; read state synced both ways                                      | ✅     |

@@ -3,6 +3,7 @@
   "project": [
     "src/**/*.{ts,tsx}",
     "amplify/**/*.ts",
+    "mcp/**/*.ts",
     "e2e/**/*.ts",
     "scripts/*.mjs",
     "e2e/**/*.mjs"
