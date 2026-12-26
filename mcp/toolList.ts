@@ -1,44 +1,9 @@
 /** Every tool: its words, its input schema, and how it runs. One place, so
  * the tool list and the dispatch cannot disagree. */
-import type { z } from 'zod/v4';
-import {
-  INBOX,
-  inputSchema,
-  LIST,
-  NONE,
-  READ,
-  SEARCH,
-  SEND,
-  TRIAGE,
-  type JsonLike,
-} from './schemas';
+import { INBOX, LIST, NONE, READ, SEARCH, SEND, TRIAGE } from './schemas';
+import { tool, type Tool } from './tool';
 import * as tools from './tools';
 import * as writes from './toolsWrite';
-
-export interface Tool {
-  name: string;
-  title: string;
-  description: string;
-  inputSchema: Record<string, JsonLike>;
-  /** Checks the arguments against the schema (throws on a bad call), then runs. */
-  call(ctx: tools.Ctx, raw: JsonLike | undefined): Promise<string>;
-}
-
-function tool<S extends z.ZodObject>(
-  name: string,
-  title: string,
-  description: string,
-  schema: S,
-  run: (ctx: tools.Ctx, args: z.output<S>) => Promise<string>,
-): Tool {
-  return {
-    name,
-    title,
-    description,
-    inputSchema: inputSchema(schema),
-    call: (ctx, raw) => run(ctx, schema.parse(raw ?? {})),
-  };
-}
 
 export const TOOLS: Tool[] = [
   tool(

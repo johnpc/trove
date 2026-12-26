@@ -110,4 +110,12 @@ describe('trove MCP server', () => {
     expect(r.isError).toBe(true);
     expect(text(r)).toContain('recipient');
   });
+
+  it('a bad call says what was wrong, in words', async () => {
+    const r = await client.callTool({ name: 'trove_read', arguments: {} });
+    expect(r.isError).toBe(true);
+    expect(text(r)).toMatch(/^Bad arguments for trove_read: id /);
+    const none = await client.callTool({ name: 'trove_nothing', arguments: {} });
+    expect(none.isError).toBe(true);
+  });
 });
