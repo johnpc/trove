@@ -18,7 +18,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
 const MAX_DIFFICULTY = 20;
-const ROOTS = ['src', 'amplify'];
+const ROOTS = ['src', 'amplify', 'mcp'];
 const SKIP_DIRS = new Set(['node_modules', '.amplify', 'dist', 'fixtures']);
 
 const KEYWORD_OPERATORS = new Set([

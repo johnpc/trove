@@ -59,14 +59,19 @@ export default defineConfig({
     // contention of the pre-commit hook (build + tests running together).
     testTimeout: 15000,
     // Acceptance tests live in e2e/ and run under Playwright, not Vitest.
-    include: ['src/**/*.test.{ts,tsx}', 'amplify/**/*.test.ts', 'e2e/fake/**/*.test.ts'],
+    include: [
+      'src/**/*.test.{ts,tsx}',
+      'amplify/**/*.test.ts',
+      'e2e/fake/**/*.test.ts',
+      'mcp/**/*.test.ts',
+    ],
     exclude: ['node_modules', 'dist', '.features-gen', '.git', '.claude', 'ios', 'android'],
     coverage: {
       provider: 'istanbul',
       reporter: ['text', 'json', 'json-summary', 'html'],
       reportsDirectory: './coverage',
       // Measure EVERY source + amplify LOGIC file, even untested ones.
-      include: ['src/**/*.{ts,tsx}', 'amplify/**/*.ts', 'e2e/fake/**/*.ts'],
+      include: ['src/**/*.{ts,tsx}', 'amplify/**/*.ts', 'e2e/fake/**/*.ts', 'mcp/**/*.ts'],
       // Excluded: tests, type decls, setup — AND declarative amplify files
       // (resource/backend config, fixture data) + the seed runner entrypoint
       // (side-effects on import; its logic lives in tested helpers).
@@ -80,6 +85,9 @@ export default defineConfig({
         'amplify/seed/fixtures/**',
         'amplify/seed/seed.ts',
         'e2e/fake/**/*.test.ts',
+        'mcp/**/*.test.ts',
+        // Reads the macOS Keychain; a process-level side effect, not unit logic.
+        'mcp/keychain.ts',
         // The listener bootstrap at the bottom of server.ts only runs as a process.
         'e2e/fake/server.ts',
       ],

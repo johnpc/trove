@@ -386,6 +386,18 @@ alert. A connect whose FIRST pull fails (Dec-1: John added a Google account with
 sentence, not Gmail's JSON) on it; the Gmail callback lands on that mailbox's page, where the reason
 and Remove are. Before this, the error was a toast of JSON and nothing to do about it.
 
+## Trove as a tool: the MCP server (`mcp/`)
+
+`npm run mcp` serves Trove over MCP (stdio): `trove_mailboxes`, `trove_inbox`, `trove_archive_list`,
+`trove_search` (the server search), `trove_read`, `trove_triage`, `trove_send` — each the app's own
+GraphQL read or write, as the signed-in account (`mcp/auth.ts`: refresh token, password, or a macOS
+Keychain item; `mcp/config.ts`: production endpoints unless overridden). Tool text shapes live in
+`mcp/text.ts`, handlers in `tools.ts` / `toolsWrite.ts`, zod inputs in `schemas.ts`, wiring in
+`server.ts`. Gates apply (lines, Halstead, knip, jscpd, `typecheck:mcp`); `server.test.ts` runs the
+real protocol over an in-memory transport against the e2e fake. Two things learned: the SDK's zod
+compat needs **zod v4** as the direct dependency (v3 types blow the checker's heap), and the fake
+resolves ONE operation per document, so `getMessage` and `getMessageBody` are two queries.
+
 ## Functions and the data layer (learned live, keep these)
 
 - **Never send `null` on a create.** An absent attribute reads as null everywhere, but a null SENT is
