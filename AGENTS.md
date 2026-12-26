@@ -401,6 +401,22 @@ zod-typed generics need zod 4 as the direct dependency, and Amplify's bundled co
 e2e fake. The fake resolves ONE operation per document, so `getMessage` and `getMessageBody` are two
 queries.
 
+## The MCP connector (`amplify/functions/mcp`, `/connect/mcp`)
+
+The same MCP tools over HTTPS for claude.ai's custom connectors: a Lambda Function URL (public by
+design — the gate is inside) serving OAuth 2.1 discovery, dynamic registration, `/token` (PKCE S256,
+rotating refresh tokens, every token stored as a SHA-256 hash in `McpGrant`, a function-only model)
+and `/mcp` behind a bearer token. The **authorization endpoint is Trove's own page**
+`/connect/mcp` (`features/connect`, `state/connect`): the person is signed in however they sign in,
+reads what is asked, taps Approve; the page calls `approveMcp` with the session's Cognito refresh
+token (from Amplify's localStorage key) and the server records the grant — so the connector later
+acts as that person through the normal userPool API (`mcp/` reused unchanged, one stateless
+`WebStandardStreamableHTTPServerTransport` per request, JSON replies). Codes go only to Claude's
+callbacks or loopback (`redirects.ts`, checked server-side at approval and client-side for the words
+on screen). The issuer is each request's Host (no env cycle through the Function URL). Verify a
+deploy by the denial: anonymous `POST /mcp` → 401 with `WWW-Authenticate: Bearer resource_metadata=…`.
+Follow-up: a Settings list of grants with Remove (today a grant is revoked by deleting its row).
+
 ## Functions and the data layer (learned live, keep these)
 
 - **Never send `null` on a create.** An absent attribute reads as null everywhere, but a null SENT is

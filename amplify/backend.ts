@@ -1,7 +1,9 @@
 import { defineBackend } from '@aws-amplify/backend';
 import { Duration } from 'aws-cdk-lib';
+import { FunctionUrlAuthType } from 'aws-cdk-lib/aws-lambda';
 import { auth } from './auth/resource';
 import { data } from './data/resource';
+import { mcpServer } from './functions/mcp-server/resource';
 import { storage } from './storage/resource';
 
 /**
@@ -9,7 +11,20 @@ import { storage } from './storage/resource';
  * workers (Gmail / Graph / IMAP) land here as Lambdas in later slices, writing
  * Message rows straight to DynamoDB via their IAM roles.
  */
-const backend = defineBackend({ auth, data, storage });
+const backend = defineBackend({ auth, data, storage, mcpServer });
+
+// The MCP connector: a public HTTPS address (claude.ai calls it), gated inside
+// the function by the OAuth tokens it issues (amplify/functions/mcp/bearer.ts);
+// the discovery, registration and token routes are public by the protocol.
+// The issuer is taken from each request's Host, so no cycle through the env.
+const mcpUrl = backend.mcpServer.resources.lambda.addFunctionUrl({
+  authType: FunctionUrlAuthType.NONE,
+});
+backend.mcpServer.addEnvironment(
+  'COGNITO_CLIENT_ID',
+  backend.auth.resources.userPoolClient.userPoolClientId,
+);
+backend.addOutput({ custom: { mcpUrl: mcpUrl.url } });
 
 // Attachments are fetched from the provider on demand and parked for the link's
 // lifetime; nothing is kept. The bucket empties itself a day later.

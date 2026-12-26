@@ -56,3 +56,20 @@ Claude Code (`~/.claude.json` or a project `.mcp.json`):
 `mcp/server.test.ts` runs the real MCP protocol over an in-memory transport against the e2e fake
 backend (real sign-in flow, real GraphQL): tools listed, inbox read, a server search that imports
 a hit and opens it, keep, send, and a refused send surfacing as a tool error.
+
+## Remote connector (claude.ai, Claude Desktop, Claude mobile)
+
+The same tools over HTTPS with OAuth 2.1, served by `amplify/functions/mcp-server` on a Lambda
+Function URL (the address is `custom.mcpUrl` in `amplify_outputs.json`). In Claude: Settings →
+Connectors → **Add custom connector** → URL `https://<function-url>/mcp`. Claude discovers
+`/.well-known/oauth-protected-resource` and `/.well-known/oauth-authorization-server`, registers
+itself (`/register`, dynamic registration), and sends you to **`trove.jpc.io/connect/mcp`** — Trove's
+own page, where you sign in as always (email, Apple, Google) and tap Approve. Claude trades the
+code for tokens at `/token` (PKCE S256 required) and calls `/mcp` with a bearer token.
+
+What a grant is: an `McpGrant` row (function-only, like `MailboxSecret`) holding the code and token
+**hashes**, and the approving session's Cognito refresh token — the connector acts as you with it,
+so every call is your account's own read or write. Codes live 10 minutes, access tokens a day,
+refresh tokens 90 days and rotate. Codes are only sent to Claude's callbacks or loopback.
+
+Local test of the whole flow: `amplify/functions/mcp/routes.test.ts` (fake backend, real HTTP).
