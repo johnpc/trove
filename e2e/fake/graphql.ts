@@ -145,6 +145,8 @@ function customMutation(
   if (/\bsendMail\b/.test(query)) return send(variables, owner, store);
   if (/\bremoveMailbox\b/.test(query)) return remove(variables, owner, store);
   if (/\bdeleteAccount\b/.test(query)) return wipe(owner, store);
+  // syncNow(): a demo mailbox has no provider to ask, so nothing ever arrives — as in production.
+  if (/\bsyncNow\b/.test(query)) return { data: { syncNow: 0 } };
   // The demo lists are left silently (a one-click or an email), as a real list with a mailto is.
   // `unsubscribe(` — the field with arguments: every list read also SELECTS a field
   // of that name, and matching the bare word turned the inbox into an empty mutation.

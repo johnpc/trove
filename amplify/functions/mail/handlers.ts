@@ -47,8 +47,9 @@ export async function syncAll(
 }
 
 /** One mailbox's turn: skipped while another run has it or while it cools off
- * after a failure, otherwise synced; a failure is logged and the loop moves on. Rate-limited is not broken. */
-async function syncOne(
+ * after a failure, otherwise synced; a failure is logged and the loop moves on.
+ * Rate-limited is not broken. (Also a person's own mailboxes, on demand: syncOwned.) */
+export async function syncOne(
   client: Client,
   google: GoogleApp,
   secret: SecretRow,

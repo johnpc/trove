@@ -216,7 +216,15 @@ Fixtures: Mom's photos + John's Sent reply, John's Sent "climbing Saturday?" + S
 The phone pulls down (`PullToRefresh`, Ionic's refresher on the scrolling `ion-content`). Beside a
 sidebar that cannot work — the list column scrolls on its own and the refresher never fires — so from
 768px the header carries a `RefreshButton` beside Edit, spinning on `useInbox().fetching` while the
-read is in flight. Before this a wide screen had no way to ask for mail at all.
+check is in flight. Before this a wide screen had no way to ask for mail at all.
+
+Both run `useInbox().checkForMail` (`checkForMail.ts`): the **`syncNow` mutation first** — the
+`mail-sync` Lambda, called by AppSync with the caller's identity, syncs that person's mailboxes right
+now (`syncOwned`, no push: they are looking at the list) — THEN the list and the mailboxes are
+re-read, so what just arrived is in the list and the footer says "Updated just now". A check that
+fails (offline, provider busy, a mailbox the schedule has mid-pull) still re-reads. The background
+schedule is **every 15 minutes** (was 5: the ticks were most of what Trove cost to run, each one
+reading every mailbox's rows); it now only bounds how late a push notification can be.
 
 ## The filter is on screen at every width
 
@@ -240,7 +248,8 @@ writing under the quote (bottom-posting) is left whole.
 
 ## Notifications: keeps only, by default (iPhone)
 
-The sync function decides, after each 2-minute pass (`mail-sync/handler.ts` → `notifyOwners`):
+The sync function decides, after each scheduled pass (`mail-sync/handler.ts` → `notifyOwners`; a
+`syncNow` pull never notifies):
 what arrived (`pullNew` → `FreshMail`, never a mailbox's FIRST pull, which is an import), unread and
 under 30 minutes old (`worthTelling`), per person, per phone, per that phone's prefs (`PushDevice`
 row: `notify` / `badge` = KEEPS | ALL | OFF, default KEEPS). `pushPlan.pushFor` is the rule: Keeps

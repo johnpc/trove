@@ -1,12 +1,15 @@
 import { defineFunction, secret } from '@aws-amplify/backend';
 
-/** Every five minutes: pull new mail for every connected mailbox, push the
- * user's archive / restore decisions back to the provider, and notify. */
+/** Every quarter hour: pull new mail for every connected mailbox, push the
+ * user's archive / restore decisions back to the provider, and notify. Five
+ * minutes was most of what Trove cost to run (each tick reads every mailbox's
+ * rows); a pull-to-refresh asks for mail NOW through `syncNow`, so the
+ * background cadence only bounds how late a push notification can be. */
 export const mailSync = defineFunction({
   name: 'mail-sync',
   entry: './handler.ts',
   resourceGroupName: 'data',
-  schedule: 'every 5m',
+  schedule: 'every 15m',
   timeoutSeconds: 110,
   memoryMB: 512,
   environment: {

@@ -11,10 +11,11 @@ const BUSY_FOR_MS = 2 * 60_000;
 /** A mailbox whose last run failed waits this long before another try. An
  * expired token or a dead IMAP host fails the same way every tick, and each
  * try costs a provider round-trip and a handful of table reads for nothing.
- * Two ticks, not more: a blip that is nobody's fault (the first run after a
+ * Under a tick, not more: a blip that is nobody's fault (the first run after a
  * deploy, while AppSync was still taking the new schema, marked every healthy
  * mailbox failed) should cost minutes, not half an hour of silence.
- * Reconnecting puts the status back, so a fix is picked up at once. */
+ * Reconnecting puts the status back, so a fix is picked up at once, and so
+ * does a pull-to-refresh. */
 const RETRY_FAILED_AFTER_MS = 10 * 60_000;
 
 interface SyncState {

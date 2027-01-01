@@ -1,17 +1,15 @@
 import { useCallback, useMemo } from 'react';
 import { loadStatus } from '../../state/load';
 import { messageStatus, type MessageStatus } from '../../state/message';
-import { useArchivedMessages } from './archiveApi';
-import { useFolderMessages } from './folderApi';
-import { useFolderRoute } from './folderRoute';
-import { useInboxMessages } from './inboxApi';
+import { useCheckForMail } from './checkForMail';
+import { useListQuery, type InboxMode } from './listQuery';
 import { useMove } from './useMove';
 import { useSeen } from './seenSession';
 import { ofKind, type Kind } from './kinds';
 import { type InboxMessage, inMailbox, matching, sweepTargets, withHits } from './triage';
 import { useTriageActions } from './useTriageActions';
 
-export type InboxMode = 'inbox' | 'archive' | 'folder';
+export type { InboxMode };
 
 /** Inbox screen orchestration: the list (inbox, a folder, or the archive),
  * optionally one mailbox of it, what the sweep would archive, and the row/FAB
@@ -24,15 +22,12 @@ export function useInbox(
   /** What the mail server found for the query (searchApi); joins the list. */
   hits: InboxMessage[] = [],
 ) {
-  const live = useInboxMessages();
-  const archived = useArchivedMessages(mode === 'archive');
-  const route = useFolderRoute();
-  const filed = useFolderMessages(route.mailboxId, route.folderId, mode === 'folder');
-  const q = mode === 'archive' ? archived : mode === 'folder' ? filed : live;
+  const q = useListQuery(mode);
   const seen = useSeen();
   const { markSeen, markRead, toggleRead, toggleKept, archiveMany, restoreMany } =
     useTriageActions();
   const move = useMove();
+  const check = useCheckForMail(q.refetch);
 
   // The sweep works on what is on screen: a search narrows it too — and
   // widens it with what the server found, wherever that mail lives.
@@ -70,8 +65,9 @@ export function useInbox(
     status,
     statusOf,
     refetch: q.refetch,
-    /** A read is in flight: the refresh control spins on it. */
-    fetching: q.isFetching,
+    /** Pull-to-refresh: the server checks the provider, THEN the list is read (checkForMail.ts). */
+    checkForMail: check.run,
+    fetching: check.pending || q.isFetching,
     // Archived and filed rows are never "seen": those lists are for finding, not triage.
     markSeen: mode === 'inbox' ? withRow(markSeen) : () => undefined,
     /** A row was tapped: THIS is the open, so seen and read are decided here.

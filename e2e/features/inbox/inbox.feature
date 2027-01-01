@@ -129,7 +129,7 @@ Feature: Inbox and multiswipe
     Then the "Personal" folders are listed
 
   @desktop
-  Scenario: A wide screen can ask for mail from the header
+  Scenario: A wide screen can check for mail from the header (the server is asked, then the list read)
     Given I am signed in
     When I check for mail
     Then the inbox lists 14 messages
