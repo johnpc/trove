@@ -34,6 +34,8 @@ const folderQuery = vi.hoisted(() => ({
 vi.mock('./folderApi', () => ({ useFolderMessages: () => folderQuery }));
 const move = vi.hoisted(() => vi.fn());
 vi.mock('./useMove', () => ({ useMove: () => move }));
+const check = vi.hoisted(() => ({ run: vi.fn(async () => undefined), pending: false }));
+vi.mock('./checkForMail', () => ({ useCheckForMail: () => check }));
 vi.mock('react-router-dom', async (orig) => ({
   ...(await orig<typeof import('react-router-dom')>()),
   useParams: () => ({ mailboxId: 'mb1', folderId: 'Receipts' }),

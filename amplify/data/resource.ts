@@ -252,6 +252,14 @@ const schema = a
       .authorization((allow) => [allow.authenticated()])
       .handler(a.handler.function(imapConnect)),
 
+    /** Check for mail now, in the caller's mailboxes: what the scheduled sync
+     * does for everyone every quarter hour, the moment someone pulls to
+     * refresh. Answers how many messages arrived. */
+    syncNow: a
+      .mutation()
+      .returns(a.integer())
+      .authorization((allow) => [allow.authenticated()])
+      .handler(a.handler.function(mailSync)),
     /** Archive everything in one mailbox's inbox received before a date,
      * except kept mail. Returns the ids it archived, so the client can undo. */
     nukeMailbox: a

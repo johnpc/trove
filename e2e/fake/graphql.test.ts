@@ -226,6 +226,12 @@ describe('fake graphql', () => {
     expect(stranger.errors).toBeDefined();
   });
 
+  it('syncNow() finds nothing for a demo mailbox, as production does', () => {
+    const store = createStore('me');
+    const reply = handleGraphql('mutation syncNow { syncNow }', {}, 'me', store);
+    expect(obj(reply.data ?? {}).syncNow).toBe(0);
+  });
+
   it('deleteAccount() empties the caller out of every table and nobody else', () => {
     const store = createStore('me');
     const before = store.Message.length;

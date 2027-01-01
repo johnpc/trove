@@ -36,7 +36,7 @@ export function Inbox({ mode = 'inbox' }: { mode?: InboxMode }) {
         onKind={s.setKind}
       />
       <IonContent scrollY={!s.wide}>
-        {!s.wide && <PullToRefresh onRefresh={() => s.inbox.refetch().then(() => undefined)} />}
+        {!s.wide && <PullToRefresh onRefresh={s.inbox.checkForMail} />}
         <InboxBody
           layout={s.cls.layout}
           list={
